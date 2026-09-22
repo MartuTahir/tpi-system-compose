@@ -554,9 +554,30 @@ in `team/docker-compose.yml`, both specific to local mode (§8):
   back to `<name>:<port>` and `instance-id` resolved to `""`. The fallback is now resolved in
   Compose itself.
 
-Not run yet: the round-trip script of `integrate-micro-gateway` against a scope-consuming call, and
-an *active* Eureka-discovered Prometheus target on the real server (needs a remote micro that
-actually exposes `/actuator/prometheus`).
+**Also run, 2026-09-22, closing the three gaps that were still open after the first round**
+(base + mesh together, a real mesh micro, Vault reached through the mesh — see `docs/mesh.md`,
+"Verified", second entry, for the full detail):
+- The server core (base + mesh, every service) brought up together with a namespace-sharing
+  stand-in for `tailscale` (no real auth key needed, no risk of colliding with the real
+  `tpi-plataforma` node): all healthy, a real HTTP request routed end to end through nginx →
+  api-gateway → users-service, Prometheus measuring both `users-service` and `api-gateway` (the
+  static target) with no duplicate.
+- A real Spring micro (not a stand-in this time) through `team/up.sh mesh` against the real
+  production server: healthy, registered in Eureka over the tailnet, every `verify.sh mesh` check
+  green, the expected `404` (never onboarded) through the gateway. Found and fixed a third bug of
+  the same `expose:` class: the daemon also rejects `hostname:` together with `network_mode:
+  service:`, and the mesh override was not resetting it either.
+- With the real Vault now on the tailnet, the same micro's sidecar reached `tpi-vault:8200` by
+  MagicDNS (`initialized: true, sealed: false`) and was blocked on `:22`/`:8201`, exactly as the ACL
+  declares — proving, for real, the transport half of `team/docker-compose.vault.yml`'s own
+  `network_mode: service:mesh`.
+
+Not run yet: the round-trip script of `integrate-micro-gateway` against a scope-consuming call, an
+*active* Eureka-discovered Prometheus target on the real server (a remote micro exposing
+`/actuator/prometheus` did register during the mesh run above, but Prometheus itself was not
+running in that same session to confirm the scrape), and a team's Vault Agent actually authenticating
+and rendering `app.env` while running under `network_mode: service:mesh` (needs real AppRole
+credentials for a team, which needs Vault operator access).
 
 ## 16. Open decisions
 

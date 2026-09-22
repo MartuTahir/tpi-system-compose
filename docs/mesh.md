@@ -116,3 +116,29 @@ with a real `tag:microservicio` auth key. Docker Engine 29.8.1, Compose v5.5.1, 
   from the base compose survived both mesh overrides and failed container creation with
   `conflicting options`. Both `docker-compose.mesh.yml` (root) and `team/docker-compose.mesh.yml` now
   reset it.
+
+**Later the same day**, three more gaps closed for real:
+
+- **The server core, all together.** `docker-compose.yml` + `docker-compose.mesh.yml`, with the real
+  `tailscale` service replaced by a stand-in that shares its namespace (no real Tailscale, so this
+  runs with no auth key and cannot collide with the real `tpi-plataforma` node): every service
+  reached `healthy` (nginx, eureka, mysql, redis, users-service, api-gateway, prometheus, grafana,
+  the `tailscale-serve` one-shot), a real HTTP request through nginx → api-gateway → users-service
+  answered correctly (JWKS 200, an unknown route 404), and Prometheus measured both `users-service`
+  (docker labels) and `api-gateway` (the static file target) with no duplicate.
+- **A real Spring micro through `team/up.sh mesh`**, against the real production server: built from
+  the current `integrate-micro-gateway` templates (not a stand-in this time), it came up healthy,
+  registered in Eureka over the tailnet, `verify.sh mesh` passed every check (tailnet IP, MagicDNS,
+  registration, `:8082`/`:8081` closed, JWKS through the gateway), and the one `WARN` was the
+  expected one — `404`, since this throwaway micro was never actually onboarded.
+  **Found and fixed a second real bug** of the same class as the `expose:` one: the daemon also
+  rejects `hostname:` together with `network_mode: service:`. `team/docker-compose.yml` sets
+  `hostname` on the micro (needed for Eureka registration by name in local mode), and the mesh
+  override did not reset it.
+- **Vault reachable from the mesh.** With the real Vault now on the tailnet (`tpi-vault`, `tag:vault`),
+  the same micro's sidecar resolved `tpi-vault.tail767776.ts.net` by MagicDNS and reached
+  `:8200` (`vault status` → `initialized: true, sealed: false`, the real Vault). `:22` and `:8201`
+  both timed out, as the ACL declares. This is the same `network_mode: service:mesh` a team's own
+  Vault Agent (`team/docker-compose.vault.yml`) shares, so this proves the transport half of that
+  path for real; the Agent's own auth+render mechanics were already proven in `docs/vault.md`, in
+  isolation.
