@@ -11,6 +11,7 @@ services:
   app:
     build: {context: "${BUILD_CONTEXT:-../..}", dockerfile: Dockerfile}
     container_name: ${SERVICE_ID}
+    hostname: ${SERVICE_ID}
     labels:
       prometheus.scrape: "true"
       prometheus.port: "${MGMT_PORT:?run through up.sh}"
@@ -19,13 +20,21 @@ services:
     environment:
       SERVER_PORT: ${PORT}
       MANAGEMENT_PORT: ${MGMT_PORT}
+      # Local mode joins two bridge networks (platform + internal, for its database), and
+      # Spring picks between them arbitrarily for prefer-ip-address: it can register the
+      # internal-only IP, unreachable from the gateway. Register by hostname instead: Docker's
+      # embedded DNS resolves it correctly to the shared platform network from api-gateway's side.
+      EUREKA_INSTANCE_PREFER_IP_ADDRESS: "false"
       EUREKA_URL: http://${EUREKA_HOST:-eureka}:8761/eureka/
       GATEWAY_URL: http://${GATEWAY_HOST:-api-gateway}:8080
       JWKS_URL: http://${GATEWAY_HOST:-api-gateway}:8080/.well-known/jwks.json
       KAFKA_SERVERS: ${KAFKA_SERVERS:-event-bus:29092}
       APP_CLIENT_ID: ${SERVICE_ID}
       APP_CLIENT_SECRET: ${APP_CLIENT_SECRET:-}
-      APP_INSTANCE_ID: ${APP_INSTANCE_ID:-}
+      # A container env var that is PRESENT but empty is not "absent" to Spring's ${X:default}
+      # placeholder, so it must never be set to "": the fallback below is resolved here, by
+      # Compose, not left for the app to fall back on at runtime. Override in .env for replicas.
+      APP_INSTANCE_ID: ${APP_INSTANCE_ID:-${SERVICE_ID}:${PORT}}
       DB_URL: ${DB_URL:-}
       DB_USER: ${SEGMENT}
       DB_PASSWORD: ${DB_PASSWORD:-}
