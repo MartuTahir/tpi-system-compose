@@ -1,0 +1,10 @@
+# The register of the platform. Micros enter through onboarding PRs (docs/onboarding.md).
+tailnet: tail767776.ts.net
+
+platform:
+  users-service:
+    segment: users
+    offers: [users.profile.read]
+    account_exempt: /api/users/**
+
+services: {}

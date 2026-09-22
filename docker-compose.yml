@@ -1,0 +1,264 @@
+# Whole platform on one PC. Layering and profiles come from COMPOSE_FILE / COMPOSE_PROFILES in .env.
+services:
+
+  # Distroless images have no shell or wget: healthchecks run this static busybox from a volume.
+  hc-tools:
+    image: busybox:1.37-musl
+    command: ["cp", "/bin/busybox", "/hc/busybox"]
+    volumes: ["hc:/hc"]
+    network_mode: none
+    restart: "no"
+
+  jwt-keys:
+    image: mysql:8.4
+    environment:
+      KID: ${JWT_ACTIVE_KID:-dev}
+    entrypoint: ["sh", "-ec"]
+    command:
+      - |
+        mkdir -p /keys/jwks
+        [ -f /keys/jwt-private.pem ] || openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:2048 -out /keys/jwt-private.pem
+        [ -f "/keys/jwks/$$KID.pem" ] || openssl rsa -in /keys/jwt-private.pem -pubout -out "/keys/jwks/$$KID.pem"
+        chmod 555 /keys /keys/jwks
+        chmod 444 /keys/jwt-private.pem /keys/jwks/*.pem
+    volumes: ["jwt-secrets:/keys"]
+    network_mode: none
+    restart: "no"
+
+  nginx:
+    image: nginx:1.27-alpine
+    container_name: nginx
+    ports: ["127.0.0.1:3000:3000"]
+    environment:
+      WEBAPP_PORT: ${WEBAPP_PORT:-80}
+    volumes:
+      - ./nginx/default.conf.template:/etc/nginx/templates/default.conf.template:ro
+      - ./nginx/proxy-common.inc:/etc/nginx/conf.d/proxy-common.inc:ro
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- --timeout=3 http://127.0.0.1:3000/healthz >/dev/null"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+    depends_on:
+      api-gateway: {condition: service_healthy}
+      webapp: {condition: service_healthy}
+      grafana: {condition: service_started}
+    networks: [tpi-edge, tpi-front, tpi-monitoring]
+    restart: unless-stopped
+    deploy: {resources: {limits: {memory: 64M}}}
+
+  webapp:
+    image: ${WEBAPP_IMAGE:?missing WEBAPP_IMAGE in .env}
+    container_name: webapp
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- --timeout=3 http://127.0.0.1:${WEBAPP_PORT:-80}/ >/dev/null"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+    networks: [tpi-front]
+    restart: unless-stopped
+    deploy: {resources: {limits: {memory: 64M}}}
+
+  eureka:
+    image: steeltoeoss/eureka-server:4.1.1
+    container_name: eureka
+    ports: ["127.0.0.1:8761:8761"]
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- --timeout=3 http://127.0.0.1:8761/actuator/health | grep -q UP"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 30s
+    networks: [tpi-users]
+    restart: unless-stopped
+    deploy: {resources: {limits: {memory: 384M}}}
+
+  mysql:
+    image: mysql:8.4
+    container_name: mysql
+    environment:
+      MYSQL_DATABASE: users
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?missing MYSQL_ROOT_PASSWORD in .env}
+    command: >
+      --character-set-server=utf8mb4 --collation-server=utf8mb4_0900_ai_ci --default-time-zone=+00:00
+    volumes: ["mysql-data:/var/lib/mysql"]
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p$$MYSQL_ROOT_PASSWORD --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 20s
+    networks: [tpi-data]
+    restart: unless-stopped
+    deploy: {resources: {limits: {memory: 1G}}}
+
+  redis:
+    image: redis:7.4-alpine
+    container_name: redis
+    command: ["redis-server", "--appendonly", "yes"]   # sessions have no TTL: without AOF a restart logs everyone out
+    volumes: ["redis-data:/data"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+    networks: [tpi-data]
+    restart: unless-stopped
+    deploy: {resources: {limits: {memory: 256M}}}
+
+  # Group 2's broker contract (docs/kafka-contract.md). The server drops this profile once they run their own.
+  event-bus:
+    image: apache/kafka:4.1.0
+    container_name: event-bus
+    profiles: [kafka]
+    environment:
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@event-bus:9093
+      KAFKA_LISTENERS: PLAINTEXT://:29092,CONTROLLER://:9093
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://event-bus:29092
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: PLAINTEXT:PLAINTEXT,CONTROLLER:PLAINTEXT
+      KAFKA_INTER_BROKER_LISTENER_NAME: PLAINTEXT
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "true"
+      KAFKA_HEAP_OPTS: "-Xmx512m -Xms256m"
+    volumes: ["kafka-data:/var/lib/kafka/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:29092 --list >/dev/null 2>&1"]
+      interval: 10s
+      timeout: 10s
+      retries: 30
+      start_period: 30s
+    networks: [tpi-users]
+    restart: unless-stopped
+    deploy: {resources: {limits: {memory: 1G}}}
+
+  users-service:
+    image: ${USERS_IMAGE:?missing USERS_IMAGE in .env}
+    container_name: users-service
+    labels:
+      prometheus.scrape: "true"
+      prometheus.port: "8083"
+      prometheus.path: "/actuator/prometheus"
+    expose: ["8082", "8083"]   # never ports: the X-* headers are only trustworthy behind the gateway
+    env_file:
+      - path: config/users-service.env
+        required: false
+      - path: registry/generated/platform.env
+        required: true
+    environment:
+      DB_URL: "jdbc:mysql://mysql:3306/users?connectionTimeZone=UTC&preserveInstants=true"
+      DB_USER: root
+      DB_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      REDIS_HOST: redis
+      REDIS_PORT: "6379"
+      KAFKA_SERVERS: event-bus:29092
+      EUREKA_URL: http://eureka:8761/eureka/
+      JWT_PRIVATE_KEY_PATH: /run/secrets/jwt-private.pem
+      JWT_PUBLIC_KEYS_DIR: /run/secrets/jwks
+      JWT_ACTIVE_KID: ${JWT_ACTIVE_KID:-dev}
+      USERS_FRONT_URL: ${USERS_FRONT_URL:?missing USERS_FRONT_URL in .env}
+      ADMIN_BOOTSTRAP_EMAIL: ${ADMIN_BOOTSTRAP_EMAIL:-admin@frc.utn.edu.ar}
+      ADMIN_BOOTSTRAP_PASSWORD: ${ADMIN_BOOTSTRAP_PASSWORD:-}
+      ADMIN_BREAKGLASS_SECRET_HASH: ${ADMIN_BREAKGLASS_SECRET_HASH:-}
+      GITHUB_CLIENT_SECRET: ${GITHUB_CLIENT_SECRET:-}
+    volumes: ["jwt-secrets:/run/secrets:ro", "hc:/hc:ro"]
+    depends_on:
+      hc-tools: {condition: service_completed_successfully}
+      jwt-keys: {condition: service_completed_successfully}
+      mysql: {condition: service_healthy}
+      redis: {condition: service_healthy}
+      eureka: {condition: service_healthy}
+      event-bus: {condition: service_healthy, required: false}
+    healthcheck:
+      test: ["CMD", "/hc/busybox", "wget", "-q", "--spider", "http://127.0.0.1:8083/actuator/health/readiness"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 60s
+    networks: [tpi-users, tpi-data]
+    restart: unless-stopped
+    deploy: {resources: {limits: {memory: 768M}}}
+
+  api-gateway:
+    image: ${GATEWAY_IMAGE:?missing GATEWAY_IMAGE in .env}
+    container_name: api-gateway
+    labels:
+      prometheus.scrape: "true"
+      prometheus.port: "8081"
+      prometheus.path: "/actuator/prometheus"
+    expose: ["8080", "8081"]
+    env_file:
+      - path: config/api-gateway.env
+        required: false
+      - path: registry/generated/platform.env
+        required: true
+    environment:
+      JWKS_URI: http://users-service:8082/.well-known/jwks.json
+      REDIS_HOST: redis
+      REDIS_PORT: "6379"
+      EUREKA_URL: http://eureka:8761/eureka/
+    volumes: ["hc:/hc:ro"]
+    depends_on:
+      hc-tools: {condition: service_completed_successfully}
+      users-service: {condition: service_healthy}
+      redis: {condition: service_healthy}
+      eureka: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD", "/hc/busybox", "wget", "-q", "--spider", "http://127.0.0.1:8081/actuator/health/readiness"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 45s
+    networks: [tpi-edge, tpi-data, tpi-users]
+    restart: unless-stopped
+    deploy: {resources: {limits: {memory: 768M}}}
+
+  prometheus:
+    image: prom/prometheus:v3.13.3
+    container_name: prometheus
+    user: root   # reads /var/run/docker.sock for label discovery
+    ports: ["127.0.0.1:9090:9090"]
+    volumes:
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    networks: [tpi-monitoring, tpi-users]
+    restart: unless-stopped
+    deploy: {resources: {limits: {memory: 256M}}}
+
+  grafana:
+    image: grafana/grafana:13.0.9
+    container_name: grafana
+    ports: ["127.0.0.1:3001:3000"]
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:-admin}
+      GF_SERVER_ROOT_URL: "%(protocol)s://%(domain)s:%(http_port)s/grafana/"
+      GF_SERVER_SERVE_FROM_SUB_PATH: "true"
+    volumes:
+      - grafana-data:/var/lib/grafana
+      - ./monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./monitoring/grafana/dashboards:/var/lib/grafana/dashboards:ro
+    depends_on: [prometheus]
+    networks: [tpi-monitoring]
+    restart: unless-stopped
+    deploy: {resources: {limits: {memory: 256M}}}
+
+networks:
+  tpi-front: {}
+  tpi-edge: {}
+  tpi-data: {}
+  tpi-users: {}
+  tpi-monitoring: {}
+
+volumes:
+  hc: {}
+  jwt-secrets: {}
+  mysql-data: {}
+  redis-data: {}
+  kafka-data: {}
+  grafana-data: {}
