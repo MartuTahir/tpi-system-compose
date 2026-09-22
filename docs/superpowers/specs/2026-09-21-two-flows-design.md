@@ -520,8 +520,8 @@ point at a personal image. The packages are private: flow A needs `docker login 
 - Distroless: `users-service` and `api-gateway` from org images reach `healthy` through `/hc`, and
   nginx starts after them.
 - `tpi-users`: `ScopeCatalog` properties test (valid, malformed, empty).
-- End to end, flow A: one sample micro in the registry, then the round-trip script of
-  `integrate-micro-gateway`.
+- End to end, flow A: one sample micro in the registry, then `team/up.sh local` +
+  `team/verify.sh local` and the round-trip script of `integrate-micro-gateway`.
 - Team template: `./up.sh mesh` from a second machine against the server, then `verify.sh`. It checks
   that Eureka shows the current `100.x`, that JWKS goes through `:8080`, that `:8082` is closed, and
   that the database resolves by name.
@@ -531,9 +531,24 @@ flow A smoke test (`scripts/smoke-flow-a.sh`, including Prometheus and distroles
 `verify-onboarding.sh` against a real `users-service`, and the team-template mesh mode against the
 real production server (real `tag:microservicio` key: DNS forward, ACL, and the Eureka-based
 Prometheus job against the real registry — see `docs/mesh.md`, "Verified"). That run also found and
-fixed a real `expose:`/`network_mode` conflict in both mesh overrides. Not run yet: the round-trip
-script (needs a real onboarded micro) and an *active* Eureka-discovered Prometheus target (needs a
-remote micro that actually exposes `/actuator/prometheus`).
+fixed a real `expose:`/`network_mode` conflict in both mesh overrides.
+
+Also run: a real Spring Boot micro (`ping-service`, built from the `integrate-micro-gateway`
+templates verbatim, throwaway) through `team/up.sh local` and `team/verify.sh local` against a real
+flow-A platform — full pipeline, all green: build, Eureka registration, JWKS canary through the
+gateway, and `/api/ping/public/ping` routed end to end. That run found and fixed two more real bugs
+in `team/docker-compose.yml`, both specific to local mode (§8):
+- Joining two bridge networks (the platform's and the internal one for a database) leaves Spring's
+  IP selection for `prefer-ip-address` nondeterministic; it could announce the internal-only IP,
+  unreachable from the gateway. Local mode now registers by hostname instead.
+- `APP_INSTANCE_ID: ${APP_INSTANCE_ID:-}` set the container's env var to an explicit empty string,
+  which Spring's `${VAR:default}` placeholder treats as *present*, not absent — so it never fell
+  back to `<name>:<port>` and `instance-id` resolved to `""`. The fallback is now resolved in
+  Compose itself.
+
+Not run yet: the round-trip script of `integrate-micro-gateway` against a scope-consuming call, and
+an *active* Eureka-discovered Prometheus target on the real server (needs a remote micro that
+actually exposes `/actuator/prometheus`).
 
 ## 16. Open decisions
 

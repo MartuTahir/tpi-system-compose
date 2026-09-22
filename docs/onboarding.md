@@ -47,3 +47,10 @@ that cannot wait goes as `hotfix/onboard-<serviceId>` → `main`, merged back in
 A team testing against a flow-A platform on their own PC keeps a **throwaway, unpushed** local clone
 of the registry with their entry added **without `image`**. That gives the micro its network and its
 allowlist entry without the platform ever running a container for it. See `team/up.sh local`.
+
+Verified end to end with a real Spring Boot micro built from the `integrate-micro-gateway` templates
+(`team/up.sh local` → healthy → registered in Eureka → routed by the gateway at
+`/api/<segment>/public/ping`, 200). It registers by **hostname**, not IP: the micro joins two bridge
+networks in local mode (the platform's and its own, for a database), and Spring's IP selection
+between them is not deterministic — it can announce an address the gateway cannot reach. Mesh mode
+is unaffected (single network namespace, the tailnet IP is unambiguous).
