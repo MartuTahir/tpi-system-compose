@@ -1,0 +1,24 @@
+# Database template, shared by flow A (render-registry) and team/ (up.sh). Tokens: __SEGMENT__ __DB_NETWORK__ __PASSWORD_VAR__
+services:
+  __SEGMENT__-db:
+    image: mysql:8.4
+    container_name: __SEGMENT__-db
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: __SEGMENT__
+      MYSQL_USER: __SEGMENT__
+      MYSQL_PASSWORD: ${__PASSWORD_VAR__:?missing __PASSWORD_VAR__ in .env}
+      MYSQL_RANDOM_ROOT_PASSWORD: "yes"
+    command: >
+      --character-set-server=utf8mb4 --collation-server=utf8mb4_0900_ai_ci
+      --default-time-zone=+00:00 --performance-schema=OFF --innodb-buffer-pool-size=64M
+    volumes: ["__SEGMENT__-db-data:/var/lib/mysql"]
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -u__SEGMENT__ -p$$MYSQL_PASSWORD --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 40
+    networks: [__DB_NETWORK__]
+    deploy: {resources: {limits: {memory: 512M}}}
+volumes:
+  __SEGMENT__-db-data: {}

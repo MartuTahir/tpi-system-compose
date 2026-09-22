@@ -1,0 +1,20 @@
+# Database template, shared by flow A (render-registry) and team/ (up.sh). Tokens: __SEGMENT__ __DB_NETWORK__ __PASSWORD_VAR__
+services:
+  __SEGMENT__-db:
+    image: postgres:16-alpine
+    container_name: __SEGMENT__-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: __SEGMENT__
+      POSTGRES_USER: __SEGMENT__
+      POSTGRES_PASSWORD: ${__PASSWORD_VAR__:?missing __PASSWORD_VAR__ in .env}
+    volumes: ["__SEGMENT__-db-data:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U __SEGMENT__ -d __SEGMENT__"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+    networks: [__DB_NETWORK__]
+    deploy: {resources: {limits: {memory: 256M}}}
+volumes:
+  __SEGMENT__-db-data: {}
