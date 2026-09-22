@@ -13,3 +13,7 @@ vault/agents/
 .idea/
 *.iml
 .vscode/
+
+# Python
+__pycache__/
+*.pyc
