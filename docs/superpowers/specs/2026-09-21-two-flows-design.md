@@ -478,21 +478,26 @@ Where each change lands:
 | Change | Repo | Branch |
 |---|---|---|
 | compose, registry, template, skills, docs, workflows | `2026-P4-BE/tpi-system-compose` | `feature/*` → `develop` |
-| `ScopeCatalog` to configuration | `2026-P4-BE/tpi-users` | `feature/*` → `develop`, after the migration branches land |
-| Config Tree for passwords (content of old PR #26) | `2026-P4-BE/tpi-users` | ported as its own `feature/*` |
-| Vault server, agents, scripts (content of old PR #10) | `2026-P4-BE/tpi-system-compose` | phase 2 |
-| FE image name and `proxy_pass` | `2026-P4-FE/2026-PIV-TPI-FE` | issue to the FE team |
+| `ScopeCatalog` to configuration | `2026-P4-BE/tpi-users` | issue [#14](https://github.com/2026-P4-BE/tpi-users/issues/14) |
+| Config Tree for passwords (content of old PR #26) | `2026-P4-BE/tpi-users` | issue [#15](https://github.com/2026-P4-BE/tpi-users/issues/15) — blocks testing `docker-compose.vault.yml` against a real `users-service` |
+| Vault server, agents, scripts (content of old PR #10) | `2026-P4-BE/tpi-system-compose` | `feature/vault-server` → `develop` |
+| FE image name and `proxy_pass` | `2026-P4-FE/2026-PIV-TPI-FE` | issue to the FE team, not opened yet |
 
-Old PRs #26 and #10 stay in the old repos (`421648-1W3-Sanchez-German-Manuel/*`) as the source to
-port. They are not merged there.
+Old PRs #26 (`421648-1W3-Sanchez-German-Manuel/users`) and #10
+(`421648-1W3-Sanchez-German-Manuel/tpi-compose`) were merged to their repos' `main` on 2026-09-22 —
+that is the exact source `feature/vault-server` ported from, and issues #14/#15 ask for the same
+content to reach `2026-P4-BE/tpi-users`, which does not have it (confirmed by extracting the
+currently deployed image: no Config Tree, single hardcoded scope catalog with a second entry already
+added by hand).
 
 | Phase | Content | Depends on |
 |---|---|---|
 | 0 | base from `COMPOSE DEFO`, label-driven Prometheus, registry + render, `team/`, `skills/`, docs, CI, issue template + Action; the real-sidecar DNS check | `develop` in the repo |
 | 1 | the server moves from `tpi-deploy` to this repo (base + mesh, same project and volumes), with observability | org migration of `tpi-users` and `tpi-api-gateway` finished and released to `main`, or personal images of both meanwhile |
-| 2 | Vault override and `vault/server/` | Config Tree ported in `tpi-users` |
+| 2 | Vault override and `vault/server/` — implemented and verified against a local Vault (`docs/vault.md`, "Verified") | `tpi-users#15`, to test `users-service` itself against it |
 
-Separate track: `ScopeCatalog` in `tpi-users`, needed before the first micro that offers its own scope.
+Separate track: `ScopeCatalog` in `tpi-users` (`tpi-users#14`), needed before the first micro that
+offers its own scope — already true today (`market.catalog.read` is a hand-added entry).
 
 The org migration (`feature/migracion-parte-*`; the org `develop` has 37 source files against about 180 in
 the old `users`) is the real dependency of phase 1, and it is sized by whoever runs it, not here.

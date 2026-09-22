@@ -56,7 +56,16 @@ docker compose up -d
 
 ### 7. Run a micro (team side)
 ```bash
-team/up.sh <local|mesh>
+team/up.sh <local|mesh> [--vault]
 team/verify.sh <local|mesh>
 ```
 - Filled by the `levantar-micro` skill from `tpi-integration.yml`. See `docs/mesh.md`.
+
+---
+
+### 8. Vault (phase 2, server)
+```bash
+./scripts/vault-onboard-team.sh <team> [member ...]
+./scripts/seed-service-client-v2.sh --team <team> <serviceId> <scopes>
+```
+- Deploy and namespace layout: `docs/vault.md`.

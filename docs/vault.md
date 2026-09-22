@@ -1,0 +1,132 @@
+# Vault (phase 2)
+
+The shared secret manager, owned by Identity. Optional: without it, `.env` on the server keeps
+working exactly as before (`docker-compose.yml` + `docker-compose.mesh.yml`). Add
+`docker-compose.vault.yml` to switch mysql, grafana and users-service to reading their secrets from
+Vault instead.
+
+## Namespace
+
+| Path | Who reads it |
+|---|---|
+| `secret/tpi/identity/{db,jwt,bootstrap,grafana}` | Identity's own Agents, one policy per consumer |
+| `secret/tpi/shared/clients/<team>` | that team's AppRole (its client secret, written by `seed-service-client-v2.sh`) |
+| `secret/tpi/<team>/*` | that team, read and write |
+
+Operators (`operator` policy) administer Vault but cannot read `secret/tpi/<team>/*` — including
+Identity's own team namespace, if it registers one.
+
+## Deploy the server (once)
+
+Requires an auth key tagged `tag:vault` (from Tailscale, not reusable, not ephemeral) and Docker
+Compose ≥ 2.24.
+
+```bash
+./vault/tls/gen-certs.sh tpi-vault.<tailnet>.ts.net
+cp vault/server/tailscale.env.example vault/server/.env   # set TS_AUTHKEY
+F="-f vault/server/docker-compose.yml -f vault/server/docker-compose.tailscale.yml"
+docker compose $F up -d
+BOOTSTRAP_OPERATORS="alice bob" docker compose $F exec -it -e BOOTSTRAP_OPERATORS vault-init sh /init/bootstrap.sh
+./scripts/vault-seed-identity.sh
+./scripts/vault-agent-creds.sh all
+```
+
+`secrets/vault/tls/ca.pem` is public — every consumer needs it to trust Vault. `ca-key.pem` never
+leaves the server. Never `docker compose down -v` on either Vault project: it deletes the unseal key
+(Vault becomes unrecoverable) or the Tailscale node state (the auth key gets spent again).
+
+## Enable it on the platform
+
+```bash
+cp .env.server.example .env   # if not done already; then edit VAULT_ADDR
+docker compose -f docker-compose.yml -f docker-compose.mesh.yml -f docker-compose.vault.yml up -d
+```
+
+Identity's three Agents (`vault-agent-users`, `vault-agent-mysql`, `vault-agent-grafana`) run inside
+the platform's own Tailscale sidecar namespace and reach `https://tpi-vault:8200` by MagicDNS — that
+is why this override needs the mesh override loaded first. Each renders its files to a `tmpfs`
+volume owned by uid 100 / gid 1000 (the Vault image's runtime user): a plain named volume is
+root-owned and the Agent cannot write into it.
+
+**`users-service` needs `tpi-users#15`** (Config Tree import) built and published first. Without it,
+`DB_PASSWORD` is gone from its environment and it has nowhere else to read the password from — it
+will not start. `mysql` and `grafana` have no such dependency: their official images already read
+`*_PASSWORD_FILE` / `*_FILE` env vars.
+
+## Onboard a team
+
+```bash
+export VAULT_ADDR=https://tpi-vault:8200 VAULT_USER=<operator>
+./scripts/vault-onboard-team.sh <team> [member ...]
+```
+
+Hand over, by a private channel: `VAULT_ADDR`, `role_id`, the wrapping token (10 minutes, one use),
+`ca.pem`, and `secrets/vault/teams/<team>/agent.hcl`. The team's own client secret — if it calls
+other micros — comes from `./scripts/seed-service-client-v2.sh --team <team> <serviceId> <scopes>`,
+run as the last onboarding step (see `docs/onboarding.md`).
+
+### Team side, one time
+
+```bash
+mkdir .vault && cd .vault            # add .vault/ to .gitignore now
+printf %s '<role_id>' > role_id
+VAULT_ADDR=<addr> VAULT_CACERT=./ca.pem vault unwrap -field=secret_id <wrapping token> > secret_id
+```
+
+Unwrap within 10 minutes — after that, or if someone unwraps it first, ask for a new one (that is
+also how a `secret_id` is rotated).
+
+### Storing values
+
+Everything lives under `secret/tpi/<team>/`, read and write. Launch parameters and environment
+variables go in one secret, `secret/tpi/<team>/env` — one key per variable, secrets and plain
+configuration alike:
+
+```bash
+vault kv put   -mount=secret tpi/<team>/env SPRING_PROFILES_ACTIVE=prod API_KEY=...
+vault kv patch -mount=secret tpi/<team>/env API_KEY=new-value     # change ONE key, not the whole secret
+```
+
+UI: `<VAULT_ADDR>/ui`, method **Username**, as `<team>-<member>`.
+
+### Using them: no shell wrapper, no SDK
+
+The Agent renders `secret/tpi/<team>/env` as `/run/secrets/app.env`, plain `KEY=value` lines. The
+micro imports it directly as a Spring config source — `team/docker-compose.vault.yml` sets this env
+var, no change needed in the micro's own `application.yml`:
+
+```
+SPRING_CONFIG_IMPORT=optional:file:/run/secrets/app.env[.properties]
+```
+
+Two things follow from a properties file, not a shell environment:
+- Keys are read through `${KEY}` placeholders in `application.yml`, the same way `${DB_URL}` already
+  is. A properties file is not the process environment: a key here does not also become an OS env
+  var, and `SPRING_PROFILES_ACTIVE` in the file does not bind to `spring.profiles.active` on its own
+  — store the canonical dotted name there if you want to set a Spring property directly.
+- A backslash in a value must be doubled (`\\`), or the properties parser treats it as an escape.
+  A `$` is safe as-is; only `${` is special, and only once Spring resolves the placeholder.
+
+Run it with `team/up.sh mesh --vault` (needs `.vault/{role_id,secret_id,ca.pem}` and
+`secrets/vault/teams/<team>/agent.hcl` copied into `.vault/agent.hcl`). `team/verify.sh mesh` then
+checks the Agent is healthy and `app.env` reached the micro.
+
+The Agent re-renders within about a minute of a change in Vault; a running process reads its
+environment/config once at startup, so **restart the service** to pick up a new value. If Vault is
+down, an already-running service keeps working (the file is already there); one that has to start
+needs Vault reachable.
+
+## Verified
+
+2026-09-22, against a local Vault (not yet the real server): fresh init and auto-unseal, bootstrap
+(exactly the 4 expected policies — no `identity-dev-mailbox`, dropped on purpose), identity secrets
+seeded, AppRole credentials issued, and a real Vault Agent for each of `mysql`, `users-service`'s
+full template (all four files, nested paths included) and a team (`vault-onboard-team.sh` end to
+end: policy, AppRole, wrapping token, unwrap, write to `secret/tpi/<team>/env` including a value with
+a literal `$`, Agent renders `app.env` with the value intact — no shell expansion). Found and fixed
+during that run: the `tmpfs` ownership issue above, and a 3-file `!reset` conflict on
+`GF_SECURITY_ADMIN_PASSWORD` (`docker-compose.mesh.yml` also sets it) — `!override` on the whole
+`environment:` map instead of `!reset` on the single key.
+
+Not run: `users-service` itself against Vault (blocked on `tpi-users#15`), and the whole thing against
+the real production server and a real `tag:vault` auth key.
