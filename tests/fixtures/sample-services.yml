@@ -1,5 +1,3 @@
-tailnet: tail767776.ts.net
-
 platform:
   users-service:
     segment: users

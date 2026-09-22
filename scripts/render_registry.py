@@ -21,7 +21,7 @@ ROOT = Path(__file__).resolve().parent.parent
 NAME = re.compile(r"^[a-z][a-z0-9-]*$")
 SCOPE = re.compile(r"^[a-z][a-z0-9-]*(\.[a-z][a-z0-9-]*)+$")
 RESERVED_NAMES = {"api-gateway", "eureka", "eureka-server"}
-TOP_KEYS = {"tailnet", "platform", "services"}
+TOP_KEYS = {"platform", "services"}
 PLATFORM_KEYS = {"segment", "offers", "account_exempt"}
 SERVICE_KEYS = {"image", "segment", "port", "team", "database", "offers", "needs",
                 "account_exempt", "metrics"}
@@ -53,12 +53,9 @@ def _image_ok(ref) -> bool:
 def validate(reg) -> list[str]:
     errors: list[str] = []
     if not isinstance(reg, dict):
-        return ["the registry must be a mapping with tailnet, platform and services"]
+        return ["the registry must be a mapping with platform and services"]
     if set(reg) - TOP_KEYS:
         errors.append(f"unknown top-level keys: {sorted(set(reg) - TOP_KEYS)}")
-    tailnet = reg.get("tailnet")
-    if not isinstance(tailnet, str) or not tailnet.endswith(".ts.net"):
-        errors.append("tailnet must be set, for example tail767776.ts.net")
     platform = reg.get("platform") or {}
     services = reg.get("services") or {}
     if not isinstance(platform, dict) or not isinstance(services, dict):

@@ -81,11 +81,6 @@ class ValidateTest(unittest.TestCase):
         reg["services"]["api-gateway"] = reg["services"].pop("market-service")
         self.assertError(reg, "api-gateway: invalid or reserved name")
 
-    def test_missing_tailnet(self):
-        reg = sample()
-        del reg["tailnet"]
-        self.assertError(reg, "tailnet must be set")
-
     def test_segment_must_match_gateway_derivation(self):
         reg = sample()
         reg["services"]["course-service"]["segment"] = "cursos"
