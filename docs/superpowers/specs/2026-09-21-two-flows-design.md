@@ -478,23 +478,26 @@ Where each change lands:
 | Change | Repo | Branch |
 |---|---|---|
 | compose, registry, template, skills, docs, workflows | `2026-P4-BE/tpi-system-compose` | `feature/*` → `develop` |
-| `ScopeCatalog` to configuration | `2026-P4-BE/tpi-users` | issue [#14](https://github.com/2026-P4-BE/tpi-users/issues/14) |
-| Config Tree for passwords (content of old PR #26) | `2026-P4-BE/tpi-users` | issue [#15](https://github.com/2026-P4-BE/tpi-users/issues/15) — blocks testing `docker-compose.vault.yml` against a real `users-service` |
+| `ScopeCatalog` to configuration | `2026-P4-BE/tpi-users` | issue [#14](https://github.com/2026-P4-BE/tpi-users/issues/14), open |
+| Config Tree for passwords (content of old PR #26) | `2026-P4-BE/tpi-users` | issue [#15](https://github.com/2026-P4-BE/tpi-users/issues/15), **still open** — see note below |
 | Vault server, agents, scripts (content of old PR #10) | `2026-P4-BE/tpi-system-compose` | `feature/vault-server` → `develop` |
 | FE image name and `proxy_pass` | `2026-P4-FE/2026-PIV-TPI-FE` | issue to the FE team, not opened yet |
 
 Old PRs #26 (`421648-1W3-Sanchez-German-Manuel/users`) and #10
 (`421648-1W3-Sanchez-German-Manuel/tpi-compose`) were merged to their repos' `main` on 2026-09-22 —
-that is the exact source `feature/vault-server` ported from, and issues #14/#15 ask for the same
-content to reach `2026-P4-BE/tpi-users`, which does not have it (confirmed by extracting the
-currently deployed image: no Config Tree, single hardcoded scope catalog with a second entry already
-added by hand).
+that is the exact source `feature/vault-server` ported from. Their images
+(`ghcr.io/412061-ibazeta/tpi-*:20260922-6366971`) already have Config Tree, and that build is what
+the real production server runs Vault against today (see `docs/vault.md`). **Issue #15 stays open**
+regardless: those are the pre-migration repos, kept alive as a personal-image source (phase 1's own
+fallback, section above). `2026-P4-BE/tpi-users`, the actual org migration target, still does not
+have Config Tree — confirmed by reading its `application.yml` directly. #15 is what ports it there,
+needed once phase 1 switches off Ibazeta's images. #14 (`ScopeCatalog`) is untouched by any of this.
 
 | Phase | Content | Depends on |
 |---|---|---|
 | 0 | base from `COMPOSE DEFO`, label-driven Prometheus, registry + render, `team/`, `skills/`, docs, CI, issue template + Action; the real-sidecar DNS check | `develop` in the repo |
-| 1 | the server moves from `tpi-deploy` to this repo (base + mesh, same project and volumes), with observability | org migration of `tpi-users` and `tpi-api-gateway` finished and released to `main`, or personal images of both meanwhile |
-| 2 | Vault override and `vault/server/` — implemented and verified against a local Vault (`docs/vault.md`, "Verified") | `tpi-users#15`, to test `users-service` itself against it |
+| 1 | the server moves from `tpi-deploy` to this repo (base + mesh, same project and volumes), with observability | org migration of `tpi-users` and `tpi-api-gateway` finished and released to `main`, or personal images of both meanwhile (already the case: `20260922-6366971`) |
+| 2 | Vault override and `vault/server/` — implemented and verified against a local Vault (`docs/vault.md`, "Verified"); also independently proven on the real production server, but through `tpi-deploy`, not this repo | none, for the personal-image path. `tpi-users#15` only once phase 1 moves off it |
 
 Separate track: `ScopeCatalog` in `tpi-users` (`tpi-users#14`), needed before the first micro that
 offers its own scope — already true today (`market.catalog.read` is a hand-added entry).

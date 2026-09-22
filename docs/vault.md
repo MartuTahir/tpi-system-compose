@@ -48,10 +48,22 @@ is why this override needs the mesh override loaded first. Each renders its file
 volume owned by uid 100 / gid 1000 (the Vault image's runtime user): a plain named volume is
 root-owned and the Agent cannot write into it.
 
-**`users-service` needs `tpi-users#15`** (Config Tree import) built and published first. Without it,
-`DB_PASSWORD` is gone from its environment and it has nowhere else to read the password from — it
-will not start. `mysql` and `grafana` have no such dependency: their official images already read
+**`users-service` needs the Config Tree import.** The image this repo's `.env.example` points at
+(`ghcr.io/412061-ibazeta/tpi-users-service:20260922-6366971` or later) already has it — merged as
+`421648-1W3-Sanchez-German-Manuel/users#26`. `2026-P4-BE/tpi-users`, the org migration target, does
+not: that repo's own port is tracked separately, `tpi-users#15`, still open — needed only once phase
+1 moves the platform off this personal image. Without the import, `DB_PASSWORD` is gone from
+`users-service`'s environment and it has nowhere else to read the password from — it will not
+start. `mysql` and `grafana` have no such dependency: their official images already read
 `*_PASSWORD_FILE` / `*_FILE` env vars.
+
+The real production server (`sv-tpi`) already runs on this: Vault moved there on 2026-09-22, all
+three Agents healthy, `users-service`/`mysql`/`dev-mailbox` reading their secrets from it. That
+migration used `tpi-deploy`, not this repo (phase 1 — moving the server to `tpi-system-compose` —
+has not happened yet). See `~/Descargas/HANDOFF-vault-post-merge.md` for the full account: one
+detail worth carrying over once phase 1 lands — the JWT signing key was **not** preserved during
+that migration (a fresh pair was generated), which invalidated every open session on the platform.
+Loading the old key into `secret/tpi/identity/jwt` before the first seed avoids that.
 
 ## Onboard a team
 
@@ -128,5 +140,7 @@ during that run: the `tmpfs` ownership issue above, and a 3-file `!reset` confli
 `GF_SECURITY_ADMIN_PASSWORD` (`docker-compose.mesh.yml` also sets it) — `!override` on the whole
 `environment:` map instead of `!reset` on the single key.
 
-Not run: `users-service` itself against Vault (blocked on `tpi-users#15`), and the whole thing against
-the real production server and a real `tag:vault` auth key.
+Not run **from this repo**: `users-service` against this exact `docker-compose.vault.yml`, and the
+whole thing through the mesh override with a real `tag:vault` auth key. Both are no longer blocked
+— the Config Tree image exists and is already proven on the real server, just through `tpi-deploy`
+instead of this repo (see above).
