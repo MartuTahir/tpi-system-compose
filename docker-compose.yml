@@ -225,6 +225,7 @@ services:
     ports: ["127.0.0.1:9090:9090"]
     volumes:
       - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./monitoring/targets/local:/etc/prometheus/targets:ro
       - /var/run/docker.sock:/var/run/docker.sock:ro
     networks: [tpi-monitoring, tpi-users]
     restart: unless-stopped
