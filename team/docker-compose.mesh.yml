@@ -27,6 +27,7 @@ services:
     network_mode: service:mesh
     networks: !reset null
     labels: !reset {}
+    expose: !reset []   # daemon rejects "port exposing" together with network_mode: service:
     depends_on:
       mesh: {condition: service_healthy}
 

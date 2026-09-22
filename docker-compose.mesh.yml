@@ -54,6 +54,7 @@ services:
     network_mode: service:tailscale
     networks: !reset null
     labels: !reset {}   # scraped as a static target: docker SD cannot address a shared namespace
+    expose: !reset []   # daemon rejects "port exposing" together with network_mode: service:
     depends_on:
       tailscale: {condition: service_healthy}
 
