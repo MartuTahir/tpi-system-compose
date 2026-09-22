@@ -31,6 +31,7 @@ check() {
 
 check "flow A" .env.example        "docker-compose.yml:registry/generated/micros.yml"
 check "server" .env.server.example "docker-compose.yml:docker-compose.mesh.yml"
+check "server with Vault" .env.server.example "docker-compose.yml:docker-compose.mesh.yml:docker-compose.vault.yml"
 
 if [ -x scripts/render-registry.sh ] && [ -f registry/services.yml ]; then
   if scripts/render-registry.sh --check; then echo "OK    registry render"; else echo "FAIL  registry render"; fail=1; fi
@@ -48,10 +49,11 @@ fi
 if [ -f team/docker-compose.yml ]; then
   (
     cd team
-    export SERVICE_ID=ci-service SEGMENT=ci PORT=8090 MGMT_PORT=8091 TS_AUTHKEY=x DB_PASSWORD=x
+    export SERVICE_ID=ci-service SEGMENT=ci PORT=8090 MGMT_PORT=8091 TS_AUTHKEY=x DB_PASSWORD=x VAULT_ADDR=https://tpi-vault:8200
     mkdir -p "$tmp/team" && sed -e "s/__SEGMENT__/ci/g" -e "s/__DB_NETWORK__/internal/g" -e "s/__PASSWORD_VAR__/DB_PASSWORD/g" db/mysql.yml > "$tmp/team/db.yml"
     COMPOSE_FILE="docker-compose.yml:$tmp/team/db.yml" docker compose config -q
     COMPOSE_FILE="docker-compose.yml:docker-compose.mesh.yml:$tmp/team/db.yml" docker compose config -q
+    COMPOSE_FILE="docker-compose.yml:docker-compose.mesh.yml:docker-compose.vault.yml:$tmp/team/db.yml" docker compose config -q
   ) && echo "OK    team template" || { echo "FAIL  team template"; fail=1; }
   checked=$((checked + 1))
 fi
