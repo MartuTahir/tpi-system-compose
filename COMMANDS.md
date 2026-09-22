@@ -22,3 +22,41 @@ git checkout develop && git pull
 git checkout -b release/<version>
 ```
 - Open the PR against `main`. Urgent fixes use `hotfix/<short-name>` against `main`.
+
+---
+
+### 4. Onboard a micro (registry)
+```bash
+scripts/render-registry.sh              # rewrite registry/generated/ from registry/services.yml
+scripts/render-registry.sh --check      # fail if registry/generated/ is stale, write nothing
+```
+- The `integrate-micro-gateway` skill writes `tpi-integration.yml` and opens the onboarding issue;
+  the Action runs the render and opens the PR. See `docs/onboarding.md`.
+
+---
+
+### 5. Run the whole platform (flow A)
+```bash
+cp .env.example .env    # fill in the secrets
+docker login ghcr.io    # token with read:packages
+docker compose up -d
+./scripts/smoke-flow-a.sh
+```
+- See `docs/flows.md`.
+
+---
+
+### 6. Server: onboard a micro
+```bash
+./scripts/verify-onboarding.sh <serviceId> <segment>
+```
+- Last step of every onboarding PR body. See `docs/onboarding.md`.
+
+---
+
+### 7. Run a micro (team side)
+```bash
+team/up.sh <local|mesh>
+team/verify.sh <local|mesh>
+```
+- Filled by the `levantar-micro` skill from `tpi-integration.yml`. See `docs/mesh.md`.

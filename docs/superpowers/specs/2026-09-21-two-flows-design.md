@@ -84,6 +84,8 @@ platform:
     segment: users
     offers: [users.profile.read]
     account_exempt: /api/users/**   # activation, login and onboarding (DEC-23)
+    # (no top-level `tailnet` field: Prometheus discovers remote micros through Eureka directly,
+    # with no DNS suffix involved — see deviation 1)
 
 services:
   course-service:                              # name it registers with in Eureka
@@ -104,6 +106,10 @@ This example passes validation: `users.profile.read` is offered by a platform en
   gives it its network, allowlist entry and catalog entries, but emits no service.
 - `image` follows `ghcr.io/2026-p4-be/<repo>:<version>` once the repo is on `main`. Until then any
   image works, including a personal one. The name is taken as written, typos included.
+- `segment` must equal `serviceId.lower().replace("-service", "")` (a global replace, matching
+  `GatewayRoutingProperties`). The gateway derives the route from the serviceId, not from the
+  registry, so a mismatched segment would pass a naive check and answer 404. The field stays because
+  it shows the URL at a glance; the render rejects any mismatch.
 - Optional `account_exempt` (both blocks). A prefix that accounts without full access may still reach.
   `users-service` carries `/api/users/**`, the gateway's own default. A micro only sets it when it has
   its own onboarding. The render emits `GATEWAY_ACCOUNT_EXEMPT` as the list of all prefixes, and omits
@@ -120,8 +126,10 @@ and the render builds `DB_URL` itself. Then it writes `registry/generated/`:
 |---|---|---|
 | `platform.env` | `GATEWAY_ALLOWLIST` (platform + micros), `GATEWAY_ACCOUNT_EXEMPT` (all `account_exempt`), `USERS_SCOPE_CATALOG` (all `offers`, `scope:serviceId`) | `env_file:` of `api-gateway` and `users-service` |
 | `micros.yml` | network `tpi-<segment>` with explicit `name:`, gateway/eureka/prometheus in it; the micro service and its database when `image` is set | flow A |
-| `prometheus-targets.json` | `<serviceId>.<tailnet>:<port+1>`, label `job=<serviceId>` | server Prometheus |
 | `clients.txt` | `<serviceId> <team> <scope,scope>` per micro | `seed-service-client-v2.sh` |
+
+No file is generated for remote micros' Prometheus targets: they are discovered directly through
+Eureka, with no DNS suffix involved (deviation 1).
 
 Generated files are committed, so every onboarding PR shows its effect as a diff. A change in
 `platform.env` recreates `api-gateway` and `users-service` on the next `docker compose up -d`: Compose
@@ -205,7 +213,10 @@ label-driven job was drafted in the observability handoff and is not in any repo
   `<container>:<prometheus.port>`, and uses `prometheus.path` if set. It drops targets on networks
   Prometheus is not on (`tpi-data`, `tpi-front`, `tpi-edge`). The ones left resolve to the same
   address and collapse.
-- `registry`: `file_sd` over `prometheus-targets.json`, for remote micros.
+- `eureka`: for remote micros, discovered directly through Eureka (deviation 1) — needs the
+  instance's `management.port` metadata, or there is nothing to scrape and no false `DOWN` target.
+- `files`: `file_sd` over `monitoring/targets/{local,server}/*.json`, for the gateway's static
+  target on the server (section 6.2).
 
 `container_name` = `serviceId` everywhere, so the Grafana `job` selector shows the same name local or
 remote.
@@ -228,13 +239,19 @@ This is a move of what runs on `tpi-plataforma` today (Tailscale `v1.102.3`, hea
 - `prometheus`: also in the sidecar namespace, to reach remote micros' management ports. It sees
   `users-service` through `tpi-users`. The gateway shares its namespace and has no network of its
   own, so it is scraped as a static target `127.0.0.1:8081` (`job=api-gateway`), from
-  `monitoring/targets-server.json`, which only the mesh override mounts. Grafana reaches Prometheus
-  through the sidecar's `prometheus` alias.
+  `monitoring/targets/server/gateway.json`. The base mounts `monitoring/targets/local/` (an empty
+  `[]`) at the same container path, and the mesh override replaces it with `targets/server/`: Compose
+  merges volumes by mount target, so there is exactly one `file_sd` source at a time, never both.
+  Grafana reaches Prometheus through the sidecar's `prometheus` alias.
 - **`ports: !reset []` on every service that publishes in the base.** The server publishes no host
   port. The only way in is the tailnet (checked: `!reset` drops `ports` and single `environment`
   keys, Compose v5.5.1).
 - `tailscale-serve` one-shot: tailnet `:80 → nginx`, `:8761 → eureka`, nothing else (no `:8082`).
-- Grafana is served by nginx at `/grafana/`, so it needs no extra ACL port.
+- Grafana is served by nginx at `/grafana/`, so it needs no extra ACL port. It requires
+  `GRAFANA_ADMIN_PASSWORD` (`:?` in the override): no `admin` default, because it is reachable from
+  the tailnet through that path.
+- `TS_EXTRA_ARGS` stays empty, as in the current `tpi-deploy`, which is proven: the tagged auth key
+  already assigns `tag:plataforma`.
 
 ### 6.3 Vault override (`docker-compose.vault.yml`)
 
@@ -304,20 +321,30 @@ by IP, with `resolv.conf` on MagicDNS.
 
 ## 8. Team template: `team/`
 
-What a team runs on its own machine. Three values, and no Tailscale knowledge:
+What a team runs on its own machine. Eight keys, and no Tailscale knowledge. Four come from
+`tpi-integration.yml` (`SERVICE_ID`, `SEGMENT`, `PORT`, `DATABASE`), one has a default
+(`BUILD_CONTEXT=../..`), and three are secrets the team enters (`TS_AUTHKEY` for mesh,
+`DB_PASSWORD`, `APP_CLIENT_SECRET`). `levantar-micro` fills the first five.
 
 ```env
 SERVICE_ID=course-service
+SEGMENT=course
 PORT=8090
+DATABASE=postgres
+BUILD_CONTEXT=../..
 TS_AUTHKEY=            # mesh only; reusable key with tag:microservicio
+DB_PASSWORD=
+APP_CLIENT_SECRET=
 ```
 
 | Command | What happens |
 |---|---|
 | `./up.sh local` | joins network `tpi-<segment>` of a flow-A platform on the same PC |
 | `./up.sh mesh` | adds the sidecar and points at `tpi-plataforma` over the tailnet |
-| `./up.sh mesh --vault` | also starts the team's Vault Agent in the sidecar namespace |
-| `./verify.sh` | green/red checks with the next action spelled out |
+| `./verify.sh <local\|mesh>` | green/red checks with the next action spelled out |
+
+A team's Vault Agent in the sidecar namespace is deferred to phase 2, together with the Vault
+override (section 6.3).
 
 **Local mode needs the micro in the local registry.** In its local clone of `tpi-system-compose`
 (throwaway, never pushed), the team makes sure its entry exists **without `image`**, runs
@@ -492,10 +519,17 @@ point at a personal image. The packages are private: flow A needs `docker login 
   that Eureka shows the current `100.x`, that JWKS goes through `:8080`, that `:8082` is closed, and
   that the database resolves by name.
 
+**Status (phase 0 implementation):** run and passing — the CI layerings, all unit tests (34), the
+flow A smoke test (`scripts/smoke-flow-a.sh`, including Prometheus and distroless healthchecks) and
+`verify-onboarding.sh` against a real `users-service`. Not run yet: the team-template mesh checks and
+the Eureka-based Prometheus discovery (need a `tag:microservicio` auth key against the real server),
+and the round-trip script (needs a real onboarded micro).
+
 ## 16. Open decisions
 
 None left in the design. The third review closed the account-exempt prefix, the team Agent format,
-the platform networks and the database password under Vault.
+the platform networks and the database password under Vault. During implementation, the unused
+top-level `tailnet` field was dropped from the registry schema (deviation 1 made it dead weight).
 
 To confirm in phase 0, with a fallback already written: the MagicDNS forward from the sidecar
 namespace (section 7).

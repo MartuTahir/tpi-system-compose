@@ -14,3 +14,7 @@ The docker compose of the whole platform, and the register of the micros that jo
 
 Design: [docs/superpowers/specs/2026-09-21-two-flows-design.md](docs/superpowers/specs/2026-09-21-two-flows-design.md).
 Rules for contributors and agents: [AGENTS.md](AGENTS.md). Commands: [COMMANDS.md](COMMANDS.md).
+
+Docs: [flows](docs/flows.md) · [onboarding](docs/onboarding.md) · [mesh](docs/mesh.md) ·
+[observability](docs/observability.md) · [databases](docs/databases.md) ·
+[Kafka contract](docs/kafka-contract.md).
