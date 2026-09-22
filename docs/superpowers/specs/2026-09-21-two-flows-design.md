@@ -314,10 +314,17 @@ embedded resolver (`127.0.0.11`). It resolves Docker names (the database), and i
 name to the sidecar's `dns:` servers. With an unreachable upstream, external names fail and `db` still
 resolves.
 
-Still to check with a real sidecar in phase 0: that the forward reaches `100.100.100.100` from inside
-the namespace. The default search domain is empty, so every tailnet name is written as an FQDN
-(`tpi-plataforma.tail767776.ts.net`). Fallback: a fixed `ipv4_address` for the database and `DB_URL`
-by IP, with `resolv.conf` on MagicDNS.
+**Checked against the real server** (2026-09-22, real `tag:microservicio` key, tailnet IP
+`100.127.171.113`, real MagicDNS): the forward reaches `100.100.100.100` from inside the namespace,
+resolving both the platform's FQDN and the database's Docker-local name from the same
+`/etc/resolv.conf`. The default search domain is empty, so every tailnet name is written as an FQDN
+(`tpi-plataforma.tail767776.ts.net`). No fallback needed. Full results: `docs/mesh.md`.
+
+The same run found a real bug independent of DNS: the daemon rejects `expose:` together with
+`network_mode: service:`, and the micro's `expose:` (inherited from the base) had not been reset in
+either mesh override. Fixed in both `docker-compose.mesh.yml` and `team/docker-compose.mesh.yml`.
+`docker compose config` never caught it — it only merges YAML, and the daemon only rejects the
+combination at container creation.
 
 ## 8. Team template: `team/`
 
@@ -520,10 +527,13 @@ point at a personal image. The packages are private: flow A needs `docker login 
   that the database resolves by name.
 
 **Status (phase 0 implementation):** run and passing — the CI layerings, all unit tests (34), the
-flow A smoke test (`scripts/smoke-flow-a.sh`, including Prometheus and distroless healthchecks) and
-`verify-onboarding.sh` against a real `users-service`. Not run yet: the team-template mesh checks and
-the Eureka-based Prometheus discovery (need a `tag:microservicio` auth key against the real server),
-and the round-trip script (needs a real onboarded micro).
+flow A smoke test (`scripts/smoke-flow-a.sh`, including Prometheus and distroless healthchecks),
+`verify-onboarding.sh` against a real `users-service`, and the team-template mesh mode against the
+real production server (real `tag:microservicio` key: DNS forward, ACL, and the Eureka-based
+Prometheus job against the real registry — see `docs/mesh.md`, "Verified"). That run also found and
+fixed a real `expose:`/`network_mode` conflict in both mesh overrides. Not run yet: the round-trip
+script (needs a real onboarded micro) and an *active* Eureka-discovered Prometheus target (needs a
+remote micro that actually exposes `/actuator/prometheus`).
 
 ## 16. Open decisions
 

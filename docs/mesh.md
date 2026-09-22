@@ -95,6 +95,24 @@ only IP ever fixed is, optionally, the micro's own.
 
 ## Verified
 
-Pending: a real-sidecar run of the MagicDNS forward and the Eureka-based Prometheus discovery
-(needs a `tag:microservicio` auth key). Record the date, Docker Engine, Compose and Tailscale
-versions here once it runs.
+2026-09-22, against the real production server (`tpi-plataforma`, tailnet IP `100.127.171.113`),
+with a real `tag:microservicio` auth key. Docker Engine 29.8.1, Compose v5.5.1, Tailscale v1.102.3.
+
+- A sidecar joined the tailnet with `tag:microservicio` and `BackendState: Running`.
+- MagicDNS resolved `tpi-plataforma.tail767776.ts.net` to the server's real IP.
+- The ACL let `:8761` (Eureka) and `:8080` (gateway, `/.well-known/jwks.json` → 200) through, and
+  blocked `:22` (timeout, not "connection refused" — the packet is dropped, not the port closed).
+- `team/`'s mesh mode, with a stand-in image behind the real sidecar and a Postgres database
+  (`team/db/postgres.yml`): the micro's `dns: [100.100.100.100]` resolved **both** the platform's
+  MagicDNS FQDN and the database's Docker-local name from the same `/etc/resolv.conf`
+  (`nameserver 127.0.0.11`, `ExtServers: [100.100.100.100]`) — confirming rule 4.
+- The `eureka` Prometheus job, run against the real production Eureka: correctly dropped
+  `API-GATEWAY` (excluded by name, scraped as a static target instead), and correctly dropped
+  `USERS-SERVICE` and `ECHO-SERVICE` (both announce Docker-internal IPs, not `100.x` — already
+  covered by the `docker-labels` job). No false target, no error. Not covered: an *active* target,
+  since no remote (`100.x`) micro with `/actuator/prometheus` exists yet.
+- **Found and fixed a real bug in this run** (not caught by static `docker compose config`): the
+  daemon rejects `expose:` together with `network_mode: service:`/`container:`. The micro's `expose:`
+  from the base compose survived both mesh overrides and failed container creation with
+  `conflicting options`. Both `docker-compose.mesh.yml` (root) and `team/docker-compose.mesh.yml` now
+  reset it.
