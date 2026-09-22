@@ -1,0 +1,77 @@
+#!/usr/bin/env bash
+# ./verify.sh local | mesh   Read-only checks with the next action for each failure. Prints no secret.
+set -u
+cd "$(dirname "$0")"
+MODE="${1:-}"
+case "$MODE" in local|mesh) ;; *) echo "usage: ./verify.sh local|mesh"; exit 2 ;; esac
+set -a; . ./.env; set +a
+MICRO="$SERVICE_ID"; SIDECAR="$SERVICE_ID-mesh"; MGMT_PORT=$((PORT + 1))
+APP_UPPER="$(printf '%s' "$SERVICE_ID" | tr '[:lower:]' '[:upper:]')"
+if [ "$MODE" = mesh ]; then HOST="tpi-plataforma.tail767776.ts.net"; EUREKA="$HOST"; GATEWAY="$HOST"
+else EUREKA=eureka; GATEWAY=api-gateway; fi
+
+ok()   { echo "OK    $1"; }
+fail() { echo "FAIL  $1"; rc=1; }
+warn() { echo "WARN  $1"; }
+skip() { echo "SKIP  $1"; }
+rc=0
+bb() { docker exec "$MICRO" /hc/busybox "$@"; }
+# ANSWERED if an HTTP status line came back (any code), BLOCKED otherwise.
+http() { bb wget -S -O /dev/null -T 6 "$1" 2>&1 | grep -q 'HTTP/' && echo ANSWERED || echo BLOCKED; }
+
+echo "== template =="
+if [ -f VERSION ]; then
+  latest="$(git ls-remote https://github.com/2026-P4-BE/tpi-system-compose.git refs/heads/main 2>/dev/null | cut -f1)"
+  if [ -z "$latest" ]; then skip "cannot reach GitHub to compare VERSION"
+  elif [ "$latest" = "$(tr -d '[:space:]' < VERSION)" ]; then ok "template is current with main"
+  else warn "template is behind main: repeat levantar-micro Step 1 before debugging"; fi
+else skip "no VERSION file (template not installed by levantar-micro)"; fi
+
+echo "== micro =="
+st="$(docker inspect -f '{{.State.Health.Status}}' "$MICRO" 2>/dev/null || echo missing)"
+[ "$st" = healthy ] && ok "$MICRO healthy" || fail "$MICRO is $st (docker logs $MICRO)"
+
+if [ "$MODE" = mesh ]; then
+  echo "== sidecar =="
+  IP="$(docker exec "$SIDECAR" tailscale ip -4 2>/dev/null | head -1)"
+  [ -n "$IP" ] && ok "tailnet IP $IP" || fail "no tailnet IP (TS_AUTHKEY valid and tagged tag:microservicio?)"
+  bb nslookup "$HOST" >/dev/null 2>&1 && ok "MagicDNS resolves $HOST" || fail "MagicDNS does not resolve $HOST (sidecar dns: 100.100.100.100?)"
+fi
+if [ "${DATABASE:-none}" != none ]; then
+  bb nslookup "$SEGMENT-db" >/dev/null 2>&1 && ok "database $SEGMENT-db resolves" || fail "database $SEGMENT-db does not resolve"
+fi
+
+echo "== registry =="
+CONTROL=0
+if [ "$(http "http://$EUREKA:8761/eureka/apps")" = ANSWERED ]; then CONTROL=1; ok "reaches Eureka (positive control)"
+else fail "cannot reach Eureka: negatives below are SKIP"; fi
+APPS="$(bb wget -qO- -T 8 "http://$EUREKA:8761/eureka/apps/$APP_UPPER" 2>/dev/null | tr -d '\n')"
+if printf '%s' "$APPS" | grep -q '<ipAddr>'; then
+  IPS="$(printf '%s' "$APPS" | grep -o '<ipAddr>[^<]*' | sed 's/<ipAddr>//')"
+  PORTS="$(printf '%s' "$APPS" | grep -o '<port enabled="[^"]*">[^<]*' | sed 's/.*>//')"
+  PAIRS="$(paste -d: <(printf '%s\n' "$IPS") <(printf '%s\n' "$PORTS"))"
+  DUP="$(printf '%s\n' "$PAIRS" | sort | uniq -d)"
+  if [ -n "$DUP" ]; then fail "duplicate ip:port in Eureka: $DUP (shared APP_INSTANCE_ID or orphan)"
+  elif [ "$MODE" = mesh ] && ! printf '%s\n' "$IPS" | grep -qx "$IP"; then fail "Eureka does not announce the current IP $IP (preferred-networks \"100.\"?)"
+  else ok "registered: $(printf '%s' "$PAIRS" | tr '\n' ' ')"; fi
+else
+  warn "$APP_UPPER not in Eureka yet (spring.application.name = $SERVICE_ID?)"
+fi
+
+echo "== closed to the micro (negatives) =="
+if [ "$CONTROL" -ne 1 ]; then skip "no positive control"
+elif [ "$MODE" = mesh ]; then
+  [ "$(http "http://$HOST:8082/")" = BLOCKED ] && ok ":8082 closed" || fail "SECURITY: :8082 answers (users-service exposed past the gateway)"
+  [ "$(http "http://$HOST:8081/actuator/health")" = BLOCKED ] && ok ":8081 closed" || fail "SECURITY: gateway management :8081 answers"
+else skip "local mode: Docker networks isolate, the ACL does not apply"; fi
+
+echo "== through the gateway =="
+[ "$(http "http://$GATEWAY:8080/.well-known/jwks.json")" = ANSWERED ] && ok "JWKS through the gateway" || fail "JWKS does not answer through the gateway"
+code="$(bb wget -S -O /dev/null -T 10 "http://$GATEWAY:8080/api/$SEGMENT/public/ping" 2>&1 | grep -o 'HTTP/[0-9.]* [0-9]*' | tail -1 | awk '{print $2}')"
+case "$code" in
+  200) ok "gateway routes /api/$SEGMENT/public/ping" ;;
+  404) warn "404: $SERVICE_ID not in GATEWAY_ALLOWLIST yet (onboarding PR merged and deployed?)" ;;
+  503) fail "503: gateway cannot reach the micro (ACL, stale IP in Eureka, or micro not ready)" ;;
+  *)   warn "gateway answered '${code:-nothing}' for /api/$SEGMENT/public/ping (does that route exist?)" ;;
+esac
+exit "$rc"
