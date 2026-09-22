@@ -1,9 +1,14 @@
 #!/usr/bin/env bash
-# ./up.sh local | mesh   Starts the micro against a flow-A platform on this PC, or against the server.
+# ./up.sh local | mesh [--vault]   Starts the micro against a flow-A platform on this PC, or
+# against the server. --vault (mesh only) adds the team's own Vault Agent; needs .vault/ set up
+# by vault-onboard-team.sh (see docs/vault-teams.md).
 set -euo pipefail
 cd "$(dirname "$0")"
 MODE="${1:-}"
-case "$MODE" in local|mesh) ;; *) echo "usage: ./up.sh local|mesh"; exit 2 ;; esac
+VAULT=0
+case "${2:-}" in --vault) VAULT=1 ;; "") ;; *) echo "usage: ./up.sh local|mesh [--vault]"; exit 2 ;; esac
+case "$MODE" in local|mesh) ;; *) echo "usage: ./up.sh local|mesh [--vault]"; exit 2 ;; esac
+[ "$VAULT" -eq 1 ] && [ "$MODE" != mesh ] && { echo "--vault only applies to mesh mode"; exit 2; }
 [ -f .env ] || { echo "missing .env: copy .env.example (levantar-micro fills it)"; exit 1; }
 set -a; . ./.env; set +a
 
@@ -29,6 +34,12 @@ if [ "$MODE" = local ]; then
 else
   files="$files:docker-compose.mesh.yml"
   export EUREKA_HOST="$TAILNET_HOST" GATEWAY_HOST="$TAILNET_HOST" KAFKA_SERVERS="event-bus.tail767776.ts.net:9092"
+  if [ "$VAULT" -eq 1 ]; then
+    for f in .vault/agent.hcl .vault/role_id .vault/secret_id .vault/ca.pem; do
+      [ -f "$f" ] || { echo "missing $f: run vault-onboard-team.sh's setup steps first (docs/vault-teams.md)"; exit 1; }
+    done
+    files="$files:docker-compose.vault.yml"
+  fi
 fi
 
 if [ "${DATABASE:-none}" != none ]; then
@@ -45,4 +56,5 @@ fi
 
 export COMPOSE_FILE="$files"
 docker compose up -d --build
-echo "started ($MODE). Next: ./verify.sh $MODE"
+suffix=""; [ "$VAULT" -eq 1 ] && suffix=", vault"
+echo "started ($MODE$suffix). Next: ./verify.sh $MODE"

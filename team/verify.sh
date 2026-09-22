@@ -41,6 +41,13 @@ if [ "${DATABASE:-none}" != none ]; then
   bb nslookup "$SEGMENT-db" >/dev/null 2>&1 && ok "database $SEGMENT-db resolves" || fail "database $SEGMENT-db does not resolve"
 fi
 
+if docker inspect "$SERVICE_ID-vault-agent" >/dev/null 2>&1; then
+  echo "== vault =="
+  st="$(docker inspect -f '{{.State.Health.Status}}' "$SERVICE_ID-vault-agent" 2>/dev/null || echo missing)"
+  [ "$st" = healthy ] && ok "$SERVICE_ID-vault-agent healthy" || fail "$SERVICE_ID-vault-agent is $st (docker logs $SERVICE_ID-vault-agent)"
+  bb test -s /run/secrets/app.env && ok "app.env present in the micro" || fail "app.env missing (Agent not healthy yet, or wrong AppRole)"
+fi
+
 echo "== registry =="
 CONTROL=0
 if [ "$(http "http://$EUREKA:8761/eureka/apps")" = ANSWERED ]; then CONTROL=1; ok "reaches Eureka (positive control)"
