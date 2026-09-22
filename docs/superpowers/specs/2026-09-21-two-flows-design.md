@@ -572,12 +572,19 @@ in `team/docker-compose.yml`, both specific to local mode (§8):
   declares — proving, for real, the transport half of `team/docker-compose.vault.yml`'s own
   `network_mode: service:mesh`.
 
-Not run yet: the round-trip script of `integrate-micro-gateway` against a scope-consuming call, an
-*active* Eureka-discovered Prometheus target on the real server (a remote micro exposing
-`/actuator/prometheus` did register during the mesh run above, but Prometheus itself was not
-running in that same session to confirm the scrape), and a team's Vault Agent actually authenticating
-and rendering `app.env` while running under `network_mode: service:mesh` (needs real AppRole
-credentials for a team, which needs Vault operator access).
+**Also run, same day, closing all three remaining items above:**
+- An *active* Eureka-discovered Prometheus target on the real server: a standalone Prometheus
+  sharing the mesh sidecar's namespace, pointed at the real Eureka over the tailnet, scraped
+  `ping-service` — `health: up` (`docs/mesh.md`, "Same day, closing the last two open items").
+- The round-trip script of `integrate-micro-gateway`, against a real, freshly onboarded local
+  registry entry: step 1 passed, step 3 failed with the server's own error naming the two scopes
+  it can issue today — confirming, with a real error instead of an assumption, that this is
+  blocked on `tpi-users#14` (ScopeCatalog to config) and nothing else.
+- A team's Vault Agent authenticating with a real AppRole and rendering `app.env` while sharing a
+  sidecar's namespace (`network_mode: service:<sidecar>`, the same shape as `network_mode:
+  service:mesh`) — no real Tailscale key needed for this half; MagicDNS itself was already proven
+  separately (`docs/vault.md`, "Also run, 2026-09-22"). Both halves of a team's Agent under mesh
+  mode are now verified for real, just not yet in one single combined run.
 
 ## 16. Open decisions
 

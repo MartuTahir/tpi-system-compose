@@ -144,3 +144,14 @@ Not run **from this repo**: `users-service` against this exact `docker-compose.v
 whole thing through the mesh override with a real `tag:vault` auth key. Both are no longer blocked
 — the Config Tree image exists and is already proven on the real server, just through `tpi-deploy`
 instead of this repo (see above).
+
+**Also run, 2026-09-22, closing the one piece the run above did not cover**: a team's own Vault
+Agent (`vault-onboard-team.sh` end to end — policy, AppRole, wrapping token, unwrap) authenticating
+and rendering `app.env` while sharing a sidecar's network namespace
+(`network_mode: service:<sidecar>`, the same shape `team/docker-compose.vault.yml` uses for
+`network_mode: service:mesh`), against the same local Vault as above. Real AppRole login
+(`agent.auth.handler: authentication successful`), real render, value with a literal `$` intact,
+readable from the sidecar's own mountpoint. The only thing this did not need was a real Tailscale
+node: MagicDNS itself was already proven separately (`docs/mesh.md`, "Vault reachable from the
+mesh"), so between the two, both halves of a team's Agent running under mesh mode are now verified
+for real — just not simultaneously in one single run yet.

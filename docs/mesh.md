@@ -142,3 +142,17 @@ with a real `tag:microservicio` auth key. Docker Engine 29.8.1, Compose v5.5.1, 
   Vault Agent (`team/docker-compose.vault.yml`) shares, so this proves the transport half of that
   path for real; the Agent's own auth+render mechanics were already proven in `docs/vault.md`, in
   isolation.
+
+**Same day, closing the last two open items**: a standalone Prometheus, sharing the same
+sidecar's namespace (`network_mode: container:<sidecar>`) and pointed at the real Eureka over the
+tailnet (`http://tpi-plataforma.tail767776.ts.net:8761/eureka`, the same `eureka` job as
+`monitoring/prometheus.yml`), scraped `ping-service` as an **active** target —
+`http://100.109.87.109:8091/actuator/prometheus`, `health: up` — closing the item left open above
+("no remote micro with `/actuator/prometheus` exists yet"). Separately, the round-trip script
+(`skills/integrate-micro-gateway/scripts/test-round-trip.sh`) ran for real against a freshly
+onboarded local registry entry (`ping-service`, throwaway, unpushed — `docs/onboarding.md`'s "local
+mode"): step 1 (anti-spoofing) passed, and step 3 (service token) failed with the exact, already
+known reason — `tpi-users`'s ScopeCatalog is closed and does not read `USERS_SCOPE_CATALOG`; the
+token issuer's own error names the two scopes it can issue today (`users.profile.read`,
+`market.catalog.read`), neither of which is `ping.ping.read`. This is `tpi-users#14`, not a defect
+in the script or in this repo — now confirmed with a real error instead of assumed.
