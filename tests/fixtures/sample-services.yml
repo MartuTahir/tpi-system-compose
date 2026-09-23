@@ -1,0 +1,21 @@
+platform:
+  users-service:
+    segment: users
+    offers: [users.profile.read]
+    account_exempt: /api/users/**
+
+services:
+  course-service:
+    image: ghcr.io/2026-p4-be/tpi-course:1.0.0
+    segment: course
+    port: 8090
+    team: cursos
+    database: postgres
+    offers: [course.enrollment.read]
+    needs: [users.profile.read]
+  market-service:
+    segment: market
+    port: 8092
+    team: mercado
+    database: mysql
+    needs: [course.enrollment.read]

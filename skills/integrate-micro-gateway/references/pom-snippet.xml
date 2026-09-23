@@ -1,0 +1,67 @@
+<!-- Paste into the micro's pom.xml. Reference: echo-service/pom.xml.
+     Set the versions the project asks for (e.g. Boot 4.1.1 / Cloud 2025.1.3). -->
+<properties>
+  <java.version>21</java.version>
+  <maven.compiler.release>21</maven.compiler.release>
+  <spring-boot.version>4.1.1</spring-boot.version>
+  <spring-cloud.version>2025.1.3</spring-cloud.version>
+  <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+</properties>
+
+<!-- 1) BOMs in <dependencyManagement>, Boot FIRST: if Cloud comes first, it can
+     pull spring-boot-dependencies below the requested version. -->
+<dependencyManagement>
+  <dependencies>
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-dependencies</artifactId>
+      <version>${spring-boot.version}</version>
+      <type>pom</type>
+      <scope>import</scope>
+    </dependency>
+    <dependency>
+      <groupId>org.springframework.cloud</groupId>
+      <artifactId>spring-cloud-dependencies</artifactId>
+      <version>${spring-cloud.version}</version>
+      <type>pom</type>
+      <scope>import</scope>
+    </dependency>
+  </dependencies>
+</dependencyManagement>
+
+<!-- 2) Dependencies inside <dependencies>. security is MANDATORY: without it
+     HttpSecurity, SecurityContextHolder and SimpleGrantedAuthority do not exist and
+     SecurityConfig + GatewayIdentityFilter do not compile. -->
+<dependency>
+  <groupId>org.springframework.boot</groupId>
+  <artifactId>spring-boot-starter-web</artifactId>
+</dependency>
+<dependency>
+  <groupId>org.springframework.boot</groupId>
+  <artifactId>spring-boot-starter-security</artifactId>
+</dependency>
+<dependency>
+  <groupId>org.springframework.cloud</groupId>
+  <artifactId>spring-cloud-starter-netflix-eureka-client</artifactId>
+</dependency>
+<dependency>
+  <groupId>org.springframework.boot</groupId>
+  <artifactId>spring-boot-starter-actuator</artifactId>
+</dependency>
+<dependency>
+  <groupId>io.micrometer</groupId>
+  <artifactId>micrometer-registry-prometheus</artifactId>
+</dependency>
+
+<!-- 3) -parameters in maven-compiler-plugin (the BOM is imported instead of
+     inheriting from the parent, so it must be set by hand). Without it, any
+     @PathVariable without an explicit name throws 500 at runtime. -->
+<plugin>
+  <groupId>org.apache.maven.plugins</groupId>
+  <artifactId>maven-compiler-plugin</artifactId>
+  <configuration>
+    <compilerArgs>
+      <arg>-parameters</arg>
+    </compilerArgs>
+  </configuration>
+</plugin>

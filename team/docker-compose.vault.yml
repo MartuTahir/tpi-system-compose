@@ -1,0 +1,41 @@
+# Team template, mesh + vault: the team's own Vault Agent runs in the sidecar's namespace
+# (reaches https://tpi-vault:8200 by MagicDNS, same as the platform's own Agents) and renders
+# secret/tpi/<team>/env as a plain properties file. No shell wrapper: the micro imports it
+# directly through SPRING_CONFIG_IMPORT, a Spring property like any other, so no change is
+# needed in the micro's own application.yml.
+services:
+  vault-agent:
+    image: hashicorp/vault:2.1.1
+    container_name: ${SERVICE_ID}-vault-agent
+    command: ["agent", "-config=/vault/config/agent.hcl"]
+    network_mode: service:mesh
+    environment:
+      VAULT_ADDR: ${VAULT_ADDR:?missing VAULT_ADDR in .env (from vault-onboard-team.sh)}
+      VAULT_CACERT: /vault/tls/ca.pem
+    volumes:
+      - ./.vault/agent.hcl:/vault/config/agent.hcl:ro
+      - ./.vault/role_id:/vault/auth/role_id:ro
+      - ./.vault/secret_id:/vault/auth/secret_id:ro
+      - ./.vault/ca.pem:/vault/tls/ca.pem:ro
+      - app-secrets:/run/secrets
+    healthcheck:
+      test: ["CMD-SHELL", "test -s /run/secrets/app.env"]
+      interval: 5s
+      timeout: 3s
+      retries: 40
+    depends_on:
+      mesh: {condition: service_healthy}
+    restart: unless-stopped
+
+  app:
+    environment:
+      SPRING_CONFIG_IMPORT: "optional:file:/run/secrets/app.env[.properties]"
+    volumes:
+      - app-secrets:/run/secrets:ro
+    depends_on:
+      vault-agent: {condition: service_healthy}
+
+volumes:
+  # tmpfs, uid=100/gid=1000 matching the vault image's runtime user: a plain named volume is
+  # root-owned and the Agent cannot write into it ("permission denied", checked).
+  app-secrets: {driver_opts: {type: tmpfs, device: tmpfs, o: "uid=100,gid=1000"}}

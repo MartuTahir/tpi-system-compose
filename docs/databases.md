@@ -1,0 +1,26 @@
+# Micro databases
+
+Teams choose MySQL or Postgres, and both get the same treatment. A third engine is a PR to
+`team/db/*.yml`, not an ad hoc service.
+
+- **One template per engine**, `team/db/{mysql,postgres}.yml`. `render-registry.sh` reads the same
+  files for flow A. A database is never defined twice.
+- **Pinned majors**: `mysql:8.4`, `postgres:16-alpine`. A Postgres major upgrade on an existing
+  volume refuses to start without a dump and restore.
+- **Same contract for the micro**: database = user = `<segment>`. It gets `DB_URL`, `DB_USER` and
+  `DB_PASSWORD`, never root.
+- **Passwords**: flow A reads `<SEGMENT>_DB_PASSWORD` from `.env`. With Vault, the team stores
+  `DB_PASSWORD` in `secret/tpi/<team>/env`.
+- **MySQL applies `MYSQL_ROOT_PASSWORD` / `MYSQL_PASSWORD` only when it creates the volume.**
+  Changing it later in `.env` does nothing until the volume is recreated.
+- **Memory**: MySQL runs with `--performance-schema=OFF` and a small buffer pool, limit 512M.
+  Postgres gets 256M. Without this, a handful of MySQL micros can exhaust one PC in flow A.
+- **Network**: in flow A, `tpi-<segment>-db` holds only the micro and its database — no gateway, no
+  Prometheus, no other micro. In `team/`, the database sits on a Docker network the sidecar also
+  joins, **never inside the sidecar's namespace** — there it would listen on the micro's tailnet IP,
+  reachable by the `plataforma → microservicio ip:["*"]` grant.
+- **No `ports:` on any database.**
+- **`tpi-data` is the platform's only.** A micro has no way to point at it: the registry schema has
+  no such field, and the render builds `DB_URL` itself.
+- **Schema is the team's.** The platform hands over an empty database; migrations (Flyway,
+  engine-specific SQL) belong to the micro.

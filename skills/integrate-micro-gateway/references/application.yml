@@ -1,0 +1,50 @@
+# Merge into src/main/resources/application.yml (replace <...> first)
+
+spring:
+  application:
+    name: <SERVICE_ID>
+  cloud:
+    inetutils:
+      preferred-networks: ["100."]   # Spring Cloud property: announce the tailnet IP when there is one (prefix, not CIDR)
+server:
+  port: ${SERVER_PORT:<APP_PORT>}
+management:
+  server:
+    port: ${MANAGEMENT_PORT:<MGMT_PORT>}   # convention: app+1 (DEC-28)
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus
+  endpoint:
+    health:
+      probes:
+        enabled: true
+      show-details: never
+eureka:
+  client:
+    service-url:
+      defaultZone: ${EUREKA_URL:http://localhost:8761/eureka/}
+    register-with-eureka: true
+    fetch-registry: false         # ONLY the gateway sets true (it is the only one resolving lb://)
+    healthcheck:
+      enabled: true               # Eureka publishes Actuator readiness, not the heartbeat
+  instance:
+    prefer-ip-address: true
+    # Replicas need their own APP_INSTANCE_ID, or they overwrite each other in Eureka.
+    instance-id: ${APP_INSTANCE_ID:${spring.application.name}:${server.port}}
+    metadata-map:
+      management.port: ${management.server.port}   # Prometheus discovers remote micros through Eureka
+app:
+  api:
+    public-path: /api/<SEGMENT>/public
+    private-path: /api/<SEGMENT>
+  client-id: ${APP_CLIENT_ID:<SERVICE_ID>}
+  client-secret: ${APP_CLIENT_SECRET:}
+  gateway-url: ${GATEWAY_URL:http://api-gateway:8080}  # micro-to-micro: always the gateway
+  # JWKS (job rev 11): PUBLIC keys, infrastructure bootstrap — the ONLY call
+  # that does NOT go through the gateway (documented exception to R2, see SPEC §7b).
+  jwks-url: ${JWKS_URL:http://api-gateway:8080/.well-known/jwks.json}
+  jwks-refresh-ms: ${JWKS_REFRESH_MS:300000}
+logging:
+  pattern:
+    level: "%5p [${spring.application.name},%X{traceId:-},%X{spanId:-},%X{requestId:-}]"

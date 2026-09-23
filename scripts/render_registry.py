@@ -1,0 +1,305 @@
+#!/usr/bin/env python3
+"""Validate registry/services.yml and render the files derived from it.
+
+Outputs: registry/generated/{platform.env,micros.yml,clients.txt} and the generated block of
+.env.example.
+
+  scripts/render_registry.py           render and write
+  scripts/render_registry.py --check   render in memory, diff against the repo, write nothing
+"""
+from __future__ import annotations
+
+import argparse
+import difflib
+import re
+import sys
+from pathlib import Path
+
+import yaml
+
+ROOT = Path(__file__).resolve().parent.parent
+NAME = re.compile(r"^[a-z][a-z0-9-]*$")
+SCOPE = re.compile(r"^[a-z][a-z0-9-]*(\.[a-z][a-z0-9-]*)+$")
+RESERVED_NAMES = {"api-gateway", "eureka", "eureka-server"}
+TOP_KEYS = {"platform", "services"}
+PLATFORM_KEYS = {"segment", "offers", "account_exempt"}
+SERVICE_KEYS = {"image", "segment", "port", "team", "database", "offers", "needs",
+                "account_exempt", "metrics"}
+ENGINES = {
+    "mysql": {
+        "template": "team/db/mysql.yml",
+        "url": "jdbc:mysql://{seg}-db:3306/{seg}?connectionTimeZone=UTC&preserveInstants=true",
+    },
+    "postgres": {
+        "template": "team/db/postgres.yml",
+        "url": "jdbc:postgresql://{seg}-db:5432/{seg}",
+    },
+}
+
+
+def env_prefix(segment: str) -> str:
+    return segment.upper().replace("-", "_")
+
+
+def _image_ok(ref) -> bool:
+    if not isinstance(ref, str) or not ref or " " in ref:
+        return False
+    last = ref.rsplit("/", 1)[-1]
+    if "@sha256:" in last:
+        return True
+    return ":" in last and last.rsplit(":", 1)[1] not in ("", "latest")
+
+
+def validate(reg) -> list[str]:
+    errors: list[str] = []
+    if not isinstance(reg, dict):
+        return ["the registry must be a mapping with platform and services"]
+    if set(reg) - TOP_KEYS:
+        errors.append(f"unknown top-level keys: {sorted(set(reg) - TOP_KEYS)}")
+    platform = reg.get("platform") or {}
+    services = reg.get("services") or {}
+    if not isinstance(platform, dict) or not isinstance(services, dict):
+        return errors + ["platform and services must be mappings"]
+
+    segments: dict[str, str] = {}
+    offered: dict[str, str] = {}
+    ports: dict[int, str] = {}
+
+    def common(name, entry, allowed, is_service):
+        if not isinstance(entry, dict):
+            errors.append(f"{name}: entry must be a mapping")
+            return
+        if not NAME.match(name) or name in RESERVED_NAMES:
+            errors.append(f"{name}: invalid or reserved name")
+        if set(entry) - allowed:
+            errors.append(f"{name}: unknown keys {sorted(set(entry) - allowed)}")
+        seg = entry.get("segment")
+        # The gateway derives the route from the serviceId (GatewayRoutingProperties): a global replace.
+        derived = name.lower().replace("-service", "")
+        if not isinstance(seg, str) or not NAME.match(seg):
+            errors.append(f"{name}: segment must match {NAME.pattern}")
+            seg = None
+        else:
+            # Two independent checks, so a wrong segment that also collides reports both.
+            if is_service and seg != derived:
+                errors.append(f"{name}: segment must be '{derived}': the gateway routes /api/{derived}/**")
+            if seg in segments:
+                errors.append(f"{name}: segment '{seg}' is already used by {segments[seg]}")
+            else:
+                segments[seg] = name
+        offers = entry.get("offers") or []
+        if not isinstance(offers, list):
+            errors.append(f"{name}: offers must be a list")
+            offers = []
+        for scope in offers:
+            if not isinstance(scope, str) or not SCOPE.match(scope):
+                errors.append(f"{name}: invalid scope '{scope}'")
+            elif scope in offered:
+                errors.append(f"{name}: scope '{scope}' is already offered by {offered[scope]}")
+            else:
+                offered[scope] = name
+        exempt = entry.get("account_exempt")
+        if exempt is not None:
+            prefix = f"/api/{seg}/" if (is_service and seg) else "/api/"
+            if not isinstance(exempt, str) or not exempt.startswith(prefix):
+                errors.append(f"{name}: account_exempt must start with {prefix}")
+
+    for name, entry in platform.items():
+        common(name, entry, PLATFORM_KEYS, is_service=False)
+
+    for name, entry in services.items():
+        common(name, entry, SERVICE_KEYS, is_service=True)
+        if not isinstance(entry, dict):
+            continue
+        port = entry.get("port")
+        if not isinstance(port, int) or isinstance(port, bool) or not 1024 <= port <= 65534:
+            errors.append(f"{name}: port must be an integer between 1024 and 65534")
+        else:
+            for p in (port, port + 1):
+                if p in ports:
+                    errors.append(f"{name}: port {p} is already used by {ports[p]}")
+                else:
+                    ports[p] = name
+        team = entry.get("team")
+        if not isinstance(team, str) or not NAME.match(team):
+            errors.append(f"{name}: team must match {NAME.pattern}")
+        if entry.get("database", "none") not in ("none", *ENGINES):
+            errors.append(f"{name}: database must be one of none, {', '.join(ENGINES)}")
+        if "metrics" in entry and not isinstance(entry["metrics"], bool):
+            errors.append(f"{name}: metrics must be true or false")
+        if "image" in entry and not _image_ok(entry["image"]):
+            errors.append(f"{name}: image must carry an explicit tag or digest, never latest")
+        if not isinstance(entry.get("needs") or [], list):
+            errors.append(f"{name}: needs must be a list")
+
+    for name, entry in services.items():
+        if isinstance(entry, dict) and isinstance(entry.get("needs"), list):
+            for scope in entry["needs"]:
+                if scope not in offered:
+                    errors.append(f"{name}: needs '{scope}', which nobody offers")
+    return errors
+
+
+ENV_BEGIN = "# >>> generated by scripts/render-registry.sh from registry/services.yml, do not edit"
+ENV_END = "# <<< end of generated block"
+HEADER = "# Generated by scripts/render-registry.sh from registry/services.yml. Do not edit.\n"
+SHARED = ("api-gateway", "eureka", "prometheus", "event-bus")
+
+
+def _db_fragment(root: Path, engine: str, seg: str) -> dict:
+    text = (root / ENGINES[engine]["template"]).read_text()
+    text = (text.replace("__SEGMENT__", seg)
+                .replace("__DB_NETWORK__", f"tpi-{seg}-db")
+                .replace("__PASSWORD_VAR__", f"{env_prefix(seg)}_DB_PASSWORD"))
+    return yaml.safe_load(text)
+
+
+def _micro_service(name: str, e: dict) -> dict:
+    seg, port = e["segment"], e["port"]
+    prefix = env_prefix(seg)
+    svc = {
+        "image": e["image"],
+        "container_name": name,
+        "restart": "unless-stopped",
+        "expose": [str(port), str(port + 1)],
+        "environment": {
+            "SERVER_PORT": str(port),
+            "MANAGEMENT_PORT": str(port + 1),
+            "EUREKA_URL": "http://eureka:8761/eureka/",
+            "GATEWAY_URL": "http://api-gateway:8080",
+            "JWKS_URL": "http://api-gateway:8080/.well-known/jwks.json",
+            "KAFKA_SERVERS": "event-bus:29092",
+            "APP_CLIENT_ID": name,
+            "APP_CLIENT_SECRET": f"${{{prefix}_CLIENT_SECRET:-}}",
+        },
+        "volumes": ["hc:/hc:ro"],
+        "depends_on": {
+            "hc-tools": {"condition": "service_completed_successfully"},
+            "eureka": {"condition": "service_healthy"},
+        },
+        "healthcheck": {
+            "test": ["CMD", "/hc/busybox", "wget", "-q", "--spider",
+                     f"http://127.0.0.1:{port + 1}/actuator/health/readiness"],
+            "interval": "10s", "timeout": "5s", "retries": 30, "start_period": "60s",
+        },
+        "networks": {f"tpi-{seg}": {}},
+        "deploy": {"resources": {"limits": {"memory": "768M"}}},
+    }
+    if e.get("metrics", True):
+        svc["labels"] = {"prometheus.scrape": "true", "prometheus.port": str(port + 1),
+                         "prometheus.path": "/actuator/prometheus"}
+    engine = e.get("database", "none")
+    if engine != "none":
+        svc["environment"].update({
+            "DB_URL": ENGINES[engine]["url"].format(seg=seg),
+            "DB_USER": seg,
+            "DB_PASSWORD": f"${{{prefix}_DB_PASSWORD:?missing {prefix}_DB_PASSWORD in .env}}",
+        })
+        svc["networks"][f"tpi-{seg}-db"] = {}
+        svc["depends_on"][f"{seg}-db"] = {"condition": "service_healthy"}
+    return svc
+
+
+def render(reg: dict, root: Path = ROOT) -> dict[str, str]:
+    platform = reg.get("platform") or {}
+    services = reg.get("services") or {}
+    entries = [*platform.items(), *services.items()]
+
+    exempt = [e["account_exempt"] for _, e in entries if (e or {}).get("account_exempt")]
+    catalog = sorted(f"{scope}:{name}" for name, e in entries for scope in (e or {}).get("offers") or [])
+    env_lines = [f"GATEWAY_ALLOWLIST={','.join(name for name, _ in entries)}"]
+    if exempt:
+        env_lines.append(f"GATEWAY_ACCOUNT_EXEMPT={','.join(exempt)}")
+    env_lines.append(f"USERS_SCOPE_CATALOG={','.join(catalog)}")
+
+    compose: dict = {"services": {}, "networks": {}, "volumes": {}}
+    secrets: list[str] = []
+    for name, e in services.items():
+        seg = e["segment"]
+        net = f"tpi-{seg}"
+        compose["networks"][net] = {"name": net}
+        for shared in SHARED:
+            compose["services"].setdefault(shared, {"networks": {}})["networks"][net] = {}
+        if "image" not in e:
+            continue
+        compose["services"][name] = _micro_service(name, e)
+        prefix = env_prefix(seg)
+        if e.get("needs"):
+            secrets.append(f"{prefix}_CLIENT_SECRET=")
+        engine = e.get("database", "none")
+        if engine != "none":
+            compose["networks"][f"{net}-db"] = {"name": f"{net}-db"}
+            fragment = _db_fragment(root, engine, seg)
+            compose["services"].update(fragment.get("services", {}))
+            compose["volumes"].update(fragment.get("volumes", {}))
+            secrets.append(f"{prefix}_DB_PASSWORD=")
+    compose = {k: v for k, v in compose.items() if v}
+    micros = HEADER + (yaml.safe_dump(compose, sort_keys=False) if compose else "{}\n")
+
+    clients = [f"{name} {e['team']} {','.join(e['needs'])}\n"
+               for name, e in services.items() if e.get("needs")]
+    return {
+        "registry/generated/platform.env": HEADER + "\n".join(env_lines) + "\n",
+        "registry/generated/micros.yml": micros,
+        "registry/generated/clients.txt": HEADER + "".join(clients),
+        ".env.example#block": "\n".join([ENV_BEGIN, *secrets, ENV_END]) + "\n",
+    }
+
+
+def apply_block(text: str, block: str) -> str:
+    start = text.find(ENV_BEGIN)
+    end = text.find(ENV_END)
+    if start == -1 or end == -1:
+        return text.rstrip("\n") + "\n\n" + block
+    end = text.find("\n", end)
+    end = len(text) if end == -1 else end + 1
+    return text[:start] + block + text[end:]
+
+
+def outputs(reg: dict, root: Path) -> dict[str, str]:
+    files = render(reg, root)
+    block = files.pop(".env.example#block")
+    env_path = root / ".env.example"
+    files[".env.example"] = apply_block(env_path.read_text() if env_path.exists() else "", block)
+    return files
+
+
+def main(argv=None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--check", action="store_true", help="diff against the repo, write nothing")
+    parser.add_argument("--root", type=Path, default=ROOT)
+    args = parser.parse_args(argv)
+    root = args.root
+    reg = yaml.safe_load((root / "registry/services.yml").read_text())
+    errors = validate(reg)
+    if errors:
+        print("registry/services.yml is invalid:", file=sys.stderr)
+        for error in errors:
+            print(f"  - {error}", file=sys.stderr)
+        return 2
+    files = outputs(reg, root)
+    if args.check:
+        stale = []
+        for rel, content in files.items():
+            path = root / rel
+            current = path.read_text() if path.exists() else ""
+            if current != content:
+                stale.append(rel)
+                sys.stdout.writelines(difflib.unified_diff(
+                    current.splitlines(True), content.splitlines(True), f"a/{rel}", f"b/{rel}"))
+        if stale:
+            print(f"Out of date: {', '.join(stale)}. Run scripts/render-registry.sh and commit.",
+                  file=sys.stderr)
+            return 1
+        print("registry/generated is up to date")
+        return 0
+    for rel, content in files.items():
+        path = root / rel
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(content)
+    print("rendered: " + ", ".join(files))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
