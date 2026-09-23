@@ -52,9 +52,13 @@ openssl x509 -req -in "$OUT/server.csr" -CA "$OUT/ca.pem" -CAkey "$OUT/ca-key.pe
   -sha256 -days 825 -extfile "$OUT/server.ext" -out "$OUT/server.pem" 2>/dev/null
 rm -f "$OUT/server.csr" "$OUT/server.ext" "$OUT/ca.srl"
 
-# The container runs Vault as uid 100 and must read the key through the bind mount.
+# The container runs Vault as uid 100 and must read server-key.pem through the bind mount. The
+# certificate and the CA are meant to be public (every consumer needs ca.pem to trust Vault), but
+# the private key is not: give uid 100 ownership instead of making it world-readable, or any user
+# on this host could impersonate the server.
 chmod 0755 "$OUT"
-chmod 0644 "$OUT/server-key.pem" "$OUT/server.pem" "$OUT/ca.pem"
+chmod 0644 "$OUT/server.pem" "$OUT/ca.pem"
+docker run --rm -v "$(pwd)/$OUT:/out" alpine:3.20 sh -c 'chown 100:1000 /out/server-key.pem && chmod 0640 /out/server-key.pem'
 chmod 0600 "$OUT/ca-key.pem"
 
 echo "Generated $OUT"

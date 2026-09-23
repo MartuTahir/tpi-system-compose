@@ -34,7 +34,12 @@ for r in "${ROLES[@]}"; do
   mkdir -p "$dir"
   printf '%s' "$role_id" > "$dir/role_id"
   printf '%s' "$secret_id" > "$dir/secret_id"
-  # The Agent runs as uid 100 inside its container and reads these through a bind mount.
-  chmod 0755 "$dir"; chmod 0644 "$dir/role_id" "$dir/secret_id"
+  # The Agent runs as uid 100 inside its container and reads these through a bind mount, and the
+  # host user running this script rarely has that uid. Give uid 100 (gid 1000, the same pair the
+  # rendered tmpfs volumes use) ownership instead of making the files world-readable: anyone with
+  # a shell on this host could otherwise read the AppRole credentials and, through them, every
+  # secret that role's policy can reach (the MySQL root password, the JWT signing key...).
+  docker run --rm -v "$(pwd)/$dir:/out" alpine:3.20 sh -c \
+    'chown 100:1000 /out /out/role_id /out/secret_id && chmod 0750 /out && chmod 0640 /out/role_id /out/secret_id'
   echo "issued credentials for $r -> $dir"
 done
