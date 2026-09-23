@@ -85,6 +85,14 @@ class OnboardingTest(unittest.TestCase):
         self.assertIn("./scripts/vault-onboard-team.sh cursos ana beto", body)
         self.assertIn("docker compose up -d", body)
         self.assertIn("./scripts/verify-onboarding.sh course-service course", body)
+        self.assertIn("step 2 uses `--legacy-print`", body)
+
+    def test_pr_body_omits_legacy_print_note_without_needs(self):
+        body_text = BODY.replace("  needs: [users.profile.read]\n", "")
+        sid, entry = ob.extract_entry(body_text)
+        body = ob.pr_body(sid, entry, 12, [])
+        self.assertNotIn("seed-service-client-v2.sh", body)
+        self.assertNotIn("legacy-print", body)
 
 
 FILE_YAML = """course-service:

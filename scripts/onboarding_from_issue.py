@@ -79,10 +79,15 @@ def pr_body(service_id: str, entry: dict, issue: int, members: list[str]) -> str
               f"./scripts/verify-onboarding.sh {service_id} {entry['segment']}"]
     numbered = "\n".join(f"{i}. `{s}`" for i, s in enumerate(steps, 1))
     closes = f"Closes #{issue}\n\n" if issue else ""
+    # "step 2" only exists, and only means seed-service-client-v2.sh, when `needs` added it right
+    # after "git pull" above; without `needs` there is no client to seed and no legacy-print note
+    # to make.
+    note = ("\nUntil Vault is on the server, step 2 uses `--legacy-print` and the secret goes by a "
+             "private channel.\n") if entry.get("needs") else ""
     return (f"# Onboard {service_id}\n\n{closes}"
             f"## Description\nRegistry entry for `{service_id}` (team `{team}`) and the regenerated files.\n\n"
-            f"## Server steps after the release that carries this PR\n{numbered}\n\n"
-            "Until Vault is on the server, step 2 uses `--legacy-print` and the secret goes by a private channel.\n")
+            f"## Server steps after the release that carries this PR\n{numbered}\n"
+            f"{note}")
 
 
 def main(argv=None) -> int:
