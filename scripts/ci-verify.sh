@@ -10,12 +10,13 @@ export COMPOSE_PATH_SEPARATOR=:
 
 fail=0
 checked=0
-# Under the repo, not the system tmp dir: on Git Bash, an absolute /tmp/... path gets mangled by
-# MSYS's auto path-conversion before it reaches Docker Compose (which then looks for a literal
-# "C:\tmp\..." path and fails). A relative path under the project has no such conversion to trip
-# on either way.
+# Under the repo, not the system tmp dir, and kept RELATIVE (never resolved with `pwd`): on
+# Git Bash, only argv gets MSYS's automatic POSIX->Windows path translation — an absolute POSIX
+# path stuffed into an env var like COMPOSE_FILE reaches Docker Compose unconverted and gets
+# mis-joined with its own (Windows-style) idea of the current directory. A relative path has
+# nothing for either side to mistranslate. This dir is only ever read from the repo root (no `cd`
+# happens between creating it and using it in filled_env below).
 tmp="$(mktemp -d ./.ci-tmp.XXXXXX)"
-tmp="$(cd "$tmp" && pwd)"   # absolute now, so it still resolves correctly after a `cd team` below
 trap 'rm -rf "$tmp"' EXIT
 
 # `${VAR:?}` rejects empty values, so empty template values become a placeholder for CI only.
@@ -62,12 +63,17 @@ checked=$((checked + 1))
 if [ -f team/docker-compose.yml ]; then
   (
     cd team
+    # A scratch file of its own, relative to team/ itself: reusing the top-level $tmp here would
+    # mean crossing the `cd` above with a path computed from the other side of it, which is
+    # exactly the kind of absolute-path handoff that breaks on Git Bash (see the note above).
+    dbfile=".ci-tmp.db.yml"
+    trap 'rm -f "$dbfile"' EXIT
     export COMPOSE_PATH_SEPARATOR=:
     export SERVICE_ID=ci-service SEGMENT=ci PORT=8090 MGMT_PORT=8091 TS_AUTHKEY=x DB_PASSWORD=x VAULT_ADDR=https://tpi-vault:8200
-    mkdir -p "$tmp/team" && sed -e "s/__SEGMENT__/ci/g" -e "s/__DB_NETWORK__/internal/g" -e "s/__PASSWORD_VAR__/DB_PASSWORD/g" db/mysql.yml > "$tmp/team/db.yml"
-    COMPOSE_FILE="docker-compose.yml:$tmp/team/db.yml" docker compose config -q
-    COMPOSE_FILE="docker-compose.yml:docker-compose.mesh.yml:$tmp/team/db.yml" docker compose config -q
-    COMPOSE_FILE="docker-compose.yml:docker-compose.mesh.yml:docker-compose.vault.yml:$tmp/team/db.yml" docker compose config -q
+    sed -e "s/__SEGMENT__/ci/g" -e "s/__DB_NETWORK__/internal/g" -e "s/__PASSWORD_VAR__/DB_PASSWORD/g" db/mysql.yml > "$dbfile"
+    COMPOSE_FILE="docker-compose.yml:$dbfile" docker compose config -q
+    COMPOSE_FILE="docker-compose.yml:docker-compose.mesh.yml:$dbfile" docker compose config -q
+    COMPOSE_FILE="docker-compose.yml:docker-compose.mesh.yml:docker-compose.vault.yml:$dbfile" docker compose config -q
   ) && echo "OK    team template" || { echo "FAIL  team template"; fail=1; }
 else
   echo "FAIL  team template (missing team/docker-compose.yml)"; fail=1
