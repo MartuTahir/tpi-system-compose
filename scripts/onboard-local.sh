@@ -81,27 +81,36 @@ run_extractor() {
   fi
 }
 
+git fetch origin --prune
+
+TMP="$(mktemp -d)"
+trap 'rm -rf "$TMP"' EXIT
+
+# Build the new entry against develop's OWN registry, in an isolated root — never against this
+# clone's working tree, and never by switching onto develop before running the extractor. Two
+# reasons: this clone's onboarding_from_issue.py can be newer than develop's own copy (a
+# `git switch develop` right before running it would silently run develop's OLDER copy instead,
+# which may not understand a flag this script just passed it), and writing straight into the
+# working tree before the branch-existence check below would leave develop dirty whenever an
+# onboarding for this service is already open.
+mkdir -p "$TMP/root/registry"
+git show origin/develop:registry/services.yml > "$TMP/root/registry/services.yml"
+
 if [ "$DRY" -eq 1 ]; then
   echo "DRY RUN — nothing is written"
-  run_extractor --dry-run
+  run_extractor --root "$TMP/root" --dry-run
   exit 0
 fi
 
 if [ -n "$(git status --porcelain)" ]; then
-  echo "working tree is not clean: commit or stash first (this switches to develop)" >&2
+  echo "working tree is not clean: commit or stash first" >&2
   git status --short >&2
   exit 1
 fi
 
-git fetch origin --prune
-git switch develop
-git pull --ff-only origin develop
-
-TMP="$(mktemp -d)"
-trap 'rm -rf "$TMP"' EXIT
 export PR_BODY_FILE="$TMP/pr-body.md"
 
-if ! SID="$(run_extractor 2>"$TMP/error.txt")"; then
+if ! SID="$(run_extractor --root "$TMP/root" 2>"$TMP/error.txt")"; then
   cat "$TMP/error.txt" >&2
   if [ -n "$ISSUE" ]; then
     { echo "The entry was rejected. Fix it by editing the issue:"; echo; echo '```'; cat "$TMP/error.txt"; echo '```'; } > "$TMP/comment.md"
@@ -117,7 +126,8 @@ if git show-ref --verify --quiet "refs/heads/$BRANCH" || git show-ref --verify -
   exit 1
 fi
 
-git switch -c "$BRANCH"
+git switch -c "$BRANCH" origin/develop
+cp "$TMP/root/registry/services.yml" registry/services.yml
 scripts/render-registry.sh
 ./scripts/ci-verify.sh
 git add registry/ .env.example
