@@ -155,3 +155,13 @@ readable from the sidecar's own mountpoint. The only thing this did not need was
 node: MagicDNS itself was already proven separately (`docs/mesh.md`, "Vault reachable from the
 mesh"), so between the two, both halves of a team's Agent running under mesh mode are now verified
 for real — just not simultaneously in one single run yet.
+
+**2026-09-23 — the Vault server relaunched from this repo on the real server.** The old project
+(`~/tpi-compose`) was stopped and `vault/server/` from this repo came up with the same project name
+and volumes (`tpi-vault_vault-data`, `_vault-init-data`, `_tailscale-state`): Vault stayed
+`initialized: true, sealed: false` (same unseal key) on the same node (`tpi-vault`,
+`100.85.12.52`), and the three Identity Agents came up healthy on the first try once the platform's
+sidecar got MagicDNS (`docs/mesh.md`, same date). `users-service` (org image `1.0.0`) starts with no
+`DB_PASSWORD`/`ADMIN_BOOTSTRAP_PASSWORD` in its environment and reads `/run/secrets/config/*`
+through the Config Tree; `mysql` reads its root password from `/run/secrets/db-password` and
+`grafana` from `GF_SECURITY_ADMIN_PASSWORD__FILE`. JWKS serves the Vault `kid=dev` key.

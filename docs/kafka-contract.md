@@ -11,6 +11,14 @@ This is what the platform expects from it.
 - The broker has no authentication, so the ACL is its only protection. Their compose today publishes
   `5432` and `9092` on the host — those should go.
 
+## The platform needs a resolvable broker to start
+
+`users-service` does not start when its `bootstrap.servers` does not resolve at all:
+`ConfigException: No resolvable bootstrap urls given in bootstrap.servers`, raised while starting the
+Kafka listener registry (checked on the real server, 2026-09-23). Until Group 2 runs their broker,
+the server keeps `COMPOSE_PROFILES=kafka`, so this repo's `event-bus` is up. A broker that is down
+but resolvable does not stop the service.
+
 ## Remote clients need a tailnet listener
 
 Today the broker advertises `PLAINTEXT_HOST://localhost:9092`. A micro on another machine gets
