@@ -54,7 +54,9 @@ if [ "${DATABASE:-none}" != none ]; then
   esac
 fi
 
-export COMPOSE_FILE="$files"
+# ":" is Linux/macOS's default already; native Windows defaults to ";" (":" collides with a drive
+# letter). Force it so this script behaves the same in Git Bash too.
+export COMPOSE_FILE="$files" COMPOSE_PATH_SEPARATOR=:
 docker compose up -d --build
 suffix=""; [ "$VAULT" -eq 1 ] && suffix=", vault"
 echo "started ($MODE$suffix). Next: ./verify.sh $MODE"
