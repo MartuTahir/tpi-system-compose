@@ -18,6 +18,26 @@ Identity: review, merge ─► next release/* to main ─► run the steps in th
 `database` detected from `pom.xml`) and opens the onboarding issue itself with `gh issue create`.
 The team never edits the registry, and no value goes by chat.
 
+## The skills: where they live, how a team installs them
+
+Both skills are versioned in this repo, under `skills/`:
+
+- `skills/integrate-micro-gateway/` — the integration skill, with its `references/` and
+  `scripts/test-round-trip.sh`.
+- `skills/levantar-micro/SKILL.md` — runs a micro in local or mesh mode.
+
+The repo is private: org members can read it. A team clones it once, next to its micro, and asks its
+agent to install both folders — the agent knows the skills directory it reads (Claude Code:
+`.claude/skills/`, opencode and any other: its own):
+
+    Clone https://github.com/2026-P4-BE/tpi-system-compose.git next to this project
+    (git clone <url> ../tpi-system-compose) and install skills/levantar-micro and
+    skills/integrate-micro-gateway into the skills directory you read at startup.
+    Keep the clone: a git pull there updates the skills.
+
+Commit the installed folder so the whole team has them. `levantar-micro` runs a sparse clone of its
+own (Step 1) to fetch `team/`; installing the skill is the one thing a team does before it.
+
 ## Processing the issue locally
 
 `./scripts/onboard-local.sh --issue <N>` runs on a clone with push access (Identity's):
