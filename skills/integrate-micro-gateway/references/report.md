@@ -16,12 +16,15 @@ Exactly one registry entry. `database` is detected from pom.xml: `mysql-connecto
 
 ## 2. Open the onboarding issue
 
-    gh issue create --repo 2026-P4-BE/tpi-system-compose --label onboarding \
+    gh issue create --repo 2026-P4-BE/tpi-system-compose \
       --title "Onboard: <SERVICE_ID>" \
       --body "$(printf '### tpi-integration.yml\n\n```yaml\n%s\n```\n\n### Team members for Vault (space-separated)\n\n%s\n' "$(cat tpi-integration.yml)" "<members or leave empty>")"
 
-The Action answers on the issue: either a PR link or the validation errors. To fix an error, edit the
-issue.
+Add `--label onboarding` only if that label exists on the repo (it is what triggers the GitHub
+Action when Actions is enabled; Identity's local runner does not need it).
+
+Identity processes the issue and answers on it with either the PR link or the validation errors. To
+fix an error, edit the issue.
 
 ## 3. Short report (~100 words)
 
