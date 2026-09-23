@@ -1,0 +1,103 @@
+# Server, with Vault: secrets for mysql, grafana and users-service come from the shared Vault
+# instead of .env. Requires the mesh override (loaded together, see .env.server.example): the
+# Agents reach https://tpi-vault:8200 by MagicDNS, from inside the platform's own sidecar namespace.
+x-vault-agent: &vault-agent
+  image: hashicorp/vault:2.1.1
+  command: ["agent", "-config=/vault/config/agent.hcl"]
+  network_mode: "service:tailscale"
+  environment:
+    VAULT_ADDR: ${VAULT_ADDR:?missing VAULT_ADDR in .env (e.g. https://tpi-vault:8200)}
+    VAULT_CACERT: /vault/tls/ca.pem
+  restart: unless-stopped
+
+services:
+  vault-agent-users:
+    <<: *vault-agent
+    container_name: vault-agent-users
+    volumes:
+      - ./vault/agent/users.hcl:/vault/config/agent.hcl:ro
+      - ./secrets/vault/agents/identity-users:/vault/auth:ro
+      - ./secrets/vault/tls/ca.pem:/vault/tls/ca.pem:ro
+      - users-secrets:/run/secrets
+    depends_on:
+      tailscale: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD-SHELL", "test -s /run/secrets/config/db-password && test -s /run/secrets/config/admin-bootstrap-password && test -s /run/secrets/jwt-private.pem && test -s /run/secrets/jwks/dev.pem"]
+      interval: 5s
+      timeout: 3s
+      retries: 40
+
+  vault-agent-mysql:
+    <<: *vault-agent
+    container_name: vault-agent-mysql
+    volumes:
+      - ./vault/agent/mysql.hcl:/vault/config/agent.hcl:ro
+      - ./secrets/vault/agents/identity-mysql:/vault/auth:ro
+      - ./secrets/vault/tls/ca.pem:/vault/tls/ca.pem:ro
+      - mysql-secrets:/run/secrets
+    depends_on:
+      tailscale: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD-SHELL", "test -s /run/secrets/db-password"]
+      interval: 5s
+      timeout: 3s
+      retries: 40
+
+  vault-agent-grafana:
+    <<: *vault-agent
+    container_name: vault-agent-grafana
+    volumes:
+      - ./vault/agent/grafana.hcl:/vault/config/agent.hcl:ro
+      - ./secrets/vault/agents/identity-grafana:/vault/auth:ro
+      - ./secrets/vault/tls/ca.pem:/vault/tls/ca.pem:ro
+      - grafana-secrets:/run/secrets
+    depends_on:
+      tailscale: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD-SHELL", "test -s /run/secrets/admin-password"]
+      interval: 5s
+      timeout: 3s
+      retries: 40
+
+  mysql:
+    environment:
+      MYSQL_ROOT_PASSWORD: !reset null
+      MYSQL_ROOT_PASSWORD_FILE: /run/secrets/db-password
+    volumes:
+      - mysql-secrets:/run/secrets:ro
+    depends_on:
+      vault-agent-mysql: {condition: service_healthy}
+
+  grafana:
+    # !override, not !reset: docker-compose.mesh.yml also sets GF_SECURITY_ADMIN_PASSWORD, and
+    # !reset on a single key does not survive a 3-file chain (base -> mesh -> vault) — checked on
+    # Compose v5.5.1. !override replaces the whole map, so every key grafana needs is spelled out.
+    environment: !override
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD__FILE: /run/secrets/admin-password
+      GF_SERVER_ROOT_URL: "%(protocol)s://%(domain)s:%(http_port)s/grafana/"
+      GF_SERVER_SERVE_FROM_SUB_PATH: "true"
+    volumes:
+      - grafana-secrets:/run/secrets:ro
+    depends_on:
+      vault-agent-grafana: {condition: service_healthy}
+
+  users-service:
+    environment:
+      # Environment variables win over Config Tree, so these two must go: their absence is what
+      # makes users-service fall through to reading /run/secrets/config/* instead.
+      DB_PASSWORD: !reset null
+      ADMIN_BOOTSTRAP_PASSWORD: !reset null
+    volumes:
+      - users-secrets:/run/secrets:ro
+    depends_on:
+      vault-agent-users: {condition: service_healthy}
+
+volumes:
+  # tmpfs, not a regular volume: a secret never touches disk, and it is gone if the container
+  # restarts (the Agent re-renders it on the next start, before the healthcheck passes).
+  # uid=100,gid=1000 matches the vault image's runtime user — checked: a plain named volume is
+  # root-owned and the Agent (uid 100) cannot write into it ("permission denied").
+  users-secrets: {driver_opts: {type: tmpfs, device: tmpfs, o: "uid=100,gid=1000"}}
+  mysql-secrets: {driver_opts: {type: tmpfs, device: tmpfs, o: "uid=100,gid=1000"}}
+  grafana-secrets: {driver_opts: {type: tmpfs, device: tmpfs, o: "uid=100,gid=1000"}}

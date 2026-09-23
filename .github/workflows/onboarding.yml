@@ -1,0 +1,68 @@
+name: Onboarding PR
+
+on:
+  issues:
+    types: [opened, edited, labeled]
+
+concurrency:
+  group: onboarding-${{ github.event.issue.number }}
+  cancel-in-progress: true
+
+jobs:
+  open-pr:
+    if: contains(github.event.issue.labels.*.name, 'onboarding')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+      issues: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: develop
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - run: pip install pyyaml==6.0.2
+
+      - name: Build the registry entry from the issue
+        id: entry
+        env:
+          ISSUE_BODY: ${{ github.event.issue.body }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+          PR_BODY_FILE: ${{ runner.temp }}/pr-body.md
+        run: |
+          set -o pipefail
+          if ! sid="$(python3 scripts/onboarding_from_issue.py 2> "$RUNNER_TEMP/error.txt")"; then
+            echo "failed=true" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          python3 scripts/render_registry.py
+          echo "sid=$sid" >> "$GITHUB_OUTPUT"
+
+      - name: Report a rejected entry on the issue
+        if: steps.entry.outputs.failed == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          { echo "The entry was rejected. Fix it by editing the issue:"; echo; echo '```'; cat "$RUNNER_TEMP/error.txt"; echo '```'; } > "$RUNNER_TEMP/comment.md"
+          gh issue comment "${{ github.event.issue.number }}" --body-file "$RUNNER_TEMP/comment.md"
+          exit 1
+
+      - name: Verify, commit and open the PR
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          SID: ${{ steps.entry.outputs.sid }}
+        run: |
+          ./scripts/ci-verify.sh
+          branch="feature/onboard-$SID"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git fetch origin "$branch" 2>/dev/null || true   # re-runs: gives --force-with-lease a tracking ref
+          git switch -c "$branch"
+          git add registry/ .env.example
+          git commit -m "feat(registry): onboard $SID"
+          git push --force-with-lease origin "$branch"
+          gh pr view "$branch" >/dev/null 2>&1 \
+            || gh pr create --base develop --head "$branch" --title "feat(registry): onboard $SID" --body-file "$RUNNER_TEMP/pr-body.md"

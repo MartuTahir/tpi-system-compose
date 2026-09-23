@@ -1,0 +1,81 @@
+# Server: the tailnet is the only way in. Load after docker-compose.yml (see .env.server.example).
+services:
+  tailscale:
+    image: tailscale/tailscale:v1.102.3
+    container_name: tailscale
+    hostname: ${TS_HOSTNAME:-tpi-plataforma}
+    environment:
+      TS_AUTHKEY: ${TS_AUTHKEY:?missing TS_AUTHKEY in .env}
+      TS_HOSTNAME: ${TS_HOSTNAME:-tpi-plataforma}
+      TS_STATE_DIR: /var/lib/tailscale
+      TS_USERSPACE: "false"
+      TS_SOCKET: /var/run/tailscale/tailscaled.sock
+      TS_EXTRA_ARGS: ${TS_EXTRA_ARGS:-}
+    volumes:
+      - tailscale-state:/var/lib/tailscale
+      - tailscale-sock:/var/run/tailscale
+      - /dev/net/tun:/dev/net/tun
+    cap_add: [NET_ADMIN, NET_RAW]
+    healthcheck:
+      test: ["CMD-SHELL", "tailscale --socket=/var/run/tailscale/tailscaled.sock status --json | grep -q '\"BackendState\": \"Running\"'"]
+      interval: 5s
+      timeout: 3s
+      retries: 60
+      start_period: 20s
+    networks:
+      tpi-edge: {aliases: [api-gateway]}
+      tpi-users: {aliases: [api-gateway]}
+      tpi-data: {}
+      tpi-monitoring: {aliases: [prometheus]}
+    restart: unless-stopped
+    deploy: {resources: {limits: {memory: 128M}}}
+
+  # One-shot: tailnet :80 -> nginx, :8761 -> eureka. Nothing else (never :8082).
+  tailscale-serve:
+    image: tailscale/tailscale:v1.102.3
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        set -e
+        S=--socket=/var/run/tailscale/tailscaled.sock
+        tailscale $$S serve reset
+        tailscale $$S serve --bg --http=80 http://nginx:3000
+        tailscale $$S serve --bg --tcp=8761 tcp://eureka:8761
+        tailscale $$S serve status
+    volumes: ["tailscale-sock:/var/run/tailscale"]
+    depends_on:
+      tailscale: {condition: service_healthy}
+      nginx: {condition: service_healthy}
+      eureka: {condition: service_healthy}
+    network_mode: none
+    restart: "no"
+
+  api-gateway:
+    network_mode: service:tailscale
+    networks: !reset null
+    labels: !reset {}   # scraped as a static target: docker SD cannot address a shared namespace
+    expose: !reset []   # daemon rejects "port exposing" together with network_mode: service:
+    depends_on:
+      tailscale: {condition: service_healthy}
+
+  prometheus:
+    network_mode: service:tailscale
+    networks: !reset null
+    ports: !reset []
+    volumes:
+      - ./monitoring/targets/server:/etc/prometheus/targets:ro
+    depends_on:
+      tailscale: {condition: service_healthy}
+
+  nginx:
+    ports: !reset []
+  eureka:
+    ports: !reset []
+  grafana:
+    ports: !reset []
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:?set GRAFANA_ADMIN_PASSWORD in .env}   # reachable from the tailnet via /grafana/
+
+volumes:
+  tailscale-state: {}
+  tailscale-sock: {}

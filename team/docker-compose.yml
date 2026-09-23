@@ -1,0 +1,60 @@
+# Team template, local mode: the micro joins network tpi-<segment> of a flow-A platform on this PC.
+name: ${SERVICE_ID:?set SERVICE_ID in .env}
+services:
+  hc-tools:
+    image: busybox:1.37-musl
+    command: ["cp", "/bin/busybox", "/hc/busybox"]
+    volumes: ["hc:/hc"]
+    network_mode: none
+    restart: "no"
+
+  app:
+    build: {context: "${BUILD_CONTEXT:-../..}", dockerfile: Dockerfile}
+    container_name: ${SERVICE_ID}
+    hostname: ${SERVICE_ID}
+    labels:
+      prometheus.scrape: "true"
+      prometheus.port: "${MGMT_PORT:?run through up.sh}"
+      prometheus.path: "/actuator/prometheus"
+    expose: ["${PORT:?set PORT in .env}", "${MGMT_PORT}"]   # never ports: only the gateway talks to the micro
+    environment:
+      SERVER_PORT: ${PORT}
+      MANAGEMENT_PORT: ${MGMT_PORT}
+      # Local mode joins two bridge networks (platform + internal, for its database), and
+      # Spring picks between them arbitrarily for prefer-ip-address: it can register the
+      # internal-only IP, unreachable from the gateway. Register by hostname instead: Docker's
+      # embedded DNS resolves it correctly to the shared platform network from api-gateway's side.
+      EUREKA_INSTANCE_PREFER_IP_ADDRESS: "false"
+      EUREKA_URL: http://${EUREKA_HOST:-eureka}:8761/eureka/
+      GATEWAY_URL: http://${GATEWAY_HOST:-api-gateway}:8080
+      JWKS_URL: http://${GATEWAY_HOST:-api-gateway}:8080/.well-known/jwks.json
+      KAFKA_SERVERS: ${KAFKA_SERVERS:-event-bus:29092}
+      APP_CLIENT_ID: ${SERVICE_ID}
+      APP_CLIENT_SECRET: ${APP_CLIENT_SECRET:-}
+      # A container env var that is PRESENT but empty is not "absent" to Spring's ${X:default}
+      # placeholder, so it must never be set to "": the fallback below is resolved here, by
+      # Compose, not left for the app to fall back on at runtime. Override in .env for replicas.
+      APP_INSTANCE_ID: ${APP_INSTANCE_ID:-${SERVICE_ID}:${PORT}}
+      DB_URL: ${DB_URL:-}
+      DB_USER: ${SEGMENT}
+      DB_PASSWORD: ${DB_PASSWORD:-}
+    volumes: ["hc:/hc:ro"]
+    depends_on:
+      hc-tools: {condition: service_completed_successfully}
+    healthcheck:
+      test: ["CMD", "/hc/busybox", "wget", "-q", "--spider", "http://127.0.0.1:${MGMT_PORT}/actuator/health/readiness"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 60s
+    networks: [platform, internal]
+    restart: unless-stopped
+
+networks:
+  platform:
+    name: tpi-${SEGMENT:?set SEGMENT in .env}
+    external: true
+  internal: {}
+
+volumes:
+  hc: {}

@@ -1,0 +1,18 @@
+name: Onboard a micro
+description: Opened by the integrate-micro-gateway skill. Paste tpi-integration.yml as is.
+title: "Onboard: <serviceId>"
+labels: [onboarding]
+body:
+  - type: textarea
+    id: entry
+    attributes:
+      label: tpi-integration.yml
+      description: Exactly one registry entry, as written by integrate-micro-gateway.
+      render: yaml
+    validations:
+      required: true
+  - type: input
+    id: members
+    attributes:
+      label: Team members for Vault (space-separated)
+      description: Only for the first micro of the team.

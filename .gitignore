@@ -1,0 +1,23 @@
+# Secrets never reach git: a secret in history is only fixed by rotating it.
+.env
+.env.*
+!.env*.example
+secrets/
+.vault/
+local-secrets/
+vault/agents/
+*.pem
+!**/ca.pem.example
+
+# IDE
+.idea/
+*.iml
+.vscode/
+
+# Python
+__pycache__/
+*.pyc
+
+# scripts/ci-verify.sh's own scratch dir (removed on exit; this only catches a leftover after a
+# crash or a Ctrl-C).
+.ci-tmp.*

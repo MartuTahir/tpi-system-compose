@@ -1,0 +1,39 @@
+# Team template, mesh mode: the micro lives in a Tailscale sidecar's namespace and joins the server.
+services:
+  mesh:
+    image: tailscale/tailscale:v1.102.3
+    container_name: ${SERVICE_ID}-mesh
+    hostname: ${SERVICE_ID}
+    environment:
+      TS_AUTHKEY: ${TS_AUTHKEY:?missing TS_AUTHKEY in .env}
+      TS_HOSTNAME: ${SERVICE_ID}
+      TS_STATE_DIR: /var/lib/tailscale
+      TS_USERSPACE: "false"
+    volumes:
+      - mesh-state:/var/lib/tailscale
+      - /dev/net/tun:/dev/net/tun
+    cap_add: [NET_ADMIN, NET_RAW]
+    dns: [100.100.100.100]   # the micro inherits this resolver: Docker names locally, the rest via MagicDNS
+    healthcheck:
+      test: ["CMD-SHELL", "tailscale status --json | grep -q '\"BackendState\": \"Running\"'"]
+      interval: 5s
+      timeout: 3s
+      retries: 60
+      start_period: 20s
+    networks: [internal]
+    restart: unless-stopped
+
+  app:
+    network_mode: service:mesh
+    networks: !reset null
+    labels: !reset {}
+    expose: !reset []     # daemon rejects "port exposing" together with network_mode: service:
+    hostname: !reset null # same for "hostname" — found running this for real against the mesh
+    depends_on:
+      mesh: {condition: service_healthy}
+
+networks:
+  platform: !reset null
+
+volumes:
+  mesh-state: {}
