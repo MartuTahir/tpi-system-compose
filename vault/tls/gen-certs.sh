@@ -54,11 +54,13 @@ rm -f "$OUT/server.csr" "$OUT/server.ext" "$OUT/ca.srl"
 
 # The container runs Vault as uid 100 and must read server-key.pem through the bind mount. The
 # certificate and the CA are meant to be public (every consumer needs ca.pem to trust Vault), but
-# the private key is not: give uid 100 ownership instead of making it world-readable, or any user
-# on this host could impersonate the server.
+# the private key is not: grant gid 1000 read access through the GROUP bit instead of making it
+# world-readable (or any user on this host could impersonate the server) and instead of chown'ing
+# it away from the host user (a later --force would then fail to overwrite its own file: openssl
+# runs as the host user, not through a container). The host user keeps ownership.
 chmod 0755 "$OUT"
 chmod 0644 "$OUT/server.pem" "$OUT/ca.pem"
-docker run --rm -v "$(pwd)/$OUT:/out" alpine:3.20 sh -c 'chown 100:1000 /out/server-key.pem && chmod 0640 /out/server-key.pem'
+docker run --rm -v "$(pwd)/$OUT:/out" alpine:3.20 sh -c 'chgrp 1000 /out/server-key.pem && chmod 0640 /out/server-key.pem'
 chmod 0600 "$OUT/ca-key.pem"
 
 echo "Generated $OUT"
