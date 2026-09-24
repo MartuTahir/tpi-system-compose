@@ -78,12 +78,12 @@ services:
     container_name: mysql
     environment:
       MYSQL_DATABASE: users
-      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?missing MYSQL_ROOT_PASSWORD in .env}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD?missing MYSQL_ROOT_PASSWORD in .env}
     command: >
       --character-set-server=utf8mb4 --collation-server=utf8mb4_0900_ai_ci --default-time-zone=+00:00
     volumes: ["mysql-data:/var/lib/mysql"]
     healthcheck:
-      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p$$MYSQL_ROOT_PASSWORD --silent"]
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "--silent"]
       interval: 5s
       timeout: 5s
       retries: 30
@@ -91,6 +91,29 @@ services:
     networks: [tpi-data]
     restart: unless-stopped
     deploy: {resources: {limits: {memory: 1G}}}
+
+  mysql-user-init:
+    image: mysql:8.4
+    container_name: mysql-user-init
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD?missing MYSQL_ROOT_PASSWORD in .env}
+      MYSQL_APP_PASSWORD: ${USERS_DB_PASSWORD?missing USERS_DB_PASSWORD in .env}
+    entrypoint: ["sh", "-ec"]
+    command:
+      - |
+        root_password="$${MYSQL_ROOT_PASSWORD:-$$(cat "$${MYSQL_ROOT_PASSWORD_FILE:-/dev/null}" 2>/dev/null)}"
+        app_password="$${MYSQL_APP_PASSWORD:-$$(cat "$${MYSQL_APP_PASSWORD_FILE:-/dev/null}" 2>/dev/null)}"
+        [ -n "$$root_password" ] && [ -n "$$app_password" ]
+        escaped_password="$$(printf '%s' "$$app_password" | sed "s/'/''/g")"
+        MYSQL_PWD="$$root_password" mysql --protocol=TCP -hmysql -uroot <<SQL
+        CREATE USER IF NOT EXISTS 'users_service'@'%' IDENTIFIED BY '$$escaped_password';
+        ALTER USER 'users_service'@'%' IDENTIFIED BY '$$escaped_password';
+        GRANT ALL PRIVILEGES ON users.* TO 'users_service'@'%';
+        SQL
+    depends_on:
+      mysql: {condition: service_healthy}
+    networks: [tpi-data]
+    restart: "no"
 
   redis:
     image: redis:7.4-alpine
@@ -152,8 +175,8 @@ services:
         required: true
     environment:
       DB_URL: "jdbc:mysql://mysql:3306/users?connectionTimeZone=UTC&preserveInstants=true"
-      DB_USER: root
-      DB_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      DB_USER: users_service
+      DB_PASSWORD: ${USERS_DB_PASSWORD?missing USERS_DB_PASSWORD in .env}
       REDIS_HOST: redis
       REDIS_PORT: "6379"
       KAFKA_SERVERS: event-bus:29092
@@ -165,12 +188,17 @@ services:
       ADMIN_BOOTSTRAP_EMAIL: ${ADMIN_BOOTSTRAP_EMAIL:-admin@frc.utn.edu.ar}
       ADMIN_BOOTSTRAP_PASSWORD: ${ADMIN_BOOTSTRAP_PASSWORD:-}
       ADMIN_BREAKGLASS_SECRET_HASH: ${ADMIN_BREAKGLASS_SECRET_HASH:-}
+      GITHUB_LINK_ENABLED: ${GITHUB_LINK_ENABLED:-false}
+      GITHUB_CLIENT_ID: ${GITHUB_CLIENT_ID:-}
       GITHUB_CLIENT_SECRET: ${GITHUB_CLIENT_SECRET:-}
+      GITHUB_REDIRECT_URI: ${GITHUB_REDIRECT_URI:-}
+      GITHUB_SCOPE: ${GITHUB_SCOPE:-}
+      GITHUB_STATE_TTL: ${GITHUB_STATE_TTL:-PT5M}
     volumes: ["jwt-secrets:/run/secrets:ro", "hc:/hc:ro"]
     depends_on:
       hc-tools: {condition: service_completed_successfully}
       jwt-keys: {condition: service_completed_successfully}
-      mysql: {condition: service_healthy}
+      mysql-user-init: {condition: service_completed_successfully}
       redis: {condition: service_healthy}
       eureka: {condition: service_healthy}
       event-bus: {condition: service_healthy, required: false}

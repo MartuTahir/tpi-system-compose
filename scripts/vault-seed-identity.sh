@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Creates the secrets of the identity namespace that do not exist yet:
 #
-#   secret/tpi/identity/db         MySQL root password
+#   secret/tpi/identity/db         separate MySQL root and application passwords
 #   secret/tpi/identity/jwt        RS256 key pair (private_key, public_key, kid)
 #   secret/tpi/identity/bootstrap  initial ADMIN password
 #   secret/tpi/identity/grafana    Grafana admin password
@@ -25,8 +25,23 @@ rand() { openssl rand -base64 96 | tr -dc 'A-Za-z0-9' | head -c "$1"; }
 seeded() { echo "created: $1"; }
 kept() { echo "kept:    $1 (already exists)"; }
 
-if exists tpi/identity/db; then kept identity/db; else
-  printf '%s' "$(rand 40)" | vault_cli kv put -mount=secret tpi/identity/db password=- >/dev/null; seeded identity/db
+if exists tpi/identity/db; then
+  root_password="$(vault_cli kv get -mount=secret -field=root_password tpi/identity/db 2>/dev/null || true)"
+  app_password="$(vault_cli kv get -mount=secret -field=app_password tpi/identity/db 2>/dev/null || true)"
+  if [ -n "$root_password" ] && [ -n "$app_password" ]; then
+    kept identity/db
+  else
+    legacy_password="$(vault_cli kv get -mount=secret -field=password tpi/identity/db 2>/dev/null || true)"
+    root_password="${root_password:-${legacy_password:-$(rand 40)}}"
+    app_password="${app_password:-$(rand 40)}"
+    printf '{"root_password":"%s","app_password":"%s"}' "$root_password" "$app_password" \
+      | vault_cli kv put -mount=secret tpi/identity/db - >/dev/null
+    echo "migrated: identity/db (separate root and application credentials)"
+  fi
+else
+  printf '{"root_password":"%s","app_password":"%s"}' "$(rand 40)" "$(rand 40)" \
+    | vault_cli kv put -mount=secret tpi/identity/db - >/dev/null
+  seeded identity/db
 fi
 
 # "Aa1" prefix: the same shape AdminBootstrap generates, so it passes PasswordPolicy.

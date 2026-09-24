@@ -1,0 +1,54 @@
+import unittest
+from pathlib import Path
+
+import yaml
+
+
+ROOT = Path(__file__).resolve().parent.parent
+
+
+class IdentityConfigTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.compose = yaml.safe_load((ROOT / "docker-compose.yml").read_text())
+        cls.env_example = (ROOT / ".env.example").read_text()
+        cls.users_env = (ROOT / "config/users-service.env").read_text()
+
+    def test_users_service_does_not_connect_as_mysql_root(self):
+        initializer = self.compose["services"]["mysql-user-init"]
+        users = self.compose["services"]["users-service"]["environment"]
+
+        self.assertIn("USERS_DB_PASSWORD", initializer["environment"]["MYSQL_APP_PASSWORD"])
+        self.assertIn("CREATE USER IF NOT EXISTS 'users_service'", initializer["command"][0])
+        self.assertEqual(users["DB_USER"], "users_service")
+        self.assertIn("USERS_DB_PASSWORD", users["DB_PASSWORD"])
+        self.assertIn("USERS_DB_PASSWORD=", self.env_example)
+
+    def test_existing_databases_are_migrated_before_users_starts(self):
+        users = self.compose["services"]["users-service"]
+
+        self.assertEqual(
+            users["depends_on"]["mysql-user-init"]["condition"],
+            "service_completed_successfully",
+        )
+
+    def test_redis_timeouts_are_explicit(self):
+        self.assertIn("REDIS_CONNECT_TIMEOUT=PT2S", self.users_env)
+        self.assertIn("REDIS_COMMAND_TIMEOUT=PT2S", self.users_env)
+
+    def test_github_linking_configuration_reaches_the_service(self):
+        users = self.compose["services"]["users-service"]["environment"]
+        expected = {
+            "GITHUB_LINK_ENABLED",
+            "GITHUB_CLIENT_ID",
+            "GITHUB_CLIENT_SECRET",
+            "GITHUB_REDIRECT_URI",
+            "GITHUB_SCOPE",
+            "GITHUB_STATE_TTL",
+        }
+
+        self.assertTrue(expected.issubset(users))
+
+
+if __name__ == "__main__":
+    unittest.main()
