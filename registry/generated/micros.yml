@@ -3,15 +3,21 @@ services:
   api-gateway:
     networks:
       tpi-course: {}
+      tpi-llm: {}
   eureka:
     networks:
       tpi-course: {}
+      tpi-llm: {}
   prometheus:
     networks:
       tpi-course: {}
+      tpi-llm: {}
   event-bus:
     networks:
       tpi-course: {}
+      tpi-llm: {}
 networks:
   tpi-course:
     name: tpi-course
+  tpi-llm:
+    name: tpi-llm

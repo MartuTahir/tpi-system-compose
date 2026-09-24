@@ -15,3 +15,14 @@ services:
     - course.enrollment.read
     needs:
     - users.profile.read
+  llm-service:
+    segment: llm
+    port: 8084
+    team: g03
+    database: postgres
+    offers:
+    - llm.golden-set.manage
+    - llm.rubric-template.manage
+    - llm.institutional-calibration.manage
+    - llm.tutor.interact
+    - llm.rag.query
