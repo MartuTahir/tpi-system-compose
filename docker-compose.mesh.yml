@@ -16,6 +16,9 @@ services:
       - tailscale-sock:/var/run/tailscale
       - /dev/net/tun:/dev/net/tun
     cap_add: [NET_ADMIN, NET_RAW]
+    # The Agents share this namespace and reach Vault by MagicDNS name (docs/mesh.md rule 4):
+    # without it, Docker's embedded resolver forwards to the host and tpi-vault does not resolve.
+    dns: [100.100.100.100]
     healthcheck:
       test: ["CMD-SHELL", "tailscale --socket=/var/run/tailscale/tailscaled.sock status --json | grep -q '\"BackendState\": \"Running\"'"]
       interval: 5s

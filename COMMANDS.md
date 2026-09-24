@@ -32,6 +32,9 @@ scripts/render-registry.sh --check      # fail if registry/generated/ is stale, 
 ```
 - The `integrate-micro-gateway` skill writes `tpi-integration.yml` and opens the onboarding issue;
   the Action runs the render and opens the PR. See `docs/onboarding.md`.
+- No GitHub Actions: `./scripts/onboard-local.sh --issue <N>` (or `--file tpi-integration.yml
+  --members "ana beto"`) does it locally — entry, render, `ci-verify.sh`, branch, push and PR.
+  `--dry-run` shows the plan; `--no-push` stops after the commit.
 
 ---
 

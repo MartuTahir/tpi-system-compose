@@ -156,3 +156,28 @@ known reason — `tpi-users`'s ScopeCatalog is closed and does not read `USERS_S
 token issuer's own error names the two scopes it can issue today (`users.profile.read`,
 `market.catalog.read`), neither of which is `ping.ping.read`. This is `tpi-users#14`, not a defect
 in the script or in this repo — now confirmed with a real error instead of assumed.
+
+**2026-09-23 — the platform core moved to this repo on the real server** (`release/1.0.0`, org
+images `ghcr.io/2026-p4-be/tpi-users:1.0.0` and `tpi-api-gateway:1.0.0`). The old `tpi-deploy` stack
+and the old Vault project were stopped (`docker compose stop`, nothing removed) and the core came up
+from this repo — base + mesh + Vault — reusing the project name `tpi-plataforma` and its volumes
+(`mysql-data`, `jwt-secrets`, `tailscale-state`), so the data, the JWT keys and the tailnet node
+(`tpi-plataforma`, `100.127.171.113`) were preserved. All healthy: eureka, mysql, redis, event-bus,
+users-service, api-gateway, nginx, webapp, prometheus, grafana and the three Vault Agents; JWKS
+through the gateway; `API-GATEWAY` and `USERS-SERVICE` in Eureka; Prometheus scraping
+`users-service` (docker labels) and `api-gateway` (static target) with no duplicates; `401` on a
+wrong-password login and `404` on an unknown route through nginx; `verify-onboarding.sh users-service
+users` green on every `platform.env` value (its `/public/ping` check is a micro convention and does
+not apply to users-service).
+
+Two real bugs found in this run, both fixed here:
+
+- **The platform sidecar had no `dns:`.** The Vault Agents (which share its namespace) could not
+  resolve `tpi-vault`: Docker's embedded resolver forwarded to the host, and the host is not on the
+  tailnet. The old `tpi-deploy` mounted a `resolv.conf` into each Agent — the anti-pattern this repo
+  retired. `docker-compose.mesh.yml` now sets `dns: [100.100.100.100]`, the same rule the team
+  template follows (fixed in `05589bb`).
+- **`users-service` does not start without a resolvable broker** (`ConfigException: No resolvable
+  bootstrap urls given in bootstrap.servers`, raised while starting the Kafka listener registry).
+  The server runs `COMPOSE_PROFILES=kafka` — this repo's `event-bus` — until Group 2's broker is up,
+  as the design's table says (see `docs/kafka-contract.md`).
