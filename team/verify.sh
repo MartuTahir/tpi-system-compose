@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 # ./verify.sh local | mesh   Read-only checks with the next action for each failure. Prints no secret.
 set -u
+# Git Bash rewrites "/hc/busybox" in docker exec into a Windows path; no-op elsewhere.
+export MSYS_NO_PATHCONV=1
 cd "$(dirname "$0")"
 MODE="${1:-}"
 case "$MODE" in local|mesh) ;; *) echo "usage: ./verify.sh local|mesh"; exit 2 ;; esac
