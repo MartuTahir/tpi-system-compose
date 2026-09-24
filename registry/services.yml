@@ -26,3 +26,10 @@ services:
     - llm.institutional-calibration.manage
     - llm.tutor.interact
     - llm.rag.query
+  theoretical-challenge-service:
+    segment: theoretical-challenge
+    port: 8088
+    team: g04
+    database: postgres
+    offers:
+    - theoretical-challenge.correction.request
