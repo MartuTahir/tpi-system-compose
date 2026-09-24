@@ -5,4 +5,13 @@ platform:
     offers: [users.profile.read]
     account_exempt: /api/users/**
 
-services: {}
+services:
+  course-service:
+    segment: course
+    port: 8086
+    team: grupo-01
+    database: postgres
+    offers:
+    - course.enrollment.read
+    needs:
+    - users.profile.read
