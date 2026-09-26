@@ -6,24 +6,28 @@ services:
       tpi-llm: {}
       tpi-theoretical-challenge: {}
       tpi-accounting: {}
+      tpi-sandbox: {}
   eureka:
     networks:
       tpi-course: {}
       tpi-llm: {}
       tpi-theoretical-challenge: {}
       tpi-accounting: {}
+      tpi-sandbox: {}
   prometheus:
     networks:
       tpi-course: {}
       tpi-llm: {}
       tpi-theoretical-challenge: {}
       tpi-accounting: {}
+      tpi-sandbox: {}
   event-bus:
     networks:
       tpi-course: {}
       tpi-llm: {}
       tpi-theoretical-challenge: {}
       tpi-accounting: {}
+      tpi-sandbox: {}
 networks:
   tpi-course:
     name: tpi-course
@@ -33,3 +37,5 @@ networks:
     name: tpi-theoretical-challenge
   tpi-accounting:
     name: tpi-accounting
+  tpi-sandbox:
+    name: tpi-sandbox
