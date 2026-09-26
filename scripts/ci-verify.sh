@@ -25,6 +25,16 @@ filled_env() {
   echo "$tmp/$(basename "$1")"
 }
 
+# Vault owns the identity passwords in this flow. Keep every unrelated CI placeholder while
+# proving that Compose accepts those two values as explicitly empty before applying the override.
+vault_env() {
+  local source
+  source="$(filled_env "$1")"
+  sed -E 's/^(MYSQL_ROOT_PASSWORD|USERS_DB_PASSWORD)=ci-placeholder$/\1=/' \
+    "$source" > "$tmp/vault-$(basename "$1")"
+  echo "$tmp/vault-$(basename "$1")"
+}
+
 # One row per machine, as in section 6 of the design: <label> <env template> <COMPOSE_FILE>.
 check() {
   local label="$1" env_file="$2" files="$3"
@@ -42,6 +52,14 @@ check() {
 check "flow A" .env.example        "docker-compose.yml:registry/generated/micros.yml"
 check "server" .env.server.example "docker-compose.yml:docker-compose.mesh.yml"
 check "server with Vault" .env.server.example "docker-compose.yml:docker-compose.mesh.yml:docker-compose.vault.yml"
+
+if COMPOSE_FILE="docker-compose.yml:docker-compose.mesh.yml:docker-compose.vault.yml" \
+    docker compose --env-file "$(vault_env .env.server.example)" config -q; then
+  echo "OK    server with Vault-owned identity passwords"
+else
+  echo "FAIL  server with Vault-owned identity passwords"; fail=1
+fi
+checked=$((checked + 1))
 
 if [ -x scripts/render-registry.sh ] && [ -f registry/services.yml ]; then
   if scripts/render-registry.sh --check; then echo "OK    registry render"; else echo "FAIL  registry render"; fail=1; fi

@@ -80,9 +80,9 @@ set -a; . ./.env; set +a
 . scripts/lib/vault.sh
 vault_login
 
-# The MySQL root password is in Vault; it goes to the container through the
-# environment, never through the command line.
-MYSQL_PWD="$(vault_cli kv get -mount=secret -field=password tpi/identity/db </dev/null)"
+# The least-privilege application password is in Vault; it goes to the
+# container through the environment, never through the command line.
+MYSQL_PWD="$(vault_cli kv get -mount=secret -field=app_password tpi/identity/db </dev/null)"
 export MYSQL_PWD
 
 SECRET="$(openssl rand -base64 48 | tr -dc 'A-Za-z0-9' | head -c 40)"
@@ -111,7 +111,7 @@ for sc in $(echo "$SCOPES" | tr ',' ' '); do
 INSERT INTO service_client_scopes (service_client_id, scope) VALUES (@id, '${sc}');"
 done
 
-printf '%s\n' "$SQL" | docker compose exec -T -e MYSQL_PWD mysql mysql -uroot users
+printf '%s\n' "$SQL" | docker compose exec -T -e MYSQL_PWD mysql mysql -uusers_service users
 
 cat <<FIN
 

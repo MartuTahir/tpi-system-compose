@@ -19,7 +19,7 @@ auto_auth {
 }
 
 template {
-  contents             = "{{ with secret \"secret/data/tpi/identity/db\" }}{{ .Data.data.password }}{{ end }}"
+  contents             = "{{ with secret \"secret/data/tpi/identity/db\" }}{{ .Data.data.app_password }}{{ end }}"
   destination          = "/run/secrets/config/db-password"
   perms                = "0444"
   error_on_missing_key = true
