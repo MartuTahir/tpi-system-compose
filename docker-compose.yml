@@ -138,17 +138,18 @@ services:
       KAFKA_NODE_ID: 1
       KAFKA_PROCESS_ROLES: broker,controller
       KAFKA_CONTROLLER_QUORUM_VOTERS: 1@event-bus:9093
-      KAFKA_LISTENERS: PLAINTEXT://:29092,CONTROLLER://:9093
-      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://event-bus:29092
-      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: PLAINTEXT:PLAINTEXT,CONTROLLER:PLAINTEXT
+      KAFKA_LISTENERS: PLAINTEXT://:29092,PLAINTEXT_HOST://:9094,TAILNET://:9092,CONTROLLER://:9093
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://event-bus:29092,PLAINTEXT_HOST://localhost:9094,TAILNET://${MESH_ADDRESS:-tpi-plataforma.tail767776.ts.net}:9092
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: PLAINTEXT:PLAINTEXT,PLAINTEXT_HOST:PLAINTEXT,TAILNET:PLAINTEXT,CONTROLLER:PLAINTEXT
       KAFKA_INTER_BROKER_LISTENER_NAME: PLAINTEXT
       KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
       KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
       KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
       KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
       KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
-      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "true"
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "false"
       KAFKA_HEAP_OPTS: "-Xmx512m -Xms256m"
+    ports: ["127.0.0.1:9094:9094"]
     volumes: ["kafka-data:/var/lib/kafka/data"]
     healthcheck:
       test: ["CMD-SHELL", "/opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:29092 --list >/dev/null 2>&1"]
@@ -159,6 +160,28 @@ services:
     networks: [tpi-users]
     restart: unless-stopped
     deploy: {resources: {limits: {memory: 1G}}}
+
+  kafka-init:
+    image: apache/kafka:4.1.0
+    container_name: event-bus-init
+    profiles: [kafka]
+    depends_on:
+      event-bus: {condition: service_healthy}
+    environment:
+      KAFKA_BOOTSTRAP: event-bus:29092
+      RECONCILE_INTERVAL_SECONDS: 60
+    volumes: ["./event-bus/init-topics.sh:/init-topics.sh:ro"]
+    entrypoint: ["/bin/bash", "-c"]
+    command:
+      - |
+        set -u
+        while true; do
+          bash /init-topics.sh 2>&1 || echo "[kafka-init] reconcile failed; retrying in $${RECONCILE_INTERVAL_SECONDS}s"
+          sleep "$${RECONCILE_INTERVAL_SECONDS:-60}"
+        done
+    networks: [tpi-users]
+    restart: unless-stopped
+    deploy: {resources: {limits: {memory: 256M}}}
 
   users-service:
     image: ${USERS_IMAGE:?missing USERS_IMAGE in .env}
