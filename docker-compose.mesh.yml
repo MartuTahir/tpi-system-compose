@@ -51,7 +51,6 @@ services:
       tailscale: {condition: service_healthy}
       nginx: {condition: service_healthy}
       eureka: {condition: service_healthy}
-      event-bus: {condition: service_healthy, required: false}
     network_mode: none
     restart: "no"
 
