@@ -42,6 +42,20 @@ cp .env.server.example .env   # if not done already; then edit VAULT_ADDR
 docker compose -f docker-compose.yml -f docker-compose.mesh.yml -f docker-compose.vault.yml up -d
 ```
 
+### Changing an Agent template needs a recreate
+
+`docker compose up -d` does not detect changes in the **content** of a bind-mounted file, and the
+Agent reads its `.hcl` only at startup: after editing `vault/agent/*.hcl` (for example, the fields a
+template reads), force the recreate or the Agent keeps rendering with the old template — and its
+healthcheck (`test -s`) still passes, so the failure shows up later, in the consumer:
+
+```bash
+docker compose up -d --force-recreate vault-agent-users vault-agent-mysql vault-agent-grafana
+```
+
+Value rotations inside a KV path need nothing: the Agent polls and re-renders (the consumer still
+reads the file at startup).
+
 Identity's three Agents (`vault-agent-users`, `vault-agent-mysql`, `vault-agent-grafana`) run inside
 the platform's own Tailscale sidecar namespace and reach `https://tpi-vault:8200` by MagicDNS — that
 is why this override needs the mesh override loaded first. Each renders its files to a `tmpfs`

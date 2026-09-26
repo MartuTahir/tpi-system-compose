@@ -67,6 +67,7 @@ only IP ever fixed is, optionally, the micro's own.
 | Testing ingress from an offline node | `HTTP 000` that looks like a broken link |
 | Publishing `ports:` on the micro | `X-*` headers become spoofable |
 | Running the app outside the compose "to test" | `Port <PORT> already in use` |
+| `docker restart` a sidecar whose consumers share its namespace (the micro, the gateway, the Vault Agents) | the consumers stay in the **old** network namespace and the sidecar comes up in a new one, so the shared ports stop answering (a Vault that only answers on its own `127.0.0.1` is the symptom). Recreate them **together**: `docker compose up -d --force-recreate <sidecar> <consumers>` |
 | A placeholder `.env.example` value as `TS_AUTHKEY` | `invalid key: API key does not exist` |
 | Committing `.env`, an auth key or a `clientSecret` | Credentials in the repo |
 | Hitting `/actuator/health` on the app port | `404`: health lives on management (`PORT+1`) |

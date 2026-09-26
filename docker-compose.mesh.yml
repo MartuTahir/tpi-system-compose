@@ -33,7 +33,7 @@ services:
     restart: unless-stopped
     deploy: {resources: {limits: {memory: 128M}}}
 
-  # One-shot: tailnet :80 -> nginx, :8761 -> eureka. Nothing else (never :8082).
+  # One-shot: tailnet :80 -> nginx, :8761 -> eureka, :9092 -> Kafka. Nothing else (never :8082).
   tailscale-serve:
     image: tailscale/tailscale:v1.102.3
     entrypoint: ["/bin/sh", "-c"]
@@ -44,6 +44,7 @@ services:
         tailscale $$S serve reset
         tailscale $$S serve --bg --http=80 http://nginx:3000
         tailscale $$S serve --bg --tcp=8761 tcp://eureka:8761
+        tailscale $$S serve --bg --tcp=9092 tcp://event-bus:9092
         tailscale $$S serve status
     volumes: ["tailscale-sock:/var/run/tailscale"]
     depends_on:
