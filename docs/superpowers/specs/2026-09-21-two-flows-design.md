@@ -398,6 +398,8 @@ expects:
   node and advertises `tpi-plataforma.tail767776.ts.net:9092`. The ACL already opens only `9092`.
 - Same-host clients (users-service on the server) use `event-bus:29092` over an external network
   `tpi-kafka`.
+- The platform keeps `COMPOSE_PROFILES=kafka` until Group 2 runs a replacement broker with a resolvable
+  bootstrap host.
 - No authentication on the broker, so the ACL is its only protection. Their compose publishes `5432`
   and `9092` on the host. Those should go.
 

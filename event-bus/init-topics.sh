@@ -4,6 +4,11 @@ set -euo pipefail
 BOOTSTRAP="${KAFKA_BOOTSTRAP:-event-bus:29092}"
 
 topics=(
+  # Existing platform events.
+  "course-events"
+  "user-events"
+  "notification-events"
+
   # Product domains.
   "courses.events"
   "courses.events.DLT"
@@ -20,6 +25,9 @@ topics=(
   "mail.events.retry.short"
   "mail.events.retry.standard"
   "mail.events.retry.quota"
+  "chat-events"
+  "mail-events"
+  "moderation-events"
 
   # Marketplace.
   "market.events"

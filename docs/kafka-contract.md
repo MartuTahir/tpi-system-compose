@@ -8,6 +8,13 @@ Group 2 owns the broker and the notifications micro
 - Local host clients use `localhost:9094`.
 - Mesh clients use `tpi-plataforma.tail767776.ts.net:9092` through the existing platform Tailscale node.
 - The broker has no authentication, so the ACL is its only protection.
+- The server keeps `COMPOSE_PROFILES=kafka` until Group 2 runs a replacement broker.
+
+## Startup
+
+`users-service` does not start when its Kafka bootstrap host does not resolve at all
+(`ConfigException: No resolvable bootstrap urls given in bootstrap.servers`). A broker that is down but
+resolvable does not stop the service.
 
 ## Topics
 
@@ -17,11 +24,13 @@ Kafka auto topic creation is disabled. The `kafka-init` service reconciles the s
 Current topics:
 
 - `courses.events`, `courses.events.DLT`
+- `course-events`, `user-events`, `notification-events`
 - `challenges.events`, `challenges.events.DLT`
 - `system.events`, `system.events.DLT`
 - `system.moderation.events`, `system.moderation.events.DLT`
 - `mail.events`, `mail.events.dlt`
 - `mail.events.retry.short`, `mail.events.retry.standard`, `mail.events.retry.quota`
+- `chat-events`, `mail-events`, `moderation-events`
 - `market.events`, `market.events.DLT`
 - `sandbox.events`, `sandbox.events.DLT`
 - `identity.audit.events`, `identity.audit.events.DLT`
@@ -38,3 +47,9 @@ environment:
 ```
 
 The notifications micro is onboarded through the registry like any other micro.
+
+Mesh smoke test from a tailnet client:
+
+```sh
+nc -vz tpi-plataforma.tail767776.ts.net 9092
+```
