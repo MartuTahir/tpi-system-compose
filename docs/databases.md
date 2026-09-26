@@ -13,6 +13,9 @@ Teams choose MySQL or Postgres, and both get the same treatment. A third engine 
   `DB_PASSWORD` in `secret/tpi/<team>/env`.
 - **MySQL applies `MYSQL_ROOT_PASSWORD` / `MYSQL_PASSWORD` only when it creates the volume.**
   Changing it later in `.env` does nothing until the volume is recreated.
+- **Audit triggers need `--log-bin-trust-function-creators=1`**: MySQL 8.4 logs to the binary log by
+  default and the micro's user has no `SUPER`, so `CREATE TRIGGER` fails with error 1419 and Flyway
+  stops. The template already starts MySQL with the flag.
 - **Memory**: MySQL runs with `--performance-schema=OFF` and a small buffer pool, limit 512M.
   Postgres gets 256M. Without this, a handful of MySQL micros can exhaust one PC in flow A.
 - **Network**: in flow A, `tpi-<segment>-db` holds only the micro and its database — no gateway, no
