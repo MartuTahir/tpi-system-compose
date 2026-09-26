@@ -9,9 +9,11 @@ services:
       MYSQL_USER: __SEGMENT__
       MYSQL_PASSWORD: ${__PASSWORD_VAR__:?missing __PASSWORD_VAR__ in .env}
       MYSQL_RANDOM_ROOT_PASSWORD: "yes"
+    # MySQL 8.4 logs to binlog by default: audit triggers need this or Flyway fails (1419).
     command: >
       --character-set-server=utf8mb4 --collation-server=utf8mb4_0900_ai_ci
       --default-time-zone=+00:00 --performance-schema=OFF --innodb-buffer-pool-size=64M
+      --log-bin-trust-function-creators=1
     volumes: ["__SEGMENT__-db-data:/var/lib/mysql"]
     healthcheck:
       test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -u__SEGMENT__ -p$$MYSQL_PASSWORD --silent"]

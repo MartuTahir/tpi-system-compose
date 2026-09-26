@@ -33,3 +33,12 @@ services:
     database: postgres
     offers:
     - theoretical-challenge.correction.request
+  accounting-service:
+    segment: accounting
+    port: 8090
+    team: accounting
+    database: mysql
+    offers:
+    - accounting.account.read
+    needs:
+    - course.enrollment.read
