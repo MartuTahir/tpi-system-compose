@@ -49,3 +49,12 @@ services:
     database: postgres
     offers:
     - sandbox.executions.use
+  practical-challenge-service:
+    segment: practical-challenge
+    port: 8094
+    team: g05
+    database: postgres
+    offers:
+    - practical-challenge.ping.read
+    needs:
+    - users.profile.read
