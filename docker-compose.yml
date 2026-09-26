@@ -148,6 +148,8 @@ services:
       KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
       KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
       KAFKA_AUTO_CREATE_TOPICS_ENABLE: "false"
+      # The image defaults log.dirs to /tmp; without this the named volume is never written.
+      KAFKA_LOG_DIRS: /var/lib/kafka/data
       KAFKA_HEAP_OPTS: "-Xmx512m -Xms256m"
     ports: ["127.0.0.1:9094:9094"]
     volumes: ["kafka-data:/var/lib/kafka/data"]
