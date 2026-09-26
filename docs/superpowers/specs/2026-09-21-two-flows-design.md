@@ -373,7 +373,7 @@ skill says `tag:micros`, and the tailnet ACL uses `tag:microservicio`. Built in,
 - the `/hc` healthcheck of 6.1;
 - sidecar state volume, healthcheck + `service_healthy`, image `v1.102.3`;
 - JWKS through `:8080/.well-known/jwks.json`;
-- Kafka at `event-bus.tail767776.ts.net:9092` in mesh mode.
+- Kafka at `tpi-plataforma.tail767776.ts.net:9092` in mesh mode.
 
 ## 9. Scope catalog as configuration
 
@@ -394,10 +394,8 @@ expects:
 
 - Broker `event-bus` (`apache/kafka:4.1.0` today), topics per domain as in their
   `KAFKA_EVENT_STANDARD.md`.
-- **Remote clients need a tailnet listener.** Today the broker advertises
-  `PLAINTEXT_HOST://localhost:9092`, so a micro on another machine gets `localhost` back and cannot
-  connect. On the server their broker needs its own `tag:kafka` sidecar and must advertise
-  `event-bus.tail767776.ts.net:9092`. The ACL already opens only `9092`.
+- **Remote clients need a tailnet listener.** The platform serves Kafka through its existing Tailscale
+  node and advertises `tpi-plataforma.tail767776.ts.net:9092`. The ACL already opens only `9092`.
 - Same-host clients (users-service on the server) use `event-bus:29092` over an external network
   `tpi-kafka`.
 - No authentication on the broker, so the ACL is its only protection. Their compose publishes `5432`
