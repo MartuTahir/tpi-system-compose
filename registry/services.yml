@@ -66,3 +66,13 @@ services:
     needs:
     - course.enrollment.read
     - theoretical-challenge.correction.request
+  roadmap-service:
+    segment: roadmap
+    port: 8010
+    team: roadmap
+    database: postgres
+    offers:
+    - roadmap.gate.read
+    needs:
+    - course.enrollment.read
+    - accounting.account.read
