@@ -48,6 +48,19 @@ WRAPPING_TOKEN="$(vault_cli write -wrap-ttl=10m -f -field=wrapping_token "auth/a
 mkdir -p "secrets/vault/teams/$TEAM"
 sed "s/__TEAM__/$TEAM/g" vault/agent/team-agent.hcl.tpl > "secrets/vault/teams/$TEAM/agent.hcl"
 
+# The Agent errors on a secret that does not exist (Vault docs: "the templating engine
+# will always error if a secret is missing"), so the team's env must exist before the
+# first handover. Written with the team's own AppRole: the operator policy deliberately
+# has no access to a team's namespace. put only when missing, patch afterwards, so a
+# re-run never wipes values the team stored.
+TEAM_TOKEN="$(VAULT_TOKEN= vault_cli write -field=token auth/approle/login \
+  role_id="$ROLE_ID" secret_id="$(vault_cli write -f -field=secret_id "auth/approle/role/$TEAM/secret-id" </dev/null)" </dev/null)"
+if ! VAULT_TOKEN="$TEAM_TOKEN" vault_cli kv get -mount=secret "tpi/$TEAM/env" >/dev/null 2>&1; then
+  VAULT_TOKEN="$TEAM_TOKEN" vault_cli kv put -mount=secret "tpi/$TEAM/env" TEAM="$TEAM" >/dev/null
+else
+  VAULT_TOKEN="$TEAM_TOKEN" vault_cli kv patch -mount=secret "tpi/$TEAM/env" TEAM="$TEAM" >/dev/null
+fi
+
 # People
 declare -A PASSWORDS=()
 for m in "${MEMBERS[@]:-}"; do

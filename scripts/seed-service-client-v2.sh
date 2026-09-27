@@ -90,6 +90,16 @@ SECRET="$(openssl rand -base64 48 | tr -dc 'A-Za-z0-9' | head -c 40)"
 printf '%s' "$SECRET" | vault_cli kv put -mount=secret "tpi/shared/clients/$TEAM" \
   client_id="$CLIENT_ID" client_secret=- >/dev/null
 
+# The team's Agent renders secret/tpi/<team>/env into the micro's app.env, so the client
+# secret goes there too: the team reads its own app.env and no file is copied around.
+# Written with the team's own AppRole — the operator policy deliberately has no access to
+# a team's namespace — and with kv patch, so the team's other values stay untouched. The
+# secret exists: vault-onboard-team.sh created it at handover.
+TEAM_TOKEN="$(VAULT_TOKEN= vault_cli write -field=token auth/approle/login \
+  role_id="$(vault_cli read -field=role_id "auth/approle/role/$TEAM/role-id" </dev/null)" \
+  secret_id="$(vault_cli write -f -field=secret_id "auth/approle/role/$TEAM/secret-id" </dev/null)" </dev/null)"
+VAULT_TOKEN="$TEAM_TOKEN" vault_cli kv patch -mount=secret "tpi/$TEAM/env" APP_CLIENT_SECRET="$SECRET" >/dev/null
+
 # BCrypt cost 12, the project standard. htpasswd comes from a throwaway image
 # so we do not depend on it being installed on the machine. The password is read
 # from stdin, not from the command line.
@@ -119,7 +129,9 @@ cat <<FIN
     client_id: ${CLIENT_ID}
     team:      ${TEAM}
     scopes:    ${SCOPES}
-    secret:    Vault, secret/tpi/shared/clients/${TEAM} (field client_secret)
+    secret:    Vault, secret/tpi/shared/clients/${TEAM} (field client_secret) and
+               secret/tpi/${TEAM}/env (APP_CLIENT_SECRET), which the team's Agent
+               renders into the micro's app.env.
 
   The owning team reads it with its own AppRole; nobody has to pass it around.
 
