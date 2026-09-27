@@ -30,7 +30,14 @@ eval "$INFO"
 
 ROOT="$(pwd)"
 [ -f .env ] && { set -a; . ./.env; set +a; }
-: "${TS_AUTHKEY:?missing TS_AUTHKEY in .env: run this from the platform clone on the server}"
+# The team's sidecar needs the tag:microservicio key. TS_AUTHKEY in this .env is the
+# platform's own sidecar (tag:plataforma): printing that one would give a team a node
+# with the platform's tag and its ACL grants.
+: "${TS_AUTHKEY_MICROSERVICIO:?missing TS_AUTHKEY_MICROSERVICIO in .env: the tag:microservicio key a team's sidecar needs (TS_AUTHKEY is the platform's own, tag:plataforma)}"
+if [ "$TS_AUTHKEY_MICROSERVICIO" = "${TS_AUTHKEY:-}" ]; then
+  echo "TS_AUTHKEY_MICROSERVICIO and TS_AUTHKEY are the same key: one is the platform's (tag:plataforma), the other the teams' (tag:microservicio)" >&2
+  exit 1
+fi
 
 export VAULT_CACERT="${VAULT_CACERT:-secrets/vault/tls/ca.pem}"
 # shellcheck source=lib/vault.sh
@@ -59,7 +66,7 @@ SEGMENT=${SEGMENT}
 PORT=${PORT}
 DATABASE=${DATABASE}
 BUILD_CONTEXT=../..
-TS_AUTHKEY=${TS_AUTHKEY}
+TS_AUTHKEY=${TS_AUTHKEY_MICROSERVICIO}
 DB_PASSWORD=
 EOF
 [ -n "$CLIENT_SECRET" ] && echo "APP_CLIENT_SECRET=${CLIENT_SECRET}"
