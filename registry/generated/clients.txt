@@ -3,3 +3,4 @@ course-service grupo-01 users.profile.read
 accounting-service accounting course.enrollment.read
 practical-challenge-service g05 users.profile.read
 engine-challenge-service g09 course.enrollment.read,theoretical-challenge.correction.request
+roadmap-service roadmap course.enrollment.read,accounting.account.read
