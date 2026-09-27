@@ -62,6 +62,9 @@ Spring, so with them set the empty value from `.env` would silently shadow whate
 That means, in `--vault` mode, `DB_PASSWORD` must be in `secret/tpi/<team>/env` too — your database
 container keeps reading it from `.env`, so store the same value in both places.
 
+The same `DB_PASSWORD` also feeds `SPRING_DATASOURCE_PASSWORD` (what the micro reads as its
+datasource password), so the value in `.env` and in Vault is all you need.
+
 ## Changing a value
 
 1. `vault kv patch -mount=secret tpi/<team>/env KEY=value`.

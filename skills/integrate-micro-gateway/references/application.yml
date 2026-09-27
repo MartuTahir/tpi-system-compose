@@ -1,4 +1,9 @@
 # Merge into src/main/resources/application.yml (replace <...> first)
+#
+# The database: the platform's registry declares one (mysql | postgres) and the team template
+# supplies it — nothing to add here. It sets SPRING_PROFILES_ACTIVE=prod and
+# SPRING_DATASOURCE_URL/USERNAME/PASSWORD, which is what the micro reads under prod; keep your
+# own dev profile for running it outside the platform (docs/databases.md in tpi-system-compose).
 
 spring:
   application:

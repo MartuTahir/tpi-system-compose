@@ -9,6 +9,11 @@ Teams choose MySQL or Postgres, and both get the same treatment. A third engine 
   volume refuses to start without a dump and restore.
 - **Same contract for the micro**: database = user = `<segment>`. It gets `DB_URL`, `DB_USER` and
   `DB_PASSWORD`, never root.
+- **The micro reads it with no change in its code**: the render (flow A) and the team template
+  (mesh) set `SPRING_PROFILES_ACTIVE=prod` and `SPRING_DATASOURCE_URL/USERNAME/PASSWORD` next to
+  `DB_URL/DB_USER/DB_PASSWORD`. The org's micros default to the `dev` profile (H2 in memory) and
+  read `SPRING_DATASOURCE_*` under `prod`: without these they started on H2 and ignored the
+  database the platform created.
 - **Passwords**: flow A reads `<SEGMENT>_DB_PASSWORD` from `.env`. With Vault, the team stores
   `DB_PASSWORD` in `secret/tpi/<team>/env`.
 - **MySQL applies `MYSQL_ROOT_PASSWORD` / `MYSQL_PASSWORD` only when it creates the volume.**

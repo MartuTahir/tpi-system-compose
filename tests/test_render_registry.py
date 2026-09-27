@@ -129,6 +129,11 @@ class RenderTest(unittest.TestCase):
         self.assertEqual(svc["container_name"], "course-service")
         self.assertEqual(svc["environment"]["DB_URL"], "jdbc:postgresql://course-db:5432/course")
         self.assertEqual(svc["environment"]["DB_USER"], "course")
+        self.assertEqual(svc["environment"]["SPRING_PROFILES_ACTIVE"], "${SPRING_PROFILES_ACTIVE:-prod}")
+        self.assertEqual(svc["environment"]["SPRING_DATASOURCE_URL"],
+                         "jdbc:postgresql://course-db:5432/course")
+        self.assertEqual(svc["environment"]["SPRING_DATASOURCE_USERNAME"], "course")
+        self.assertIn("${COURSE_DB_PASSWORD:?", svc["environment"]["SPRING_DATASOURCE_PASSWORD"])
         self.assertIn("tpi-course-db", svc["networks"])
         self.assertEqual(svc["labels"]["prometheus.port"], "8091")
         self.assertEqual(svc["healthcheck"]["test"][:3], ["CMD", "/hc/busybox", "wget"])
