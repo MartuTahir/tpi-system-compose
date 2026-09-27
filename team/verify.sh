@@ -80,7 +80,7 @@ code="$(bb wget -S -O /dev/null -T 10 "http://$GATEWAY:8080/api/$SEGMENT/public/
 case "$code" in
   200) ok "gateway routes /api/$SEGMENT/public/ping" ;;
   404) warn "404: $SERVICE_ID not in GATEWAY_ALLOWLIST yet (onboarding PR merged and deployed?)" ;;
-  503) fail "503: gateway cannot reach the micro (ACL, stale IP in Eureka, or micro not ready)" ;;
+  503) fail "503: gateway cannot reach the micro (ACL, stale IP in Eureka, or micro not ready); right after a restart the caches need 30-60 s: re-run" ;;
   *)   warn "gateway answered '${code:-nothing}' for /api/$SEGMENT/public/ping (does that route exist?)" ;;
 esac
 exit "$rc"
