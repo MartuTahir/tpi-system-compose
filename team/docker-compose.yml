@@ -38,6 +38,12 @@ services:
       DB_URL: ${DB_URL:-}
       DB_USER: ${SEGMENT}
       DB_PASSWORD: ${DB_PASSWORD:-}
+      # The org's micros default to the dev profile (H2 in memory) and read their datasource
+      # from SPRING_DATASOURCE_*: up.sh sets DB_URL when the service has a database.
+      SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE:-prod}
+      SPRING_DATASOURCE_URL: ${DB_URL:-}
+      SPRING_DATASOURCE_USERNAME: ${SEGMENT}
+      SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD:-}
     volumes: ["hc:/hc:ro"]
     depends_on:
       hc-tools: {condition: service_completed_successfully}
