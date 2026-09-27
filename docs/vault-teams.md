@@ -1,0 +1,85 @@
+# Vault, team side
+
+What your team gets, where your values live and how your micro reads them. The server side is in
+`docs/vault.md`; this page is the part a team runs.
+
+## What you get: one shared credential
+
+`vault-onboard-team.sh <team>` creates:
+
+- a **policy** `team-<team>`: read/write your namespace `secret/tpi/<team>/*`, and read the client
+  secret Identity issues to you (`secret/tpi/shared/clients/<team>`);
+- an **AppRole** (`role_id` + a response-wrapped `secret_id`): the team's single credential, shared
+  by every member, used in the team's name. Identity hands it over once and never reads it;
+- `agent.hcl`: the Vault Agent config your `up.sh mesh --vault` mounts.
+
+There are no per-person accounts by default. If you want Vault UI logins, Identity can add them at
+any time (`vault-onboard-team.sh <team> <member> ...`).
+
+## Where your values live
+
+Everything goes into **one secret**: `secret/tpi/<team>/env`, one key per line. The Agent renders it
+as `/run/secrets/app.env`, and the micro imports it as a properties file — the template already sets
+`SPRING_CONFIG_IMPORT=optional:file:/run/secrets/app.env[.properties]`, so nothing in the micro's own
+`application.yml` changes.
+
+- Secrets and plain configuration go together: `JAVA_TOOL_OPTIONS`, a topic name, an `API_KEY`.
+- Keys are read through `${KEY}` placeholders in the micro's config. A properties file is not the
+  process environment: `SPRING_PROFILES_ACTIVE` in the file does **not** bind to
+  `spring.profiles.active` — store the canonical dotted name if you want to set a Spring property.
+- A literal backslash in a value must be doubled (`\\`). A `$` is safe as-is.
+
+To change a value, log in with your AppRole and **patch** the secret:
+
+```bash
+vault kv patch -mount=secret tpi/<team>/env KEY=value
+```
+
+`put` replaces the whole secret — use `patch`. (The same command works from the UI if Identity
+created you an account.)
+
+## What Identity seeds for you
+
+- `TEAM=<team>`: the first entry, written at handover. The Agent **errors on a secret that does not
+  exist** (Vault's docs: *"the templating engine will always error if a secret is missing"*), so the
+  secret has to exist before the first `--vault` start; do not delete it.
+- `APP_CLIENT_SECRET`: when your micro calls another one (your registry entry declares `needs`), the
+  service client Identity registers lands in the same secret, so the micro reads it from `app.env`
+  and no secret is copied by hand.
+
+## Running with Vault
+
+```bash
+.tpi/platform/up.sh mesh --vault
+.tpi/platform/verify.sh mesh
+```
+
+Needs `.vault/{agent.hcl,role_id,secret_id,ca.pem}`.
+
+In this mode `team/docker-compose.vault.yml` **resets** the `APP_CLIENT_SECRET` and `DB_PASSWORD`
+environment variables: an environment variable that is present but empty beats the imported file in
+Spring, so with them set the empty value from `.env` would silently shadow whatever Vault rendered.
+That means, in `--vault` mode, `DB_PASSWORD` must be in `secret/tpi/<team>/env` too — your database
+container keeps reading it from `.env`, so store the same value in both places.
+
+## Changing a value
+
+1. `vault kv patch -mount=secret tpi/<team>/env KEY=value`.
+2. The Agent re-renders `app.env` within about a minute (it polls: `static_secret_render_interval`).
+3. **Restart the micro** (`.tpi/platform/up.sh mesh --vault`): a process reads its configuration once
+   at startup.
+
+If Vault is down, an already-running micro keeps working (the file is already rendered); one that has
+to start needs Vault reachable.
+
+## Gotchas
+
+- `.vault/` is gitignored by the template: never commit `role_id`, `secret_id`, `ca.pem` or
+  `agent.hcl`.
+- **A re-handover rewrites `agent.hcl`.** If you edited yours (for example, to uncomment a template),
+  the edit is gone. The generated file already covers your `env` and the client secret, so instead of
+  editing it, ask Identity to change the template in the repo.
+- The Agent keeps the last rendered file when a render fails, so a broken template can look healthy
+  for a while: `docker logs <SERVICE_ID>-vault-agent` is where the truth is.
+- The Agent errors when the secret is missing, but a missing *key* is silent (`<no value>`) unless the
+  template sets `error_on_missing_key`.
