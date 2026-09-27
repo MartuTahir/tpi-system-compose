@@ -81,3 +81,10 @@ services:
     port: 8098
     team: grupo-06
     database: postgres
+  market-service:
+    segment: market
+    port: 8100
+    team: market
+    database: postgres
+    offers:
+    - market.catalog.read
