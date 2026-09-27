@@ -190,10 +190,19 @@ def _micro_service(name: str, e: dict) -> dict:
                          "prometheus.path": "/actuator/prometheus"}
     engine = e.get("database", "none")
     if engine != "none":
+        url = ENGINES[engine]["url"].format(seg=seg)
+        password = f"${{{prefix}_DB_PASSWORD:?missing {prefix}_DB_PASSWORD in .env}}"
         svc["environment"].update({
-            "DB_URL": ENGINES[engine]["url"].format(seg=seg),
+            "DB_URL": url,
             "DB_USER": seg,
-            "DB_PASSWORD": f"${{{prefix}_DB_PASSWORD:?missing {prefix}_DB_PASSWORD in .env}}",
+            "DB_PASSWORD": password,
+            # The org's micros default to the dev profile (H2 in memory) and read their
+            # datasource from SPRING_DATASOURCE_* in prod: without these they ignore the
+            # database the platform creates (docs/databases.md). No change in the micro.
+            "SPRING_PROFILES_ACTIVE": "${SPRING_PROFILES_ACTIVE:-prod}",
+            "SPRING_DATASOURCE_URL": url,
+            "SPRING_DATASOURCE_USERNAME": seg,
+            "SPRING_DATASOURCE_PASSWORD": password,
         })
         svc["networks"][f"tpi-{seg}-db"] = {}
         svc["depends_on"][f"{seg}-db"] = {"condition": "service_healthy"}
