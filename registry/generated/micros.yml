@@ -8,6 +8,7 @@ services:
       tpi-accounting: {}
       tpi-sandbox: {}
       tpi-practical-challenge: {}
+      tpi-engine-challenge: {}
   eureka:
     networks:
       tpi-course: {}
@@ -16,6 +17,7 @@ services:
       tpi-accounting: {}
       tpi-sandbox: {}
       tpi-practical-challenge: {}
+      tpi-engine-challenge: {}
   prometheus:
     networks:
       tpi-course: {}
@@ -24,6 +26,7 @@ services:
       tpi-accounting: {}
       tpi-sandbox: {}
       tpi-practical-challenge: {}
+      tpi-engine-challenge: {}
   event-bus:
     networks:
       tpi-course: {}
@@ -32,6 +35,7 @@ services:
       tpi-accounting: {}
       tpi-sandbox: {}
       tpi-practical-challenge: {}
+      tpi-engine-challenge: {}
 networks:
   tpi-course:
     name: tpi-course
@@ -45,3 +49,5 @@ networks:
     name: tpi-sandbox
   tpi-practical-challenge:
     name: tpi-practical-challenge
+  tpi-engine-challenge:
+    name: tpi-engine-challenge
