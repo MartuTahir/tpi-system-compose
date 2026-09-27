@@ -76,3 +76,8 @@ services:
     needs:
     - course.enrollment.read
     - accounting.account.read
+  backoffice-service:
+    segment: backoffice
+    port: 8098
+    team: grupo-06
+    database: postgres
