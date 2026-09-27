@@ -11,6 +11,7 @@ services:
       tpi-engine-challenge: {}
       tpi-roadmap: {}
       tpi-backoffice: {}
+      tpi-market: {}
   eureka:
     networks:
       tpi-course: {}
@@ -22,6 +23,7 @@ services:
       tpi-engine-challenge: {}
       tpi-roadmap: {}
       tpi-backoffice: {}
+      tpi-market: {}
   prometheus:
     networks:
       tpi-course: {}
@@ -33,6 +35,7 @@ services:
       tpi-engine-challenge: {}
       tpi-roadmap: {}
       tpi-backoffice: {}
+      tpi-market: {}
   event-bus:
     networks:
       tpi-course: {}
@@ -44,6 +47,7 @@ services:
       tpi-engine-challenge: {}
       tpi-roadmap: {}
       tpi-backoffice: {}
+      tpi-market: {}
 networks:
   tpi-course:
     name: tpi-course
@@ -63,3 +67,5 @@ networks:
     name: tpi-roadmap
   tpi-backoffice:
     name: tpi-backoffice
+  tpi-market:
+    name: tpi-market
