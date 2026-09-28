@@ -61,6 +61,7 @@ services:
     needs:
     - users.profile.read
     - sandbox.executions.use
+    - llm.tutor.interact
     - practical-challenge.ping.read
   engine-challenge-service:
     segment: engine-challenge
