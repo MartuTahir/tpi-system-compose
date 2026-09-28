@@ -78,6 +78,7 @@ services:
     - users.profile.read
     - roadmap.gate.read
     - backoffice.parameters.read
+    - accounting.account.read
   roadmap-service:
     segment: roadmap
     port: 8010
