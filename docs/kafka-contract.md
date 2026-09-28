@@ -38,9 +38,13 @@ source-of-truth list:
 - `mail.events.retry.short`, `mail.events.retry.standard`, `mail.events.retry.quota`
 - `mail.events.dlt`
 
-Topics are only created, never deleted: a broker started with the old list keeps the legacy names
-(`course-events`, `user-events`, `notification-events`, `system.events`, `system.moderation.events`,
-`mail.events`, `chat-events`, `mail-events`, `moderation-events`).
+Topics are only created, never deleted by the reconciler. On the server the legacy names that had no
+consumers were removed by hand; `course-events` (the users-service) and `notification-events`,
+`mail.events`, `mail-events` (the telegram 2FA notifier) stay until those consumers migrate.
+
+After deploying a changed list, recreate `kafka-init`
+(`docker compose up -d --force-recreate --no-deps kafka-init`): it bind-mounts the script and a
+`git pull` replaces the inode, so the running loop keeps reading the old list otherwise.
 
 ## Listeners
 
