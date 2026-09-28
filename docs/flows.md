@@ -27,6 +27,7 @@ Requires Docker Compose ≥ 2.24.
 | PC, flow A | `docker-compose.yml:registry/generated/micros.yml` | `kafka` | `.env.example` |
 | Server | `docker-compose.yml:docker-compose.mesh.yml` | `kafka` until Group 2 runs their broker | `.env.server.example` |
 | Server with Vault | `docker-compose.yml:docker-compose.mesh.yml:docker-compose.vault.yml` | same | `.env.server.example` |
+| Server with notifications | the line above `:docker-compose.notifications.yml` ([notifications.md](notifications.md)) | same | `.env.server.example` |
 
 Each machine sets its layering once in `.env` and then just types `docker compose up`.
 

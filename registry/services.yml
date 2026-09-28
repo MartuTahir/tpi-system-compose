@@ -4,6 +4,8 @@ platform:
     segment: users
     offers: [users.profile.read]
     account_exempt: /api/users/**
+  notifications-service:
+    segment: notifications
 
 services:
   course-service:
