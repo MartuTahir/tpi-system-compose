@@ -83,6 +83,7 @@ only IP ever fixed is, optionally, the micro's own.
 | `403 invalid-audience` | Service token issued for another destination |
 | `NXDOMAIN` | Missing `dns: [100.100.100.100]` on the sidecar |
 | `invalid key: API key does not exist` | Invalid or already-used auth key |
+| Sidecar logs `404: node not found`, no tailnet IP | The node was removed from the tailnet and the saved state is dead: `tailscale logout`, remove the sidecar and its `mesh-state` volume, `up.sh mesh` again |
 | Direct connection to the micro **works** from another node | No ACL applied |
 
 ## ACL notes
