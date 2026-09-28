@@ -36,7 +36,10 @@ st="$(docker inspect -f '{{.State.Health.Status}}' "$MICRO" 2>/dev/null || echo 
 if [ "$MODE" = mesh ]; then
   echo "== sidecar =="
   IP="$(docker exec "$SIDECAR" tailscale ip -4 2>/dev/null | head -1)"
-  [ -n "$IP" ] && ok "tailnet IP $IP" || fail "no tailnet IP (TS_AUTHKEY valid and tagged tag:microservicio?)"
+  if [ -n "$IP" ]; then ok "tailnet IP $IP"
+  elif docker logs "$SIDECAR" 2>&1 | grep -q "node not found"; then
+    fail "the node was deleted from the tailnet: tailscale logout in the sidecar, rm it and its mesh-state volume, up.sh mesh again"
+  else fail "no tailnet IP (TS_AUTHKEY valid and tagged tag:microservicio?)"; fi
   bb nslookup "$HOST" >/dev/null 2>&1 && ok "MagicDNS resolves $HOST" || fail "MagicDNS does not resolve $HOST (sidecar dns: 100.100.100.100?)"
 fi
 if [ "${DATABASE:-none}" != none ]; then
