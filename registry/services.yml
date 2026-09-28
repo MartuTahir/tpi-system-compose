@@ -65,9 +65,13 @@ services:
     port: 8096
     team: g09
     database: postgres
+    offers:
+    - engine-challenge.ping.read
+    - challenges.catalog.read
     needs:
     - course.enrollment.read
     - theoretical-challenge.correction.request
+    - users.profile.read
     - roadmap.gate.read
     - backoffice.parameters.read
   roadmap-service:
@@ -80,6 +84,7 @@ services:
     needs:
     - course.enrollment.read
     - accounting.account.read
+    - challenges.catalog.read
   backoffice-service:
     segment: backoffice
     port: 8098

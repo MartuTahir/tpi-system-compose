@@ -2,5 +2,5 @@
 course-service grupo-01 users.profile.read
 accounting-service accounting course.enrollment.read
 practical-challenge-service g05 users.profile.read
-engine-challenge-service g09 course.enrollment.read,theoretical-challenge.correction.request,roadmap.gate.read,backoffice.parameters.read
-roadmap-service roadmap course.enrollment.read,accounting.account.read
+engine-challenge-service g09 course.enrollment.read,theoretical-challenge.correction.request,users.profile.read,roadmap.gate.read,backoffice.parameters.read
+roadmap-service roadmap course.enrollment.read,accounting.account.read,challenges.catalog.read
