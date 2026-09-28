@@ -1,0 +1,111 @@
+# Server: the notifications micro (Group 2) runs on the platform host. Load after the mesh layer (docs/notifications.md).
+services:
+  notifications-service:
+    image: ${NOTIFICATIONS_IMAGE:?missing NOTIFICATIONS_IMAGE in .env}
+    container_name: notifications-service
+    labels:
+      prometheus.scrape: "true"
+      prometheus.port: "8103"
+      prometheus.path: "/actuator/prometheus"
+    expose: ["8102", "8103"]   # never ports: the X-* headers are only trustworthy behind the gateway
+    environment:
+      SPRING_PROFILES_ACTIVE: kafka
+      SERVER_PORT: "8102"
+      MANAGEMENT_PORT: "8103"
+      DB_URL: jdbc:postgresql://notifications-db:5432/notifications
+      DB_USER: notifications
+      DB_PASSWORD: ${NOTIFICATIONS_DB_PASSWORD:?missing NOTIFICATIONS_DB_PASSWORD in .env}
+      KAFKA_SERVERS: event-bus:29092
+      REDIS_HOST: notifications-redis
+      REDIS_PORT: "6379"
+      MAIL_HOST: mailpit
+      MAIL_PORT: "1025"
+      EUREKA_URL: http://eureka:8761/eureka/
+      # Two networks make the announced IP ambiguous: register by container name instead.
+      EUREKA_INSTANCE_PREFERIPADDRESS: "false"
+      EUREKA_INSTANCE_HOSTNAME: notifications-service
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1:8103/actuator/health/readiness"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 90s
+    depends_on:
+      notifications-db: {condition: service_healthy}
+      notifications-redis: {condition: service_healthy}
+      mailpit: {condition: service_healthy}
+      event-bus: {condition: service_healthy}
+      eureka: {condition: service_healthy}
+    networks: [tpi-users, tpi-notifications]
+    restart: unless-stopped
+    deploy: {resources: {limits: {memory: 768M}}}
+
+  notifications-db:
+    image: postgres:16-alpine
+    container_name: notifications-db
+    environment:
+      POSTGRES_DB: notifications
+      POSTGRES_USER: notifications
+      POSTGRES_PASSWORD: ${NOTIFICATIONS_DB_PASSWORD:?missing NOTIFICATIONS_DB_PASSWORD in .env}
+    volumes: ["notifications-db-data:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U notifications -d notifications"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+    networks: [tpi-notifications]
+    restart: unless-stopped
+    deploy: {resources: {limits: {memory: 256M}}}
+
+  # Its own cache: the platform's redis holds the users' sessions.
+  notifications-redis:
+    image: redis:7.4-alpine
+    container_name: notifications-redis
+    command: ["redis-server", "--save", "", "--appendonly", "no", "--maxmemory", "48mb", "--maxmemory-policy", "allkeys-lru"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    networks: [tpi-notifications]
+    restart: unless-stopped
+    deploy: {resources: {limits: {memory: 64M}}}
+
+  # Test mailbox: nothing leaves the server. The tailscale container must share a network to serve the UI.
+  mailpit:
+    image: axllent/mailpit:v1.31.3
+    container_name: mailpit
+    environment:
+      MP_DATABASE: /data/mailpit.db
+      MP_MAX_MESSAGES: "2000"
+    volumes: ["mailpit-data:/data"]
+    healthcheck:
+      test: ["CMD", "/mailpit", "readyz"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    networks: [tpi-users]
+    restart: unless-stopped
+    deploy: {resources: {limits: {memory: 128M}}}
+
+  # Same as the mesh layer, plus the Mailpit UI on tailnet :8025 (the ACL only lets admins reach it).
+  tailscale-serve:
+    command:
+      - |
+        set -e
+        S=--socket=/var/run/tailscale/tailscaled.sock
+        tailscale $$S serve reset
+        tailscale $$S serve --bg --http=80 http://nginx:3000
+        tailscale $$S serve --bg --tcp=8761 tcp://eureka:8761
+        tailscale $$S serve --bg --tcp=9092 tcp://event-bus:9092
+        tailscale $$S serve --bg --http=8025 http://mailpit:8025
+        tailscale $$S serve status
+    depends_on:
+      mailpit: {condition: service_healthy}
+
+networks:
+  tpi-notifications: {}
+
+volumes:
+  notifications-db-data: {}
+  mailpit-data: {}

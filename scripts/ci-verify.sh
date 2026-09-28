@@ -52,6 +52,7 @@ check() {
 check "flow A" .env.example        "docker-compose.yml:registry/generated/micros.yml"
 check "server" .env.server.example "docker-compose.yml:docker-compose.mesh.yml"
 check "server with Vault" .env.server.example "docker-compose.yml:docker-compose.mesh.yml:docker-compose.vault.yml"
+check "server with notifications" .env.server.example "docker-compose.yml:docker-compose.mesh.yml:docker-compose.vault.yml:docker-compose.notifications.yml"
 
 if COMPOSE_FILE="docker-compose.yml:docker-compose.mesh.yml:docker-compose.vault.yml" \
     docker compose --env-file "$(vault_env .env.server.example)" config -q; then
