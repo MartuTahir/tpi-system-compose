@@ -1,7 +1,9 @@
 # Kafka contract (Group 2)
 
 Group 2 owns the broker and the notifications micro
-(`2026-P4-BE/tpi-notifications`). This is what the platform expects from it.
+(`2026-P4-BE/tpi-notifications`). Its `event-bus/` folder is the source of truth for the broker
+configuration and the topic list; this repo mirrors it (`event-bus/init-topics.sh`, the `event-bus`
+and `kafka-init` services in `docker-compose.yml`). The deliberate differences are listed at the end.
 
 - Broker name `event-bus` (`apache/kafka:4.1.0` today).
 - Same-host Docker clients use `event-bus:29092`.
@@ -19,22 +21,26 @@ resolvable does not stop the service.
 ## Topics
 
 Kafka auto topic creation is disabled. The `kafka-init` service reconciles the shared topics every
-`RECONCILE_INTERVAL_SECONDS` seconds with 3 partitions and replication factor 1.
-
-Current topics:
+`RECONCILE_INTERVAL_SECONDS` seconds with 3 partitions and replication factor 1, from the
+source-of-truth list:
 
 - `courses.events`, `courses.events.DLT`
-- `course-events`, `user-events`, `notification-events`
 - `challenges.events`, `challenges.events.DLT`
-- `system.events`, `system.events.DLT`
-- `system.moderation.events`, `system.moderation.events.DLT`
-- `mail.events`, `mail.events.dlt`
-- `mail.events.retry.short`, `mail.events.retry.standard`, `mail.events.retry.quota`
-- `chat-events`, `mail-events`, `moderation-events`
+- `llm.events`, `llm.events.DLT`
+- `chat.events`, `chat.events.DLT`
+- `notifications.events`, `notifications.events.DLT`
 - `market.events`, `market.events.DLT`
 - `sandbox.events`, `sandbox.events.DLT`
+- `users.events`, `users.events.DLT`
 - `identity.audit.events`, `identity.audit.events.DLT`
 - `administration.events`, `administration.events.DLT`
+- `accounting.events`, `accounting.events.DLT`
+- `mail.events.retry.short`, `mail.events.retry.standard`, `mail.events.retry.quota`
+- `mail.events.dlt`
+
+Topics are only created, never deleted: a broker started with the old list keeps the legacy names
+(`course-events`, `user-events`, `notification-events`, `system.events`, `system.moderation.events`,
+`mail.events`, `chat-events`, `mail-events`, `moderation-events`).
 
 ## Listeners
 
@@ -53,3 +59,16 @@ Mesh smoke test from a tailnet client:
 ```sh
 nc -vz tpi-plataforma.tail767776.ts.net 9092
 ```
+
+## Differences from the source of truth
+
+- `users.events` / `users.events.DLT`: platform addition for the users-service, pending in the
+  source repo.
+- `KAFKA_LOG_DIRS=/var/lib/kafka/data`: the source compose mounts the data volume without it, and
+  the image defaults `log.dirs` to `/tmp`, so that volume stays empty (checked on the running
+  broker); here we set it.
+- `KAFKA_HEAP_OPTS` and the healthcheck margins: sized for the server, not for a laptop.
+- `profiles: [kafka]`: the server gates the broker until Group 2 runs a replacement.
+- Exposure: the source compose runs its own Tailscale sidecar (`event-bus.tail767776.ts.net:9092`);
+  the server publishes `:9092` through the platform Tailscale node (`tpi-plataforma...`) to the
+  same broker.

@@ -72,6 +72,9 @@ datasource password), so the value in `.env` and in Vault is all you need.
 3. **Restart the micro** (`.tpi/platform/up.sh mesh --vault`): a process reads its configuration once
    at startup.
 
+Via the HTTP API (AppRole + `curl`, no CLI) a `PATCH` needs
+`Content-Type: application/merge-patch+json`; without it Vault answers `415`.
+
 If Vault is down, an already-running micro keeps working (the file is already rendered); one that has
 to start needs Vault reachable.
 
