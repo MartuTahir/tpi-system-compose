@@ -60,3 +60,6 @@ export COMPOSE_FILE="$files" COMPOSE_PATH_SEPARATOR=:
 docker compose up -d --build
 suffix=""; [ "$VAULT" -eq 1 ] && suffix=", vault"
 echo "started ($MODE$suffix). Next: ./verify.sh $MODE"
+if [ "$VAULT" -eq 0 ] && [ -z "${APP_CLIENT_SECRET:-}" ]; then
+  echo "note: APP_CLIENT_SECRET is empty; if this micro calls other services, its service-token calls will fail (ask Identity for its client secret)"
+fi
