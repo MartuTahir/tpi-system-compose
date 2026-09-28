@@ -26,6 +26,8 @@ services:
       # embedded DNS resolves it correctly to the shared platform network from api-gateway's side.
       EUREKA_INSTANCE_PREFER_IP_ADDRESS: "false"
       EUREKA_URL: http://${EUREKA_HOST:-eureka}:8761/eureka/
+      # Micros must register: some apps default eureka.client.enabled to false.
+      EUREKA_CLIENT_ENABLED: "true"
       GATEWAY_URL: http://${GATEWAY_HOST:-api-gateway}:8080
       JWKS_URL: http://${GATEWAY_HOST:-api-gateway}:8080/.well-known/jwks.json
       KAFKA_SERVERS: ${KAFKA_SERVERS:-event-bus:29092}

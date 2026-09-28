@@ -166,6 +166,8 @@ def _micro_service(name: str, e: dict) -> dict:
             "SERVER_PORT": str(port),
             "MANAGEMENT_PORT": str(port + 1),
             "EUREKA_URL": "http://eureka:8761/eureka/",
+            # Micros must register: some apps default eureka.client.enabled to false.
+            "EUREKA_CLIENT_ENABLED": "true",
             "GATEWAY_URL": "http://api-gateway:8080",
             "JWKS_URL": "http://api-gateway:8080/.well-known/jwks.json",
             "KAFKA_SERVERS": "event-bus:29092",
