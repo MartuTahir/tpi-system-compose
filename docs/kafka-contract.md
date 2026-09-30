@@ -66,12 +66,16 @@ nc -vz tpi-plataforma.tail767776.ts.net 9092
 
 ## Differences from the source of truth
 
-- `users.events` / `users.events.DLT`: platform addition for the users-service, pending in the
-  source repo.
-- `KAFKA_LOG_DIRS=/var/lib/kafka/data`: the source compose mounts the data volume without it, and
-  the image defaults `log.dirs` to `/tmp`, so that volume stays empty (checked on the running
-  broker); here we set it.
-- `KAFKA_HEAP_OPTS` and the healthcheck margins: sized for the server, not for a laptop.
+- `users.events` / `users.events.DLT`: platform addition for the users-service, now in the source
+  repo too (its PR #40).
+- `KAFKA_LOG_DIRS=/var/lib/kafka/data`: the image defaults `log.dirs` to `/tmp`, so a compose that
+  mounts the data volume has to set it (checked on the running broker); both composes do since the
+  source's PR #40.
+- `KAFKA_HEAP_OPTS` and the healthcheck margins: sized for the server, not for a laptop. Every
+  healthcheck run starts a JVM, so it runs every 30 s (every 5 s during startup).
+- Reconciler: `init-topics.sh` lists the topics once per cycle and only runs `--create` for the
+  missing ones. The source script runs one `--create` (one JVM) per topic, which kept the server CPU
+  busy with ~27 JVM starts per minute. Reported upstream: `tpi-notifications` #49.
 - `profiles: [kafka]`: the server gates the broker until Group 2 runs a replacement.
 - Exposure: the source compose runs its own Tailscale sidecar (`event-bus.tail767776.ts.net:9092`);
   the server publishes `:9092` through the platform Tailscale node (`tpi-plataforma...`) to the
