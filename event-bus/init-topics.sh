@@ -35,20 +35,34 @@ topics=(
   "mail.events.dlt"
 )
 echo "Waiting for Kafka at ${BOOTSTRAP}..."
+existing=""
+ready=false
 for _ in $(seq 1 30); do
-  if /opt/kafka/bin/kafka-topics.sh --bootstrap-server "${BOOTSTRAP}" --list >/dev/null 2>&1; then
+  if existing="$(/opt/kafka/bin/kafka-topics.sh --bootstrap-server "${BOOTSTRAP}" --list 2>/dev/null)"; then
+    ready=true
     break
   fi
   sleep 2
 done
 
+if [[ "${ready}" != true ]]; then
+  echo "Kafka not reachable at ${BOOTSTRAP}" >&2
+  exit 1
+fi
+
+# Only topics missing from the listing spawn a JVM; the reconcile loop stays cheap.
+created=0
 for topic in "${topics[@]}"; do
+  if grep -qxF "${topic}" <<<"${existing}"; then
+    continue
+  fi
   /opt/kafka/bin/kafka-topics.sh --create --if-not-exists \
     --bootstrap-server "${BOOTSTRAP}" \
     --topic "${topic}" \
     --partitions 3 \
     --replication-factor 1
-  echo "Ensured topic ${topic}"
+  echo "Created topic ${topic}"
+  created=$((created + 1))
 done
 
-echo "Event bus topics are ready."
+echo "Event bus topics are ready (${created} created)."
