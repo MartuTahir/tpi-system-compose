@@ -60,6 +60,9 @@ services:
     - practical-challenge.ping.read
     needs:
     - users.profile.read
+    - sandbox.executions.use
+    - llm.tutor.interact
+    - practical-challenge.ping.read
   engine-challenge-service:
     segment: engine-challenge
     port: 8096
@@ -70,10 +73,12 @@ services:
     - challenges.catalog.read
     needs:
     - course.enrollment.read
+    - practical-challenge.ping.read
     - theoretical-challenge.correction.request
     - users.profile.read
     - roadmap.gate.read
     - backoffice.parameters.read
+    - accounting.account.read
   roadmap-service:
     segment: roadmap
     port: 8010
