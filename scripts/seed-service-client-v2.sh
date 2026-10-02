@@ -139,9 +139,9 @@ cat <<FIN
 
     POST http://localhost:3000/api/users/public/auth/token
     {
-      "clientId":     "${CLIENT_ID}",
-      "clientSecret": "...",
-      "grantType":    "client_credentials",
+      "client_id":     "${CLIENT_ID}",
+      "client_secret": "...",
+      "grant_type":    "client_credentials",
       "scope":        "${SCOPES%%,*}",
       "audience":     "users-service"
     }

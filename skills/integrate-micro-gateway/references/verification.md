@@ -29,7 +29,7 @@ prefix; `SecurityConfig` references `publicPath` via `@Value`, not a literal.
 |---|---|---|
 | 1 | `GET /api/<seg>/public/ping` without a token + a spoofed `X-User-Roles: ADMIN` header | 200, role NOT propagated |
 | 2 | Person login → `GET /api/<seg>/whoami` (access token in the `fu_at` cookie, not `Authorization`) | 200 with `X-User-Id` |
-| 3 | `POST /api/users/public/auth/token` `{client_credentials, scope, audience:<SERVICE_ID>}` | `accessToken` |
+| 3 | `POST /api/users/public/auth/token` `{client_credentials, scope, audience:<SERVICE_ID>}` | `access_token` |
 | 4 | `GET /api/<seg>/…/internal` with that token | 200 |
 | 5 | Same token against another target (`/api/echo/internal`) | 403 `invalid-audience` |
 | 6 | `GET /api/<seg>/jwks-status` with any valid token | 200 `{"result":"ok","keys":N,"kids":[...]}` (rev 11) |
