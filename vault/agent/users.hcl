@@ -47,3 +47,20 @@ template {
   perms                = "0444"
   error_on_missing_key = true
 }
+
+# Garage credential for the users-avatars bucket (docs/storage.md). Not in the healthcheck on
+# purpose: until it is seeded these files do not exist (the Agent keeps retrying, the rest still
+# renders) and users-service answers 503 on the avatar endpoints instead of failing to start.
+template {
+  contents             = "{{ with secret \"secret/data/tpi/identity/storage-users\" }}{{ .Data.data.access_key }}{{ end }}"
+  destination          = "/run/secrets/config/s3-access-key"
+  perms                = "0444"
+  error_on_missing_key = true
+}
+
+template {
+  contents             = "{{ with secret \"secret/data/tpi/identity/storage-users\" }}{{ .Data.data.secret_key }}{{ end }}"
+  destination          = "/run/secrets/config/s3-secret-key"
+  perms                = "0444"
+  error_on_missing_key = true
+}
