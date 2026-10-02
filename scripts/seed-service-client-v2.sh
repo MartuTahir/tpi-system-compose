@@ -2,8 +2,9 @@
 # Registers a service client (client_credentials) in users-service and hands the
 # secret to Vault instead of to the terminal.
 #
-#   ./scripts/seed-service-client-v2.sh [--team <team>] <clientId> [scope,scope,...] [--legacy-print]
+#   ./scripts/seed-service-client-v2.sh [--team <team>] <clientId> [scope ...] [--legacy-print]
 #   ./scripts/seed-service-client-v2.sh --team cursos course-service users.profile.read
+#   scopes: comma-separated (a,b) or separate arguments (a b).
 #
 # When one micro calls another there is NO user behind it, so it authenticates
 # with its own credentials and asks for a service token. The Identity team
@@ -46,13 +47,17 @@ while [ "$#" -gt 0 ]; do
   esac
 done
 CLIENT_ID="${ARGS[0]:-}"
-SCOPES="${ARGS[1]:-users.profile.read}"
+# Scopes arrive comma-separated in the documented form (scope,scope), but the command in the
+# accounting issue passed them as separate arguments and the extra ones were dropped silently.
+# Join whatever is left with commas so both forms mean the same thing.
+SCOPES="$(IFS=,; printf '%s' "${ARGS[*]:1}")"
+SCOPES="${SCOPES:-users.profile.read}"
 
 if [ -z "$CLIENT_ID" ]; then
   cat >&2 <<'USAGE'
 Missing the clientId.
 
-  ./scripts/seed-service-client-v2.sh [--team <team>] <clientId> [comma-separated scopes] [--legacy-print]
+  ./scripts/seed-service-client-v2.sh [--team <team>] <clientId> [scope ...] [--legacy-print]
 
 By convention the clientId is the serviceId the micro registers in Eureka
 with (course-service, engine-challenge-service). It is what later travels in
