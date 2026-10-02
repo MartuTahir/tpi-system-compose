@@ -23,7 +23,9 @@ plan="${plan//$'\r'/}"   # a native Windows Python prints CRLF
 garage() { MSYS_NO_PATHCONV=1 docker compose exec -T -e RUST_LOG=warn garage /garage "$@" </dev/null; }
 
 garage status >/dev/null || { echo "Garage is not reachable: is the storage layer up?" >&2; exit 1; }
-garage layout show 2>/dev/null | grep -q 'Current cluster layout version: [1-9]' \
+# Captured first: `| grep -q` under pipefail can fail on SIGPIPE and fake a missing layout.
+layout="$(garage layout show 2>/dev/null || true)"
+[[ "$layout" == *"Current cluster layout version: "[1-9]* ]] \
   || { echo "Garage has no layout yet: run 'garage layout assign' and 'apply' first (docs/storage.md)." >&2; exit 1; }
 
 while read -r action a b c; do

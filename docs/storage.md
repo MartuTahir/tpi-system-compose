@@ -68,6 +68,7 @@ the host is not on the tailnet, so the Vault CLI runs inside the `tailscale` con
 
 ```bash
 git pull
+echo >> .env                      # in case .env does not end with a newline
 {
   echo "GARAGE_RPC_SECRET=$(openssl rand -hex 32)"
   echo "GARAGE_ADMIN_TOKEN=$(openssl rand -base64 32)"
@@ -115,11 +116,12 @@ vault_login                        # operator user and password
 
 # Pipes a Garage credential into a Vault path without printing it.
 store_key() {
-  local info
+  local info id secret
   info="$(docker compose exec -T -e RUST_LOG=warn garage /garage key info --show-secret "$1")"
-  printf '{"access_key":"%s","secret_key":"%s"}' \
-    "$(sed -n 's/^Key ID: *//p' <<<"$info" | tr -d '\r')" \
-    "$(sed -n 's/^Secret key: *//p' <<<"$info" | tr -d '\r')" \
+  id="$(sed -n 's/^Key ID: *//p' <<<"$info" | tr -d '\r')"
+  secret="$(sed -n 's/^Secret key: *//p' <<<"$info" | tr -d '\r')"
+  [ -n "$id" ] && [ -n "$secret" ] || { echo "no credential '$1' in Garage: run step 3" >&2; return 1; }
+  printf '{"access_key":"%s","secret_key":"%s"}' "$id" "$secret" \
     | vault_cli kv put -mount=secret "$2" - >/dev/null && echo "stored: $2"
 }
 store_key users-service tpi/identity/storage-users
