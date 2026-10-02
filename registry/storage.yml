@@ -1,0 +1,9 @@
+# Garage buckets, applied by scripts/garage-provision.sh (docs/storage.md).
+buckets:
+  users-avatars:
+    owner: users-service
+    quota: 10GiB
+  # course-materials:
+  #   owner: course-service
+  #   quota: 20GiB
+  #   grants: {users-service: [read]}
