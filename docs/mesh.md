@@ -11,6 +11,7 @@ does not "speak Tailscale" on its own — it inherits the namespace of a sidecar
 | Platform edge (nginx via `tailscale serve`) | **80** | people: `curl`, browser |
 | api-gateway | **8080** | micros for R2 (token + calls) |
 | Eureka | **8761** | micro registration |
+| Garage S3 API (storage layer) | **3900** | browsers (presigned URLs), operators ([storage.md](storage.md)) |
 | Micro app | `<PORT>` | the gateway routes to it over the tailnet |
 | Micro management | `<PORT>+1` | healthcheck, Prometheus |
 

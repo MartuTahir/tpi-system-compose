@@ -44,6 +44,7 @@ services:
     - accounting.account.read
     needs:
     - course.enrollment.read
+    - backoffice.parameters.read
   sandbox-service:
     segment: sandbox
     port: 8092
