@@ -66,6 +66,18 @@ class ValidateTest(unittest.TestCase):
     def test_top_level_must_be_buckets(self):
         self.assertError({"keys": {}}, "only a 'buckets' key")
 
+    def test_rejects_xn_dash_dash_prefix(self):
+        s = {"buckets": {"xn--avatars": sample()["buckets"]["users-avatars"]}}
+        self.assertError(s, "not a valid S3 bucket name")
+
+    def test_rejects_s3alias_suffix(self):
+        s = {"buckets": {"users-s3alias": sample()["buckets"]["users-avatars"]}}
+        self.assertError(s, "not a valid S3 bucket name")
+
+    def test_rejects_trailing_newline(self):
+        s = {"buckets": {"users-avatars\n": sample()["buckets"]["users-avatars"]}}
+        self.assertError(s, "not a valid S3 bucket name")
+
 
 class PlanTest(unittest.TestCase):
     def test_owner_gets_read_write_and_admin_gets_owner(self):

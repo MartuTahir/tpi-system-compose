@@ -17,7 +17,7 @@ object store, not in a database. `docker-compose.storage.yml` adds it to the ser
 The browser never sends the file through nginx (`client_max_body_size 2m`) or the gateway:
 
 1. The front asks its micro for an upload URL (`POST /api/users/me/avatar/upload-url`).
-2. The micro checks type and size and answers a **presigned PUT** URL valid for 5 minutes.
+2. The micro checks type and size and answers a **presigned PUT** URL valid for 1 minute.
 3. The browser `PUT`s the bytes straight to `:3900` with that URL, using `fetch`, so no cookies
    and no `Authorization` header are sent. Garage rejects a request that carries two signatures.
 4. The front confirms (`PUT /api/users/me/avatar`). The micro checks the object with `HEAD`,

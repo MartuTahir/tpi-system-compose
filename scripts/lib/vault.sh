@@ -16,16 +16,18 @@ VAULT_IMAGE="${VAULT_IMAGE:-hashicorp/vault:2.1.1}"
 export VAULT_ADDR VAULT_CACERT
 
 vault_cli() {
-  if command -v vault >/dev/null 2>&1; then
+  # VAULT_DOCKER_NETWORK=container:<sidecar> runs the CLI inside the namespace
+  # of a container that is on the tailnet (the Vault sidecar on the server, or
+  # any mesh sidecar); VAULT_ADDR is then used as given. It must win over a
+  # locally installed `vault` binary: on the server the host itself is not on
+  # the tailnet, so a local binary would silently fail to resolve VAULT_ADDR.
+  if [ -z "${VAULT_DOCKER_NETWORK:-}" ] && command -v vault >/dev/null 2>&1; then
     vault "$@"
     return
   fi
   local ca_dir ca
   ca_dir="$(cd "$(dirname "$VAULT_CACERT")" && (pwd -W 2>/dev/null || pwd))"
   ca="$ca_dir/$(basename "$VAULT_CACERT")"
-  # VAULT_DOCKER_NETWORK=container:<sidecar> runs the CLI inside the namespace
-  # of a container that is on the tailnet (the Vault sidecar on the server, or
-  # any mesh sidecar); VAULT_ADDR is then used as given.
   if [ -n "${VAULT_DOCKER_NETWORK:-}" ]; then
     MSYS_NO_PATHCONV=1 docker run --rm -i --network "$VAULT_DOCKER_NETWORK" \
       -e VAULT_ADDR -e VAULT_TOKEN -e VAULT_CACERT=/vault-ca.pem \
