@@ -5,7 +5,7 @@ object store, not in a database. `docker-compose.storage.yml` adds it to the ser
 
 | | |
 |---|---|
-| Image | `dxflrs/garage:v2.3.0`, one node, `replication_factor = 1`, sqlite metadata |
+| Image | `dxflrs/garage:v2.3.0`, one node, `replication_factor = 1`, sqlite metadata, `metadata_fsync`/`data_fsync` on |
 | Config | `garage/garage.toml` (no secrets) |
 | S3 API | `garage:3900` inside Docker, `http://tpi-plataforma.tail767776.ts.net:3900` on the tailnet |
 | Admin API | `:3903`, never published: use `docker compose exec garage /garage ...` |
