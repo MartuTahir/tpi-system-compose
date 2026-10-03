@@ -1,6 +1,6 @@
 # SPEC — Integration of a Spring Boot MVC microservice with the API Gateway (Topic 01)
 
-> Version: 2026-09-27 rev 17. Precedence rule (valid on any machine, in any
+> Version: 2026-10-03 rev 18. Precedence rule (valid on any machine, in any
 > direction): between this canonical file (`spec-integration-micro-gateway.md`)
 > and the snapshot (`SPEC.md`), **the highest rev wins, whichever file it is**;
 > the lower-rev one is refreshed from the higher one. If either has no Version
