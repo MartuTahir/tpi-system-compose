@@ -47,7 +47,8 @@ def validate(storage, services: set[str]) -> list[str]:
             continue
         if set(spec) - BUCKET_KEYS:
             errors.append(f"bucket '{name}': unknown keys {sorted(set(spec) - BUCKET_KEYS)}")
-        if spec.get("owner") not in services:
+        # A str check first: an unhashable owner (a YAML list) would make `in` raise TypeError.
+        if not isinstance(spec.get("owner"), str) or spec["owner"] not in services:
             errors.append(f"bucket '{name}': owner '{spec.get('owner')}' is not in registry/services.yml")
         # Every bucket has a quota: a safety net against a bug or a test uploading in a loop.
         if not QUOTA.match(str(spec.get("quota", ""))):
@@ -59,7 +60,8 @@ def validate(storage, services: set[str]) -> list[str]:
         for svc, perms in grants.items():
             if svc not in services or svc == spec.get("owner"):
                 errors.append(f"bucket '{name}': grant to '{svc}' must name another registered service")
-            if not isinstance(perms, list) or not perms or set(perms) - GRANT_PERMS:
+            if (not isinstance(perms, list) or not perms
+                    or not all(isinstance(p, str) for p in perms) or set(perms) - GRANT_PERMS):
                 errors.append(f"bucket '{name}': grant to '{svc}' must be a list of read/write")
     return errors
 

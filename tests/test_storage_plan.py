@@ -53,6 +53,16 @@ class ValidateTest(unittest.TestCase):
         s["buckets"]["users-avatars"]["public"] = True
         self.assertError(s, "unknown keys")
 
+    def test_unhashable_owner_is_a_validation_error(self):
+        s = sample()
+        s["buckets"]["users-avatars"]["owner"] = ["users-service"]
+        self.assertError(s, "is not in registry/services.yml")
+
+    def test_unhashable_grant_permission_is_a_validation_error(self):
+        s = sample()
+        s["buckets"]["users-avatars"]["grants"] = {"course-service": [["read"]]}
+        self.assertError(s, "must be a list of read/write")
+
     def test_grant_cannot_include_owner_permission(self):
         s = sample()
         s["buckets"]["users-avatars"]["grants"] = {"course-service": ["owner"]}
