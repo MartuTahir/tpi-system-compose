@@ -1,0 +1,27 @@
+# Garage, one node (docs/storage.md). No secrets here: rpc_secret, admin_token and metrics_token
+# come from the GARAGE_RPC_SECRET, GARAGE_ADMIN_TOKEN and GARAGE_METRICS_TOKEN env vars.
+metadata_dir = "/var/lib/garage/meta"
+data_dir = "/var/lib/garage/data"
+db_engine = "sqlite"
+metadata_auto_snapshot_interval = "6h"
+
+# One node, one copy: the volumes are the only copy, so they are never deleted.
+replication_factor = 1
+
+# With a single copy there is no other node to recover from: a write must be on
+# disk, not just in the OS page cache, before Garage answers "done". Both default
+# to false; leaving either one off risks a dangling reference (metadata survives
+# a crash, the bytes do not) or an orphaned blob (the reverse) on power loss.
+metadata_fsync = true
+data_fsync = true
+
+rpc_bind_addr = "[::]:3901"
+rpc_public_addr = "127.0.0.1:3901"
+
+[s3_api]
+s3_region = "garage"
+api_bind_addr = "[::]:3900"
+
+# Never published: only `docker compose exec garage /garage ...` reaches it.
+[admin]
+api_bind_addr = "[::]:3903"
