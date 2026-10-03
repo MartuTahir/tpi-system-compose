@@ -28,12 +28,14 @@ Requires Docker Compose ≥ 2.24.
 | Server | `docker-compose.yml:docker-compose.mesh.yml` | `kafka` until Group 2 runs their broker | `.env.server.example` |
 | Server with Vault | `docker-compose.yml:docker-compose.mesh.yml:docker-compose.vault.yml` | same | `.env.server.example` |
 | Server with notifications | the line above `:docker-compose.notifications.yml` ([notifications.md](notifications.md)) | same | `.env.server.example` |
+| Server with storage | the line above `:docker-compose.storage.yml`, always last ([storage.md](storage.md)) | same | `.env.server.example` |
 
 Each machine sets its layering once in `.env` and then just types `docker compose up`.
 
 ## Rules
 
-- Never `docker compose down -v` on the server: it deletes the JWT keys (every session closes) and
-  the Tailscale node state (the tailnet IP changes).
+- Never `docker compose down -v` on the server: it deletes the JWT keys (every session closes),
+  the Tailscale node state (the tailnet IP changes) and `garage-meta`/`garage-data` (every stored
+  file: Garage keeps a single copy).
 - The server publishes no host port. The only way in is the tailnet.
 - Images are pinned everywhere, never `:latest`.

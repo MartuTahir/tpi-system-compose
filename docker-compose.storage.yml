@@ -1,0 +1,48 @@
+# Server: S3 object storage (Garage) on tailnet :3900. Load last, after notifications (docs/storage.md).
+services:
+  garage:
+    image: dxflrs/garage:v2.3.0
+    container_name: garage
+    environment:
+      GARAGE_RPC_SECRET: ${GARAGE_RPC_SECRET:?missing GARAGE_RPC_SECRET in .env}
+      GARAGE_ADMIN_TOKEN: ${GARAGE_ADMIN_TOKEN:?missing GARAGE_ADMIN_TOKEN in .env}
+      GARAGE_METRICS_TOKEN: ${GARAGE_METRICS_TOKEN:?missing GARAGE_METRICS_TOKEN in .env}
+    volumes:
+      - ./garage/garage.toml:/etc/garage.toml:ro
+      - garage-meta:/var/lib/garage/meta
+      - garage-data:/var/lib/garage/data
+    expose: ["3900"]
+    healthcheck:
+      test: ["CMD", "/garage", "status"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    networks: [tpi-users]   # the tailscale container must share a network to serve it
+    restart: unless-stopped
+    deploy: {resources: {limits: {memory: 512M}}}
+
+  # Head/delete go to garage directly; browser URLs are signed for the tailnet name (Garage checks Host).
+  users-service:
+    environment:
+      S3_ENDPOINT: http://garage:3900
+      S3_PUBLIC_ENDPOINT: http://${MESH_ADDRESS:?missing MESH_ADDRESS in .env}:3900
+
+  # Same as the notifications layer, plus Garage's S3 API on tailnet :3900 (never :3903).
+  tailscale-serve:
+    command:
+      - |
+        set -e
+        S=--socket=/var/run/tailscale/tailscaled.sock
+        tailscale $$S serve reset
+        tailscale $$S serve --bg --http=80 http://nginx:3000
+        tailscale $$S serve --bg --tcp=8761 tcp://eureka:8761
+        tailscale $$S serve --bg --tcp=9092 tcp://event-bus:9092
+        tailscale $$S serve --bg --http=8025 http://mailpit:8025
+        tailscale $$S serve --bg --tcp=3900 tcp://garage:3900
+        tailscale $$S serve status
+    depends_on:
+      garage: {condition: service_healthy}
+
+volumes:
+  garage-meta: {}
+  garage-data: {}
