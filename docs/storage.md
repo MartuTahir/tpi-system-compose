@@ -5,7 +5,7 @@ object store, not in a database. `docker-compose.storage.yml` adds it to the ser
 
 | | |
 |---|---|
-| Image | `dxflrs/garage:v2.3.0`, one node, `replication_factor = 1`, sqlite metadata |
+| Image | `dxflrs/garage:v2.3.0`, one node, `replication_factor = 1`, sqlite metadata, `metadata_fsync`/`data_fsync` on |
 | Config | `garage/garage.toml` (no secrets) |
 | S3 API | `garage:3900` inside Docker, `http://tpi-plataforma.tail767776.ts.net:3900` on the tailnet |
 | Admin API | `:3903`, never published: use `docker compose exec garage /garage ...` |
@@ -16,13 +16,20 @@ object store, not in a database. `docker-compose.storage.yml` adds it to the ser
 
 The browser never sends the file through nginx (`client_max_body_size 2m`) or the gateway:
 
-1. The front asks its micro for an upload URL (`POST /api/users/me/avatar/upload-url`).
-2. The micro checks type and size and answers a **presigned PUT** URL valid for 5 minutes.
+1. The front asks its micro for an upload URL (`POST /api/users/me/avatar/upload-url`). The key
+   it signs is always under `pending/`, never the final `avatars/` key.
+2. The micro checks type and size and answers a **presigned PUT** URL valid for 1 minute.
 3. The browser `PUT`s the bytes straight to `:3900` with that URL, using `fetch`, so no cookies
    and no `Authorization` header are sent. Garage rejects a request that carries two signatures.
 4. The front confirms (`PUT /api/users/me/avatar`). The micro checks the object with `HEAD`,
-   stores its key and deletes the previous one.
+   **promotes** it (copies `pending/...` to `avatars/...`, then deletes the pending object) and
+   deletes the previous avatar. Promoting out of `pending/` before the presigned URL expires means
+   a re-upload to that same URL afterward can only recreate an abandoned `pending/` object — it
+   can never reach the live avatar again, which now lives at a different key.
 5. Reads return a presigned GET URL valid for 1 hour.
+6. Whatever is left under `pending/` without a confirm — an abandoned upload, a crash mid-flow —
+   expires after a day through the bucket's own lifecycle rule (step 6 of the deploy, below).
+   No sweep job to write or schedule.
 
 **Two endpoints.** users-service runs in a plain container, which cannot resolve MagicDNS. Its
 `HEAD`/`DELETE` calls therefore go to `http://garage:3900` (`S3_ENDPOINT`). The URLs it hands to
@@ -136,10 +143,12 @@ docker compose up -d --force-recreate vault-agent-users
 docker compose exec vault-agent-users ls /run/secrets/config   # s3-access-key, s3-secret-key
 ```
 
-### 6. CORS (with `tpi-admin`)
+### 6. CORS and the pending/ expiration rule (with `tpi-admin`)
 
 The web is served on `:80` and Garage on `:3900`. A different port is a different origin, so the
-browser needs CORS:
+browser needs CORS. Uploads also land under a `pending/` prefix (`docs/storage.md`'s flow, below)
+before users-service promotes a confirmed one to `avatars/`: a lifecycle rule expires whatever is
+left under `pending/` after a day, so an upload nobody ever confirms does not sit there forever.
 
 ```bash
 cat > /tmp/cors.json <<'EOF'
@@ -151,15 +160,31 @@ cat > /tmp/cors.json <<'EOF'
   "MaxAgeSeconds": 3600
 }]}
 EOF
+cat > /tmp/lifecycle.json <<'EOF'
+{"Rules": [{
+  "ID": "expire-pending-uploads",
+  "Status": "Enabled",
+  "Filter": {"Prefix": "pending/"},
+  "Expiration": {"Days": 1}
+}]}
+EOF
 export AWS_ACCESS_KEY_ID="$(vault_cli kv get -mount=secret -field=access_key tpi/identity/garage-admin)"
 export AWS_SECRET_ACCESS_KEY="$(vault_cli kv get -mount=secret -field=secret_key tpi/identity/garage-admin)"
 docker run --rm --network tpi-plataforma_tpi-users \
   -e AWS_ACCESS_KEY_ID -e AWS_SECRET_ACCESS_KEY -e AWS_DEFAULT_REGION=garage \
-  -v /tmp/cors.json:/cors.json:ro amazon/aws-cli:2.27.0 \
+  -v /tmp/cors.json:/cors.json:ro -v /tmp/lifecycle.json:/lifecycle.json:ro amazon/aws-cli:2.27.0 \
   --endpoint-url http://garage:3900 \
   s3api put-bucket-cors --bucket users-avatars --cors-configuration file:///cors.json
-unset AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY; rm /tmp/cors.json
+docker run --rm --network tpi-plataforma_tpi-users \
+  -e AWS_ACCESS_KEY_ID -e AWS_SECRET_ACCESS_KEY -e AWS_DEFAULT_REGION=garage \
+  -v /tmp/lifecycle.json:/lifecycle.json:ro amazon/aws-cli:2.27.0 \
+  --endpoint-url http://garage:3900 \
+  s3api put-bucket-lifecycle-configuration --bucket users-avatars --lifecycle-configuration file:///lifecycle.json
+unset AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY; rm /tmp/cors.json /tmp/lifecycle.json
 ```
+
+Garage's lifecycle support only covers `Expiration`/`AbortIncompleteMultipartUpload` through a
+`Filter.Prefix` (never the deprecated top-level `Prefix`); that is exactly what this needs.
 
 ### 7. Tailnet ACL (request to Identity)
 
@@ -188,6 +213,9 @@ docker compose ps garage                                    # healthy
 docker compose exec tailscale tailscale --socket=/var/run/tailscale/tailscaled.sock serve status
 # lists :80, :8761, :9092, :8025 and :3900
 garage bucket info users-avatars                            # quota 10 GiB, RW users-service, RWO tpi-admin
+docker run --rm --network tpi-plataforma_tpi-users -e AWS_ACCESS_KEY_ID -e AWS_SECRET_ACCESS_KEY \
+  -e AWS_DEFAULT_REGION=garage amazon/aws-cli:2.27.0 --endpoint-url http://garage:3900 \
+  s3api get-bucket-lifecycle-configuration --bucket users-avatars   # expire-pending-uploads, 1 day
 ```
 
 From a machine on the tailnet:
@@ -246,9 +274,6 @@ Without those two keys users-service still starts, and its avatar endpoints answ
 ## Pending improvements
 
 - **Garage secrets in Vault.** Read them with `GARAGE_*_FILE` instead of `.env`.
-- **Orphan sweep.** Confirm removes a rejected upload and the previous photo. It does not cover an
-  upload that is never confirmed, or a process that dies halfway. A scheduled job should delete
-  objects under `avatars/{userId}/` with no reference that are older than 24 h.
 - **Browser cache for avatars.** Every response signs a new GET URL, so browsers never cache
   avatars. Keys are immutable, so signing with the time truncated to a window (for example, 30
   minutes) would make the URL identical within that window.

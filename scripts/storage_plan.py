@@ -21,7 +21,10 @@ import yaml
 
 ROOT = Path(__file__).resolve().parent.parent
 ADMIN_KEY = "tpi-admin"
-BUCKET = re.compile(r"^[a-z0-9][a-z0-9-]{1,61}[a-z0-9]$")
+# \A/\Z, not ^/$: Python's $ also matches just before a trailing newline, which
+# would pass a name that breaks the line-oriented plan scripts/garage-provision.sh
+# parses. xn-- and -s3alias are reserved by S3 naming rules that Garage enforces too.
+BUCKET = re.compile(r"\A(?!xn--)[a-z0-9][a-z0-9-]{1,61}[a-z0-9](?<!-s3alias)\Z")
 QUOTA = re.compile(r"^[1-9][0-9]*(MiB|GiB|TiB)$")
 BUCKET_KEYS = {"owner", "quota", "grants"}
 GRANT_PERMS = {"read", "write"}
