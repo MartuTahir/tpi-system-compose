@@ -50,4 +50,30 @@ two="$(render APP_VARIANT=ramiro,martina APP_VARIANT_GROUP=martina)" || { echo "
 check "multi-hint: hints in Eureka" "1" "$(contains "$two" 'EUREKA_INSTANCE_METADATAMAP_HINT: ramiro,martina')"
 check "multi-hint: names use the group" "1" "$(has "$two" 'name: course-service-martina')"
 
+# up.sh must refuse an invalid variant before it touches Docker (no .env needed beyond the variables below).
+cd "$REPO/team"
+tmpenv="$(mktemp -d)"; cp -R . "$tmpenv/t"; cd "$tmpenv/t"
+fakebin="$tmpenv/bin"; mkdir -p "$fakebin"
+printf '#!/usr/bin/env bash\necho "$* | $COMPOSE_FILE" >> "${DOCKER_CALLS:?}"\nexit 0\n' > "$fakebin/docker"; chmod +x "$fakebin/docker"
+printf 'SERVICE_ID=course-service\nSEGMENT=course\nPORT=8090\nDATABASE=none\nTS_AUTHKEY=x\nAPP_VARIANT=Ramiro\n' > .env
+export DOCKER_CALLS="$tmpenv/docker-calls"; : > "$DOCKER_CALLS"
+out="$(PATH="$fakebin:$PATH" ./up.sh mesh 2>&1)"; rc=$?
+check "up.sh refuses an invalid variant" "1" "$([ "$rc" -ne 0 ] && echo 1 || echo 0)"
+check "up.sh explains why" "1" "$(grep -c "APP_VARIANT" <<< "$out")"
+check "up.sh does not reach Docker" "0" "$(wc -l < "$DOCKER_CALLS")"
+
+# Parity: without a variant the script composes exactly the files it always did (the stub prints COMPOSE_FILE).
+mkdir -p .vault; touch .vault/agent.hcl .vault/role_id .vault/secret_id .vault/ca.pem
+printf 'SERVICE_ID=course-service\nSEGMENT=course\nPORT=8090\nDATABASE=postgres\nTS_AUTHKEY=x\n' > .env
+: > "$DOCKER_CALLS"; PATH="$fakebin:$PATH" ./up.sh mesh --vault >/dev/null 2>&1
+check "plain mesh --vault composes the same files" "1" \
+  "$(grep -c -F 'compose up -d --build | docker-compose.yml:docker-compose.mesh.yml:docker-compose.vault.yml:.generated/db.yml' "$DOCKER_CALLS")"
+
+# --down removes everything the variant started, not only the app service.
+printf 'SERVICE_ID=course-service\nSEGMENT=course\nPORT=8090\nDATABASE=postgres\nTS_AUTHKEY=x\nAPP_VARIANT=ramiro\n' > .env
+: > "$DOCKER_CALLS"; PATH="$fakebin:$PATH" ./up.sh mesh --down --volumes >/dev/null 2>&1
+check "down removes the variant's services, orphans and volumes" "1" \
+  "$(grep -c -F 'compose down --remove-orphans -v | docker-compose.yml:docker-compose.mesh.yml:docker-compose.variant.yml:.generated/db.yml' "$DOCKER_CALLS")"
+cd "$REPO/team" && rm -rf "$tmpenv"
+
 exit "$fail"

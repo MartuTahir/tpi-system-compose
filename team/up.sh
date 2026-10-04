@@ -1,16 +1,23 @@
 #!/usr/bin/env bash
 # ./up.sh local | mesh [--vault]   Starts the micro against a flow-A platform on this PC, or
 # against the server. --vault (mesh only) adds the team's own Vault Agent; needs .vault/ set up
-# by vault-onboard-team.sh (see docs/vault-teams.md).
+# by vault-onboard-team.sh (see docs/vault-teams.md). APP_VARIANT=<hint> in .env starts a variant
+# next to the stable micro (docs/variants.md). Add --down (and --volumes to drop the volumes) to remove the
+# same containers: the micro, the sidecar, the Vault Agent and the database.
 set -euo pipefail
 cd "$(dirname "$0")"
 MODE="${1:-}"
-VAULT=0
-case "${2:-}" in --vault) VAULT=1 ;; "") ;; *) echo "usage: ./up.sh local|mesh [--vault]"; exit 2 ;; esac
-case "$MODE" in local|mesh) ;; *) echo "usage: ./up.sh local|mesh [--vault]"; exit 2 ;; esac
+VAULT=0; DOWN=0; VOLUMES=""
+USAGE="usage: ./up.sh local|mesh [--vault] [--down [--volumes]]"
+for arg in "${@:2}"; do
+  case "$arg" in --vault) VAULT=1 ;; --down) DOWN=1 ;; --volumes) VOLUMES="-v" ;; *) echo "$USAGE"; exit 2 ;; esac
+done
+case "$MODE" in local|mesh) ;; *) echo "$USAGE"; exit 2 ;; esac
 [ "$VAULT" -eq 1 ] && [ "$MODE" != mesh ] && { echo "--vault only applies to mesh mode"; exit 2; }
 [ -f .env ] || { echo "missing .env: copy .env.example (levantar-micro fills it)"; exit 1; }
 set -a; . ./.env; set +a
+. ./variant-lib.sh
+variant_resolve || exit 2
 
 export MGMT_PORT=$((PORT + 1))
 TAILNET_HOST="tpi-plataforma.tail767776.ts.net"
@@ -23,9 +30,9 @@ if [ "$MODE" = local ]; then
     echo "  2. scripts/render-registry.sh && docker compose up -d"
     exit 1
   fi
-  owner="$(docker inspect -f '{{index .Config.Labels "com.docker.compose.project"}}' "$SERVICE_ID" 2>/dev/null || true)"
-  if [ -n "$owner" ] && [ "$owner" != "$SERVICE_ID" ]; then
-    echo "container $SERVICE_ID belongs to project '$owner' (the platform runs your image)."
+  owner="$(docker inspect -f '{{index .Config.Labels "com.docker.compose.project"}}' "$INSTANCE" 2>/dev/null || true)"
+  if [ -n "$owner" ] && [ "$owner" != "$INSTANCE" ]; then
+    echo "container $INSTANCE belongs to project '$owner' (the platform runs your image)."
     echo "Remove the image line of your entry in the platform's registry/services.yml, render, and:"
     echo "  docker compose -p $owner rm -sf $SERVICE_ID"
     exit 1
@@ -41,15 +48,18 @@ else
     files="$files:docker-compose.vault.yml"
   fi
 fi
+[ -n "$APP_VARIANT_HINTS" ] && files="$files:docker-compose.variant.yml"
 
 if [ "${DATABASE:-none}" != none ]; then
   mkdir -p .generated
   sed -e "s/__SEGMENT__/$SEGMENT/g" -e "s/__DB_NETWORK__/internal/g" -e "s/__PASSWORD_VAR__/DB_PASSWORD/g" \
     "db/$DATABASE.yml" > .generated/db.yml
+  [ "$INSTANCE" = "$SERVICE_ID" ] || variant_rename_db .generated/db.yml "$SEGMENT" "$INSTANCE"
   files="$files:.generated/db.yml"
+  DB_HOST="$(variant_db_host "$SEGMENT")"
   case "$DATABASE" in
-    mysql)    export DB_URL="jdbc:mysql://$SEGMENT-db:3306/$SEGMENT?connectionTimeZone=UTC&preserveInstants=true" ;;
-    postgres) export DB_URL="jdbc:postgresql://$SEGMENT-db:5432/$SEGMENT" ;;
+    mysql)    export DB_URL="jdbc:mysql://$DB_HOST:3306/$SEGMENT?connectionTimeZone=UTC&preserveInstants=true" ;;
+    postgres) export DB_URL="jdbc:postgresql://$DB_HOST:5432/$SEGMENT" ;;
     *) echo "DATABASE must be mysql, postgres or none"; exit 2 ;;
   esac
 fi
@@ -57,9 +67,14 @@ fi
 # ":" is Linux/macOS's default already; native Windows defaults to ";" (":" collides with a drive
 # letter). Force it so this script behaves the same in Git Bash too.
 export COMPOSE_FILE="$files" COMPOSE_PATH_SEPARATOR=:
+if [ "$DOWN" -eq 1 ]; then
+  docker compose down --remove-orphans $VOLUMES
+  exit 0
+fi
 docker compose up -d --build
 suffix=""; [ "$VAULT" -eq 1 ] && suffix=", vault"
 echo "started ($MODE$suffix). Next: ./verify.sh $MODE"
+[ -n "$APP_VARIANT_HINTS" ] && echo "variant $APP_VARIANT_HINTS: instance $INSTANCE, Eureka id $APP_INSTANCE_ID, Kafka group suffix $APP_VARIANT_GROUP_SUFFIX (the hint must be on the gateway allowlist: docs/variants.md)"
 if [ "$VAULT" -eq 0 ] && [ -z "${APP_CLIENT_SECRET:-}" ]; then
   echo "note: APP_CLIENT_SECRET is empty; if this micro calls other services, its service-token calls will fail (ask Identity for its client secret)"
 fi
