@@ -100,4 +100,13 @@ else
 fi
 checked=$((checked + 1))
 
+if command -v docker >/dev/null 2>&1 && docker info >/dev/null 2>&1 && [ -f nginx/test/variant-edge.sh ]; then
+  if bash nginx/test/variant-edge.sh >/dev/null; then
+    echo "OK    variant edge"
+  else
+    echo "FAIL  variant edge (run bash nginx/test/variant-edge.sh)"; fail=1
+  fi
+  checked=$((checked + 1))
+fi
+
 exit "$fail"
