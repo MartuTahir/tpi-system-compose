@@ -29,6 +29,9 @@ Ask only for: `TS_AUTHKEY` (mesh; reusable key with `tag:microservicio`, from Id
 channel), `DB_PASSWORD` (the team picks it) and `APP_CLIENT_SECRET` (only if the micro calls others;
 from Identity until Vault is on the server).
 
+Optional: `APP_VARIANT` (and `APP_VARIANT_GROUP` when it lists several hints) to run a **variant**: your own version
+of an already onboarded micro next to the stable one, selected by the caller. Leave it empty for the normal micro.
+
 ## Step 3: Pick the mode and start
 
 - `local`: a flow-A platform runs on this PC. In its clone of tpi-system-compose, the micro's entry
@@ -46,9 +49,27 @@ Every FAIL line names its next action. `404` on the public route before the onbo
 and released is expected. `verify.sh` warns when `VERSION` is behind `main`: repeat Step 1 before
 debugging.
 
+## Variant (optional)
+
+A variant needs no onboarding: the micro is already in the registry. Set `APP_VARIANT=<hint>` in `.env`, then
+`up.sh mesh` and `verify.sh mesh` as usual. The template gives the variant its own project, containers, volumes,
+database and tailnet name, registers it with `metadata.hint`, and exports `APP_VARIANT_GROUP_SUFFIX` (for example
+`.ramiro`) for your Kafka group.
+
+- Ask Identity to add your hint to `GATEWAY_VARIANTS_HINTS`; until then the gateway ignores it.
+- Kafka: make your group id end with the suffix, for example
+  `spring.kafka.consumer.group-id: course-service${APP_VARIANT_GROUP_SUFFIX:}`, or the variant steals the stable
+  instance's messages. Use `auto.offset.reset=latest`. Point any side effect (mail, shared writes) at a sandbox or switch it off.
+- The variant is reached only by requests that carry your hint (`X-Tpi-Variant`, or the cookie set with
+  `POST /api/__variant/<hint>`). Details and tear-down: `tpi-system-compose/docs/variants.md`.
+- Use your own hint; two people with the same hint overwrite each other's registration.
+- The guard class only sees `spring.kafka.consumer.group-id`: a group set in `@KafkaListener(groupId = ...)` is not checked, so
+  put the suffix there too.
+
 ## Rules
 
 - Never add `ports:`, `networks:`, `dns:` or `extra_hosts:` to the micro service.
 - Never forward or publish `:8082` or any platform port. JWKS goes through the gateway.
 - Every tailnet name is a full FQDN (`tpi-plataforma.tail767776.ts.net`).
 - Detail and anti-patterns: `tpi-system-compose/docs/mesh.md`.
+- A variant must not reuse another person's hint, and must never join the stable Kafka group.
