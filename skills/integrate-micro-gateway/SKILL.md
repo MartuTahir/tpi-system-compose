@@ -67,6 +67,7 @@ Copy from `references/` replacing `<SERVICE_ID>`, `<SEGMENT>`, `<SCOPE>`
 | `SecurityConfig.java` | `<package>/config/` |
 | `RequestLogFilter.java` | `<package>/web/` (or `shared/web/`) |
 | `HttpClientConfig.java` | `<package>/config/` |
+| `VariantGroupGuard.java` | `<package>/config/` (only needed when the micro consumes Kafka) |
 | `UsersClient.java` | `<package>/web/` (adapt and rename) |
 | `JwksRefreshJob.java` | `<package>/job/` (requires `@EnableScheduling` on `*Application`) |
 | `JwksStatusController.java` | `<package>/web/` |

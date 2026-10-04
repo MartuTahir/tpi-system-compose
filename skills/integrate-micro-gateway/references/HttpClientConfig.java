@@ -23,6 +23,9 @@ import org.springframework.web.context.request.ServletRequestAttributes;
  * request to the outgoing one. Without this the gateway generates a new trace
  * (CorrelationIdFilter) and the correlation breaks right at the hop between
  * micros, which is where it is most useful.
+ *
+ * It also forwards X-Tpi-Variant, so a request that selected a backend variant keeps it
+ * across micro-to-micro hops.
  */
 @Configuration
 public class HttpClientConfig {
@@ -42,6 +45,7 @@ public class HttpClientConfig {
                     if (incoming != null) {
                         copy(incoming, request, "traceparent");
                         copy(incoming, request, IdentityHeaders.REQUEST_ID);
+                        copy(incoming, request, "X-Tpi-Variant");
                     }
                     return execution.execute(request, body);
                 })
