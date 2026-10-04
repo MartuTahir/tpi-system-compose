@@ -25,3 +25,9 @@ rule in the use case.
 
 Validity: only inside the private network (no published `ports:`). With the port
 published, a forged `X-User-Roles: ADMIN` enters without credentials.
+
+## `X-Tpi-Variant` (variant routing)
+
+Not an identity header and not stripped by the gateway. A request that selected a backend variant carries it; the
+micro forwards it unchanged on its outbound gateway calls (`HttpClientConfig`) so the next hop keeps the variant.
+A micro that does not forward it only breaks the variant chain at that hop: the rest runs against stable.

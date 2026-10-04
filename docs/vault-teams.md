@@ -78,6 +78,14 @@ Via the HTTP API (AppRole + `curl`, no CLI) a `PATCH` needs
 If Vault is down, an already-running micro keeps working (the file is already rendered); one that has
 to start needs Vault reachable.
 
+## Variants and credentials
+
+A variant of your micro reuses the team's AppRole and `secret/tpi/<team>/env`: it needs no new onboarding. The
+`secret_id` has no TTL and no use limit, so one copy works on every machine. **Re-running `vault-onboard-team.sh` does
+not revoke the copies already handed out**: it creates a new `secret_id` and leaves the old ones valid until the role is
+deleted. Ask Identity for a separate handover per machine so a lost copy can be traced, and treat `.vault/` on a
+laptop that runs work-in-progress code as exposed. `DB_PASSWORD` must be in Vault and in `.env` with the same value.
+
 ## Gotchas
 
 - `.vault/` is gitignored by the template: never commit `role_id`, `secret_id`, `ca.pem` or

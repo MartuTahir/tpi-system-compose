@@ -1,5 +1,5 @@
 # Team template, local mode: the micro joins network tpi-<segment> of a flow-A platform on this PC.
-name: ${SERVICE_ID:?set SERVICE_ID in .env}
+name: ${INSTANCE:-${SERVICE_ID:?set SERVICE_ID in .env}}
 services:
   hc-tools:
     image: busybox:1.37-musl
@@ -10,8 +10,8 @@ services:
 
   app:
     build: {context: "${BUILD_CONTEXT:-../..}", dockerfile: Dockerfile}
-    container_name: ${SERVICE_ID}
-    hostname: ${SERVICE_ID}
+    container_name: ${INSTANCE:-${SERVICE_ID}}
+    hostname: ${INSTANCE:-${SERVICE_ID}}
     labels:
       prometheus.scrape: "true"
       prometheus.port: "${MGMT_PORT:?run through up.sh}"

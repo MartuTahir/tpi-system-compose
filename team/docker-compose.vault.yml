@@ -6,7 +6,7 @@
 services:
   vault-agent:
     image: hashicorp/vault:2.1.1
-    container_name: ${SERVICE_ID}-vault-agent
+    container_name: ${INSTANCE:-${SERVICE_ID}}-vault-agent
     command: ["agent", "-config=/vault/config/agent.hcl"]
     network_mode: service:mesh
     environment:
