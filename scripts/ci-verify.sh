@@ -80,6 +80,13 @@ else
 fi
 checked=$((checked + 1))
 
+if bash tests/shell/variant-lib-test.sh >/dev/null && bash tests/shell/variant-template-test.sh >/dev/null; then
+  echo "OK    variant template"
+else
+  echo "FAIL  variant template (run bash tests/shell/variant-lib-test.sh and variant-template-test.sh)"; fail=1
+fi
+checked=$((checked + 1))
+
 if [ -f team/docker-compose.yml ]; then
   (
     cd team
