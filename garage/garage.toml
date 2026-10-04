@@ -8,6 +8,13 @@ metadata_auto_snapshot_interval = "6h"
 # One node, one copy: the volumes are the only copy, so they are never deleted.
 replication_factor = 1
 
+# With a single copy there is no other node to recover from: a write must be on
+# disk, not just in the OS page cache, before Garage answers "done". Both default
+# to false; leaving either one off risks a dangling reference (metadata survives
+# a crash, the bytes do not) or an orphaned blob (the reverse) on power loss.
+metadata_fsync = true
+data_fsync = true
+
 rpc_bind_addr = "[::]:3901"
 rpc_public_addr = "127.0.0.1:3901"
 
