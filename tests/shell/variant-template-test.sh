@@ -76,4 +76,11 @@ check "down removes the variant's services, orphans and volumes" "1" \
   "$(grep -c -F 'compose down --remove-orphans -v | docker-compose.yml:docker-compose.mesh.yml:docker-compose.variant.yml:.generated/db.yml' "$DOCKER_CALLS")"
 cd "$REPO/team" && rm -rf "$tmpenv"
 
+# verify.sh must derive its names from the instance (static check: no daemon, it only reads the script).
+cd "$REPO/team"
+check "verify.sh sources the variant library" "1" "$(grep -c '^\. \./variant-lib.sh' verify.sh)"
+check "verify.sh names the container from the instance" "1" "$(grep -c 'MICRO="\$INSTANCE"' verify.sh)"
+check "verify.sh checks the database host of the instance" "1" "$(grep -c 'variant_db_host' verify.sh)"
+check "verify.sh checks the Eureka hint" "1" "$(grep -c 'variant_hint_registered' verify.sh)"
+
 exit "$fail"
