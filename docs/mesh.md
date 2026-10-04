@@ -53,7 +53,7 @@ only IP ever fixed is, optionally, the micro's own.
 11. **Replicas**: each one needs its **own sidecar** (its own namespace and IP). `docker compose up
     --scale` does not work: replicas would share the sidecar's netns and collide on the port. And
     `instance-id` must be unique per instance (`APP_INSTANCE_ID`): two instances with the same id
-    **overwrite each other in Eureka** even with different IPs.
+    **overwrite each other in Eureka** even with different IPs. A variant (docs/variants.md) sets `APP_VARIANT`: the template derives a unique `INSTANCE` and `instance-id` from it.
 
 ## Anti-patterns
 
@@ -72,6 +72,12 @@ only IP ever fixed is, optionally, the micro's own.
 | A placeholder `.env.example` value as `TS_AUTHKEY` | `invalid key: API key does not exist` |
 | Committing `.env`, an auth key or a `clientSecret` | Credentials in the repo |
 | Hitting `/actuator/health` on the app port | `404`: health lives on management (`PORT+1`) |
+
+## Variants
+
+Two variants of one micro on one host need different Compose projects, containers, volumes and tailnet hostnames,
+or the second `up` silently **replaces** the first (same project name) and the tailnet appends a numeric suffix to a
+repeated hostname. The template derives all of them from `APP_VARIANT` (`docs/variants.md`).
 
 ## Symptom → cause
 
