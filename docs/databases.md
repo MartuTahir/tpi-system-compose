@@ -17,9 +17,11 @@ Teams choose MySQL or Postgres, and both get the same treatment. A third engine 
 - **Passwords**: flow A reads `<SEGMENT>_DB_PASSWORD` from `.env`. With Vault, the team stores
   `DB_PASSWORD` in `secret/tpi/<team>/env`.
 - **Minimum privilege, never root**: the platform's own `users-service` connects as `users_service`,
-  never root. `mysql-user-init` grants only the DDL/DML privileges Flyway and the app need
+  never root. `mysql-user-init` revokes everything first (`REVOKE ALL PRIVILEGES, GRANT OPTION`) and
+  then grants only the DDL/DML privileges Flyway and the app need
   (`SELECT, INSERT, UPDATE, DELETE, CREATE, ALTER, DROP, INDEX, REFERENCES, TRIGGER`) on `users.*` —
-  no `ALL PRIVILEGES`, no `GRANT OPTION`. The micro's default datasource user is `users_service`
+  so the minimum applies even on volumes where the old `ALL PRIVILEGES` was already granted. The
+  micro's default datasource user is `users_service`
   (`spring.datasource.username=${DB_USER:users_service}`), so a missing `DB_USER` fails as
   `users_service`, never as root.
 - **MySQL applies `MYSQL_ROOT_PASSWORD` / `MYSQL_PASSWORD` only when it creates the volume.**
