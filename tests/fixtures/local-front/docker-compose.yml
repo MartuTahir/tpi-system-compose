@@ -1,0 +1,56 @@
+# Local front against the shared platform, over the Tailscale mesh (only mode).
+# The sidecar authenticates with the ephemeral tag:frontend-edge key from TS_AUTHKEY in .env and
+# shares its namespace with the build and the edge. Copy templates/env.example to .env first.
+name: front-local
+
+services:
+  mesh:
+    image: tailscale/tailscale:v1.102.3
+    hostname: ${TS_HOSTNAME:?set TS_HOSTNAME in .env}
+    environment:
+      # The image reads the key from this variable only - there is no file-based variant - so the
+      # value lives in .env: extract the auth key from the file you were given and paste it
+      # there. .env stays on your machine.
+      TS_AUTHKEY: ${TS_AUTHKEY:?set TS_AUTHKEY in .env}
+      TS_HOSTNAME: ${TS_HOSTNAME}
+      TS_STATE_DIR: /var/lib/tailscale
+      TS_USERSPACE: "false"
+      # Without this the container boots with accept-dns=false, and then the only resolver in the
+      # shared namespace is MagicDNS with no upstream resolvers: `webapp` cannot resolve public
+      # names (npm answers SERVFAIL / EAI_AGAIN) while the tailnet names still work.
+      TS_EXTRA_ARGS: "--accept-dns=true"
+    volumes:
+      - mesh-state:/var/lib/tailscale
+      - /dev/net/tun:/dev/net/tun
+    cap_add: [NET_ADMIN, NET_RAW]
+    dns: [100.100.100.100]
+    # Loopback only: the LAN and the WAN must not reach the test front.
+    ports: ["127.0.0.1:${LOCAL_PORT:-8000}:8000"]
+    healthcheck:
+      test: ["CMD-SHELL", "tailscale status --json | grep -q '\"BackendState\": \"Running\"'"]
+      interval: 5s
+      timeout: 3s
+      retries: 60
+      start_period: 20s
+    restart: unless-stopped
+
+  webapp:
+    image: ${WEBAPP_IMAGE:?set WEBAPP_IMAGE in .env}
+    network_mode: "service:mesh"
+    depends_on:
+      mesh: {condition: service_healthy}
+    restart: unless-stopped
+
+  edge:
+    image: nginx:1.27-alpine
+    network_mode: "service:mesh"
+    volumes:
+      - ./nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./nginx/proxy-common.inc:/etc/nginx/conf.d/proxy-common.inc:ro
+    depends_on:
+      mesh: {condition: service_healthy}
+      webapp: {condition: service_started}
+    restart: unless-stopped
+
+volumes:
+  mesh-state: {}

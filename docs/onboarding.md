@@ -18,18 +18,20 @@ Identity: review, merge ─► next release/* to main ─► run the steps in th
 `database` detected from `pom.xml`) and opens the onboarding issue itself with `gh issue create`.
 The team never edits the registry, and no value goes by chat.
 
-A **variant** of a micro that is already in the registry does not go through onboarding: see `docs/variants.md`.
+A **variant** of a micro that is already in the registry does not go through onboarding: `docs/variants.md` has the plug-and-play path (Quick start).
 
 ## The skills: where they live, how a team installs them
 
-Both skills are versioned in this repo, under `skills/`:
+The skills are versioned in this repo, under `skills/`:
 
 - `skills/integrate-micro-gateway/` — the integration skill, with its `references/` and
   `scripts/test-round-trip.sh`.
 - `skills/levantar-micro/SKILL.md` — runs a micro in local or mesh mode.
+- `skills/levantar-segunda-instancia/SKILL.md` — runs the dev's own version of a micro and points the local
+  front at it, in one skill.
 
 The repo is private: org members can read it. A team clones it once, next to its micro, and asks its
-agent to install both folders — the agent knows the skills directory it reads (Claude Code:
+agent to install these folders — the agent knows the skills directory it reads (Claude Code:
 `.claude/skills/`, opencode and any other: its own):
 
     Clone https://github.com/2026-P4-BE/tpi-system-compose.git next to this project

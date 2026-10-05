@@ -74,7 +74,7 @@ fi
 docker compose up -d --build
 suffix=""; [ "$VAULT" -eq 1 ] && suffix=", vault"
 echo "started ($MODE$suffix). Next: ./verify.sh $MODE"
-[ -n "$APP_VARIANT_HINTS" ] && echo "variant $APP_VARIANT_HINTS: instance $INSTANCE, Eureka id $APP_INSTANCE_ID, Kafka group suffix $APP_VARIANT_GROUP_SUFFIX (the hint must be on the gateway allowlist: docs/variants.md)"
+[ -n "$APP_VARIANT_HINTS" ] && echo "variant $APP_VARIANT_HINTS: instance $INSTANCE, Eureka id $APP_INSTANCE_ID, Kafka group suffix $APP_VARIANT_GROUP_SUFFIX (if the gateway ignores the hint: the variant flag is off, GATEWAY_VARIANTS_HINTS is empty (set it to * to let any declared hint select), or the caches need 30-60 s; docs/variants.md)"
 if [ "$VAULT" -eq 0 ] && [ -z "${APP_CLIENT_SECRET:-}" ]; then
   echo "note: APP_CLIENT_SECRET is empty; if this micro calls other services, its service-token calls will fail (ask Identity for its client secret)"
 fi

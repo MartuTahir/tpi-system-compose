@@ -59,7 +59,7 @@ was tested; see §8.)
 |---|---|---|
 | `tpi-api-gateway` | `VariantServiceInstanceListSupplier`, registered per LoadBalancer child context with `@LoadBalancerClients` (no `@Configuration` in the scanned package). Flag `gateway.variants.enabled`, default **false**. | W1, W2 |
 | `tpi-api-gateway` | **Header filter**: a `GlobalFilter` ordered before the load-balancer filter that removes `X-Tpi-Variant` on routes that are not lanes and, on the lane, removes it unless it matches the full grammar (the lane predicate uses the same regex). This makes the lane and the supplier read the same value (review F1) and keeps `jwks` and any non-lane route on stable. | **not built yet** |
-| `tpi-api-gateway` | **Route lanes**: with the flag on, each allowlisted service gets a second route `allowlist-<svc>-variant` (order -1; predicate `Path` plus `Header` with named args `header=X-Tpi-Variant`, `regexp=<grammar>`) with its own breaker `<svc>.variant`. The stable route is untouched. The bulkhead key becomes `destination.lane`. The lane breaker has its **own configuration**: no `statusCodes` (only exceptions and timeouts count) and a longer time limit, via env, so debugging a variant does not trip it (review F21). | W2 (P1, P3); lane config **not built yet** |
+| `tpi-api-gateway` | **Route lanes**: with the flag on, each allowlisted service gets a second route `allowlist-<svc>-variant` (order -1; predicate `Path` plus `VariantLane`, a custom predicate that enters the lane only for exactly one `X-Tpi-Variant` line, valid per the grammar, with at least one hint on `GATEWAY_VARIANTS_HINTS`; review of the gateway PR) with its own breaker `<svc>.variant`. The stable route is untouched. The bulkhead key becomes `destination.lane`. The lane breaker has its **own configuration**: no `statusCodes` (only exceptions and timeouts count) and a longer time limit, via env, so debugging a variant does not trip it (review F21). | W2 (P1, P3); lane config **not built yet** |
 | `tpi-api-gateway` | `ServedByHeaderFilter` emits `X-Tpi-Served-By` only for requests with a valid hint. The lane also removes `fu_at` from the `Cookie` header (3.3). | W2 emitted it for every request: **to change** |
 | Platform edge nginx (`nginx/`, the one versioned nginx every browser crosses) | Validate `X-Tpi-Variant` with a `map`; forward it only when valid; add `X-Tpi-Variant-Ignored: invalid` otherwise. **Revision 3:** also map the `tpi_variant` cookie to the header (explicit valid header wins, else valid cookie) and serve the cookie endpoint itself under `/api/__variant/`: `POST /api/__variant/<hints>` and `/api/__variant/clear`, both requiring the custom header `X-Tpi-Variant-Set: 1` (and, when the browser sends `Sec-Fetch-Site`, `same-origin`: never `none`, `same-site` or `cross-site`); cookie `HttpOnly; SameSite=Lax; Max-Age=3600`; plus the read-only `GET /api/__variant/status`. The path is origin-relative, so the cookie is stored for whichever origin the browser used. | Simulated on the platform edge by the plan executors (61 cases, custom-header guard included) |
 | Front edges (`local-front/`, the sv-tpi front) | **No change.** They already forward `/api/` and the `Cookie` header untouched, and neither is versioned (the front repo `2026-P4-FE/2026-PIV-TPI-FE` is the static SPA server only). To confirm in a real browser during the pilot. | reasoned from their config |
@@ -222,3 +222,13 @@ the sections above as tests, wording or notes. Revision 3 (while writing the pla
 repo turned out to be a static SPA server and the front edges are unversioned, so the cookie endpoint and the cookie-to-header map
 moved to the platform edge. Open: re-run the cookie flow on the platform edge, build the header filter and the lane breaker
 configuration, and move the gateway patch to `develop`.
+
+### Gateway PR review (2026-10-04)
+
+A reviewer found, and tests reproduced, two ways to enter the variant lane without a usable selector: a grammatical
+hint that is not on the allowlist, and repeated `X-Tpi-Variant` lines with one valid line (the stock `Header`
+predicate matches when any value matches and knows nothing about the allowlist). Such requests were served by stable
+instances but with the lane's bulkhead, longer time limit, no status code conversion and without the access cookie.
+Fixed: the lane predicate is now `VariantLane` (one valid line, at least one allowlisted hint); everything else runs on
+the stable route. With an empty allowlist no request enters the lane, and `X-Tpi-Served-By` appears only for requests
+that did.
