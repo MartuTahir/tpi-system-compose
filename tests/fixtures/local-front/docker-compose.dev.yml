@@ -1,0 +1,53 @@
+# OVERLAY: swaps the built static front for the repository's own dev server, so the file you edit
+# is hot reloaded in the browser. Use it together with the base file, never alone:
+#
+#   docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d
+#
+# Same project and same service names as the base file, so switching between the two replaces the
+# `webapp` container instead of leaving a stray stack holding the loopback port. Nothing else
+# changes: the edge still serves / from 127.0.0.1:4200 and still sends /api/** out through the
+# sidecar to the platform edge. No image to build in this mode: you are testing your working tree.
+services:
+  webapp:
+    image: node:22-alpine
+    working_dir: /app
+    environment:
+      # read:packages token, the same one you use to install the private UI kit locally. Leave it
+      # empty only if you warm the cache from the UI-KIT tarball (see the skill).
+      NODE_AUTH_TOKEN: ${NODE_AUTH_TOKEN:-}
+    volumes:
+      # Your checkout: this is the tree the dev server watches. Long syntax on purpose - the short
+      # `source:target` form cannot take a Windows path like C:/Users/... (the drive letter reads
+      # as a separator and compose answers "missing a mount target").
+      - type: bind
+        source: ${FE_DIR:?FE_DIR is not set in .env}
+        target: /app
+      # Dependencies and the npm cache live in volumes, never on the bind mount: node_modules over
+      # a Windows bind mount is slow and breaks on native modules and symlinks.
+      - type: volume
+        source: fe-node_modules
+        target: /app/node_modules
+      - type: volume
+        source: fe-npm-cache
+        target: /root/.npm
+      # The token never lives in a file: the mounted npmrc carries ${NODE_AUTH_TOKEN} and npm
+      # expands it from the environment at runtime.
+      - type: bind
+        source: ./npmrc.dev
+        target: /root/.npmrc
+        read_only: true
+    command:
+      - sh
+      - -c
+      - |
+        set -e
+        # First run only: the volume keeps the dependencies across restarts.
+        [ -d node_modules/@angular/core ] || npm ci --ignore-scripts
+        # 0.0.0.0 keeps IPv4 unambiguous for the edge (127.0.0.1:4200, same namespace). --poll
+        # because bind mounts on Docker Desktop do not always deliver file events: without it the
+        # dev server misses your edits and hot reload looks broken.
+        exec npm start -- --host 0.0.0.0 --port 4200 --poll 2000
+
+volumes:
+  fe-node_modules: {}
+  fe-npm-cache: {}
