@@ -6,20 +6,19 @@ Design: `docs/superpowers/specs/2026-10-04-variant-routing-design.md`.
 
 ## Quick start
 
-1. Ask Identity to add your hint to `GATEWAY_VARIANTS_HINTS` (see "For Identity"); `verify.sh` warns while it is missing.
-2. The team template suggests the name and runs the micro: follow `skills/levantar-variante/SKILL.md`, or set
-   `APP_VARIANT=<hint>` in `.tpi/platform/.env` and run `.tpi/platform/up.sh mesh`.
-3. Point the local front at it in one command: `.tpi/platform/front-variant.sh <local-front-dir> on`. It appends
+1. The team template suggests the name and runs the micro: follow `skills/levantar-segunda-instancia/SKILL.md`, or
+   set `APP_VARIANT=<hint>` in `.tpi/platform/.env` and run `.tpi/platform/up.sh mesh`.
+2. Point the local front at it in one command: `.tpi/platform/front-variant.sh <local-front-dir> on`. It appends
    `proxy_set_header X-Tpi-Variant "<hint>";` to the edge's shared include (the original is never edited) and starts
    the stack.
-4. Another micro joins the same path when its owner starts it with the same `APP_VARIANT`.
-5. The answer carries `X-Tpi-Served-By: <instance>`; `verify.sh` checks the hint end to end. Tear down with
+3. Another micro joins the same path when its owner starts it with the same `APP_VARIANT`.
+4. The answer carries `X-Tpi-Served-By: <instance>`; `verify.sh` checks the hint end to end. Tear down with
    `up.sh <mode> --down` and `front-variant.sh <dir> off`.
 
 ## Start one
 
-1. Ask Identity to add your hint to `GATEWAY_VARIANTS_HINTS` (see "For Identity"). Use your own hint: one or more
-   lower-case words (`ramiro`), comma separated, up to 5.
+1. Use your own hint: one or more lower-case words (`ramiro`), comma separated, up to 5. No list entry is needed:
+   with `GATEWAY_VARIANTS_HINTS=*` the gateway accepts any hint an instance declares (see "For Identity").
 2. In `.tpi/platform/.env` set `APP_VARIANT=<hint>` (and `APP_VARIANT_GROUP=<one of the hints>` if you list several).
 3. `.tpi/platform/up.sh mesh` then `.tpi/platform/verify.sh mesh`. It checks the Eureka hint and that the gateway
    routes your hint to your instance.
@@ -63,7 +62,12 @@ accumulating lag.
 3. Capture a canary before: `for u in /api/users/public/ping /.well-known/jwks.json; do curl -s -o /dev/null -D - http://tpi-plataforma.tail767776.ts.net$u | grep -v -i -E '^(date|x-request-id):' ; done > before.txt`.
    Set `GATEWAY_VARIANTS_ENABLED=true` and `GATEWAY_VARIANTS_HINTS=` (empty) in `config/api-gateway.env`, release, run the
    same loop into `after.txt`, and `diff before.txt after.txt`: it must be empty. Metric names must not change, plus the new `.variant` ones.
-4. Add a developer's hint to `GATEWAY_VARIANTS_HINTS`, release, and let that person start a variant (pilot with one micro that is not `users-service`).
+4. Set `GATEWAY_VARIANTS_HINTS=*` in `config/api-gateway.env`, release, and let each developer start a variant
+   without asking anything: the gateway accepts every hint an instance declares in its Eureka metadata (an empty
+   value keeps variants off; a comma-separated list restricts them to those names, for a team that prefers control).
+   With `*`, the name is chosen by whoever registers the instance (tailnet access with the micro tag) and by whoever
+   calls; a request without a header always gets the stable instance. Pilot with one micro that is not
+   `users-service`.
 5. Confirm in a real browser that `POST /api/__variant/<hint>` stores the cookie and the next `/api/` call is routed.
 6. Prometheus relabel: `monitoring/prometheus.yml`; check `promtool check config` and the three labels with `monitoring/test/relabel-variant.sh`.
 
