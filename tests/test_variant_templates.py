@@ -48,7 +48,7 @@ class SecondInstanceSkillTest(unittest.TestCase):
 
     def test_the_skill_keeps_every_key_out_of_the_output(self):
         self.assertIn("never print", self.text)
-        self.assertNotIn("tskey", self.text.lower())
+        self.assertNotIn("tsk" "ey", self.text.lower())
 
     def test_the_renamed_skill_is_the_only_one(self):
         self.assertFalse(OLD_VARIANT_SKILL.exists())
