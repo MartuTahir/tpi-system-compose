@@ -37,10 +37,10 @@ if [ "$MODE" = local ]; then
     echo "  docker compose -p $owner rm -sf $SERVICE_ID"
     exit 1
   fi
-  export EUREKA_HOST=eureka GATEWAY_HOST=api-gateway KAFKA_SERVERS=event-bus:29092
+  export EUREKA_HOST=eureka GATEWAY_HOST=api-gateway KAFKA_SERVERS=event-bus:29092 S3_HOST=garage:3900
 else
   files="$files:docker-compose.mesh.yml"
-  export EUREKA_HOST="$TAILNET_HOST" GATEWAY_HOST="$TAILNET_HOST" KAFKA_SERVERS="$TAILNET_HOST:9092"
+  export EUREKA_HOST="$TAILNET_HOST" GATEWAY_HOST="$TAILNET_HOST" KAFKA_SERVERS="$TAILNET_HOST:9092" S3_HOST="$TAILNET_HOST:3900"
   if [ "$VAULT" -eq 1 ]; then
     for f in .vault/agent.hcl .vault/role_id .vault/secret_id .vault/ca.pem; do
       [ -f "$f" ] || { echo "missing $f: run vault-onboard-team.sh's setup steps first (docs/vault-teams.md)"; exit 1; }
@@ -48,6 +48,7 @@ else
     files="$files:docker-compose.vault.yml"
   fi
 fi
+export S3_ENDPOINT="http://$S3_HOST" S3_PUBLIC_ENDPOINT="http://$S3_HOST"
 [ -n "$APP_VARIANT_HINTS" ] && files="$files:docker-compose.variant.yml"
 
 if [ "${DATABASE:-none}" != none ]; then
