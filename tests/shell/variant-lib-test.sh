@@ -52,4 +52,45 @@ two='<instance><instanceId>c:ramiro</instanceId><metadata><hint>ramiro</hint></m
 variant_hint_registered "$two" "ramiro" "c:ramiro"; check "the hint is on its own instance" "0" "$?"
 variant_hint_registered "$two" "ramiro" "c:martina"; check "the same hint on another instance does not count" "1" "$?"
 
+# The suggested name: a slug plus the first usable candidate, in order.
+tmpd="$(mktemp -d)"
+trap 'rm -f "$tmp" "$tmp.new"; rm -rf "$tmpd"' EXIT
+mkdir -p "$tmpd/bin"
+cat > "$tmpd/bin/git" <<'STUB'
+#!/usr/bin/env bash
+if [ "${1:-}" = config ] && [ "${2:-}" = user.name ]; then printf '%s\n' "${FAKE_GIT_NAME:-}"; exit 0; fi
+exit 1
+STUB
+chmod +x "$tmpd/bin/git"
+export PATH="$tmpd/bin:$PATH"
+
+check "slug: spaces become a dash" "ramiro-ibazeta" "$(variant_slug 'Ramiro Ibazeta')"
+check "slug: accents transliterate" "perez" "$(variant_slug 'Pérez')"
+check "slug: a legajo prefix is dropped" "ibazeta" "$(variant_slug '412061-Ibazeta')"
+check "slug: punctuation becomes a dash" "maria-jose-perez" "$(variant_slug 'María José Pérez')"
+check "slug: dashes collapse and trim" "a-b" "$(variant_slug '--a   b--')"
+check "slug: 40 letters truncate to 24" "aaaaaaaaaaaaaaaaaaaaaaaa" "$(variant_slug 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa')"
+check "slug: nothing usable is empty" "" "$(variant_slug '!!!')"
+
+# suggest KEY=VALUE...: prints the hint, or ERR when no candidate is usable.
+suggest() {
+  local out
+  out="$( ( unset APP_VARIANT TS_HOSTNAME FAKE_GIT_NAME USER
+           for kv in "$@"; do export "$kv"; done
+           variant_suggest_name ) 2>/dev/null )" || { echo ERR; return 0; }
+  echo "$out"
+}
+check "suggest: APP_VARIANT wins" "ramiro" "$(suggest APP_VARIANT=ramiro)"
+check "suggest: an APP_VARIANT list takes the first hint" "ramiro" "$(suggest APP_VARIANT=ramiro,martina)"
+check "suggest: the TS_HOSTNAME surname" "moya" "$(suggest TS_HOSTNAME=group-07-frontend-moya)"
+check "suggest: a TS_HOSTNAME without a surname falls through" "ramiro" "$(suggest TS_HOSTNAME=group-07-frontend USER=ramiro)"
+check "suggest: the last word of git user.name" "ibazeta" "$(suggest FAKE_GIT_NAME='Ramiro Ibazeta')"
+check "suggest: an accented surname" "perez" "$(suggest FAKE_GIT_NAME='María José Pérez')"
+check "suggest: a legajo in git user.name" "ibazeta" "$(suggest FAKE_GIT_NAME='412061-Ibazeta')"
+check "suggest: USER is the last resort" "ramiro" "$(suggest USER=ramiro)"
+check "suggest: 40 letters truncate to 24" "aaaaaaaaaaaaaaaaaaaaaaaa" "$(suggest USER=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa)"
+check "suggest: reserved status is skipped" "ERR" "$(suggest USER=status)"
+check "suggest: reserved clear is skipped" "ERR" "$(suggest FAKE_GIT_NAME=clear)"
+check "suggest: nothing usable" "ERR" "$(suggest)"
+
 exit "$fail"
