@@ -110,7 +110,29 @@ check "on: adds the dev overlay when FE_DIR has a value" "1" "$(grep -c -F 'comp
 
 d5="$work/empty-fe"; cp -R "$FIXTURE" "$d5"; printf 'FE_DIR=\n' > "$d5/.env"; : > "$calls"
 PATH="$fakebin:$PATH" DOCKER_CALLS="$calls" bash "$FRONT" "$d5" on --name moito >/dev/null 2>&1
+rc=$?
+check "on: an empty FE_DIR (the env.example default) does not abort the script" "0" "$rc"
+check "on: an empty FE_DIR still starts the stack" "1" "$(grep -c -F 'compose -f docker-compose.yml -f docker-compose.variant.yml up -d' "$calls")"
 check "on: an empty FE_DIR is no dev overlay" "0" "$(grep -c 'docker-compose.dev.yml' "$calls")"
+
+d5b="$work/empty-fe-off"; cp -R "$FIXTURE" "$d5b"; printf 'FE_DIR=\n' > "$d5b/.env"; bash "$FRONT" "$d5b" on --name moito --no-start >/dev/null 2>&1; : > "$calls"
+PATH="$fakebin:$PATH" DOCKER_CALLS="$calls" FAKE_EDGE_RUNNING=1 bash "$FRONT" "$d5b" off >/dev/null 2>&1
+rc=$?
+check "off: an empty FE_DIR does not abort the script" "0" "$rc"
+check "off: an empty FE_DIR still reapplies a running front" "1" "$(grep -c 'up -d' "$calls")"
+
+# A running front must pick up a new name: the include is a single-file bind mount, which keeps the inode it was
+# created with, and nginx reads its includes once. Only recreating the edge container makes the change real.
+d9="$work/rename-running"; cp -R "$FIXTURE" "$d9"; : > "$calls"
+PATH="$fakebin:$PATH" DOCKER_CALLS="$calls" FAKE_EDGE_RUNNING=1 bash "$FRONT" "$d9" on --name uno >/dev/null 2>&1
+PATH="$fakebin:$PATH" DOCKER_CALLS="$calls" FAKE_EDGE_RUNNING=1 bash "$FRONT" "$d9" on --name dos >/dev/null 2>&1
+check "on: a running front has its edge recreated, and only the edge" "2" \
+  "$(grep -c -F 'compose -f docker-compose.yml -f docker-compose.variant.yml up -d --force-recreate --no-deps edge' "$calls")"
+check "on: the include on disk has the new name" "1" "$(grep -c '^proxy_set_header X-Tpi-Variant "dos";$' "$d9/nginx/proxy-common.variant.inc")"
+: > "$calls"
+PATH="$fakebin:$PATH" DOCKER_CALLS="$calls" bash "$FRONT" "$d9" on --name tres >/dev/null 2>&1
+check "on: a stopped front is started whole, not just its edge" "0" "$(grep -c -e '--force-recreate' "$calls")"
+check "on: a stopped front gets a plain up" "1" "$(grep -c -F 'compose -f docker-compose.yml -f docker-compose.variant.yml up -d' "$calls")"
 
 d6="$work/off-stopped"; cp -R "$FIXTURE" "$d6"; bash "$FRONT" "$d6" on --no-start >/dev/null 2>&1; : > "$calls"
 out="$(PATH="$fakebin:$PATH" DOCKER_CALLS="$calls" bash "$FRONT" "$d6" off 2>&1)"
@@ -119,7 +141,7 @@ check "off: says it did not start it" "1" "$(contains "$out" 'no estaba corriend
 
 d7="$work/off-running"; cp -R "$FIXTURE" "$d7"; bash "$FRONT" "$d7" on --no-start >/dev/null 2>&1; : > "$calls"
 PATH="$fakebin:$PATH" DOCKER_CALLS="$calls" FAKE_EDGE_RUNNING=1 bash "$FRONT" "$d7" off >/dev/null 2>&1
-check "off: re-ups a running front without the overlay" "1" "$(grep -c -F 'compose -f docker-compose.yml up -d' "$calls")"
+check "off: re-ups a running front without the overlay, recreating the edge" "1" "$(grep -c -F 'compose -f docker-compose.yml up -d --force-recreate --no-deps edge' "$calls")"
 check "off: that up does not carry the variant overlay" "0" "$(grep -c 'docker-compose.variant.yml' "$calls")"
 
 # The header through a real nginx: the generated include goes on the edge, an echo upstream answers
