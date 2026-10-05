@@ -8,7 +8,7 @@ Design: `docs/superpowers/specs/2026-10-04-variant-routing-design.md`.
 
 1. The team template suggests the name and runs the micro: follow `skills/levantar-segunda-instancia/SKILL.md`, or
    set `APP_VARIANT=<hint>` in `.tpi/platform/.env` and run `.tpi/platform/up.sh mesh`.
-2. Point the local front at it in one command: `.tpi/platform/front-variant.sh <local-front-dir> on`. It appends
+2. Optional, only if you want your own local front on it (you can also just offer the instance, and others select it with the header or the cookie): point the local front at it in one command: `.tpi/platform/front-variant.sh <local-front-dir> on`. It appends
    `proxy_set_header X-Tpi-Variant "<hint>";` to the edge's shared include (the original is never edited) and starts
    the stack.
 3. Another micro joins the same path when its owner starts it with the same `APP_VARIANT`.

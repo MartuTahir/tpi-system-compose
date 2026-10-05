@@ -1,14 +1,15 @@
 ---
 name: levantar-segunda-instancia
-description: Takes a dev from zero to their local front talking to their own version of a micro over Tailscale, in one skill - the name is suggested, the pinned team template runs the micro with APP_VARIANT, front-variant.sh points the local front at it and verify.sh confirms the routing. Use it when a dev asks to "levantar mi versión de un micro junto a la estable", "levantar una segunda instancia", "probar mi variante" or "que mi front local pegue a mi versión".
+description: Takes a dev from zero to their own version of a micro running over Tailscale next to the stable one, in one skill - the name is suggested, the pinned team template runs the micro with APP_VARIANT, verify.sh confirms the routing, and, only if they want it, front-variant.sh points their local front at it. Use it when a dev asks to "levantar mi versión de un micro junto a la estable", "levantar una segunda instancia", "probar mi variante" or "que mi front local pegue a mi versión".
 ---
 
-# A second instance of a micro, from zero to the local front
+# A second instance of a micro, from zero to the route (and the local front, if wanted)
 
 A variant is the dev's own version of a micro that is already in the registry, running next to the stable
 instance. Only requests that select the variant reach it; everyone else keeps hitting the stable one. No
-onboarding, no registry edit, no platform change. This skill is the single path: it sets up the micro, the
-local front and Tailscale, and verifies the route. Architecture, limits and rollout live in
+onboarding, no registry edit, no platform change. This skill is the single path: it sets up the micro and Tailscale, verifies the route and, only if the dev wants it, points
+their local front at the instance. The front is optional: a dev may only offer the instance so others reach it with the
+header or the cookie, without running any front. Architecture, limits and rollout live in
 `tpi-system-compose/docs/variants.md`.
 
 **Language rule:** this file and every command stay in English; everything the dev reads on screen — what
@@ -19,9 +20,10 @@ you tell them and the scripts' output — is in Spanish.
 Before running anything, two lines, in Spanish, naming the micro and the keys you are going to ask for:
 
 > Vamos a levantar tu versión de `<micro>` al lado de la estable, con su propia base de datos y su propio
-> nodo en la tailnet, y a mandar tu front local a esa instancia.
-> Te voy a pedir la clave de Tailscale del micro (`tag:microservicio`) y la contraseña de la base; si además
-> hay que armar el front local, su clave (`tag:frontend-edge`).
+> nodo en la tailnet.
+> Te voy a pedir la clave de Tailscale del micro (`tag:microservicio`) y la contraseña de la base. Si además
+> querés que tu front local le pegue a tu instancia, te pregunto después y, si hay que armarlo, te pido su
+> clave (`tag:frontend-edge`).
 
 ## Step 1: the name
 
@@ -44,8 +46,8 @@ case, numbers and inner dashes, up to 24 characters).
 Tell them, in Spanish: **"Tu variante se llama `<nombre>`."** Ask only if they want a different one; never
 make them choose from scratch. One more line, in Spanish:
 
-> Ese nombre es el que une los micros: si otro micro se levanta con el mismo nombre, tu front también pega
-> a tu instancia de ese micro.
+> Ese nombre es el que une los micros: si otro micro se levanta con el mismo nombre, quien use ese nombre
+> (con el header o la cookie, o tu front local si lo conectás) también pega a esa instancia.
 
 ## Step 2: the micro
 
@@ -81,7 +83,15 @@ Start it:
 local` stops with the exact edit when that is missing. `mesh` is the shared server. `levantar-micro` still
 exists for a micro with no variant (it keeps `APP_VARIANT` empty).
 
-## Step 3: the local front
+## Step 3: the local front (optional)
+
+Ask the dev, in Spanish, and do nothing else here until they answer:
+
+> ¿Querés que tu front local le pegue a tu instancia, o solo querés ofrecerla para que otras personas la prueben
+> (con el header `X-Tpi-Variant: <nombre>` o con la cookie)?
+
+If they only want to offer the instance, skip to Step 4: the micro is already reachable by anyone who selects the
+name, and no front, front key or `front-variant.sh` is involved. If they want their local front on it:
 
 The local front is the folder with its own `docker-compose.yml`. When it exists:
 
@@ -104,9 +114,11 @@ The catalogue skill `local-front-through-tailscale-mesh` builds it: fetch it wit
     .tpi/platform/verify.sh <local|mesh>
 
 It checks the Eureka hint and the route through the gateway, and every failure names its next action. Then
-tell the dev how to see it in the browser, in Spanish: open the local front and look at the response; it
-carries `X-Tpi-Served-By: <instance>`, and that instance is theirs when the name matches. With the browser
-devtools open, every `/api/` and `/.well-known/` call carries their `X-Tpi-Variant`.
+tell the dev how to see it, in Spanish. With the local front: open it and look at the response; it carries
+`X-Tpi-Served-By: <instance>`, and that instance is theirs when the name matches, and with the browser devtools open every
+`/api/` and `/.well-known/` call carries their `X-Tpi-Variant`. Without a front (only offering the instance): anyone can
+try it by sending the header `X-Tpi-Variant: <name>` to the gateway, or by activating the cookie from a page served by the
+platform edge (`docs/variants.md`).
 
 ## Step 5: another micro on the same path
 
@@ -118,7 +130,7 @@ then the stable instance. The first name (or `APP_VARIANT_GROUP`) names the cont
 
     .tpi/platform/up.sh <mode> --down             # the micro, its sidecar, its agent and its database
     .tpi/platform/up.sh <mode> --down --volumes   # also drops its volumes
-    .tpi/platform/front-variant.sh <local-front-dir> off
+    .tpi/platform/front-variant.sh <local-front-dir> off      # only if the local front was pointed at the variant
 
 `off` removes the two generated files and, when the front is running, re-ups it without the variant overlay.
 It is idempotent. Then delete the variant's Kafka group once its consumer is stopped
