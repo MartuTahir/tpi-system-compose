@@ -35,7 +35,7 @@ compose_files() {
     local fe_dir
     fe_dir="$(sed -n 's/^FE_DIR=[[:space:]]*//p' "$dir/.env" | tail -n 1 | tr -d '\r')"
     fe_dir="$(printf '%s' "$fe_dir" | sed -e 's/^"//' -e 's/"$//' -e "s/^'//" -e "s/'\$//")"
-    [ -n "${fe_dir//[[:space:]]/}" ] && files+=(-f docker-compose.dev.yml)
+    if [ -n "${fe_dir//[[:space:]]/}" ]; then files+=(-f docker-compose.dev.yml); fi
   fi
 }
 
@@ -43,6 +43,19 @@ compose_files() {
 front_running() {
   [ -f "$compose" ] || return 1
   ( cd "$dir" && docker compose -f docker-compose.yml ps -q edge 2>/dev/null | grep -q . )
+}
+
+# apply_front [extra compose args]: starts the stack; when the edge is already up it recreates only the edge.
+# The generated include is a single-file bind mount: it keeps the inode it had when the container was created,
+# and nginx reads its includes once, so a regenerated include reaches a running edge only if that container is
+# recreated. A plain `up -d` sees no change in the compose config and leaves the old hint in place.
+apply_front() {
+  compose_files
+  if front_running; then
+    ( cd "$dir" && docker compose "${files[@]}" "$@" up -d --force-recreate --no-deps edge )
+  else
+    ( cd "$dir" && docker compose "${files[@]}" "$@" up -d )
+  fi
 }
 
 if [ "$action" = on ]; then
@@ -74,8 +87,7 @@ services:
         read_only: true
 YAML
   if [ "$no_start" -eq 0 ]; then
-    compose_files
-    ( cd "$dir" && docker compose "${files[@]}" -f docker-compose.variant.yml up -d )
+    apply_front -f docker-compose.variant.yml
   fi
   echo "Tu variante se llama $hint. Todo lo que salga de tu front va a tu variante; si un micro no tiene variante con ese nombre, atiende el estable. Para sumar otro micro a tu camino, que su dueño lo levante con APP_VARIANT=$hint."
   exit 0
@@ -85,8 +97,7 @@ if [ "$action" = off ]; then
   rm -f "$variant_inc" "$overlay"
   if [ "$no_start" -eq 0 ]; then
     if front_running; then
-      compose_files
-      ( cd "$dir" && docker compose "${files[@]}" up -d )
+      apply_front
       echo "Variante desactivada. El front sigue corriendo sin variante."
     else
       echo "Variante desactivada. El front no estaba corriendo: no lo levanto."
