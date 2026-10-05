@@ -48,6 +48,15 @@ scrape_configs:
       - source_labels: [__meta_eureka_app_name]
         target_label: job
         action: lowercase
+      # An instance that declares a hint is a variant: first hint as a label, and out of the stable job.
+      - source_labels: [__meta_eureka_app_instance_metadata_hint]
+        regex: "([a-z0-9-]+)(,.*)?"
+        replacement: "$1"
+        target_label: variant
+      - source_labels: [job, __meta_eureka_app_instance_metadata_hint]
+        regex: "(.+);(.+)"
+        replacement: "${1}-variant"
+        target_label: job
 
   # Static targets mounted by an override (server: the gateway shares the sidecar namespace).
   - job_name: files

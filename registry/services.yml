@@ -15,6 +15,7 @@ services:
     database: postgres
     offers:
     - course.enrollment.read
+    - course.sections.read
     needs:
     - users.profile.read
   llm-service:
@@ -42,6 +43,7 @@ services:
     database: mysql
     offers:
     - accounting.account.read
+    - accounting.reservation.write
     needs:
     - course.enrollment.read
     - backoffice.parameters.read
@@ -80,6 +82,7 @@ services:
     - roadmap.gate.read
     - backoffice.parameters.read
     - accounting.account.read
+    - accounting.reservation.write
   roadmap-service:
     segment: roadmap
     port: 8010
@@ -92,6 +95,7 @@ services:
     - accounting.account.read
     - challenges.catalog.read
     - backoffice.parameters.read
+    - course.sections.read
   backoffice-service:
     segment: backoffice
     port: 8098

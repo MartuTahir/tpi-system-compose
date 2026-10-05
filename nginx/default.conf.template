@@ -1,3 +1,44 @@
+# X-Tpi-Variant grammar: 1 to 5 lower-case hints, 1 to 24 chars each. A bad header is dropped and flagged.
+map $http_x_tpi_variant $tpi_variant_state {
+    default "invalid";
+    ""      "";
+    "~^[a-z0-9]([a-z0-9-]{0,22}[a-z0-9])?(,[a-z0-9]([a-z0-9-]{0,22}[a-z0-9])?){0,4}$" "";
+}
+
+map $tpi_variant_state $tpi_variant_from_header {
+    ""      $http_x_tpi_variant;
+}
+
+map $cookie_tpi_variant $tpi_variant_from_cookie {
+    default "";
+    "~^[a-z0-9]([a-z0-9-]{0,22}[a-z0-9])?(,[a-z0-9]([a-z0-9-]{0,22}[a-z0-9])?){0,4}$" $cookie_tpi_variant;
+}
+
+# An explicit valid header wins; otherwise the valid cookie; otherwise nothing is sent.
+map $tpi_variant_from_header $tpi_variant_out {
+    ""      $tpi_variant_from_cookie;
+    default $tpi_variant_from_header;
+}
+
+# The cookie endpoint is for a script of the same origin. A cross-site fetch needs a CORS preflight this nginx
+# never answers, and a link or a form cannot add a custom header: that is the guard, and it works over plain HTTP.
+map $http_x_tpi_variant_set $tpi_variant_set_header {
+    default 0;
+    "1"     1;
+}
+
+# Browsers send Sec-Fetch-Site only to trustworthy origins (https, localhost): when present it must say same-origin.
+map $http_sec_fetch_site $tpi_variant_site_ok {
+    default     0;
+    ""          1;
+    same-origin 1;
+}
+
+map "$tpi_variant_set_header$tpi_variant_site_ok" $tpi_variant_set_allowed {
+    default 0;
+    "11"    1;
+}
+
 upstream api_gateway {
     server api-gateway:8080;
     keepalive 32;
@@ -7,6 +48,44 @@ server {
     listen 3000;
     server_name _;
     client_max_body_size 2m;
+
+    # nginx resolves ".." before location matching, so raw traversal of the variant endpoint is rejected here.
+    if ($request_uri ~ "^/api/__variant/.*\.\.") {
+        return 400;
+    }
+
+    # Sets the routing cookie, answered here and never proxied: POST with the custom header only.
+    location ~ "^/api/__variant/(?<variant_hints>[a-z0-9]([a-z0-9-]{0,22}[a-z0-9])?(,[a-z0-9]([a-z0-9-]{0,22}[a-z0-9])?){0,4})$" {
+        # add_header at location level also decorates the refusals: blank it inside each refusing if.
+        if ($request_method != POST) {
+            add_header Set-Cookie "";
+            return 405;
+        }
+        if ($tpi_variant_set_allowed = 0) {
+            add_header Set-Cookie "";
+            return 403;
+        }
+        add_header Set-Cookie "tpi_variant=$variant_hints; Path=/; Max-Age=3600; HttpOnly; SameSite=Lax" always;
+        return 204;
+    }
+
+    location = /api/__variant/clear {
+        if ($tpi_variant_set_allowed = 0) {
+            add_header Set-Cookie "";
+            return 403;
+        }
+        add_header Set-Cookie "tpi_variant=; Path=/; Max-Age=0; HttpOnly; SameSite=Lax" always;
+        return 204;
+    }
+
+    location = /api/__variant/status {
+        default_type text/plain;
+        return 200 "$tpi_variant_out\n";
+    }
+
+    location /api/__variant/ {
+        return 404;
+    }
 
     location = /healthz {
         access_log off;

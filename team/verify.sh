@@ -7,7 +7,9 @@ cd "$(dirname "$0")"
 MODE="${1:-}"
 case "$MODE" in local|mesh) ;; *) echo "usage: ./verify.sh local|mesh"; exit 2 ;; esac
 set -a; . ./.env; set +a
-MICRO="$SERVICE_ID"; SIDECAR="$SERVICE_ID-mesh"; MGMT_PORT=$((PORT + 1))
+. ./variant-lib.sh
+variant_resolve || exit 2
+MICRO="$INSTANCE"; SIDECAR="$INSTANCE-mesh"; MGMT_PORT=$((PORT + 1))
 APP_UPPER="$(printf '%s' "$SERVICE_ID" | tr '[:lower:]' '[:upper:]')"
 if [ "$MODE" = mesh ]; then HOST="tpi-plataforma.tail767776.ts.net"; EUREKA="$HOST"; GATEWAY="$HOST"
 else EUREKA=eureka; GATEWAY=api-gateway; fi
@@ -43,13 +45,14 @@ if [ "$MODE" = mesh ]; then
   bb nslookup "$HOST" >/dev/null 2>&1 && ok "MagicDNS resolves $HOST" || fail "MagicDNS does not resolve $HOST (sidecar dns: 100.100.100.100?)"
 fi
 if [ "${DATABASE:-none}" != none ]; then
-  bb nslookup "$SEGMENT-db" >/dev/null 2>&1 && ok "database $SEGMENT-db resolves" || fail "database $SEGMENT-db does not resolve"
+  DB_HOST="$(variant_db_host "$SEGMENT")"
+  bb nslookup "$DB_HOST" >/dev/null 2>&1 && ok "database $DB_HOST resolves" || fail "database $DB_HOST does not resolve"
 fi
 
-if docker inspect "$SERVICE_ID-vault-agent" >/dev/null 2>&1; then
+if docker inspect "$INSTANCE-vault-agent" >/dev/null 2>&1; then
   echo "== vault =="
-  st="$(docker inspect -f '{{.State.Health.Status}}' "$SERVICE_ID-vault-agent" 2>/dev/null || echo missing)"
-  [ "$st" = healthy ] && ok "$SERVICE_ID-vault-agent healthy" || fail "$SERVICE_ID-vault-agent is $st (docker logs $SERVICE_ID-vault-agent)"
+  st="$(docker inspect -f '{{.State.Health.Status}}' "$INSTANCE-vault-agent" 2>/dev/null || echo missing)"
+  [ "$st" = healthy ] && ok "$INSTANCE-vault-agent healthy" || fail "$INSTANCE-vault-agent is $st (docker logs $INSTANCE-vault-agent)"
   bb test -s /run/secrets/app.env && ok "app.env present in the micro" || fail "app.env missing (Agent not healthy yet, or wrong AppRole)"
 fi
 
@@ -70,6 +73,12 @@ else
   warn "$APP_UPPER not in Eureka yet (spring.application.name = $SERVICE_ID?)"
 fi
 
+if [ -n "$APP_VARIANT_HINTS" ]; then
+  echo "== variant =="
+  if variant_hint_registered "$APPS" "$APP_VARIANT_HINTS" "$APP_INSTANCE_ID"; then ok "Eureka shows hint=$APP_VARIANT_HINTS on $APP_INSTANCE_ID"
+  else fail "Eureka does not show hint=$APP_VARIANT_HINTS on $APP_INSTANCE_ID: the variant overlay was not loaded, the env var did not bind, or another instance took this id (restart with ./up.sh $MODE)"; fi
+fi
+
 echo "== closed to the micro (negatives) =="
 if [ "$CONTROL" -ne 1 ]; then skip "no positive control"
 elif [ "$MODE" = mesh ]; then
@@ -86,4 +95,11 @@ case "$code" in
   503) fail "503: gateway cannot reach the micro (ACL, stale IP in Eureka, or micro not ready); right after a restart the caches need 30-60 s: re-run" ;;
   *)   warn "gateway answered '${code:-nothing}' for /api/$SEGMENT/public/ping (does that route exist?)" ;;
 esac
+
+if [ -n "$APP_VARIANT_HINTS" ]; then
+  served="$(bb wget -S -O /dev/null -T 10 --header "X-Tpi-Variant: $APP_VARIANT_HINTS" "http://$GATEWAY:8080/api/$SEGMENT/public/ping" 2>&1 | tr -d '\r' | grep -i 'x-tpi-served-by' | tail -1 | sed 's/^[^:]*: *//')"
+  if [ "$served" = "$APP_INSTANCE_ID" ]; then ok "the gateway routes hint $APP_VARIANT_HINTS to $APP_INSTANCE_ID"
+  elif [ -z "$served" ]; then warn "no X-Tpi-Served-By: the gateway variant flag is off, the hint is not on GATEWAY_VARIANTS_HINTS (ask Identity), or the caches need 30-60 s"
+  else warn "hint $APP_VARIANT_HINTS was served by '$served', not by $APP_INSTANCE_ID (the hint is not on GATEWAY_VARIANTS_HINTS, or another instance declares it)"; fi
+fi
 exit "$rc"
