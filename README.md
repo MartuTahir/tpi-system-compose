@@ -36,7 +36,6 @@ heap and the mesh hostname stay as documented in the [Kafka contract](docs/kafka
 | Sandbox (Tema 06) | `sandbox.events` | `sandbox.events.DLT` | Sandbox execution events |
 | Users (Tema 01) | `users.events` | `users.events.DLT` | Users-service events |
 | Identity audit (Tema 01) | `identity.audit.events` | `identity.audit.events.DLT` | Identity audit. Notifications consumes it, including password changes |
-| Administration | `administration.events` | `administration.events.DLT` | Administration domain events |
 | Accounting (Tema 08) | `accounting.events` | `accounting.events.DLT` | Coins, lives, holds and item inventory. Key: `studentId:courseId` |
 | Roadmap | `roadmap.events` | `roadmap.events.DLT` | Roadmap domain events |
 

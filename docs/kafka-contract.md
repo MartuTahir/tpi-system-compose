@@ -33,7 +33,6 @@ source-of-truth list:
 - `sandbox.events`, `sandbox.events.DLT`
 - `users.events`, `users.events.DLT`
 - `identity.audit.events`, `identity.audit.events.DLT`
-- `administration.events`, `administration.events.DLT`
 - `accounting.events`, `accounting.events.DLT`
 - `roadmap.events`, `roadmap.events.DLT`
 - `mail.events.retry.short`, `mail.events.retry.standard`, `mail.events.retry.quota`
