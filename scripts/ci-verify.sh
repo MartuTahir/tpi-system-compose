@@ -80,6 +80,13 @@ else
 fi
 checked=$((checked + 1))
 
+if bash tests/shell/variant-lib-test.sh >/dev/null && bash tests/shell/variant-template-test.sh >/dev/null; then
+  echo "OK    variant template"
+else
+  echo "FAIL  variant template (run bash tests/shell/variant-lib-test.sh and variant-template-test.sh)"; fail=1
+fi
+checked=$((checked + 1))
+
 if [ -f team/docker-compose.yml ]; then
   (
     cd team
@@ -99,5 +106,14 @@ else
   echo "FAIL  team template (missing team/docker-compose.yml)"; fail=1
 fi
 checked=$((checked + 1))
+
+if command -v docker >/dev/null 2>&1 && docker info >/dev/null 2>&1 && [ -f nginx/test/variant-edge.sh ]; then
+  if bash nginx/test/variant-edge.sh >/dev/null; then
+    echo "OK    variant edge"
+  else
+    echo "FAIL  variant edge (run bash nginx/test/variant-edge.sh)"; fail=1
+  fi
+  checked=$((checked + 1))
+fi
 
 exit "$fail"

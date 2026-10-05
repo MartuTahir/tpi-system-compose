@@ -1,0 +1,59 @@
+# Variants: running your own version of a micro
+
+A variant is your own version of an already onboarded micro, running next to the stable one. Only requests that
+select it reach it; everyone else keeps hitting the stable instance. No onboarding, no registry entry.
+Design: `docs/superpowers/specs/2026-10-04-variant-routing-design.md`.
+
+## Start one
+
+1. Ask Identity to add your hint to `GATEWAY_VARIANTS_HINTS` (see "For Identity"). Use your own hint: one or more
+   lower-case words (`ramiro`), comma separated, up to 5.
+2. In `.tpi/platform/.env` set `APP_VARIANT=<hint>` (and `APP_VARIANT_GROUP=<one of the hints>` if you list several).
+3. `.tpi/platform/up.sh mesh` then `.tpi/platform/verify.sh mesh`. It checks the Eureka hint and that the gateway
+   routes your hint to your instance.
+4. Kafka: your group id must end with `${APP_VARIANT_GROUP_SUFFIX:}`; use `auto.offset.reset=latest`; send side
+   effects (mail, shared writes) to a sandbox or switch them off. A variant that publishes feeds every consumer.
+
+## Select it
+
+- Dev server: add `"headers": {"X-Tpi-Variant": "<hint>"}` to the proxy rule (front repo `PROXY.md`).
+- Browser behind the platform edge: from a page of the same origin, in the console,
+  `fetch('/api/__variant/<hint>', {method: 'POST', headers: {'X-Tpi-Variant-Set': '1'}})` (a cookie for one hour);
+  `fetch('/api/__variant/status')` shows it and `fetch('/api/__variant/clear', {headers: {'X-Tpi-Variant-Set': '1'}})`
+  removes it. The custom header is the protection: a link, a form or another site cannot add it.
+- Any client: the header `X-Tpi-Variant: <hint>[,<hint>...]`. The answer carries `X-Tpi-Served-By: <instance-id>`.
+
+A chain keeps the hint across micros only if each micro forwards the header (the `integrate-micro-gateway` template does).
+If no instance matches a hint at some hop, that hop is served by the stable instance.
+
+## Tear down
+
+Stop the variant with `.tpi/platform/up.sh <mode> [--vault] --down` (add `--volumes` to drop its database and its tailnet
+state; use the same mode and `--vault` flag you started it with), then delete its Kafka group once the consumer is stopped: `kafka-consumer-groups.sh --delete --group <base>.<group>`. An abandoned group keeps
+accumulating lag.
+
+## Limits
+
+- All the variants of one service share one variant-lane circuit breaker: a broken or paused variant can open the lane for
+  another developer's variant of the same service. It never affects the stable traffic.
+- A new variant becomes visible after the Eureka fetch and the gateway cache expire (30 to 60 s), and a killed variant that did
+  not deregister keeps being selected until Eureka evicts it. Meanwhile a hinted request gets 503 or a connection error; it does
+  **not** fall back to the stable instance.
+- A variant that publishes to a shared Kafka topic feeds every consumer, and one that consumes sends the same mails and writes
+  the same rows: use sandboxed resources or switch those effects off. A restarted variant resumes from its old offsets.
+
+## For Identity: rollout (each step reversible)
+
+0. Pre-flight, right before step 3: `python3 scripts/variants_preflight.py --eureka http://tpi-plataforma.tail767776.ts.net:8761/eureka`
+   must print `OK`. With the flag on, an instance that already carries a hint stops being stable.
+1. Release the gateway image with the flag off (`GATEWAY_VARIANTS_ENABLED=false`); check nothing changed.
+2. Release the platform edge (header validation, cookie, `/api/__variant/`); with no header it is a no-op.
+3. Capture a canary before: `for u in /api/users/public/ping /.well-known/jwks.json; do curl -s -o /dev/null -D - http://tpi-plataforma.tail767776.ts.net$u | grep -v -i -E '^(date|x-request-id):' ; done > before.txt`.
+   Set `GATEWAY_VARIANTS_ENABLED=true` and `GATEWAY_VARIANTS_HINTS=` (empty) in `config/api-gateway.env`, release, run the
+   same loop into `after.txt`, and `diff before.txt after.txt`: it must be empty. Metric names must not change, plus the new `.variant` ones.
+4. Add a developer's hint to `GATEWAY_VARIANTS_HINTS`, release, and let that person start a variant (pilot with one micro that is not `users-service`).
+5. Confirm in a real browser that `POST /api/__variant/<hint>` stores the cookie and the next `/api/` call is routed.
+6. Prometheus relabel: `monitoring/prometheus.yml`; check `promtool check config` and the three labels with `monitoring/test/relabel-variant.sh`.
+
+Rollback: set `GATEWAY_VARIANTS_ENABLED=false` and recreate the gateway; revert the nginx files; stop the variants.
+`users-service` has no variant lane in v1.

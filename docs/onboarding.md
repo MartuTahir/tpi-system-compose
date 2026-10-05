@@ -18,6 +18,8 @@ Identity: review, merge ─► next release/* to main ─► run the steps in th
 `database` detected from `pom.xml`) and opens the onboarding issue itself with `gh issue create`.
 The team never edits the registry, and no value goes by chat.
 
+A **variant** of a micro that is already in the registry does not go through onboarding: see `docs/variants.md`.
+
 ## The skills: where they live, how a team installs them
 
 Both skills are versioned in this repo, under `skills/`:
