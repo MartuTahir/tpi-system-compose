@@ -31,10 +31,12 @@ services:
     environment:
       SPRING_CONFIG_IMPORT: "optional:file:/run/secrets/app.env[.properties]"
       # In Vault mode the file governs. An environment variable that is PRESENT but empty
-      # beats the imported file in Spring, so the two keys the Agent renders are reset
+      # beats the imported file in Spring, so the secret keys the Agent renders are reset
       # here: without this, an empty value in .env would silently shadow Vault.
       APP_CLIENT_SECRET: !reset null
       DB_PASSWORD: !reset null
+      S3_ACCESS_KEY: !reset null
+      S3_SECRET_KEY: !reset null
     volumes:
       - app-secrets:/run/secrets:ro
     depends_on:

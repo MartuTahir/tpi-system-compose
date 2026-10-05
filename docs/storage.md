@@ -274,6 +274,23 @@ S3_SECRET_KEY=...
 
 Without those two keys users-service still starts, and its avatar endpoints answer `503`.
 
+## Teams
+
+Identity provisions each team's bucket and key from `registry/storage.yml`
+(`scripts/garage-provision.sh`) and patches `S3_ACCESS_KEY` and `S3_SECRET_KEY` into
+`secret/tpi/<team>/env`. The bucket belongs to the micro (`course-materials` for Courses,
+`users-avatars` for users-service).
+
+- With `--vault`: nothing to copy. The Agent renders both fields into `app.env`, and
+  `team/docker-compose.vault.yml` resets the same environment variables so an empty `.env` cannot
+  shadow them.
+- Without `--vault`: the two values go in `.tpi/platform/.env`; the template forwards them.
+
+`up.sh` sets the endpoints per mode: `S3_ENDPOINT` and `S3_PUBLIC_ENDPOINT` point at
+`http://garage:3900` in `local` (the local platform needs the storage layer) and at
+`http://tpi-plataforma.tail767776.ts.net:3900` in `mesh`; the ACL lets micros and members through
+`tag:plataforma:3900`.
+
 ## Pending improvements
 
 - **Garage secrets in Vault.** Read them with `GARAGE_*_FILE` instead of `.env`.
