@@ -4,6 +4,18 @@ A variant is your own version of an already onboarded micro, running next to the
 select it reach it; everyone else keeps hitting the stable instance. No onboarding, no registry entry.
 Design: `docs/superpowers/specs/2026-10-04-variant-routing-design.md`.
 
+## Quick start
+
+1. Ask Identity to add your hint to `GATEWAY_VARIANTS_HINTS` (see "For Identity"); `verify.sh` warns while it is missing.
+2. The team template suggests the name and runs the micro: follow `skills/levantar-variante/SKILL.md`, or set
+   `APP_VARIANT=<hint>` in `.tpi/platform/.env` and run `.tpi/platform/up.sh mesh`.
+3. Point the local front at it in one command: `.tpi/platform/front-variant.sh <local-front-dir> on`. It appends
+   `proxy_set_header X-Tpi-Variant "<hint>";` to the edge's shared include (the original is never edited) and starts
+   the stack.
+4. Another micro joins the same path when its owner starts it with the same `APP_VARIANT`.
+5. The answer carries `X-Tpi-Served-By: <instance>`; `verify.sh` checks the hint end to end. Tear down with
+   `up.sh <mode> --down` and `front-variant.sh <dir> off`.
+
 ## Start one
 
 1. Ask Identity to add your hint to `GATEWAY_VARIANTS_HINTS` (see "For Identity"). Use your own hint: one or more
