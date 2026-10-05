@@ -41,6 +41,11 @@ of an already onboarded micro next to the stable one, selected by the caller. Le
 
     .tpi/platform/up.sh <local|mesh>
 
+`up.sh` applies the micro's migrations to the empty database before the app starts when the micro
+ships `src/main/resources/db/migration` and does not embed Flyway: `MIGRATIONS=auto` (default),
+`on` forces it, `off` disables it, `MIGRATIONS_DIR` points at another folder (docs/databases.md).
+`verify.sh` checks the schema it produced.
+
 ## Step 4: Verify
 
     .tpi/platform/verify.sh <local|mesh>
