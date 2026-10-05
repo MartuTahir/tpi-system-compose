@@ -20,8 +20,9 @@ Design: `docs/superpowers/specs/2026-10-04-variant-routing-design.md`.
 1. Use your own hint: one or more lower-case words (`ramiro`), comma separated, up to 5. No list entry is needed:
    with `GATEWAY_VARIANTS_HINTS=*` the gateway accepts any hint an instance declares (see "For Identity").
 2. In `.tpi/platform/.env` set `APP_VARIANT=<hint>` (and `APP_VARIANT_GROUP=<one of the hints>` if you list several).
-3. `.tpi/platform/up.sh mesh` then `.tpi/platform/verify.sh mesh`. It checks the Eureka hint and that the gateway
-   routes your hint to your instance.
+3. `.tpi/platform/up.sh mesh` then `.tpi/platform/verify.sh mesh`. It identifies your instance by its tailnet IP
+   and its `hint` metadata and checks the gateway route, so a micro that does not bind
+   `eureka.instance.instance-id` to `APP_INSTANCE_ID` still verifies.
 4. Kafka: your group id must end with `${APP_VARIANT_GROUP_SUFFIX:}`; use `auto.offset.reset=latest`; send side
    effects (mail, shared writes) to a sandbox or switch them off. A variant that publishes feeds every consumer.
 
