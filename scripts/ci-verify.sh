@@ -87,6 +87,13 @@ else
 fi
 checked=$((checked + 1))
 
+if bash tests/shell/variant-front-test.sh >/dev/null; then
+  echo "OK    variant front"
+else
+  echo "FAIL  variant front (run bash tests/shell/variant-front-test.sh)"; fail=1
+fi
+checked=$((checked + 1))
+
 if [ -f team/docker-compose.yml ]; then
   (
     cd team
