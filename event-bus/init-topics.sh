@@ -27,6 +27,8 @@ topics=(
   "administration.events.DLT"
   "accounting.events"
   "accounting.events.DLT"
+  "roadmap.events"
+  "roadmap.events.DLT"
 
   # Internal mail lanes. Fatal mail failures use the lowercase letterbox.
   "mail.events.retry.short"
