@@ -99,7 +99,7 @@ esac
 if [ -n "$APP_VARIANT_HINTS" ]; then
   served="$(bb wget -S -O /dev/null -T 10 --header "X-Tpi-Variant: $APP_VARIANT_HINTS" "http://$GATEWAY:8080/api/$SEGMENT/public/ping" 2>&1 | tr -d '\r' | grep -i 'x-tpi-served-by' | tail -1 | sed 's/^[^:]*: *//')"
   if [ "$served" = "$APP_INSTANCE_ID" ]; then ok "the gateway routes hint $APP_VARIANT_HINTS to $APP_INSTANCE_ID"
-  elif [ -z "$served" ]; then warn "no X-Tpi-Served-By: the gateway variant flag is off, the hint is not on GATEWAY_VARIANTS_HINTS (ask Identity), or the caches need 30-60 s"
-  else warn "hint $APP_VARIANT_HINTS was served by '$served', not by $APP_INSTANCE_ID (the hint is not on GATEWAY_VARIANTS_HINTS, or another instance declares it)"; fi
+  elif [ -z "$served" ]; then warn "no X-Tpi-Served-By: the gateway variant flag is off, GATEWAY_VARIANTS_HINTS is empty (set it to * to let any declared hint select), or the caches need 30-60 s"
+  else warn "hint $APP_VARIANT_HINTS was served by '$served', not by $APP_INSTANCE_ID (another instance declares the hint, or the caches still point at it)"; fi
 fi
 exit "$rc"
