@@ -33,8 +33,8 @@ source-of-truth list:
 - `sandbox.events`, `sandbox.events.DLT`
 - `users.events`, `users.events.DLT`
 - `identity.audit.events`, `identity.audit.events.DLT`
-- `administration.events`, `administration.events.DLT`
 - `accounting.events`, `accounting.events.DLT`
+- `roadmap.events`, `roadmap.events.DLT`
 - `mail.events.retry.short`, `mail.events.retry.standard`, `mail.events.retry.quota`
 - `mail.events.dlt`
 
@@ -68,6 +68,7 @@ nc -vz tpi-plataforma.tail767776.ts.net 9092
 
 - `users.events` / `users.events.DLT`: platform addition for the users-service, now in the source
   repo too (its PR #40).
+- `roadmap.events` / `roadmap.events.DLT`: platform addition. Group 2's list does not create it yet.
 - `KAFKA_LOG_DIRS=/var/lib/kafka/data`: the image defaults `log.dirs` to `/tmp`, so a compose that
   mounts the data volume has to set it (checked on the running broker); both composes do since the
   source's PR #40.
