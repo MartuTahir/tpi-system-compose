@@ -87,6 +87,13 @@ else
 fi
 checked=$((checked + 1))
 
+if bash tests/shell/migrations-test.sh >/dev/null; then
+  echo "OK    migrations template"
+else
+  echo "FAIL  migrations template (run bash tests/shell/migrations-test.sh)"; fail=1
+fi
+checked=$((checked + 1))
+
 if bash tests/shell/variant-front-test.sh >/dev/null; then
   echo "OK    variant front"
 else
