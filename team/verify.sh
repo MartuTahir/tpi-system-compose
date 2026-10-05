@@ -8,6 +8,7 @@ MODE="${1:-}"
 case "$MODE" in local|mesh) ;; *) echo "usage: ./verify.sh local|mesh"; exit 2 ;; esac
 set -a; . ./.env; set +a
 . ./variant-lib.sh
+. ./migrations-lib.sh
 variant_resolve || exit 2
 MICRO="$INSTANCE"; SIDECAR="$INSTANCE-mesh"; MGMT_PORT=$((PORT + 1))
 APP_UPPER="$(printf '%s' "$SERVICE_ID" | tr '[:lower:]' '[:upper:]')"
@@ -47,6 +48,50 @@ fi
 if [ "${DATABASE:-none}" != none ]; then
   DB_HOST="$(variant_db_host "$SEGMENT")"
   bb nslookup "$DB_HOST" >/dev/null 2>&1 && ok "database $DB_HOST resolves" || fail "database $DB_HOST does not resolve"
+fi
+
+echo "== migrations =="
+if ! migrations_resolve; then
+  fail "migrations: $MIGRATIONS_MESSAGE"
+fi
+case "${MIGRATIONS_STATUS:-}" in
+  embedded) ok "the micro applies its own migrations" ;;
+  off)      ok "migrations off (MIGRATIONS=off)" ;;
+  none)     skip "$MIGRATIONS_MESSAGE" ;;
+esac
+mig_dir="$(migrations_dir)"
+mig_ok=""
+if [ "${DATABASE:-none}" != none ]; then
+  if [ "$DATABASE" = postgres ]; then
+    tables="$(docker exec "$DB_HOST" psql -U "$SEGMENT" -d "$SEGMENT" -tAc \
+      "SELECT count(*) FROM information_schema.tables WHERE table_schema NOT IN ('pg_catalog','information_schema')" 2>/dev/null || true)"
+  else
+    tables="$(docker exec -e MYSQL_PWD="${DB_PASSWORD:-}" "$DB_HOST" mysql -N -B -u"$SEGMENT" -D "$SEGMENT" -e \
+      "SELECT count(*) FROM information_schema.tables WHERE table_schema = DATABASE()" 2>/dev/null || true)"
+  fi
+  tables="$(printf '%s' "$tables" | tr -d '[:space:]')"
+  case "$tables" in ''|*[!0-9]*) tables="" ;; esac
+fi
+if [ "$MIGRATIONS_STATUS" = apply ]; then
+  if [ "$DATABASE" = postgres ]; then
+    history="$(docker exec "$DB_HOST" psql -U "$SEGMENT" -d "$SEGMENT" -tAc "SELECT count(*) FROM flyway_schema_history" 2>/dev/null || true)"
+    failed="$(docker exec "$DB_HOST" psql -U "$SEGMENT" -d "$SEGMENT" -tAc "SELECT count(*) FROM flyway_schema_history WHERE NOT success" 2>/dev/null || true)"
+  else
+    history="$(docker exec -e MYSQL_PWD="${DB_PASSWORD:-}" "$DB_HOST" mysql -N -B -u"$SEGMENT" -D "$SEGMENT" -e "SELECT count(*) FROM flyway_schema_history" 2>/dev/null || true)"
+    failed="$(docker exec -e MYSQL_PWD="${DB_PASSWORD:-}" "$DB_HOST" mysql -N -B -u"$SEGMENT" -D "$SEGMENT" -e "SELECT count(*) FROM flyway_schema_history WHERE NOT success" 2>/dev/null || true)"
+  fi
+  history="$(printf '%s' "$history" | tr -d '[:space:]')"; case "$history" in ''|*[!0-9]*) history=0 ;; esac
+  failed="$(printf '%s' "$failed" | tr -d '[:space:]')"; case "$failed" in ''|*[!0-9]*) failed=0 ;; esac
+  if [ "$history" -gt 0 ] && [ "$failed" -eq 0 ]; then
+    ok "migrations applied: $history row(s) in flyway_schema_history"
+    mig_ok=1
+  else
+    fail "the migrations did not apply cleanly (docker logs $INSTANCE-migrate; fix the migration and ./up.sh $MODE, or set MIGRATIONS=off)"
+    mig_ok=0
+  fi
+fi
+if [ -n "$tables" ] && [ "$tables" -eq 0 ] && migrations_has_files "$mig_dir" && [ -z "$mig_ok" ]; then
+  warn "the micro ships migrations but the database has no tables (docker logs $MICRO; with MIGRATIONS=auto the template applies them unless the micro embeds Flyway)"
 fi
 
 if docker inspect "$INSTANCE-vault-agent" >/dev/null 2>&1; then

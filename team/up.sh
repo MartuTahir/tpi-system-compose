@@ -65,6 +65,19 @@ if [ "${DATABASE:-none}" != none ]; then
   esac
 fi
 
+. ./migrations-lib.sh
+migrations_resolve || { echo "$MIGRATIONS_MESSAGE" >&2; exit 2; }
+[ "$DOWN" -eq 1 ] || echo "$MIGRATIONS_MESSAGE"
+if [ "$MIGRATIONS_STATUS" = apply ]; then
+  case "$DATABASE" in
+    mysql)    MIGRATIONS_URL="jdbc:mysql://$DB_HOST:3306/$SEGMENT" ;;
+    postgres) MIGRATIONS_URL="jdbc:postgresql://$DB_HOST:5432/$SEGMENT" ;;
+  esac
+  export MIGRATIONS_URL
+  sed -e "s/__DB_SERVICE__/$DB_HOST/g" docker-compose.migrate.yml > .generated/migrate.yml
+  files="$files:.generated/migrate.yml"
+fi
+
 # ":" is Linux/macOS's default already; native Windows defaults to ";" (":" collides with a drive
 # letter). Force it so this script behaves the same in Git Bash too.
 export COMPOSE_FILE="$files" COMPOSE_PATH_SEPARATOR=:
@@ -72,7 +85,19 @@ if [ "$DOWN" -eq 1 ]; then
   docker compose down --remove-orphans $VOLUMES
   exit 0
 fi
-docker compose up -d --build
+up_rc=0
+docker compose up -d --build || up_rc=$?
+if [ "$up_rc" -ne 0 ]; then
+  if [ "$MIGRATIONS_STATUS" = apply ]; then
+    migrate_rc="$(docker inspect -f '{{.State.ExitCode}}' "$INSTANCE-migrate" 2>/dev/null || true)"
+    if [ -n "$migrate_rc" ] && [ "$migrate_rc" != 0 ]; then
+      echo "migrations failed (flyway exit $migrate_rc). Last lines of the log:" >&2
+      docker compose logs --tail=30 migrate 2>&1 || true
+      echo "fix the failing migration and re-run ./up.sh $MODE, or set MIGRATIONS=off in .env to start the app without it" >&2
+    fi
+  fi
+  exit "$up_rc"
+fi
 suffix=""; [ "$VAULT" -eq 1 ] && suffix=", vault"
 echo "started ($MODE$suffix). Next: ./verify.sh $MODE"
 [ -n "$APP_VARIANT_HINTS" ] && echo "variant $APP_VARIANT_HINTS: instance $INSTANCE, Eureka id $APP_INSTANCE_ID, Kafka group suffix $APP_VARIANT_GROUP_SUFFIX (if the gateway ignores the hint: the variant flag is off, GATEWAY_VARIANTS_HINTS is empty (set it to * to let any declared hint select), or the caches need 30-60 s; docs/variants.md)"
