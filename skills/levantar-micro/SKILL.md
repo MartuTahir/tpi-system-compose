@@ -51,6 +51,9 @@ debugging.
 
 ## Variant (optional)
 
+Plug and play (suggested name and the local front on the same path in one command): `skills/levantar-variante/SKILL.md`.
+The steps below are the manual version.
+
 A variant needs no onboarding: the micro is already in the registry. Set `APP_VARIANT=<hint>` in `.env`, then
 `up.sh mesh` and `verify.sh mesh` as usual. The template gives the variant its own project, containers, volumes,
 database and tailnet name, registers it with `metadata.hint`, and exports `APP_VARIANT_GROUP_SUFFIX` (for example
