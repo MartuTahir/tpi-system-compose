@@ -27,7 +27,8 @@ The skills are versioned in this repo, under `skills/`:
 - `skills/integrate-micro-gateway/` — the integration skill, with its `references/` and
   `scripts/test-round-trip.sh`.
 - `skills/levantar-micro/SKILL.md` — runs a micro in local or mesh mode.
-- `skills/levantar-variante/SKILL.md` — runs a variant and points the local front at it.
+- `skills/levantar-segunda-instancia/SKILL.md` — runs the dev's own version of a micro and points the local
+  front at it, in one skill.
 
 The repo is private: org members can read it. A team clones it once, next to its micro, and asks its
 agent to install these folders — the agent knows the skills directory it reads (Claude Code:

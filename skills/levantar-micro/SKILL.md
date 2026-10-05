@@ -51,15 +51,16 @@ debugging.
 
 ## Variant (optional)
 
-Plug and play (suggested name and the local front on the same path in one command): `skills/levantar-variante/SKILL.md`.
-The steps below are the manual version.
+Plug and play — suggested name, the micro, the local front and the verification in one skill:
+`skills/levantar-segunda-instancia/SKILL.md`. The steps below are the manual version.
 
 A variant needs no onboarding: the micro is already in the registry. Set `APP_VARIANT=<hint>` in `.env`, then
 `up.sh mesh` and `verify.sh mesh` as usual. The template gives the variant its own project, containers, volumes,
 database and tailnet name, registers it with `metadata.hint`, and exports `APP_VARIANT_GROUP_SUFFIX` (for example
 `.ramiro`) for your Kafka group.
 
-- Ask Identity to add your hint to `GATEWAY_VARIANTS_HINTS`; until then the gateway ignores it.
+- The gateway routes the hint when variant routing is on and the instance declares it: with
+  `GATEWAY_VARIANTS_HINTS=*` no name has to be added anywhere (docs/variants.md).
 - Kafka: make your group id end with the suffix, for example
   `spring.kafka.consumer.group-id: course-service${APP_VARIANT_GROUP_SUFFIX:}`, or the variant steals the stable
   instance's messages. Use `auto.offset.reset=latest`. Point any side effect (mail, shared writes) at a sandbox or switch it off.

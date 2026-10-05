@@ -1,0 +1,134 @@
+---
+name: levantar-segunda-instancia
+description: Takes a dev from zero to their local front talking to their own version of a micro over Tailscale, in one skill - the name is suggested, the pinned team template runs the micro with APP_VARIANT, front-variant.sh points the local front at it and verify.sh confirms the routing. Use it when a dev asks to "levantar mi versión de un micro junto a la estable", "levantar una segunda instancia", "probar mi variante" or "que mi front local pegue a mi versión".
+---
+
+# A second instance of a micro, from zero to the local front
+
+A variant is the dev's own version of a micro that is already in the registry, running next to the stable
+instance. Only requests that select the variant reach it; everyone else keeps hitting the stable one. No
+onboarding, no registry edit, no platform change. This skill is the single path: it sets up the micro, the
+local front and Tailscale, and verifies the route. Architecture, limits and rollout live in
+`tpi-system-compose/docs/variants.md`.
+
+**Language rule:** this file and every command stay in English; everything the dev reads on screen — what
+you tell them and the scripts' output — is in Spanish.
+
+## Step 0: say what is going to happen
+
+Before running anything, two lines, in Spanish, naming the micro and the keys you are going to ask for:
+
+> Vamos a levantar tu versión de `<micro>` al lado de la estable, con su propia base de datos y su propio
+> nodo en la tailnet, y a mandar tu front local a esa instancia.
+> Te voy a pedir la clave de Tailscale del micro (`tag:microservicio`) y la contraseña de la base; si además
+> hay que armar el front local, su clave (`tag:frontend-edge`).
+
+## Step 1: the name
+
+The name is what unites the micros: any micro whose owner starts it with the same name joins the same path.
+The template library suggests it with `variant_suggest_name`. If the micro already has the template, source
+`.tpi/platform/variant-lib.sh`; on a first run fetch the pinned template first (Step 2 installs the micro from
+the same clone):
+
+    ( . .tpi/platform/variant-lib.sh && variant_suggest_name )
+
+    rm -rf /tmp/tsc /tmp/tsc-env
+    git clone --depth 1 --filter=blob:none --sparse https://github.com/2026-P4-BE/tpi-system-compose.git /tmp/tsc
+    git -C /tmp/tsc sparse-checkout set team
+    ( . /tmp/tsc/team/variant-lib.sh && variant_suggest_name )
+
+The order is `APP_VARIANT`, the surname in `TS_HOSTNAME` (`group-NN-frontend-<surname>`), the last word of
+`git config user.name`, then `$USER`. When none is usable it prints nothing: ask the dev for a name (lower
+case, numbers and inner dashes, up to 24 characters).
+
+Tell them, in Spanish: **"Tu variante se llama `<nombre>`."** Ask only if they want a different one; never
+make them choose from scratch. One more line, in Spanish:
+
+> Ese nombre es el que une los micros: si otro micro se levanta con el mismo nombre, tu front también pega
+> a tu instancia de ese micro.
+
+## Step 2: the micro
+
+`tpi-integration.yml` at the micro's repo root (written by `integrate-micro-gateway`) is the only input.
+If Step 1 did not leave the pinned clone in `/tmp/tsc`, fetch it now:
+
+    rm -rf /tmp/tsc /tmp/tsc-env
+    git clone --depth 1 --filter=blob:none --sparse https://github.com/2026-P4-BE/tpi-system-compose.git /tmp/tsc
+    git -C /tmp/tsc sparse-checkout set team
+
+Install it into the micro without losing the secrets of a previous run, and pin the revision:
+
+    if [ -f .tpi/platform/.env ]; then cp .tpi/platform/.env /tmp/tsc-env; fi    # keep the team's secrets
+    rm -rf .tpi/platform && mkdir -p .tpi/platform && cp -R /tmp/tsc/team/. .tpi/platform/
+    if [ -f /tmp/tsc-env ]; then mv /tmp/tsc-env .tpi/platform/.env; fi
+    git -C /tmp/tsc rev-parse HEAD > .tpi/platform/VERSION && rm -rf /tmp/tsc
+
+Idempotent and portable across Git Bash, Linux and macOS (git ≥ 2.25). Commit `.tpi/platform/` except
+`.env` and `.generated/` (its `.gitignore` covers them).
+
+Copy `.tpi/platform/.env.example` to `.tpi/platform/.env` and fill it from `tpi-integration.yml`:
+`SERVICE_ID`, `SEGMENT`, `PORT`, `DATABASE`, `BUILD_CONTEXT=../..`, plus `APP_VARIANT=<name>`. Ask only for:
+
+- `TS_AUTHKEY`: reusable key with `tag:microservicio` (mesh mode only);
+- `DB_PASSWORD`: the team picks it;
+- `APP_CLIENT_SECRET`: only when the micro calls other services.
+
+Start it:
+
+    .tpi/platform/up.sh <local|mesh>
+
+`local` needs a flow-A platform on this PC and the micro's entry in its registry without `image`; `up.sh
+local` stops with the exact edit when that is missing. `mesh` is the shared server. `levantar-micro` still
+exists for a micro with no variant (it keeps `APP_VARIANT` empty).
+
+## Step 3: the local front
+
+The local front is the folder with its own `docker-compose.yml`. When it exists:
+
+    .tpi/platform/front-variant.sh <local-front-dir> on
+
+It regenerates `nginx/proxy-common.variant.inc` from the original (the original is never edited), writes the
+compose overlay that mounts it on the `edge` service, starts the stack, and prints the name and the
+`APP_VARIANT=<nombre>` line another micro needs. Running it again is idempotent.
+
+When the folder does not exist, tell the dev, in Spanish, that the local front comes first:
+
+> Todavía no tenés el front local: hay que armarlo una vez. Te voy a pedir la clave de Tailscale con etiqueta
+> `tag:frontend-edge` y tu grupo y apellido para el nombre del nodo (`group-NN-frontend-<apellido>`).
+
+The catalogue skill `local-front-through-tailscale-mesh` builds it: fetch it with `get_skill` and follow it
+(it asks for that `tag:frontend-edge` key and the surname for `TS_HOSTNAME`), then come back to this step.
+
+## Step 4: verify
+
+    .tpi/platform/verify.sh <local|mesh>
+
+It checks the Eureka hint and the route through the gateway, and every failure names its next action. Then
+tell the dev how to see it in the browser, in Spanish: open the local front and look at the response; it
+carries `X-Tpi-Served-By: <instance>`, and that instance is theirs when the name matches. With the browser
+devtools open, every `/api/` and `/.well-known/` call carries their `X-Tpi-Variant`.
+
+## Step 5: another micro on the same path
+
+Any micro joins when its owner starts it with the same `APP_VARIANT`; nothing else changes. Several names
+separated by commas are a priority order: with `ibazeta,moya` the gateway tries `ibazeta` first, then `moya`,
+then the stable instance. The first name (or `APP_VARIANT_GROUP`) names the containers and the Kafka group.
+
+## Step 6: tear it down
+
+    .tpi/platform/up.sh <mode> --down             # the micro, its sidecar, its agent and its database
+    .tpi/platform/up.sh <mode> --down --volumes   # also drops its volumes
+    .tpi/platform/front-variant.sh <local-front-dir> off
+
+`off` removes the two generated files and, when the front is running, re-ups it without the variant overlay.
+It is idempotent. Then delete the variant's Kafka group once its consumer is stopped
+(`kafka-consumer-groups.sh --delete --group <base>.<group>`), or it keeps accumulating lag.
+
+## Rules
+
+- Keys travel only through the private channel: never print them, never log them, never commit them, and
+  write them only to `.tpi/platform/.env` (or the local front's `.env`).
+- Never add `ports:` to the micro; never forward `:8082` or any platform port.
+- Two people with the same name overwrite the same instance **of the same micro**; different micros can share
+  a name. Use your own name.
+- Delete the Kafka group once the variant is stopped; an abandoned group keeps accumulating lag.
