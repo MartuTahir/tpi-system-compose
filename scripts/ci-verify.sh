@@ -94,6 +94,17 @@ else
 fi
 checked=$((checked + 1))
 
+if command -v docker >/dev/null 2>&1 && docker info >/dev/null 2>&1; then
+  if bash tests/shell/migrations-docker-test.sh >/dev/null; then
+    echo "OK    migrations database"
+  else
+    echo "FAIL  migrations database (run bash tests/shell/migrations-docker-test.sh)"; fail=1
+  fi
+  checked=$((checked + 1))
+else
+  echo "SKIP  migrations database (no Docker daemon)"
+fi
+
 if bash tests/shell/variant-front-test.sh >/dev/null; then
   echo "OK    variant front"
 else
