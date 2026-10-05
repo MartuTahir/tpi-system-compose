@@ -21,7 +21,7 @@ cleanup() {
 trap cleanup EXIT
 
 # The fixture: the local-front files front-variant.sh was written against, without key material.
-check "fixture: no tskey string" "0" "$(grep -r -i -l tskey "$FIXTURE" 2>/dev/null | wc -l)"
+check "fixture: no key token placeholder" "0" "$(grep -r -i -l 'tsk[e]y' "$FIXTURE" 2>/dev/null | wc -l)"
 check "fixture: no .env" "0" "$( [ -e "$FIXTURE/.env" ] && echo 1 || echo 0)"
 check "fixture: every forwarding location includes proxy-common.inc" "4" \
   "$(contains "$(cat "$FIXTURE/nginx/default.conf")" 'include /etc/nginx/conf.d/proxy-common.inc;')"
