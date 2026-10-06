@@ -110,3 +110,5 @@ services:
     database: postgres
     offers:
     - market.catalog.read
+    needs:
+    - accounting.account.read
