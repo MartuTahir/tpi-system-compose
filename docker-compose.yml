@@ -108,7 +108,8 @@ services:
         MYSQL_PWD="$$root_password" mysql --protocol=TCP -hmysql -uroot <<SQL
         CREATE USER IF NOT EXISTS 'users_service'@'%' IDENTIFIED BY '$$escaped_password';
         ALTER USER 'users_service'@'%' IDENTIFIED BY '$$escaped_password';
-        GRANT ALL PRIVILEGES ON users.* TO 'users_service'@'%';
+        REVOKE ALL PRIVILEGES, GRANT OPTION FROM 'users_service'@'%';
+        GRANT SELECT, INSERT, UPDATE, DELETE, CREATE, ALTER, DROP, INDEX, REFERENCES, TRIGGER ON users.* TO 'users_service'@'%';
         SQL
     depends_on:
       mysql: {condition: service_healthy}
