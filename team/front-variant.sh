@@ -45,12 +45,17 @@ front_running() {
   ( cd "$dir" && docker compose -f docker-compose.yml ps -q edge 2>/dev/null | grep -q . )
 }
 
-# warn_front_storage: non-fatal note when the edge config has no /_s3 yet, so the front cannot
-# reach the shared Garage. front-storage.sh adds the three pieces (it is idempotent).
+# warn_front_storage: non-fatal note when the edge config is an older one: without the /_s3 route the front
+# cannot reach the shared Garage, and without the /stream route and the long timeouts the page can reload by
+# itself every 30 s. The fix is to overwrite the two nginx files with the catalogue entry's (or the copy the
+# template ships in front-nginx/) and recreate the stack.
 warn_front_storage() {
-  if [ -f "$dir/nginx/default.conf" ] && ! grep -q -F '/_s3' "$dir/nginx/default.conf"; then
-    echo "Aviso: el default.conf de este front no tiene /_s3, así que no va a llegar al Garage compartido."
-    echo "Corré primero: .tpi/platform/front-storage.sh $dir on"
+  local conf="$dir/nginx/default.conf"
+  if [ -f "$conf" ] && { ! grep -q -F 'location /_s3/' "$conf" || ! grep -q -F '/stream' "$conf"; }; then
+    echo "Aviso: el nginx/default.conf de este front es de una versión vieja: no tiene la ruta de storage (/_s3/) ni la de los"
+    echo "streams (/stream), así que no llega al Garage compartido y la pantalla puede recargarse sola cada 30 s."
+    echo "Sobrescribí nginx/default.conf y nginx/proxy-common.inc con los de la skill local-front-through-tailscale-mesh (skillhub)"
+    echo "y recreá el stack (hay una copia de los dos archivos en .tpi/platform/front-nginx/)."
   fi
 }
 

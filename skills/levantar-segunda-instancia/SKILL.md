@@ -100,15 +100,24 @@ Ask the dev, in Spanish, and do nothing else here until they answer:
 If they only want to offer the instance, skip to Step 4: the micro is already reachable by anyone who selects the
 name, and no front, front key or `front-variant.sh` is involved. If they want their local front on it:
 
-The local front is the folder with its own `docker-compose.yml`. When it exists, first put the shared object
-storage behind its edge (idempotent; it only edits `nginx/default.conf`):
+The local front is the folder with its own `docker-compose.yml`. When it exists, first make sure its edge is the
+current one: it must carry the route to the shared object storage (`/_s3/`, there is no local Garage) and the long
+timeouts that hot reload and the event streams need (an older edge reloads the page by itself every 30 s). This
+step does not depend on any other skill: the template ships the pair of files in `.tpi/platform/front-nginx/`
+(`default.conf` and `proxy-common.inc`), the same pair as the catalogue entry `local-front-through-tailscale-mesh`,
+section "The edge nginx config". They go together: the new `default.conf` sets the timeouts per location and the new
+include sets none.
 
-    .tpi/platform/front-storage.sh <local-front-dir> on
+    FRONT=<local-front-dir>
+    if ! { grep -q -F 'location /_s3/' "$FRONT/nginx/default.conf" && grep -q -F '/stream' "$FRONT/nginx/default.conf"; }; then
+      cp -n "$FRONT/nginx/default.conf" "$FRONT/nginx/default.conf.pre-storage"
+      cp -n "$FRONT/nginx/proxy-common.inc" "$FRONT/nginx/proxy-common.inc.pre-storage"
+      cp .tpi/platform/front-nginx/default.conf .tpi/platform/front-nginx/proxy-common.inc "$FRONT/nginx/"
+    fi
 
-There is no local Garage: the front reaches the shared one through its own edge. The script adds the `upstream
-platform_s3`, the `sub_filter` inside `location /api/` and the `location /_s3/` from the "Object storage"
-section of `local-front-through-tailscale-mesh`, refuses a `default.conf` it does not recognize, and recreates
-the edge when the front is running. Then point the front at the variant:
+When it copied, tell the dev, in Spanish: "Actualicé el nginx de tu front para que llegue al Garage del servidor y no
+se recargue solo; guardé los originales como `.pre-storage`." Then point the front at the variant (the next command
+regenerates the variant include from the new `proxy-common.inc` and recreates the edge):
 
     .tpi/platform/front-variant.sh <local-front-dir> on
 
@@ -131,10 +140,10 @@ The catalogue skill `local-front-through-tailscale-mesh` builds it: fetch it wit
 It checks the Eureka hint and the route through the gateway, and every failure names its next action. When
 Step 3 set up the local front, check that it still reaches the shared storage:
 
-    .tpi/platform/front-storage.sh <local-front-dir> status
+    curl -s -o /dev/null -w '%{http_code}\n' http://localhost:<LOCAL_PORT>/_s3/
 
-It says whether the three pieces are there and, with the edge running, prints the `/_s3/` code: `403` means the
-edge reaches Garage; a timeout, `502` or `504` means the sidecar does not reach `:3900` (ACL or sidecar down).
+`403` means the edge reaches Garage; a timeout, `502` or `504` means the sidecar does not reach `:3900` (ACL or
+sidecar down); a `404` from nginx means the two files of Step 3 are not in place.
 Then tell the dev how to see it, in Spanish. With the local front: open it and look at the response; it carries
 `X-Tpi-Served-By: <instance>`, and that instance is theirs when the name matches, and with the browser devtools open every
 `/api/` and `/.well-known/` call carries their `X-Tpi-Variant`. Without a front (only offering the instance): anyone can
@@ -164,6 +173,6 @@ It is idempotent. Then delete the variant's Kafka group once its consumer is sto
 - Never add `ports:` to the micro; never forward `:8082` or any platform port.
 - Two people with the same name overwrite the same instance **of the same micro**; different micros can share
   a name. Use your own name.
-- The local front reaches the shared Garage through its own edge (`/_s3`); there is no local Garage. Run
-  `.tpi/platform/front-storage.sh <local-front-dir> on` once (idempotent), before `front-variant.sh on`.
+- The local front reaches the shared Garage through its own edge (`/_s3`); there is no local Garage. Step 3 puts the
+  template's edge config (`.tpi/platform/front-nginx/`) in a front that lacks it, before `front-variant.sh on`.
 - Delete the Kafka group once the variant is stopped; an abandoned group keeps accumulating lag.

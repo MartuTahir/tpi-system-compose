@@ -113,10 +113,10 @@ else
 fi
 checked=$((checked + 1))
 
-if bash tests/shell/front-storage-test.sh >/dev/null; then
-  echo "OK    front storage"
+if bash tests/shell/front-nginx-test.sh >/dev/null; then
+  echo "OK    front nginx"
 else
-  echo "FAIL  front storage (run bash tests/shell/front-storage-test.sh)"; fail=1
+  echo "FAIL  front nginx (run bash tests/shell/front-nginx-test.sh)"; fail=1
 fi
 checked=$((checked + 1))
 
