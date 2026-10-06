@@ -31,4 +31,10 @@ Teams choose MySQL or Postgres, and both get the same treatment. A third engine 
 - **`tpi-data` is the platform's only.** A micro has no way to point at it: the registry schema has
   no such field, and the render builds `DB_URL` itself.
 - **Schema is the team's.** The platform hands over an empty database; migrations (Flyway,
-  engine-specific SQL) belong to the micro.
+  engine-specific SQL) belong to the micro. The micro ships them and the team template applies them
+  before the app starts: with `MIGRATIONS=auto` (the default), `team/up.sh` runs a one-shot
+  `flyway/flyway` container when the micro has `src/main/resources/db/migration/V*__*.sql` and does
+  not embed Flyway (no `flyway` in its `pom.xml`/`build.gradle*`). `MIGRATIONS=off` disables it,
+  `on` forces it, and `MIGRATIONS_DIR` points at another folder. `verify.sh` fails when
+  `flyway_schema_history` is missing or has a failed row, and warns when the micro ships migrations
+  but the database has no tables.

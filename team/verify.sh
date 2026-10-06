@@ -8,6 +8,7 @@ MODE="${1:-}"
 case "$MODE" in local|mesh) ;; *) echo "usage: ./verify.sh local|mesh"; exit 2 ;; esac
 set -a; . ./.env; set +a
 . ./variant-lib.sh
+. ./migrations-lib.sh
 variant_resolve || exit 2
 MICRO="$INSTANCE"; SIDECAR="$INSTANCE-mesh"; MGMT_PORT=$((PORT + 1))
 APP_UPPER="$(printf '%s' "$SERVICE_ID" | tr '[:lower:]' '[:upper:]')"
@@ -49,6 +50,50 @@ if [ "${DATABASE:-none}" != none ]; then
   bb nslookup "$DB_HOST" >/dev/null 2>&1 && ok "database $DB_HOST resolves" || fail "database $DB_HOST does not resolve"
 fi
 
+echo "== migrations =="
+if ! migrations_resolve; then
+  fail "migrations: $MIGRATIONS_MESSAGE"
+fi
+case "${MIGRATIONS_STATUS:-}" in
+  embedded) ok "the micro applies its own migrations" ;;
+  off)      ok "migrations off (MIGRATIONS=off)" ;;
+  none)     skip "$MIGRATIONS_MESSAGE" ;;
+esac
+mig_dir="$(migrations_dir)"
+mig_ok=""
+if [ "${DATABASE:-none}" != none ]; then
+  if [ "$DATABASE" = postgres ]; then
+    tables="$(docker exec "$DB_HOST" psql -U "$SEGMENT" -d "$SEGMENT" -tAc \
+      "SELECT count(*) FROM information_schema.tables WHERE table_schema NOT IN ('pg_catalog','information_schema')" 2>/dev/null || true)"
+  else
+    tables="$(docker exec -e MYSQL_PWD="${DB_PASSWORD:-}" "$DB_HOST" mysql -N -B -u"$SEGMENT" -D "$SEGMENT" -e \
+      "SELECT count(*) FROM information_schema.tables WHERE table_schema = DATABASE()" 2>/dev/null || true)"
+  fi
+  tables="$(printf '%s' "$tables" | tr -d '[:space:]')"
+  case "$tables" in ''|*[!0-9]*) tables="" ;; esac
+fi
+if [ "$MIGRATIONS_STATUS" = apply ]; then
+  if [ "$DATABASE" = postgres ]; then
+    history="$(docker exec "$DB_HOST" psql -U "$SEGMENT" -d "$SEGMENT" -tAc "SELECT count(*) FROM flyway_schema_history" 2>/dev/null || true)"
+    failed="$(docker exec "$DB_HOST" psql -U "$SEGMENT" -d "$SEGMENT" -tAc "SELECT count(*) FROM flyway_schema_history WHERE NOT success" 2>/dev/null || true)"
+  else
+    history="$(docker exec -e MYSQL_PWD="${DB_PASSWORD:-}" "$DB_HOST" mysql -N -B -u"$SEGMENT" -D "$SEGMENT" -e "SELECT count(*) FROM flyway_schema_history" 2>/dev/null || true)"
+    failed="$(docker exec -e MYSQL_PWD="${DB_PASSWORD:-}" "$DB_HOST" mysql -N -B -u"$SEGMENT" -D "$SEGMENT" -e "SELECT count(*) FROM flyway_schema_history WHERE NOT success" 2>/dev/null || true)"
+  fi
+  history="$(printf '%s' "$history" | tr -d '[:space:]')"; case "$history" in ''|*[!0-9]*) history=0 ;; esac
+  failed="$(printf '%s' "$failed" | tr -d '[:space:]')"; case "$failed" in ''|*[!0-9]*) failed=0 ;; esac
+  if [ "$history" -gt 0 ] && [ "$failed" -eq 0 ]; then
+    ok "migrations applied: $history row(s) in flyway_schema_history"
+    mig_ok=1
+  else
+    fail "the migrations did not apply cleanly (docker logs $INSTANCE-migrate; fix the migration and ./up.sh $MODE, or set MIGRATIONS=off)"
+    mig_ok=0
+  fi
+fi
+if [ -n "$tables" ] && [ "$tables" -eq 0 ] && migrations_has_files "$mig_dir" && [ -z "$mig_ok" ]; then
+  warn "the micro ships migrations but the database has no tables (docker logs $MICRO; with MIGRATIONS=auto the template applies them unless the micro embeds Flyway)"
+fi
+
 if docker inspect "$INSTANCE-vault-agent" >/dev/null 2>&1; then
   echo "== vault =="
   st="$(docker inspect -f '{{.State.Health.Status}}' "$INSTANCE-vault-agent" 2>/dev/null || echo missing)"
@@ -73,10 +118,27 @@ else
   warn "$APP_UPPER not in Eureka yet (spring.application.name = $SERVICE_ID?)"
 fi
 
+REG_ID=""
 if [ -n "$APP_VARIANT_HINTS" ]; then
   echo "== variant =="
-  if variant_hint_registered "$APPS" "$APP_VARIANT_HINTS" "$APP_INSTANCE_ID"; then ok "Eureka shows hint=$APP_VARIANT_HINTS on $APP_INSTANCE_ID"
-  else fail "Eureka does not show hint=$APP_VARIANT_HINTS on $APP_INSTANCE_ID: the variant overlay was not loaded, the env var did not bind, or another instance took this id (restart with ./up.sh $MODE)"; fi
+  # In mesh the variant is identified by its tailnet IP and its hint metadata, not by the literal
+  # APP_INSTANCE_ID: a micro that does not bind eureka.instance.instance-id registers a hostname-derived id.
+  if [ "$MODE" = mesh ] && [ -n "${IP:-}" ]; then
+    REG_ID="$(variant_instance_id_for_ip "$APPS" "$IP" || true)"
+    if variant_hint_on_ip "$APPS" "$APP_VARIANT_HINTS" "$IP"; then
+      if [ "$REG_ID" = "$APP_INSTANCE_ID" ]; then ok "Eureka shows hint=$APP_VARIANT_HINTS on $APP_INSTANCE_ID"
+      elif [ -n "$REG_ID" ]; then ok "Eureka shows hint=$APP_VARIANT_HINTS on $IP (instance id $REG_ID)"
+      else ok "Eureka shows hint=$APP_VARIANT_HINTS on $IP"; fi
+    elif [ -n "$REG_ID" ]; then
+      fail "Eureka instance $REG_ID on IP $IP does not declare hint=$APP_VARIANT_HINTS: the variant overlay was not loaded or the hint env var did not bind (restart with ./up.sh $MODE)"
+    else
+      fail "Eureka has no $APP_UPPER instance on IP $IP: it did not register or it announces another address (wait 30-60 s and re-run; preferred-networks \"100.\"?)"
+    fi
+  elif variant_hint_registered "$APPS" "$APP_VARIANT_HINTS" "$APP_INSTANCE_ID"; then
+    ok "Eureka shows hint=$APP_VARIANT_HINTS on $APP_INSTANCE_ID"
+  else
+    fail "Eureka does not show hint=$APP_VARIANT_HINTS on $APP_INSTANCE_ID: the variant overlay was not loaded, the env var did not bind, or another instance took this id (restart with ./up.sh $MODE)"
+  fi
 fi
 
 echo "== closed to the micro (negatives) =="
@@ -98,8 +160,9 @@ esac
 
 if [ -n "$APP_VARIANT_HINTS" ]; then
   served="$(bb wget -S -O /dev/null -T 10 --header "X-Tpi-Variant: $APP_VARIANT_HINTS" "http://$GATEWAY:8080/api/$SEGMENT/public/ping" 2>&1 | tr -d '\r' | grep -i 'x-tpi-served-by' | tail -1 | sed 's/^[^:]*: *//')"
-  if [ "$served" = "$APP_INSTANCE_ID" ]; then ok "the gateway routes hint $APP_VARIANT_HINTS to $APP_INSTANCE_ID"
+  expected="${REG_ID:-$APP_INSTANCE_ID}"
+  if [ "$served" = "$expected" ]; then ok "the gateway routes hint $APP_VARIANT_HINTS to $expected"
   elif [ -z "$served" ]; then warn "no X-Tpi-Served-By: the gateway variant flag is off, GATEWAY_VARIANTS_HINTS is empty (set it to * to let any declared hint select), or the caches need 30-60 s"
-  else warn "hint $APP_VARIANT_HINTS was served by '$served', not by $APP_INSTANCE_ID (another instance declares the hint, or the caches still point at it)"; fi
+  else warn "hint $APP_VARIANT_HINTS was served by '$served', not by $expected (another instance declares the hint, or the caches still point at it)"; fi
 fi
 exit "$rc"
