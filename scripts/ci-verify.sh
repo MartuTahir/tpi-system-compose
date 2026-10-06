@@ -113,6 +113,13 @@ else
 fi
 checked=$((checked + 1))
 
+if bash tests/shell/front-nginx-test.sh >/dev/null; then
+  echo "OK    front nginx"
+else
+  echo "FAIL  front nginx (run bash tests/shell/front-nginx-test.sh)"; fail=1
+fi
+checked=$((checked + 1))
+
 if [ -f team/docker-compose.yml ]; then
   (
     cd team
