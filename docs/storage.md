@@ -34,7 +34,49 @@ The browser never sends the file through nginx (`client_max_body_size 2m`) or th
 **Two endpoints.** users-service runs in a plain container, which cannot resolve MagicDNS. Its
 `HEAD`/`DELETE` calls therefore go to `http://garage:3900` (`S3_ENDPOINT`). The URLs it hands to
 browsers are signed for `http://<MESH_ADDRESS>:3900` (`S3_PUBLIC_ENDPOINT`). Signing makes no
-network call, and Garage checks the signature against the `Host` the browser uses.
+network call, and Garage checks the signature against the `Host` the browser uses. A browser behind
+the platform front uses that host directly; a local front rewrites it to its own origin and serves
+it from `/_s3` ([below](#files-from-a-local-front)).
+
+## Files from a local front
+
+A dev front built by the `local-front-through-tailscale-mesh` skill talks to the platform over the
+mesh, but the browser on the dev's PC is not on the tailnet: it does not resolve
+`tpi-plataforma.tail767776.ts.net`, and the bucket CORS admits only the platform origin. The front's
+edge closes the gap:
+
+- In the JSON answers of `/api/`, it rewrites the origin `http://tpi-plataforma.tail767776.ts.net:3900`
+  to `<page origin>/_s3` (`sub_filter`), leaving the path and the query untouched.
+- `location /_s3/` forwards to Garage through the sidecar (`tcp:3900`) with
+  `Host: tpi-plataforma.tail767776.ts.net:3900` — the exact host the URL was signed with — and passes
+  the path after the prefix, encoded as it arrived, and the query untouched: SigV4 covers the host,
+  the encoded path and the query. It allows `GET`, `HEAD` and `PUT` only, strips `Cookie`,
+  `Authorization`, `Origin` and `Referer`, does not log the query, and caps the body at 128 MiB (the
+  API locations stay at 2 MiB).
+
+The browser talks to a single origin, so no CORS is involved for the local front. The rule is
+generic: it carries no bucket or service name, so it serves every micro and variant — all of them
+sign the same host. Open the front at its loopback port (`http://localhost:<LOCAL_PORT>`), never at
+the dev server's `4200`: only the edge carries the rewrite and `/_s3/`. The PUT is signed for 60 s
+and the GET for 1 h, and the PUT `Content-Type` must be the signed one.
+
+The front's tailnet node (`tag:frontend-edge`) reaches `tag:plataforma` on `tcp:80` and `tcp:3900`;
+its connectivity test checks that `:8080`, `:8761`, `:9092` and `:3903` (Garage admin) stay denied.
+
+From the dev's PC, outside Tailscale:
+
+```bash
+H=localhost:<LOCAL_PORT>
+curl -i "$H/_s3/"                    # 403 with Garage's XML: the edge reached Garage, anonymous is refused
+curl -i "$H/api/course/public/ping"  # still 200
+```
+
+| See | Think |
+|---|---|
+| `ERR_NAME_NOT_RESOLVED` | the URL was not rewritten: open the front at `http://localhost:<LOCAL_PORT>`, not at `:4200` |
+| Timeout or `504` on `/_s3/` | the sidecar does not reach Garage `:3900` (ACL or `tailscale serve`) |
+| `403 SignatureDoesNotMatch` | the `Content-Type` differs from the signed one, the URL was altered, or it expired |
+| `413` | the body exceeds 128 MiB |
 
 ## Isolation between buckets
 
@@ -149,9 +191,11 @@ docker compose exec vault-agent-users ls /run/secrets/config   # s3-access-key, 
 ### 6. CORS and the pending/ expiration rule (with `tpi-admin`)
 
 The web is served on `:80` and Garage on `:3900`. A different port is a different origin, so the
-browser needs CORS. Uploads also land under a `pending/` prefix (`docs/storage.md`'s flow, below)
-before users-service promotes a confirmed one to `avatars/`: a lifecycle rule expires whatever is
-left under `pending/` after a day, so an upload nobody ever confirms does not sit there forever.
+platform front's browser needs CORS. A local front is exempt: its edge serves `/api/` and `/_s3/`
+from the page's own origin ([above](#files-from-a-local-front)), so it needs no origin here. Uploads
+also land under a `pending/` prefix (`docs/storage.md`'s flow, below) before users-service promotes
+a confirmed one to `avatars/`: a lifecycle rule expires whatever is left under `pending/` after a
+day, so an upload nobody ever confirms does not sit there forever.
 
 ```bash
 cat > /tmp/cors.json <<'EOF'
