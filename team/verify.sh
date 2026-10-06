@@ -61,6 +61,7 @@ case "${MIGRATIONS_STATUS:-}" in
 esac
 mig_dir="$(migrations_dir)"
 mig_ok=""
+tables=""
 if [ "${DATABASE:-none}" != none ]; then
   if [ "$DATABASE" = postgres ]; then
     tables="$(docker exec "$DB_HOST" psql -U "$SEGMENT" -d "$SEGMENT" -tAc \
