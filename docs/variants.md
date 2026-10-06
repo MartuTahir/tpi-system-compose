@@ -25,6 +25,8 @@ Design: `docs/superpowers/specs/2026-10-04-variant-routing-design.md`.
    `eureka.instance.instance-id` to `APP_INSTANCE_ID` still verifies.
 4. Kafka: your group id must end with `${APP_VARIANT_GROUP_SUFFIX:}`; use `auto.offset.reset=latest`; send side
    effects (mail, shared writes) to a sandbox or switch them off. A variant that publishes feeds every consumer.
+5. The variant database starts empty like the stable one: the template applies the micro's migrations to it
+   before the app starts, exactly as in [databases.md](databases.md); a micro that embeds Flyway migrates itself.
 
 ## Select it
 

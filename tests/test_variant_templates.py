@@ -85,5 +85,18 @@ class VariantCopyTest(unittest.TestCase):
             self.assertIn("set it to * to let any declared hint select", text, relative)
 
 
+class MigrationCopyTest(unittest.TestCase):
+    # The template applies the micro's migrations when it does not embed Flyway: both skills say so.
+    def test_the_skills_document_the_automatic_migrations(self):
+        for relative in ("skills/levantar-micro/SKILL.md", "skills/levantar-segunda-instancia/SKILL.md"):
+            text = (ROOT / relative).read_text()
+            self.assertIn("MIGRATIONS", text, relative)
+
+    def test_databases_explains_the_rule_and_the_switches(self):
+        text = (ROOT / "docs" / "databases.md").read_text()
+        for needle in ("MIGRATIONS=auto", "MIGRATIONS=off", "MIGRATIONS_DIR", "flyway_schema_history"):
+            self.assertIn(needle, text)
+
+
 if __name__ == "__main__":
     unittest.main()

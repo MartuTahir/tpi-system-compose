@@ -83,6 +83,13 @@ Start it:
 local` stops with the exact edit when that is missing. `mesh` is the shared server. `levantar-micro` still
 exists for a micro with no variant (it keeps `APP_VARIANT` empty).
 
+`up.sh` also applies the micro's migrations to the variant's empty database when the micro ships
+`src/main/resources/db/migration/V*__*.sql` and does not embed Flyway (no `flyway` in its
+`pom.xml`/`build.gradle*`): a one-shot `flyway/flyway` container runs first and the app waits for it.
+Set `MIGRATIONS=off` in `.tpi/platform/.env` to disable it (or `on` to force it); `MIGRATIONS_DIR`
+points at another folder. `verify.sh` fails on a missing or failed migration history and warns when
+the database has no tables; a micro that embeds Flyway migrates itself and the template does nothing.
+
 ## Step 3: the local front (optional)
 
 Ask the dev, in Spanish, and do nothing else here until they answer:
