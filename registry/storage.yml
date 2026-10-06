@@ -3,6 +3,11 @@ buckets:
   users-avatars:
     owner: users-service
     quota: 3GiB
+  # Assets that micros hand to users-service, addressed by content hash: immutable, so no
+  # pending/ lifecycle rule. The micros upload through users-service; the front reads by hash.
+  users-assets:
+    owner: users-service
+    quota: 5GiB
   # Test-mode allocation: small quotas, raised as teams actually need the room. Garage's
   # assigned layout capacity needs matching headroom (docs/storage.md, `garage layout
   # assign`) — it is not unlimited just because this says so.

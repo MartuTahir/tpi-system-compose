@@ -110,8 +110,9 @@ garage status                     # the node now shows its capacity
 
 This creates one credential per bucket owner (and grantee) plus `tpi-admin`, and every bucket
 declared in `registry/storage.yml` with its quota, granting read and write to its owner and owner
-to `tpi-admin`. Today that is `users-avatars` (3 GiB, `users-service`) and `course-materials`
-(7 GiB, `course-service`) — both test-mode allocations, raised on request. It is safe to re-run.
+to `tpi-admin`. Today that is `users-avatars` (3 GiB, `users-service`), `users-assets`
+(5 GiB, `users-service`) and `course-materials` (7 GiB, `course-service`) — all test-mode
+allocations, raised on request. It is safe to re-run.
 It never prints a secret, and it only adds: to revoke a permission removed from
 `registry/storage.yml`, run `garage bucket deny ...` by hand.
 
@@ -188,6 +189,27 @@ unset AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY; rm /tmp/cors.json /tmp/lifecycle.
 Garage's lifecycle support only covers `Expiration`/`AbortIncompleteMultipartUpload` through a
 `Filter.Prefix` (never the deprecated top-level `Prefix`); that is exactly what this needs.
 
+`users-assets` takes CORS too, but read-only and with the dev front as a second origin; it gets no
+lifecycle rule (its objects are immutable and addressed by hash):
+
+```bash
+cat > /tmp/cors-assets.json <<'EOF'
+{"CORSRules": [{
+  "AllowedOrigins": ["http://tpi-plataforma.tail767776.ts.net", "http://localhost:4200"],
+  "AllowedMethods": ["GET", "HEAD"],
+  "AllowedHeaders": ["*"],
+  "ExposeHeaders": ["ETag"],
+  "MaxAgeSeconds": 3600
+}]}
+EOF
+docker run --rm --network tpi-plataforma_tpi-users \
+  -e AWS_ACCESS_KEY_ID -e AWS_SECRET_ACCESS_KEY -e AWS_DEFAULT_REGION=garage \
+  -v /tmp/cors-assets.json:/cors.json:ro amazon/aws-cli:2.27.0 \
+  --endpoint-url http://garage:3900 \
+  s3api put-bucket-cors --bucket users-assets --cors-configuration file:///cors.json
+unset AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY; rm /tmp/cors-assets.json
+```
+
 ### 7. Tailnet ACL (request to Identity)
 
 The ACL is not in this repo, and Identity maintains it. Send this request:
@@ -215,6 +237,7 @@ docker compose ps garage                                    # healthy
 docker compose exec tailscale tailscale --socket=/var/run/tailscale/tailscaled.sock serve status
 # lists :80, :8761, :9092, :8025 and :3900
 garage bucket info users-avatars                            # quota 3 GiB, RW users-service, RWO tpi-admin
+garage bucket info users-assets                             # quota 5 GiB, RW users-service, RWO tpi-admin
 garage bucket info course-materials                         # quota 7 GiB, RW course-service, RWO tpi-admin
 docker run --rm --network tpi-plataforma_tpi-users -e AWS_ACCESS_KEY_ID -e AWS_SECRET_ACCESS_KEY \
   -e AWS_DEFAULT_REGION=garage amazon/aws-cli:2.27.0 --endpoint-url http://garage:3900 \
