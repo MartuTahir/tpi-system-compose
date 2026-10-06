@@ -1,0 +1,123 @@
+# Edge of the local front: serves the dev server or the build, and forwards the API to the platform
+# edge nginx, already published on the tailnet at port 80 by `tailscale serve`. Never proxy to a
+# micro, to the gateway or to Eureka: the API enters through the platform edge only. The one other
+# destination is the platform object storage (Garage), reached only through /_s3/ below.
+#
+# Host header: `tailscale serve` routes by hostname and answers `404 page not found` when the Host
+# does not match the node's FQDN, so the API locations send the FQDN - the same value as the
+# upstream. The front location keeps the local host because the dev server builds its assets and its
+# hot reload socket against it. Keep both in sync with the upstream if the platform moves.
+#
+# The Angular dev server pushes hot reload over a WebSocket to the page's own origin, and nginx
+# only forwards an upgrade when it is told to: this map keeps the connection header empty for plain
+# requests (so upstream keepalive stays on) and turns it into `upgrade` when the client asks for
+# one. Without it the handshake comes back as a plain `200` and the page stops updating on save.
+map $http_upgrade $connection_upgrade {
+    default upgrade;
+    ''      "";
+}
+
+upstream front_webapp {
+    server 127.0.0.1:4200;   # shares the sidecar namespace with this nginx
+    keepalive 16;
+}
+
+upstream platform_edge {
+    server tpi-plataforma.tail767776.ts.net:80;
+    keepalive 32;
+}
+
+# Object storage (Garage) on the tailnet: the host:port the platform and every micro put in the
+# presigned URLs (S3_PUBLIC_ENDPOINT). Keep it in sync, here and in the two sub_filter / Host lines
+# below, if the platform moves.
+upstream platform_s3 {
+    server tpi-plataforma.tail767776.ts.net:3900;
+    keepalive 8;
+}
+
+server {
+    listen 8000;
+    server_name _;
+    client_max_body_size 2m;
+    absolute_redirect off;
+
+    location = /healthz {
+        access_log off;
+        default_type text/plain;
+        return 200 "ok\n";
+    }
+
+    location /api/ {
+        proxy_pass http://platform_edge;
+        include /etc/nginx/conf.d/proxy-common.inc;
+        proxy_set_header Host tpi-plataforma.tail767776.ts.net;
+        # Presigned storage URLs are signed for the tailnet name, which a browser outside the mesh
+        # cannot resolve, and the bucket CORS allows only the platform origin. Rewrite just that
+        # origin to this same front, so the browser uploads and downloads same-origin through
+        # /_s3/ below. The path and the query - what the signature covers - are left untouched.
+        # sub_filter only sees uncompressed bodies, so ask the upstream for plain JSON.
+        proxy_set_header Accept-Encoding "";
+        sub_filter_types application/json application/problem+json;
+        sub_filter_once off;
+        sub_filter "http://tpi-plataforma.tail767776.ts.net:3900" "$scheme://$http_host/_s3";
+        proxy_read_timeout 30s;
+        proxy_send_timeout 30s;
+    }
+
+    location = /api {
+        proxy_pass http://platform_edge;
+        include /etc/nginx/conf.d/proxy-common.inc;
+        proxy_set_header Host tpi-plataforma.tail767776.ts.net;
+        proxy_read_timeout 30s;
+        proxy_send_timeout 30s;
+    }
+
+    # Storage bytes for the browser: /_s3/<bucket>/<key>?<signature> is forwarded to Garage as
+    # /<bucket>/<key>?<signature>. Garage checks the SigV4 signature against the Host header, the
+    # encoded path and the query, so: send the exact host:port the URL was signed with, and forward
+    # the request target as the browser sent it (rewrite from $request_uri keeps it byte for byte;
+    # a plain `proxy_pass .../;` would decode and re-encode the path first). Cookie and
+    # Authorization never go to storage, only the signature authorizes it, and the query - which
+    # carries that signature - is never logged. Raise client_max_body_size if you upload more.
+    location /_s3/ {
+        if ($request_method !~ ^(GET|HEAD|PUT)$) {
+            return 405;
+        }
+        rewrite ^ $request_uri;
+        rewrite ^/_s3/(.*) /$1 break;
+        return 400;
+        proxy_pass http://platform_s3$uri;
+        proxy_http_version 1.1;
+        proxy_set_header Connection "";
+        proxy_set_header Host tpi-plataforma.tail767776.ts.net:3900;
+        proxy_set_header Origin "";
+        proxy_set_header Referer "";
+        proxy_set_header Cookie "";
+        proxy_set_header Authorization "";
+        client_max_body_size 128m;
+        proxy_request_buffering off;
+        proxy_buffering off;
+        proxy_connect_timeout 5s;
+        proxy_read_timeout 120s;
+        proxy_send_timeout 120s;
+        access_log off;
+    }
+
+    location /.well-known/ {
+        proxy_pass http://platform_edge;
+        include /etc/nginx/conf.d/proxy-common.inc;
+        proxy_set_header Host tpi-plataforma.tail767776.ts.net;
+        proxy_read_timeout 30s;
+        proxy_send_timeout 30s;
+    }
+
+    location / {
+        proxy_pass http://front_webapp;
+        include /etc/nginx/conf.d/proxy-common.inc;
+        proxy_set_header Host $host;
+        # HMR: the dev client pings every 30s. With the shared 30s read timeout nginx can close the
+        # tunnel first; Vite's client then does a full page reload. Keep it alive far longer.
+        proxy_read_timeout 1h;
+        proxy_send_timeout 1h;
+    }
+}

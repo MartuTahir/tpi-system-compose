@@ -45,6 +45,15 @@ front_running() {
   ( cd "$dir" && docker compose -f docker-compose.yml ps -q edge 2>/dev/null | grep -q . )
 }
 
+# warn_front_storage: non-fatal note when the edge config has no /_s3 yet, so the front cannot
+# reach the shared Garage. front-storage.sh adds the three pieces (it is idempotent).
+warn_front_storage() {
+  if [ -f "$dir/nginx/default.conf" ] && ! grep -q -F '/_s3' "$dir/nginx/default.conf"; then
+    echo "Aviso: el default.conf de este front no tiene /_s3, así que no va a llegar al Garage compartido."
+    echo "Corré primero: .tpi/platform/front-storage.sh $dir on"
+  fi
+}
+
 # apply_front [extra compose args]: starts the stack; when the edge is already up it recreates only the edge.
 # The generated include is a single-file bind mount: it keeps the inode it had when the container was created,
 # and nginx reads its includes once, so a regenerated include reaches a running edge only if that container is
@@ -61,6 +70,7 @@ apply_front() {
 if [ "$action" = on ]; then
   [ -f "$compose" ] || { echo "Falta $compose: pasá el directorio del front local (skill local-front-through-tailscale-mesh)." >&2; exit 2; }
   [ -f "$original" ] || { echo "Falta $original: pasá el directorio del front local (skill local-front-through-tailscale-mesh)." >&2; exit 2; }
+  warn_front_storage
   if grep -q '^proxy_set_header X-Tpi-Variant ' "$original"; then
     echo "$original ya parece un archivo generado por este script: no lo uso como original. Restaurá el proxy-common.inc del skill local-front-through-tailscale-mesh." >&2
     exit 2
@@ -115,3 +125,4 @@ if [ -f "$variant_inc" ]; then
 else
   echo "No hay variante activa."
 fi
+warn_front_storage

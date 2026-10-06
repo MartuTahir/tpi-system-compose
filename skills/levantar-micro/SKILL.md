@@ -56,8 +56,8 @@ debugging.
 
 ## Variant (optional)
 
-Plug and play — suggested name, the micro, the local front and the verification in one skill:
-`skills/levantar-segunda-instancia/SKILL.md`. The steps below are the manual version.
+Plug and play — suggested name, the micro, the local front (its edge also carries the shared Garage) and the
+verification in one skill: `skills/levantar-segunda-instancia/SKILL.md`. The steps below are the manual version.
 
 A variant needs no onboarding: the micro is already in the registry. Set `APP_VARIANT=<hint>` in `.env`, then
 `up.sh mesh` and `verify.sh mesh` as usual. The template gives the variant its own project, containers, volumes,
