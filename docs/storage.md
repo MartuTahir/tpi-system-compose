@@ -190,17 +190,20 @@ Garage's lifecycle support only covers `Expiration`/`AbortIncompleteMultipartUpl
 `Filter.Prefix` (never the deprecated top-level `Prefix`); that is exactly what this needs.
 
 `users-assets` takes CORS too, but read-only and with the dev front as a second origin; it gets no
-lifecycle rule (its objects are immutable and addressed by hash):
+lifecycle rule (its objects are immutable and addressed by hash). One rule per origin: Garage echoes
+the whole `AllowedOrigins` list of a matching rule, and a browser only accepts a single origin (or
+`*`):
 
 ```bash
 cat > /tmp/cors-assets.json <<'EOF'
-{"CORSRules": [{
-  "AllowedOrigins": ["http://tpi-plataforma.tail767776.ts.net", "http://localhost:4200"],
-  "AllowedMethods": ["GET", "HEAD"],
-  "AllowedHeaders": ["*"],
-  "ExposeHeaders": ["ETag"],
-  "MaxAgeSeconds": 3600
-}]}
+{"CORSRules": [
+  {"AllowedOrigins": ["http://tpi-plataforma.tail767776.ts.net"],
+   "AllowedMethods": ["GET", "HEAD"], "AllowedHeaders": ["*"],
+   "ExposeHeaders": ["ETag"], "MaxAgeSeconds": 3600},
+  {"AllowedOrigins": ["http://localhost:4200"],
+   "AllowedMethods": ["GET", "HEAD"], "AllowedHeaders": ["*"],
+   "ExposeHeaders": ["ETag"], "MaxAgeSeconds": 3600}
+]}
 EOF
 docker run --rm --network tpi-plataforma_tpi-users \
   -e AWS_ACCESS_KEY_ID -e AWS_SECRET_ACCESS_KEY -e AWS_DEFAULT_REGION=garage \
