@@ -82,5 +82,7 @@ check "verify.sh sources the variant library" "1" "$(grep -c '^\. \./variant-lib
 check "verify.sh names the container from the instance" "1" "$(grep -c 'MICRO="\$INSTANCE"' verify.sh)"
 check "verify.sh checks the database host of the instance" "1" "$(grep -c 'variant_db_host' verify.sh)"
 check "verify.sh checks the Eureka hint" "1" "$(grep -c 'variant_hint_registered' verify.sh)"
+check "verify.sh finds the instance registered on an IP" "1" "$(grep -c 'variant_instance_id_for_ip' verify.sh)"
+check "verify.sh checks the hint on that IP" "1" "$(grep -c 'variant_hint_on_ip' verify.sh)"
 
 exit "$fail"

@@ -52,6 +52,14 @@ two='<instance><instanceId>c:ramiro</instanceId><metadata><hint>ramiro</hint></m
 variant_hint_registered "$two" "ramiro" "c:ramiro"; check "the hint is on its own instance" "0" "$?"
 variant_hint_registered "$two" "ramiro" "c:martina"; check "the same hint on another instance does not count" "1" "$?"
 
+# The variant identity by IP: the instanceId is read back, the hint is checked on that IP alone.
+by_ip='<instance><instanceId>c:ramiro</instanceId><ipAddr>1.2.3.4</ipAddr><metadata><hint>ramiro</hint></metadata></instance><instance><instanceId>c:stable</instanceId><ipAddr>5.6.7.8</ipAddr><metadata><management.port>8091</management.port></metadata></instance>'
+check "the id of the instance on an IP" "c:ramiro" "$(variant_instance_id_for_ip "$by_ip" 1.2.3.4 || true)"
+check "no id without an instance on that IP" "" "$(variant_instance_id_for_ip "$by_ip" 9.9.9.9 || true)"
+variant_hint_on_ip "$by_ip" "ramiro" 1.2.3.4; check "the hint on that IP" "0" "$?"
+variant_hint_on_ip "$by_ip" "ramiro" 5.6.7.8; check "another IP does not answer for it" "1" "$?"
+variant_hint_on_ip "$by_ip" "ramiro" 9.9.9.9; check "no instance on that IP has the hint" "1" "$?"
+
 # The suggested name: a slug plus the first usable candidate, in order.
 tmpd="$(mktemp -d)"
 trap 'rm -f "$tmp" "$tmp.new"; rm -rf "$tmpd"' EXIT

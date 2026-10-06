@@ -110,11 +110,36 @@ variant_rename_db() {
   sed -e "s/$2-db/$3-db/g" "$1" > "$1.new" && mv "$1.new" "$1"
 }
 
+# variant_instance_blocks <eureka_xml>: prints one <instance> element per line.
+variant_instance_blocks() {
+  printf '%s' "${1:-}" | tr -d '\n' | sed 's#</instance>#</instance>\n#g'
+}
+
+# variant_instance_id_for_ip <eureka_xml> <ip>: prints the instanceId of the first instance whose ipAddr is
+# that IP; fails when no instance carries that IP or the one that does has no instanceId.
+variant_instance_id_for_ip() {
+  local block id
+  block="$(variant_instance_blocks "${1:-}" | grep -F "<ipAddr>$2</ipAddr>" | head -1)"
+  [ -n "$block" ] || return 1
+  id="$(sed -n 's#.*<instanceId>\([^<]*\)</instanceId>.*#\1#p' <<< "$block" | head -1)"
+  [ -n "$id" ] || return 1
+  printf '%s\n' "$id"
+}
+
+# variant_hint_on_ip <eureka_xml> <csv> <ip>: succeeds when an instance registered with that ipAddr shows
+# exactly that hint metadata. The instanceId it chose is not part of the identity: a micro that does not
+# bind eureka.instance.instance-id to APP_INSTANCE_ID registers a hostname-derived id and still routes by hint.
+variant_hint_on_ip() {
+  local block
+  block="$(variant_instance_blocks "${1:-}" | grep -F "<ipAddr>$3</ipAddr>")"
+  grep -q -F "<hint>$2</hint>" <<< "$block"
+}
+
 # variant_hint_registered <eureka_xml> <csv> [instance_id]: succeeds when an instance (the one with that instanceId,
 # if given) shows exactly that hint metadata.
 variant_hint_registered() {
   local block
-  block="$(printf '%s' "$1" | tr -d '\n' | sed 's#</instance>#</instance>\n#g')"
+  block="$(variant_instance_blocks "${1:-}")"
   if [ -n "${3:-}" ]; then block="$(grep -F "<instanceId>$3</instanceId>" <<< "$block")"; fi
   grep -q -F "<hint>$2</hint>" <<< "$block"
 }

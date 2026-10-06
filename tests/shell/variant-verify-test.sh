@@ -1,0 +1,123 @@
+#!/usr/bin/env bash
+# Tests team/verify.sh's variant checks in mesh mode with a stubbed docker: no daemon, no mesh.
+# The stub answers `docker exec ... busybox wget` from a fixture, so every Eureka shape is under control.
+set -u
+REPO="$(cd "$(dirname "$0")/../.." && pwd)"
+fail=0
+check() { if [ "$2" = "$3" ]; then echo "ok   $1"; else echo "FAIL $1: expected [$2] got [$3]"; fail=1; fi; }
+contains() { grep -c -F -e "$2" <<< "$1"; }
+
+work="$(mktemp -d)"
+trap 'rm -rf "$work"' EXIT
+cp -R "$REPO/team" "$work/team"
+
+# .env of the variant: no database here, so the stub never has to answer a client of one.
+printf 'SERVICE_ID=course-service\nSEGMENT=course\nPORT=8090\nDATABASE=none\nAPP_VARIANT=ramiro\n' > "$work/team/.env"
+mkdir -p "$work/bin"
+cat > "$work/bin/docker" <<'STUB'
+#!/usr/bin/env bash
+printf '%s\n' "$*" >> "${DOCKER_CALLS:-/dev/null}"
+if [ "${1:-}" = exec ]; then
+  shift
+  container="${1:-}"; shift || true
+  case "$container" in *-mesh)
+    case "${1:-}" in tailscale) printf '%s\n' "${FAKE_TAILNET_IP:?}"; exit 0 ;; esac
+    exit 0
+  esac
+  [ "${1:-}" = /hc/busybox ] && shift
+  case "${1:-}" in
+    nslookup) exit 0 ;;
+    wget)
+      shift
+      url=""; hinted=0
+      for a in "$@"; do
+        case "$a" in
+          http*) url="$a" ;;
+          X-Tpi-Variant:*) hinted=1 ;;
+        esac
+      done
+      case "$url" in
+        *:8082/*|*:8081/*) exit 1 ;;
+        */eureka/apps/*) cat "${FAKE_EUREKA_XML:?}"; exit 0 ;;
+        */eureka/apps) printf 'HTTP/1.1 200 OK\n'; exit 0 ;;
+      esac
+      printf 'HTTP/1.1 200 OK\n'
+      [ "$hinted" = 1 ] && printf 'X-Tpi-Served-By: %s\n' "${FAKE_SERVED_BY:-}"
+      exit 0 ;;
+  esac
+  exit 0
+fi
+if [ "${1:-}" = inspect ]; then
+  for a in "$@"; do case "$a" in *-vault-agent) exit 1 ;; esac; done
+  printf 'healthy\n'
+  exit 0
+fi
+exit 0
+STUB
+chmod +x "$work/bin/docker"
+
+IP=100.78.207.43
+ID_LITERAL='course-service:ramiro'
+ID_FQDN='course-service-ramiro.tail767776.ts.net:course-service:8086'
+ID_STABLE='course-service.tail767776.ts.net:course-service:8086'
+
+# instance() prints one Eureka <instance>; app() wraps the elements in <application>.
+instance() {
+  printf '<instance><instanceId>%s</instanceId><hostName>%s</hostName><ipAddr>%s</ipAddr><port enabled="true">8086</port><metadata>' "$2" "$2" "$1"
+  [ -n "${3:-}" ] && printf '<hint>%s</hint>' "$3"
+  printf '</metadata></instance>\n'
+}
+app() { printf '<application><name>COURSE-SERVICE</name>%s</application>' "$1"; }
+
+# run <eureka_xml> [served_by]: verbatim output of verify.sh mesh under the stub; its exit status is the caller's.
+run() {
+  printf '%s' "$1" > "$work/eureka.xml"
+  FAKE_EUREKA_XML="$work/eureka.xml" FAKE_TAILNET_IP="$IP" FAKE_SERVED_BY="${2:-}" \
+    PATH="$work/bin:$PATH" bash "$work/team/verify.sh" mesh 2>&1
+}
+
+# (a) Literal instance id with the hint on our IP: the shape verify.sh always accepted.
+literal="$(app "$(instance "$IP" "$ID_LITERAL" ramiro)")"
+out="$(run "$literal" "$ID_LITERAL")"; rc=$?
+check "(a) literal id: exit 0" "0" "$rc"
+check "(a) literal id: Eureka hint OK" "1" "$(contains "$out" "OK    Eureka shows hint=ramiro on $ID_LITERAL")"
+check "(a) literal id: gateway route OK" "1" "$(contains "$out" "OK    the gateway routes hint ramiro to $ID_LITERAL")"
+
+# (b) The real case: a hostname-derived id on our own IP, hint declared, is a valid variant.
+fqdn="$(app "$(instance "$IP" "$ID_FQDN" ramiro)")"
+out="$(run "$fqdn" "$ID_FQDN")"; rc=$?
+check "(b) FQDN id: exit 0" "0" "$rc"
+check "(b) FQDN id: Eureka hint OK by IP" "1" "$(contains "$out" "OK    Eureka shows hint=ramiro on $IP (instance id $ID_FQDN)")"
+check "(b) FQDN id: gateway route OK against the real id" "1" "$(contains "$out" "OK    the gateway routes hint ramiro to $ID_FQDN")"
+
+# (c) An instance on our IP that does not declare the hint: FAIL with the next action.
+out="$(run "$(app "$(instance "$IP" "$ID_FQDN")")" "$ID_FQDN")"; rc=$?
+check "(c) no hint on our IP: exit 1" "1" "$rc"
+check "(c) no hint on our IP: FAIL, naming the instance and the IP" "1" "$(contains "$out" "FAIL  Eureka instance $ID_FQDN on IP $IP does not declare hint=ramiro")"
+check "(c) no hint on our IP: names the restart action" "1" "$(contains "$out" './up.sh mesh')"
+
+# (d) The hint lives only on an instance of another IP, even under the literal id: our IP must decide.
+other="$(app "$(instance 100.87.200.50 "$ID_LITERAL" ramiro)$(instance "$IP" "$ID_FQDN")")"
+out="$(run "$other" "$ID_FQDN")"; rc=$?
+check "(d) hint only on another IP: exit 1" "1" "$rc"
+check "(d) hint only on another IP: FAIL on our IP" "1" "$(contains "$out" "FAIL  Eureka instance $ID_FQDN on IP $IP does not declare hint=ramiro")"
+
+# (e) X-Tpi-Served-By returns the real registered id: success, not a warning.
+out="$(run "$fqdn" "$ID_FQDN")"; rc=$?
+check "(e) served by the real id: exit 0" "0" "$rc"
+check "(e) served by the real id: OK" "1" "$(contains "$out" "OK    the gateway routes hint ramiro to $ID_FQDN")"
+check "(e) served by the real id: no warning" "0" "$(contains "$out" 'was served by')"
+
+# (f) Another instance answers: a warning that names both ids.
+out="$(run "$fqdn" "$ID_STABLE")"; rc=$?
+check "(f) another instance answers: exit 0" "0" "$rc"
+check "(f) another instance answers: warning with both ids" "1" "$(contains "$out" "WARN  hint ramiro was served by '$ID_STABLE', not by $ID_FQDN")"
+
+# (g) Parity: without a variant the variant section does not run.
+printf 'SERVICE_ID=course-service\nSEGMENT=course\nPORT=8090\nDATABASE=none\n' > "$work/team/.env"
+out="$(run "$literal")"; rc=$?
+check "(g) no variant: exit 0" "0" "$rc"
+check "(g) no variant: no variant section" "0" "$(contains "$out" '== variant ==')"
+printf 'SERVICE_ID=course-service\nSEGMENT=course\nPORT=8090\nDATABASE=none\nAPP_VARIANT=ramiro\n' > "$work/team/.env"
+
+exit "$fail"
