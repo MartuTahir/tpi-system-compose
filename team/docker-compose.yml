@@ -46,6 +46,11 @@ services:
       SPRING_DATASOURCE_URL: ${DB_URL:-}
       SPRING_DATASOURCE_USERNAME: ${SEGMENT}
       SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD:-}
+      # Garage (S3): up.sh sets the endpoints per mode; the keys come from Vault or .env.
+      S3_ENDPOINT: ${S3_ENDPOINT:-}
+      S3_PUBLIC_ENDPOINT: ${S3_PUBLIC_ENDPOINT:-}
+      S3_ACCESS_KEY: ${S3_ACCESS_KEY:-}
+      S3_SECRET_KEY: ${S3_SECRET_KEY:-}
     volumes: ["hc:/hc:ro"]
     depends_on:
       hc-tools: {condition: service_completed_successfully}

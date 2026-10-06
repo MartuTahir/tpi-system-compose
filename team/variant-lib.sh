@@ -14,6 +14,55 @@ variant_valid_hint() {
   return 0
 }
 
+# variant_slug <text>: a hint-shaped slug. ASCII lower case; accents are transliterated when iconv
+# can, otherwise non-ASCII bytes are dropped; anything else becomes an inner dash, a leading legajo
+# (^[0-9]+-) is dropped and the result is capped at 24 characters. Empty when nothing usable is left.
+variant_slug() {
+  local out
+  if command -v iconv >/dev/null 2>&1; then
+    out="$(printf '%s' "${1:-}" | iconv -f UTF-8 -t ASCII//TRANSLIT 2>/dev/null)" \
+      || out="$(printf '%s' "${1:-}" | LC_ALL=C sed 's/[^ -~]//g')"
+  else
+    out="$(printf '%s' "${1:-}" | LC_ALL=C sed 's/[^ -~]//g')"
+  fi
+  out="$(printf '%s' "$out" | tr '[:upper:]' '[:lower:]')"
+  out="$(printf '%s' "$out" | sed -e 's/[^a-z0-9]/-/g' -e 's/--*/-/g' -e 's/^-//' -e 's/-$//')"
+  if [[ "$out" =~ ^[0-9]+-(.+)$ ]]; then out="${BASH_REMATCH[1]}"; fi
+  out="$(printf '%s' "${out:0:24}" | sed -e 's/^-//' -e 's/-$//')"
+  printf '%s\n' "$out"
+}
+
+# variant_offer <candidate>: prints its slug when that is a usable hint; fails otherwise.
+variant_offer() {
+  local candidate
+  candidate="$(variant_slug "${1:-}")"
+  [ -n "$candidate" ] || return 1
+  variant_valid_hint "$candidate" || return 1
+  printf '%s\n' "$candidate"
+}
+
+# variant_suggest_name: the hint this developer should use, from the first usable candidate, in
+# order: APP_VARIANT (its first hint when it lists several), the surname in TS_HOSTNAME
+# (group-<NN>-frontend-<surname>), the last word of git user.name, and $USER. Prints nothing and
+# fails when none of them is usable; never returns 'clear' or 'status' (variant_valid_hint).
+variant_suggest_name() {
+  local value got gitname
+  value="${APP_VARIANT:-}"; value="${value%%,*}"
+  if got="$(variant_offer "$value")"; then printf '%s\n' "$got"; return 0; fi
+  value="${TS_HOSTNAME:-}"
+  case "$value" in
+    group-[0-9]*-frontend-*) value="${value#group-*-frontend-}" ;;
+    *) value="" ;;
+  esac
+  if got="$(variant_offer "$value")"; then printf '%s\n' "$got"; return 0; fi
+  gitname="$(git config user.name 2>/dev/null || true)"
+  for value in "$gitname" "${USER:-}"; do
+    value="${value##* }"
+    if got="$(variant_offer "$value")"; then printf '%s\n' "$got"; return 0; fi
+  done
+  return 1
+}
+
 # variant_resolve: needs SERVICE_ID. Exports INSTANCE, APP_VARIANT_HINTS and APP_VARIANT_GROUP_SUFFIX
 # (empty without a variant) and, with a variant, APP_VARIANT, APP_VARIANT_GROUP and APP_INSTANCE_ID.
 variant_resolve() {
@@ -61,11 +110,36 @@ variant_rename_db() {
   sed -e "s/$2-db/$3-db/g" "$1" > "$1.new" && mv "$1.new" "$1"
 }
 
+# variant_instance_blocks <eureka_xml>: prints one <instance> element per line.
+variant_instance_blocks() {
+  printf '%s' "${1:-}" | tr -d '\n' | sed 's#</instance>#</instance>\n#g'
+}
+
+# variant_instance_id_for_ip <eureka_xml> <ip>: prints the instanceId of the first instance whose ipAddr is
+# that IP; fails when no instance carries that IP or the one that does has no instanceId.
+variant_instance_id_for_ip() {
+  local block id
+  block="$(variant_instance_blocks "${1:-}" | grep -F "<ipAddr>$2</ipAddr>" | head -1)"
+  [ -n "$block" ] || return 1
+  id="$(sed -n 's#.*<instanceId>\([^<]*\)</instanceId>.*#\1#p' <<< "$block" | head -1)"
+  [ -n "$id" ] || return 1
+  printf '%s\n' "$id"
+}
+
+# variant_hint_on_ip <eureka_xml> <csv> <ip>: succeeds when an instance registered with that ipAddr shows
+# exactly that hint metadata. The instanceId it chose is not part of the identity: a micro that does not
+# bind eureka.instance.instance-id to APP_INSTANCE_ID registers a hostname-derived id and still routes by hint.
+variant_hint_on_ip() {
+  local block
+  block="$(variant_instance_blocks "${1:-}" | grep -F "<ipAddr>$3</ipAddr>")"
+  grep -q -F "<hint>$2</hint>" <<< "$block"
+}
+
 # variant_hint_registered <eureka_xml> <csv> [instance_id]: succeeds when an instance (the one with that instanceId,
 # if given) shows exactly that hint metadata.
 variant_hint_registered() {
   local block
-  block="$(printf '%s' "$1" | tr -d '\n' | sed 's#</instance>#</instance>\n#g')"
+  block="$(variant_instance_blocks "${1:-}")"
   if [ -n "${3:-}" ]; then block="$(grep -F "<instanceId>$3</instanceId>" <<< "$block")"; fi
   grep -q -F "<hint>$2</hint>" <<< "$block"
 }

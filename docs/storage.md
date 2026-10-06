@@ -108,9 +108,11 @@ garage status                     # the node now shows its capacity
 ./scripts/garage-provision.sh
 ```
 
-This creates the `users-service` and `tpi-admin` credentials and the `users-avatars` bucket with
-its 10 GiB quota, then grants read and write to `users-service` and owner to `tpi-admin`. It is
-safe to re-run. It never prints a secret, and it only adds: to revoke a permission removed from
+This creates one credential per bucket owner (and grantee) plus `tpi-admin`, and every bucket
+declared in `registry/storage.yml` with its quota, granting read and write to its owner and owner
+to `tpi-admin`. Today that is `users-avatars` (3 GiB, `users-service`) and `course-materials`
+(7 GiB, `course-service`) — both test-mode allocations, raised on request. It is safe to re-run.
+It never prints a secret, and it only adds: to revoke a permission removed from
 `registry/storage.yml`, run `garage bucket deny ...` by hand.
 
 ### 4. Credentials into Vault
@@ -212,7 +214,8 @@ recreate it again.
 docker compose ps garage                                    # healthy
 docker compose exec tailscale tailscale --socket=/var/run/tailscale/tailscaled.sock serve status
 # lists :80, :8761, :9092, :8025 and :3900
-garage bucket info users-avatars                            # quota 10 GiB, RW users-service, RWO tpi-admin
+garage bucket info users-avatars                            # quota 3 GiB, RW users-service, RWO tpi-admin
+garage bucket info course-materials                         # quota 7 GiB, RW course-service, RWO tpi-admin
 docker run --rm --network tpi-plataforma_tpi-users -e AWS_ACCESS_KEY_ID -e AWS_SECRET_ACCESS_KEY \
   -e AWS_DEFAULT_REGION=garage amazon/aws-cli:2.27.0 --endpoint-url http://garage:3900 \
   s3api get-bucket-lifecycle-configuration --bucket users-avatars   # expire-pending-uploads, 1 day
@@ -270,6 +273,23 @@ S3_SECRET_KEY=...
 ```
 
 Without those two keys users-service still starts, and its avatar endpoints answer `503`.
+
+## Teams
+
+Identity provisions each team's bucket and key from `registry/storage.yml`
+(`scripts/garage-provision.sh`) and patches `S3_ACCESS_KEY` and `S3_SECRET_KEY` into
+`secret/tpi/<team>/env`. The bucket belongs to the micro (`course-materials` for Courses,
+`users-avatars` for users-service).
+
+- With `--vault`: nothing to copy. The Agent renders both fields into `app.env`, and
+  `team/docker-compose.vault.yml` resets the same environment variables so an empty `.env` cannot
+  shadow them.
+- Without `--vault`: the two values go in `.tpi/platform/.env`; the template forwards them.
+
+`up.sh` sets the endpoints per mode: `S3_ENDPOINT` and `S3_PUBLIC_ENDPOINT` point at
+`http://garage:3900` in `local` (the local platform needs the storage layer) and at
+`http://tpi-plataforma.tail767776.ts.net:3900` in `mesh`; the ACL lets micros and members through
+`tag:plataforma:3900`.
 
 ## Pending improvements
 

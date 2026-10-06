@@ -37,10 +37,10 @@ if [ "$MODE" = local ]; then
     echo "  docker compose -p $owner rm -sf $SERVICE_ID"
     exit 1
   fi
-  export EUREKA_HOST=eureka GATEWAY_HOST=api-gateway KAFKA_SERVERS=event-bus:29092
+  export EUREKA_HOST=eureka GATEWAY_HOST=api-gateway KAFKA_SERVERS=event-bus:29092 S3_HOST=garage:3900
 else
   files="$files:docker-compose.mesh.yml"
-  export EUREKA_HOST="$TAILNET_HOST" GATEWAY_HOST="$TAILNET_HOST" KAFKA_SERVERS="$TAILNET_HOST:9092"
+  export EUREKA_HOST="$TAILNET_HOST" GATEWAY_HOST="$TAILNET_HOST" KAFKA_SERVERS="$TAILNET_HOST:9092" S3_HOST="$TAILNET_HOST:3900"
   if [ "$VAULT" -eq 1 ]; then
     for f in .vault/agent.hcl .vault/role_id .vault/secret_id .vault/ca.pem; do
       [ -f "$f" ] || { echo "missing $f: run vault-onboard-team.sh's setup steps first (docs/vault-teams.md)"; exit 1; }
@@ -48,6 +48,7 @@ else
     files="$files:docker-compose.vault.yml"
   fi
 fi
+export S3_ENDPOINT="http://$S3_HOST" S3_PUBLIC_ENDPOINT="http://$S3_HOST"
 [ -n "$APP_VARIANT_HINTS" ] && files="$files:docker-compose.variant.yml"
 
 if [ "${DATABASE:-none}" != none ]; then
@@ -74,7 +75,7 @@ fi
 docker compose up -d --build
 suffix=""; [ "$VAULT" -eq 1 ] && suffix=", vault"
 echo "started ($MODE$suffix). Next: ./verify.sh $MODE"
-[ -n "$APP_VARIANT_HINTS" ] && echo "variant $APP_VARIANT_HINTS: instance $INSTANCE, Eureka id $APP_INSTANCE_ID, Kafka group suffix $APP_VARIANT_GROUP_SUFFIX (the hint must be on the gateway allowlist: docs/variants.md)"
+[ -n "$APP_VARIANT_HINTS" ] && echo "variant $APP_VARIANT_HINTS: instance $INSTANCE, Eureka id $APP_INSTANCE_ID, Kafka group suffix $APP_VARIANT_GROUP_SUFFIX (if the gateway ignores the hint: the variant flag is off, GATEWAY_VARIANTS_HINTS is empty (set it to * to let any declared hint select), or the caches need 30-60 s; docs/variants.md)"
 if [ "$VAULT" -eq 0 ] && [ -z "${APP_CLIENT_SECRET:-}" ]; then
   echo "note: APP_CLIENT_SECRET is empty; if this micro calls other services, its service-token calls will fail (ask Identity for its client secret)"
 fi

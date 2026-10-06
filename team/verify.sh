@@ -73,10 +73,27 @@ else
   warn "$APP_UPPER not in Eureka yet (spring.application.name = $SERVICE_ID?)"
 fi
 
+REG_ID=""
 if [ -n "$APP_VARIANT_HINTS" ]; then
   echo "== variant =="
-  if variant_hint_registered "$APPS" "$APP_VARIANT_HINTS" "$APP_INSTANCE_ID"; then ok "Eureka shows hint=$APP_VARIANT_HINTS on $APP_INSTANCE_ID"
-  else fail "Eureka does not show hint=$APP_VARIANT_HINTS on $APP_INSTANCE_ID: the variant overlay was not loaded, the env var did not bind, or another instance took this id (restart with ./up.sh $MODE)"; fi
+  # In mesh the variant is identified by its tailnet IP and its hint metadata, not by the literal
+  # APP_INSTANCE_ID: a micro that does not bind eureka.instance.instance-id registers a hostname-derived id.
+  if [ "$MODE" = mesh ] && [ -n "${IP:-}" ]; then
+    REG_ID="$(variant_instance_id_for_ip "$APPS" "$IP" || true)"
+    if variant_hint_on_ip "$APPS" "$APP_VARIANT_HINTS" "$IP"; then
+      if [ "$REG_ID" = "$APP_INSTANCE_ID" ]; then ok "Eureka shows hint=$APP_VARIANT_HINTS on $APP_INSTANCE_ID"
+      elif [ -n "$REG_ID" ]; then ok "Eureka shows hint=$APP_VARIANT_HINTS on $IP (instance id $REG_ID)"
+      else ok "Eureka shows hint=$APP_VARIANT_HINTS on $IP"; fi
+    elif [ -n "$REG_ID" ]; then
+      fail "Eureka instance $REG_ID on IP $IP does not declare hint=$APP_VARIANT_HINTS: the variant overlay was not loaded or the hint env var did not bind (restart with ./up.sh $MODE)"
+    else
+      fail "Eureka has no $APP_UPPER instance on IP $IP: it did not register or it announces another address (wait 30-60 s and re-run; preferred-networks \"100.\"?)"
+    fi
+  elif variant_hint_registered "$APPS" "$APP_VARIANT_HINTS" "$APP_INSTANCE_ID"; then
+    ok "Eureka shows hint=$APP_VARIANT_HINTS on $APP_INSTANCE_ID"
+  else
+    fail "Eureka does not show hint=$APP_VARIANT_HINTS on $APP_INSTANCE_ID: the variant overlay was not loaded, the env var did not bind, or another instance took this id (restart with ./up.sh $MODE)"
+  fi
 fi
 
 echo "== closed to the micro (negatives) =="
@@ -98,8 +115,9 @@ esac
 
 if [ -n "$APP_VARIANT_HINTS" ]; then
   served="$(bb wget -S -O /dev/null -T 10 --header "X-Tpi-Variant: $APP_VARIANT_HINTS" "http://$GATEWAY:8080/api/$SEGMENT/public/ping" 2>&1 | tr -d '\r' | grep -i 'x-tpi-served-by' | tail -1 | sed 's/^[^:]*: *//')"
-  if [ "$served" = "$APP_INSTANCE_ID" ]; then ok "the gateway routes hint $APP_VARIANT_HINTS to $APP_INSTANCE_ID"
-  elif [ -z "$served" ]; then warn "no X-Tpi-Served-By: the gateway variant flag is off, the hint is not on GATEWAY_VARIANTS_HINTS (ask Identity), or the caches need 30-60 s"
-  else warn "hint $APP_VARIANT_HINTS was served by '$served', not by $APP_INSTANCE_ID (the hint is not on GATEWAY_VARIANTS_HINTS, or another instance declares it)"; fi
+  expected="${REG_ID:-$APP_INSTANCE_ID}"
+  if [ "$served" = "$expected" ]; then ok "the gateway routes hint $APP_VARIANT_HINTS to $expected"
+  elif [ -z "$served" ]; then warn "no X-Tpi-Served-By: the gateway variant flag is off, GATEWAY_VARIANTS_HINTS is empty (set it to * to let any declared hint select), or the caches need 30-60 s"
+  else warn "hint $APP_VARIANT_HINTS was served by '$served', not by $expected (another instance declares the hint, or the caches still point at it)"; fi
 fi
 exit "$rc"
