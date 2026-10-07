@@ -56,6 +56,41 @@ the platform's broker again and the template passes `APP_VARIANT_GROUP_SUFFIX=.<
 the variable still competes. `verify.sh` prints the mode it found (and checks the variant's own broker in the
 default one), and warns in `shared` mode.
 
+## Extras: Redis and a mail sink
+
+A micro that needs a cache or sends mail (notifications sends the 2FA, activation and reset mails) can get both
+inside its own project with `EXTRAS=redis,mail` in `.tpi/platform/.env`:
+
+- `redis`: a Redis capped at 48 MB with the platform's cache policy, passed to the micro as `REDIS_HOST=redis`
+  and `REDIS_PORT=6379`.
+- `mail`: a Mailpit sink, passed as `MAIL_HOST=mailpit` and `MAIL_PORT=1025`. Nothing leaves the machine, and
+  the platform's Mailpit is never touched.
+
+They are opt-in and live only while the instance runs: `up.sh <mode> --down` removes them with the rest, and
+without `EXTRAS` the composed configuration is the same as before. `verify.sh` checks the containers when the
+extras are on. Read the instance's mailbox as JSON with
+`docker exec <instance>-mailpit-1 wget -qO- http://127.0.0.1:8025/api/v1/messages` (the UI is not published;
+serve it from the sidecar with `tailscale serve` if your ACL lets you reach it).
+
+## A variant of a platform service (notifications)
+
+The notifications micro runs on the platform host and is registered under `platform:` in the registry, so it has
+no `services:` entry and no `tpi-integration.yml`. The template still runs a variant of it in `mesh` mode; the
+values come from the micro itself (`docs/notifications.md`):
+
+    SERVICE_ID=notifications-service
+    SEGMENT=notifications
+    PORT=8102
+    SPRING_PROFILES_ACTIVE=kafka
+    DATABASE=postgres
+    BUILD_CONTEXT=../../notificaciones
+    EXTRAS=redis,mail
+
+The template builds the image from the module (`notificaciones/Dockerfile`), the micro migrates its own database
+(it embeds Flyway) and registers in Eureka as `notifications-service` with the hint, so the gateway routes
+`X-Tpi-Variant` to it like to any other variant. Its Kafka is its own broker (the default), so the 2FA and reset
+mails it would otherwise consume never leave the platform: they land in the variant's Mailpit.
+
 ## Select it
 
 - Dev server: add `"headers": {"X-Tpi-Variant": "<hint>"}` to the proxy rule (front repo `PROXY.md`).

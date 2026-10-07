@@ -52,6 +52,8 @@ if [ "${1:-}" = inspect ]; then
     case "$a" in
       *-vault-agent) exit 1 ;;
       *-kafka-1) printf '%s\n' "${FAKE_KAFKA_HEALTH:-healthy}"; exit 0 ;;
+      *-redis-1) printf '%s\n' "${FAKE_REDIS_HEALTH:-healthy}"; exit 0 ;;
+      *-mailpit-1) printf '%s\n' "${FAKE_MAIL_HEALTH:-healthy}"; exit 0 ;;
     esac
   done
   printf 'healthy\n'
@@ -143,5 +145,23 @@ check "(j) no variant: exit 0" "0" "$rc"
 check "(j) no variant: no variant section" "0" "$(contains "$out" '== variant ==')"
 check "(j) no variant: no kafka section" "0" "$(contains "$out" '== kafka ==')"
 printf 'SERVICE_ID=course-service\nSEGMENT=course\nPORT=8090\nDATABASE=none\nAPP_VARIANT=ramiro\n' > "$work/team/.env"
+
+# (k) Extras: the instance's own cache and mail sink are healthy.
+printf 'SERVICE_ID=course-service\nSEGMENT=course\nPORT=8090\nDATABASE=none\nAPP_VARIANT=ramiro\nEXTRAS=redis,mail\n' > "$work/team/.env"
+out="$(run "$fqdn" "$ID_FQDN")"; rc=$?
+check "(k) extras: exit 0" "0" "$rc"
+check "(k) extras: the cache is healthy" "1" "$(contains "$out" 'OK    course-service-ramiro-redis-1 healthy')"
+check "(k) extras: the mail sink is healthy" "1" "$(contains "$out" 'OK    course-service-ramiro-mailpit-1 healthy')"
+
+# (l) The mail sink is not healthy: FAIL with the next action.
+out="$( (export FAKE_MAIL_HEALTH=starting; run "$fqdn" "$ID_FQDN") )"; rc=$?
+check "(l) mail sink unhealthy: exit 1" "1" "$rc"
+check "(l) mail sink unhealthy: FAIL names the container" "1" "$(contains "$out" 'FAIL  course-service-ramiro-mailpit-1 is starting')"
+check "(l) mail sink unhealthy: names the next action" "1" "$(contains "$out" './up.sh mesh')"
+
+# (m) Parity: without EXTRAS the extras section does not run.
+printf 'SERVICE_ID=course-service\nSEGMENT=course\nPORT=8090\nDATABASE=none\nAPP_VARIANT=ramiro\n' > "$work/team/.env"
+out="$(run "$fqdn" "$ID_FQDN")"; rc=$?
+check "(m) no extras: no extras section" "0" "$(contains "$out" '== extras ==')"
 
 exit "$fail"
