@@ -50,7 +50,11 @@ if [ "$MODE" = mesh ]; then
 fi
 if [ "${DATABASE:-none}" != none ]; then
   DB_HOST="$(variant_db_host "$SEGMENT")"
-  bb nslookup "$DB_HOST" >/dev/null 2>&1 && ok "database $DB_HOST resolves" || fail "database $DB_HOST does not resolve"
+  if bb nslookup "$DB_HOST" >/dev/null 2>&1; then ok "database $DB_HOST resolves"
+  else
+    db_state="$(docker inspect -f '{{.State.Health.Status}}' "$DB_HOST" 2>/dev/null || echo missing)"
+    fail "database $DB_HOST does not resolve from the micro (its container is $db_state): if the app is healthy and its migrations ran, the app reaches the database and this is a resolver difference of the mesh network; otherwise check docker logs $DB_HOST"
+  fi
 fi
 
 echo "== migrations =="
@@ -182,7 +186,12 @@ code="$(bb wget -S -O /dev/null -T 10 "http://$GATEWAY:8080/api/$SEGMENT/public/
 case "$code" in
   200) ok "gateway routes /api/$SEGMENT/public/ping" ;;
   404) warn "404: $SERVICE_ID not in GATEWAY_ALLOWLIST yet (onboarding PR merged and deployed?)" ;;
-  503) fail "503: gateway cannot reach the micro (ACL, stale IP in Eureka, or micro not ready); right after a restart the caches need 30-60 s: re-run" ;;
+  503)
+    if [ "$MODE" = mesh ] && [ -n "$APP_VARIANT_HINTS" ]; then
+      warn "503 on the route without a header: it goes to the stable instance, which may not be running; the variant route is checked below with X-Tpi-Variant"
+    else
+      fail "503: gateway cannot reach the micro (ACL, stale IP in Eureka, or micro not ready); right after a restart the caches need 30-60 s: re-run"
+    fi ;;
   *)   warn "gateway answered '${code:-nothing}' for /api/$SEGMENT/public/ping (does that route exist?)" ;;
 esac
 
