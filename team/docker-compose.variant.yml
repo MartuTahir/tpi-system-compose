@@ -3,4 +3,3 @@ services:
   app:
     environment:
       EUREKA_INSTANCE_METADATAMAP_HINT: ${APP_VARIANT_HINTS:?run through up.sh}
-      APP_VARIANT_GROUP_SUFFIX: ${APP_VARIANT_GROUP_SUFFIX:?run through up.sh}

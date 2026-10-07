@@ -63,14 +63,14 @@ fi
 echo "== [3] service token (aud=$AUD scope=$SCOPE) =="
 if ! curl -s -D "$TMPD/h3" -o "$TMPD/b3" -X POST "$GATEWAY/api/users/public/auth/token" \
   -H "Content-Type: application/json" \
-  -d "{\"clientId\":\"$CLIENT_ID\",\"clientSecret\":\"$CLIENT_SECRET\",\"grantType\":\"client_credentials\",\"scope\":\"$SCOPE\",\"audience\":\"$AUD\"}"; then
+  -d "{\"client_id\":\"$CLIENT_ID\",\"client_secret\":\"$CLIENT_SECRET\",\"grant_type\":\"client_credentials\",\"scope\":\"$SCOPE\",\"audience\":\"$AUD\"}"; then
   echo "FAIL: the POST to the issuer did not respond"; exit 1
 fi
 rid "$TMPD/h3"
-TOKEN=$(sed -n 's/.*"accessToken"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' "$TMPD/b3")
+TOKEN=$(sed -n 's/.*"access_token"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' "$TMPD/b3")
 if [ -z "$TOKEN" ]; then
-  echo "FAIL: no accessToken. Causes: scope outside ScopeCatalog, audience that does not match the scope, or clientId/secret not registered."
-  sed 's/"accessToken"[[:space:]]*:[[:space:]]*"[^"]*"/"accessToken":"[HIDDEN]"/' "$TMPD/b3" | head -c 300; echo; exit 1
+  echo "FAIL: no access_token. Causes: scope outside ScopeCatalog, audience that does not match the scope, or clientId/secret not registered."
+  sed 's/"access_token"[[:space:]]*:[[:space:]]*"[^"]*"/"access_token":"[HIDDEN]"/' "$TMPD/b3" | head -c 300; echo; exit 1
 fi
 echo "OK: token obtained (not shown)"
 
