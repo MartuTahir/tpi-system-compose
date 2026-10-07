@@ -36,6 +36,23 @@ check "instance name over 63 characters" "ERR" "$(resolve SERVICE_ID=bbbbbbbbbbb
 check "db host without a variant" "course-db" "$( SERVICE_ID=course-service; unset APP_VARIANT; variant_resolve; variant_db_host course )"
 check "db host of a variant" "course-service-ramiro-db" "$( SERVICE_ID=course-service; APP_VARIANT=ramiro; variant_resolve; variant_db_host course )"
 
+# The Kafka mode: none without a variant or outside mesh, isolated by default, shared by opt-in.
+kafka() {
+  local out
+  out="$(variant_kafka_mode "${1:-}" "${2:-}" "${3:-}" 2>/dev/null)" || { echo ERR; return 0; }
+  echo "$out"
+}
+check "kafka: no variant" "none" "$(kafka mesh '' '')"
+check "kafka: no variant with KAFKA_MODE=shared" "none" "$(kafka mesh '' shared)"
+check "kafka: a variant in local mode" "none" "$(kafka local ramiro '')"
+check "kafka: mesh variant, no KAFKA_MODE" "isolated" "$(kafka mesh ramiro '')"
+check "kafka: explicit isolated" "isolated" "$(kafka mesh ramiro isolated)"
+check "kafka: shared opt-in" "shared" "$(kafka mesh ramiro shared)"
+check "kafka: an unknown mode is an error" "ERR" "$(kafka mesh ramiro platform)"
+kafka_msg="$(variant_kafka_mode mesh ramiro platform 2>&1 >/dev/null)"
+check "kafka: the error names KAFKA_MODE" "1" "$(grep -c 'KAFKA_MODE' <<< "$kafka_msg")"
+check "kafka: the error is in Spanish" "1" "$(grep -c 'no es válido' <<< "$kafka_msg")"
+
 tmp="$(mktemp)"; trap 'rm -f "$tmp" "$tmp.new"' EXIT
 printf 'services:\n  course-db:\n    container_name: course-db\n    environment:\n      POSTGRES_DB: course\n    volumes: ["course-db-data:/var/lib/postgresql/data"]\nvolumes:\n  course-db-data: {}\n' > "$tmp"
 variant_rename_db "$tmp" course course-service-ramiro

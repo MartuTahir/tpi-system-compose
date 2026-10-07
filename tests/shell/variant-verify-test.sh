@@ -48,7 +48,12 @@ if [ "${1:-}" = exec ]; then
   exit 0
 fi
 if [ "${1:-}" = inspect ]; then
-  for a in "$@"; do case "$a" in *-vault-agent) exit 1 ;; esac; done
+  for a in "$@"; do
+    case "$a" in
+      *-vault-agent) exit 1 ;;
+      *-kafka-1) printf '%s\n' "${FAKE_KAFKA_HEALTH:-healthy}"; exit 0 ;;
+    esac
+  done
   printf 'healthy\n'
   exit 0
 fi
@@ -113,11 +118,30 @@ out="$(run "$fqdn" "$ID_STABLE")"; rc=$?
 check "(f) another instance answers: exit 0" "0" "$rc"
 check "(f) another instance answers: warning with both ids" "1" "$(contains "$out" "WARN  hint ramiro was served by '$ID_STABLE', not by $ID_FQDN")"
 
-# (g) Parity: without a variant the variant section does not run.
+# (g) Variant in mesh, default mode: it uses its own broker, and verify checks it is healthy.
+out="$(run "$fqdn" "$ID_FQDN")"; rc=$?
+check "(g) isolated: exit 0" "0" "$rc"
+check "(g) isolated: the broker is healthy" "1" "$(contains "$out" "OK    course-service-ramiro-kafka-1 healthy")"
+check "(g) isolated: no shared warning" "0" "$(contains "$out" 'Kafka compartido')"
+
+# (h) The broker is not healthy: FAIL with the next action.
+out="$( (export FAKE_KAFKA_HEALTH=starting; run "$fqdn" "$ID_FQDN") )"; rc=$?
+check "(h) broker unhealthy: exit 1" "1" "$rc"
+check "(h) broker unhealthy: FAIL names the container" "1" "$(contains "$out" 'FAIL  course-service-ramiro-kafka-1 is starting')"
+check "(h) broker unhealthy: names the next action" "1" "$(contains "$out" './up.sh mesh')"
+
+# (i) KAFKA_MODE=shared: a non-fatal warning about the group suffix, no broker check.
+printf 'SERVICE_ID=course-service\nSEGMENT=course\nPORT=8090\nDATABASE=none\nAPP_VARIANT=ramiro\nKAFKA_MODE=shared\n' > "$work/team/.env"
+out="$(run "$fqdn" "$ID_FQDN")"; rc=$?
+check "(i) shared: exit 0" "0" "$rc"
+check "(i) shared: warns about the group suffix" "1" "$(contains "$out" 'WARN  Kafka compartido')"
+
+# (j) Parity: without a variant the variant and Kafka sections do not run.
 printf 'SERVICE_ID=course-service\nSEGMENT=course\nPORT=8090\nDATABASE=none\n' > "$work/team/.env"
 out="$(run "$literal")"; rc=$?
-check "(g) no variant: exit 0" "0" "$rc"
-check "(g) no variant: no variant section" "0" "$(contains "$out" '== variant ==')"
+check "(j) no variant: exit 0" "0" "$rc"
+check "(j) no variant: no variant section" "0" "$(contains "$out" '== variant ==')"
+check "(j) no variant: no kafka section" "0" "$(contains "$out" '== kafka ==')"
 printf 'SERVICE_ID=course-service\nSEGMENT=course\nPORT=8090\nDATABASE=none\nAPP_VARIANT=ramiro\n' > "$work/team/.env"
 
 exit "$fail"

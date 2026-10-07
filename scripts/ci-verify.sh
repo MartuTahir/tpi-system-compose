@@ -102,8 +102,15 @@ if command -v docker >/dev/null 2>&1 && docker info >/dev/null 2>&1; then
     echo "FAIL  migrations database (run bash tests/shell/migrations-docker-test.sh)"; fail=1
   fi
   checked=$((checked + 1))
+  if bash tests/shell/kafka-isolated-docker-test.sh >/dev/null; then
+    echo "OK    kafka isolated"
+  else
+    echo "FAIL  kafka isolated (run bash tests/shell/kafka-isolated-docker-test.sh)"; fail=1
+  fi
+  checked=$((checked + 1))
 else
   echo "SKIP  migrations database (no Docker daemon)"
+  echo "SKIP  kafka isolated (no Docker daemon)"
 fi
 
 if bash tests/shell/variant-front-test.sh >/dev/null; then

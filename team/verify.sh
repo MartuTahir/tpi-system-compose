@@ -10,6 +10,7 @@ set -a; . ./.env; set +a
 . ./variant-lib.sh
 . ./migrations-lib.sh
 variant_resolve || exit 2
+KAFKA_MODE_RESOLVED="$(variant_kafka_mode "$MODE" "${APP_VARIANT:-}" "${KAFKA_MODE:-}")" || exit 2
 MICRO="$INSTANCE"; SIDECAR="$INSTANCE-mesh"; MGMT_PORT=$((PORT + 1))
 APP_UPPER="$(printf '%s' "$SERVICE_ID" | tr '[:lower:]' '[:upper:]')"
 if [ "$MODE" = mesh ]; then HOST="tpi-plataforma.tail767776.ts.net"; EUREKA="$HOST"; GATEWAY="$HOST"
@@ -139,6 +140,17 @@ if [ -n "$APP_VARIANT_HINTS" ]; then
     ok "Eureka shows hint=$APP_VARIANT_HINTS on $APP_INSTANCE_ID"
   else
     fail "Eureka does not show hint=$APP_VARIANT_HINTS on $APP_INSTANCE_ID: the variant overlay was not loaded, the env var did not bind, or another instance took this id (restart with ./up.sh $MODE)"
+  fi
+fi
+
+if [ "$KAFKA_MODE_RESOLVED" != none ]; then
+  echo "== kafka =="
+  if [ "$KAFKA_MODE_RESOLVED" = isolated ]; then
+    st="$(docker inspect -f '{{.State.Health.Status}}' "$INSTANCE-kafka-1" 2>/dev/null || echo missing)"
+    if [ "$st" = healthy ]; then ok "$INSTANCE-kafka-1 healthy: the variant uses its own broker, not the platform's"
+    else fail "${INSTANCE}-kafka-1 is $st: run ./up.sh $MODE (docker logs $INSTANCE-kafka-1)"; fi
+  else
+    warn "Kafka compartido: el micro tiene que sumar \${APP_VARIANT_GROUP_SUFFIX:} a su grupo o competirá con la estable"
   fi
 fi
 

@@ -9,21 +9,34 @@ check() { if [ "$2" = "$3" ]; then echo "ok   $1"; else echo "FAIL $1: expected 
 has() { grep -c -F -x -e "$2" <<< "$1"; }
 contains() { grep -c -F -e "$2" <<< "$1"; }
 
-render() { # KEY=VALUE...: prints the merged config for mesh + vault + database
+# render [TEST_MODE=local] [RAW_FILES=<list>] KEY=VALUE...: prints the merged config, composed with
+# the same overlays up.sh picks (mesh is the default mode; RAW_FILES bypasses the Kafka overlays and
+# is only there to compare against the configuration develop produced).
+render() {
   ( export COMPOSE_PATH_SEPARATOR=:
     export SERVICE_ID=course-service SEGMENT=course PORT=8090 MGMT_PORT=8091 TS_AUTHKEY=x DB_PASSWORD=x VAULT_ADDR=https://tpi-vault:8200
-    unset APP_VARIANT APP_VARIANT_GROUP APP_INSTANCE_ID INSTANCE
+    unset APP_VARIANT APP_VARIANT_GROUP APP_INSTANCE_ID INSTANCE KAFKA_MODE
     for kv in "$@"; do export "$kv"; done
     variant_resolve || exit 1
     dbfile="$(mktemp ./.db-test.XXXXXX)"; trap 'rm -f "$dbfile" "$dbfile.new"' EXIT
     sed -e "s/__SEGMENT__/$SEGMENT/g" -e "s/__DB_NETWORK__/internal/g" -e "s/__PASSWORD_VAR__/DB_PASSWORD/g" db/postgres.yml > "$dbfile"
-    files="docker-compose.yml:docker-compose.mesh.yml:docker-compose.vault.yml"
-    if [ -n "${APP_VARIANT:-}" ]; then
-      files="$files:docker-compose.variant.yml"
-      variant_rename_db "$dbfile" "$SEGMENT" "$INSTANCE"
+    if [ -n "${RAW_FILES:-}" ]; then
+      files="$RAW_FILES"
+    else
+      kmode="$(variant_kafka_mode "${TEST_MODE:-mesh}" "${APP_VARIANT:-}" "${KAFKA_MODE:-}")" || exit 1
+      files="docker-compose.yml"
+      [ "${TEST_MODE:-mesh}" = mesh ] && files="$files:docker-compose.mesh.yml:docker-compose.vault.yml"
+      [ -n "${APP_VARIANT:-}" ] && files="$files:docker-compose.variant.yml"
+      case "$kmode" in
+        isolated) files="$files:docker-compose.kafka-isolated.yml" ;;
+        shared)   files="$files:docker-compose.kafka-shared.yml" ;;
+      esac
     fi
+    if [ -n "${APP_VARIANT:-}" ]; then variant_rename_db "$dbfile" "$SEGMENT" "$INSTANCE"; fi
     COMPOSE_FILE="$files:$dbfile" docker compose config )
 }
+
+servers() { grep -F 'KAFKA_SERVERS:' <<< "$1" | head -1 | sed 's/^ *KAFKA_SERVERS: *//'; }
 
 plain="$(render)" || { echo "FAIL the plain render failed"; exit 1; }
 check "plain: project" "1" "$(has "$plain" 'name: course-service')"
@@ -33,6 +46,13 @@ check "plain: database" "1" "$(contains "$plain" 'container_name: course-db')"
 check "plain: tailnet hostname" "1" "$(contains "$plain" 'TS_HOSTNAME: course-service')"
 check "plain: no hint metadata" "0" "$(contains "$plain" 'EUREKA_INSTANCE_METADATAMAP_HINT')"
 check "plain: no group suffix" "0" "$(contains "$plain" 'APP_VARIANT_GROUP_SUFFIX')"
+check "plain: no kafka service" "0" "$(has "$plain" '  kafka:')"
+check "plain: no isolated broker" "0" "$(contains "$plain" 'KAFKA_SERVERS: kafka:9092')"
+
+# (c) Mesh without a variant: byte for byte the config without the Kafka overlays.
+legacy="$(render RAW_FILES="docker-compose.yml:docker-compose.mesh.yml:docker-compose.vault.yml")" \
+  || { echo "FAIL the legacy render failed"; exit 1; }
+check "plain: identical to the config without the Kafka overlays" "$legacy" "$plain"
 
 variant="$(render APP_VARIANT=ramiro)" || { echo "FAIL the variant render failed"; exit 1; }
 check "variant: project" "1" "$(has "$variant" 'name: course-service-ramiro')"
@@ -42,25 +62,90 @@ check "variant: vault agent" "1" "$(contains "$variant" 'container_name: course-
 check "variant: database container" "1" "$(contains "$variant" 'container_name: course-service-ramiro-db')"
 check "variant: tailnet hostname" "1" "$(contains "$variant" 'TS_HOSTNAME: course-service-ramiro')"
 check "variant: eureka hint" "1" "$(contains "$variant" 'EUREKA_INSTANCE_METADATAMAP_HINT: ramiro')"
-check "variant: group suffix" "1" "$(contains "$variant" 'APP_VARIANT_GROUP_SUFFIX: .ramiro')"
 check "variant: instance id" "1" "$(contains "$variant" 'APP_INSTANCE_ID: course-service:ramiro')"
 check "variant: no stable names left" "0" "$(contains "$variant" 'container_name: course-db')"
+check "variant: isolated broker service" "1" "$(has "$variant" '  kafka:')"
+check "variant: the micro points at its own broker" "1" "$(contains "$variant" 'KAFKA_SERVERS: kafka:9092')"
+check "variant: no group suffix by default" "0" "$(contains "$variant" 'APP_VARIANT_GROUP_SUFFIX')"
+
+# (b) Shared opt-in: the platform's broker again, with the group suffix for the micro.
+shared="$(render APP_VARIANT=ramiro KAFKA_MODE=shared)" || { echo "FAIL the shared render failed"; exit 1; }
+check "shared: no kafka service" "0" "$(has "$shared" '  kafka:')"
+check "shared: the same broker as without the Kafka overlays" "$(servers "$plain")" "$(servers "$shared")"
+check "shared: not the isolated broker" "0" "$(contains "$shared" 'KAFKA_SERVERS: kafka:9092')"
+check "shared: group suffix" "1" "$(contains "$shared" 'APP_VARIANT_GROUP_SUFFIX: .ramiro')"
+check "shared: project" "1" "$(has "$shared" 'name: course-service-ramiro')"
 
 two="$(render APP_VARIANT=ramiro,martina APP_VARIANT_GROUP=martina)" || { echo "FAIL the multi-hint render failed"; exit 1; }
 check "multi-hint: hints in Eureka" "1" "$(contains "$two" 'EUREKA_INSTANCE_METADATAMAP_HINT: ramiro,martina')"
 check "multi-hint: names use the group" "1" "$(has "$two" 'name: course-service-martina')"
+check "multi-hint: isolated broker service" "1" "$(has "$two" '  kafka:')"
+check "multi-hint: no group suffix by default" "0" "$(contains "$two" 'APP_VARIANT_GROUP_SUFFIX')"
 
-# up.sh must refuse an invalid variant before it touches Docker (no .env needed beyond the variables below).
+# (d) Local with a variant: byte for byte the config without the Kafka overlays.
+localv="$(render TEST_MODE=local APP_VARIANT=ramiro)" || { echo "FAIL the local variant render failed"; exit 1; }
+local_legacy="$(render RAW_FILES="docker-compose.yml:docker-compose.variant.yml" TEST_MODE=local APP_VARIANT=ramiro)" \
+  || { echo "FAIL the legacy local render failed"; exit 1; }
+check "local variant: identical to the config without the Kafka overlays" "$local_legacy" "$localv"
+check "local variant: no kafka service" "0" "$(has "$localv" '  kafka:')"
+check "local variant: no group suffix" "0" "$(contains "$localv" 'APP_VARIANT_GROUP_SUFFIX')"
+check "local variant: broker unchanged" "0" "$(contains "$localv" 'KAFKA_SERVERS: kafka:9092')"
+
+# up.sh must refuse a bad mode before it touches Docker (no .env needed beyond the variables below).
 cd "$REPO/team"
 tmpenv="$(mktemp -d)"; cp -R . "$tmpenv/t"; cd "$tmpenv/t"
 fakebin="$tmpenv/bin"; mkdir -p "$fakebin"
 printf '#!/usr/bin/env bash\necho "$* | $COMPOSE_FILE" >> "${DOCKER_CALLS:?}"\nexit 0\n' > "$fakebin/docker"; chmod +x "$fakebin/docker"
+export DOCKER_CALLS="$tmpenv/docker-calls"
+up() { : > "$DOCKER_CALLS"; PATH="$fakebin:$PATH" ./up.sh "$@" 2>&1; }
+composed() { grep -o ' | .*' "$DOCKER_CALLS" | tail -1 | sed 's/^ | //'; }
+
 printf 'SERVICE_ID=course-service\nSEGMENT=course\nPORT=8090\nDATABASE=none\nTS_AUTHKEY=x\nAPP_VARIANT=Ramiro\n' > .env
-export DOCKER_CALLS="$tmpenv/docker-calls"; : > "$DOCKER_CALLS"
-out="$(PATH="$fakebin:$PATH" ./up.sh mesh 2>&1)"; rc=$?
+out="$(up mesh)"; rc=$?
 check "up.sh refuses an invalid variant" "1" "$([ "$rc" -ne 0 ] && echo 1 || echo 0)"
 check "up.sh explains why" "1" "$(grep -c "APP_VARIANT" <<< "$out")"
 check "up.sh does not reach Docker" "0" "$(wc -l < "$DOCKER_CALLS")"
+
+printf 'SERVICE_ID=course-service\nSEGMENT=course\nPORT=8090\nDATABASE=none\nTS_AUTHKEY=x\nAPP_VARIANT=ramiro\nKAFKA_MODE=platform\n' > .env
+out="$(up mesh)"; rc=$?
+check "up.sh refuses an unknown KAFKA_MODE" "1" "$([ "$rc" -eq 2 ] && echo 1 || echo 0)"
+check "up.sh names KAFKA_MODE in Spanish" "1" "$(grep -c 'KAFKA_MODE.*no es válido' <<< "$out")"
+check "up.sh does not reach Docker with a bad KAFKA_MODE" "0" "$(wc -l < "$DOCKER_CALLS")"
+
+# (a) Mesh + variant, default mode: the variant overlay and the isolated broker, after the database.
+printf 'SERVICE_ID=course-service\nSEGMENT=course\nPORT=8090\nDATABASE=postgres\nTS_AUTHKEY=x\nAPP_VARIANT=ramiro\n' > .env
+out="$(up mesh)"; rc=$?
+check "mesh variant: up.sh succeeds" "0" "$rc"
+check "mesh variant: composes the variant and the isolated broker" "1" \
+  "$(grep -c -F 'compose up -d --build | docker-compose.yml:docker-compose.mesh.yml:docker-compose.variant.yml:docker-compose.kafka-isolated.yml:.generated/db.yml' "$DOCKER_CALLS")"
+check "mesh variant: announces the isolated mode, in Spanish" "1" "$(grep -c 'Kafka de la variante: propio y aislado' <<< "$out")"
+
+# (b) Mesh + variant + KAFKA_MODE=shared: no broker of its own, just the group suffix.
+printf 'SERVICE_ID=course-service\nSEGMENT=course\nPORT=8090\nDATABASE=postgres\nTS_AUTHKEY=x\nAPP_VARIANT=ramiro\nKAFKA_MODE=shared\n' > .env
+out="$(up mesh)"; rc=$?
+check "mesh variant shared: up.sh succeeds" "0" "$rc"
+check "mesh variant shared: composes the shared overlay" "1" \
+  "$(grep -c -F 'docker-compose.yml:docker-compose.mesh.yml:docker-compose.variant.yml:docker-compose.kafka-shared.yml:.generated/db.yml' <<< "$(composed)")"
+check "mesh variant shared: no isolated broker" "0" "$(grep -c 'kafka-isolated' <<< "$(composed)")"
+check "mesh variant shared: warns about the group suffix, in Spanish" "1" "$(grep -c 'Kafka de la variante: compartido' <<< "$out")"
+
+# (c) Mesh without a variant: exactly the files and the output of before.
+printf 'SERVICE_ID=course-service\nSEGMENT=course\nPORT=8090\nDATABASE=postgres\nTS_AUTHKEY=x\n' > .env
+out="$(up mesh)"; rc=$?
+check "mesh without a variant: up.sh succeeds" "0" "$rc"
+check "mesh without a variant: composes exactly the old files" "1" \
+  "$(grep -c -F 'compose up -d --build | docker-compose.yml:docker-compose.mesh.yml:.generated/db.yml' "$DOCKER_CALLS")"
+check "mesh without a variant: no Kafka overlay" "0" "$(grep -c 'kafka-' <<< "$(composed)")"
+check "mesh without a variant: no Kafka line" "0" "$(grep -c 'Kafka de la variante' <<< "$out")"
+
+# (d) Local with a variant: same files as before, no broker in local mode.
+printf 'SERVICE_ID=course-service\nSEGMENT=course\nPORT=8090\nDATABASE=postgres\nAPP_VARIANT=ramiro\n' > .env
+out="$(up local)"; rc=$?
+check "local variant: up.sh succeeds" "0" "$rc"
+check "local variant: composes exactly the old files" "1" \
+  "$(grep -c -F 'compose up -d --build | docker-compose.yml:docker-compose.variant.yml:.generated/db.yml' "$DOCKER_CALLS")"
+check "local variant: no Kafka overlay" "0" "$(grep -c 'kafka-' <<< "$(composed)")"
+check "local variant: no Kafka line" "0" "$(grep -c 'Kafka de la variante' <<< "$out")"
 
 # Parity: without a variant the script composes exactly the files it always did (the stub prints COMPOSE_FILE).
 mkdir -p .vault; touch .vault/agent.hcl .vault/role_id .vault/secret_id .vault/ca.pem
@@ -69,11 +154,11 @@ printf 'SERVICE_ID=course-service\nSEGMENT=course\nPORT=8090\nDATABASE=postgres\
 check "plain mesh --vault composes the same files" "1" \
   "$(grep -c -F 'compose up -d --build | docker-compose.yml:docker-compose.mesh.yml:docker-compose.vault.yml:.generated/db.yml' "$DOCKER_CALLS")"
 
-# --down removes everything the variant started, not only the app service.
+# --down removes everything the variant started, the broker included.
 printf 'SERVICE_ID=course-service\nSEGMENT=course\nPORT=8090\nDATABASE=postgres\nTS_AUTHKEY=x\nAPP_VARIANT=ramiro\n' > .env
 : > "$DOCKER_CALLS"; PATH="$fakebin:$PATH" ./up.sh mesh --down --volumes >/dev/null 2>&1
-check "down removes the variant's services, orphans and volumes" "1" \
-  "$(grep -c -F 'compose down --remove-orphans -v | docker-compose.yml:docker-compose.mesh.yml:docker-compose.variant.yml:.generated/db.yml' "$DOCKER_CALLS")"
+check "down removes the variant's services, orphans, volumes and broker" "1" \
+  "$(grep -c -F 'compose down --remove-orphans -v | docker-compose.yml:docker-compose.mesh.yml:docker-compose.variant.yml:docker-compose.kafka-isolated.yml:.generated/db.yml' "$DOCKER_CALLS")"
 cd "$REPO/team" && rm -rf "$tmpenv"
 
 # verify.sh must derive its names from the instance (static check: no daemon, it only reads the script).
@@ -84,5 +169,7 @@ check "verify.sh checks the database host of the instance" "1" "$(grep -c 'varia
 check "verify.sh checks the Eureka hint" "1" "$(grep -c 'variant_hint_registered' verify.sh)"
 check "verify.sh finds the instance registered on an IP" "1" "$(grep -c 'variant_instance_id_for_ip' verify.sh)"
 check "verify.sh checks the hint on that IP" "1" "$(grep -c 'variant_hint_on_ip' verify.sh)"
+check "verify.sh resolves the Kafka mode" "1" "$(grep -c 'variant_kafka_mode' verify.sh)"
+check "verify.sh checks the isolated broker" "1" "$(grep -c -F 'INSTANCE}-kafka-1' verify.sh)"
 
 exit "$fail"

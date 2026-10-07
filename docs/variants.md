@@ -24,10 +24,37 @@ Design: `docs/superpowers/specs/2026-10-04-variant-routing-design.md`.
 3. `.tpi/platform/up.sh mesh` then `.tpi/platform/verify.sh mesh`. It identifies your instance by its tailnet IP
    and its `hint` metadata and checks the gateway route, so a micro that does not bind
    `eureka.instance.instance-id` to `APP_INSTANCE_ID` still verifies.
-4. Kafka: your group id must end with `${APP_VARIANT_GROUP_SUFFIX:}`; use `auto.offset.reset=latest`; send side
-   effects (mail, shared writes) to a sandbox or switch them off. A variant that publishes feeds every consumer.
+4. Kafka: a variant in `mesh` mode gets its own broker by default (see "Kafka" below) and does not see the
+   real events. A variant that publishes feeds every consumer only in `KAFKA_MODE=shared`.
 5. The variant database starts empty like the stable one: the template applies the micro's migrations to it
    before the app starts, exactly as in [databases.md](databases.md); a micro that embeds Flyway migrates itself.
+
+## Kafka
+
+A variant used to join the real Kafka consumer group of its micro (`course-service` reads it from
+`APP_KAFKA_CONSUMER_GROUP`, most others hard-code it), so while it ran it took partitions and events from the
+stable instance, and everything it published landed in the real topics
+([#123](https://github.com/2026-P4-BE/tpi-system-compose/issues/123)). Now, with a variant in `mesh` mode,
+`up.sh` starts a single-node Kafka (KRaft) inside the variant's own compose project and points the micro's
+`KAFKA_SERVERS` at `kafka:9092`, so the variant neither reads nor writes the platform's topics. The
+container is `<instance>-kafka-1`, and its data is ephemeral like the variant's database (no volume).
+
+Why it is harmless:
+
+- It only applies to a variant in `mesh` mode (`APP_VARIANT` set). Without a variant, or in `local` mode, the
+  compose configuration is the same as before: the stable instance keeps its broker and its group.
+- The broker lives inside the variant's project, so `up.sh mesh --down` removes it with everything else and
+  nothing is added to the platform or the server.
+- The cost is one more container per variant (capped heap, roughly 300-450 MB).
+
+What changes for whoever runs the variant: it no longer receives the real events; it sees only the events it
+publishes itself into its own broker, which is what almost every test wants.
+
+To use the real events anyway, opt in with `KAFKA_MODE=shared` in `.tpi/platform/.env`: the variant talks to
+the platform's broker again and the template passes `APP_VARIANT_GROUP_SUFFIX=.<hint>` so a micro that appends
+`${APP_VARIANT_GROUP_SUFFIX:}` to its group id does not compete with the stable instance. A micro that ignores
+the variable still competes. `verify.sh` prints the mode it found (and checks the variant's own broker in the
+default one), and warns in `shared` mode.
 
 ## Select it
 
@@ -43,9 +70,10 @@ If no instance matches a hint at some hop, that hop is served by the stable inst
 
 ## Tear down
 
-Stop the variant with `.tpi/platform/up.sh <mode> [--vault] --down` (add `--volumes` to drop its database and its tailnet
-state; use the same mode and `--vault` flag you started it with), then delete its Kafka group once the consumer is stopped: `kafka-consumer-groups.sh --delete --group <base>.<group>`. An abandoned group keeps
-accumulating lag.
+Stop the variant with `.tpi/platform/up.sh <mode> [--vault] --down` (add `--volumes` to drop its database, its
+broker and its tailnet state; use the same mode and `--vault` flag you started it with). Only in
+`KAFKA_MODE=shared` there is a real Kafka group to delete once the consumer is stopped:
+`kafka-consumer-groups.sh --delete --group <base>.<group>`. An abandoned group keeps accumulating lag.
 
 ## Limits
 
@@ -56,6 +84,8 @@ accumulating lag.
   **not** fall back to the stable instance.
 - A variant that publishes to a shared Kafka topic feeds every consumer, and one that consumes sends the same mails and writes
   the same rows: use sandboxed resources or switch those effects off. A restarted variant resumes from its old offsets.
+- In the default mode a variant does not touch the real Kafka (see "Kafka"); with `KAFKA_MODE=shared` the previous
+  bullet applies to it again.
 
 ## For Identity: rollout (each step reversible)
 
