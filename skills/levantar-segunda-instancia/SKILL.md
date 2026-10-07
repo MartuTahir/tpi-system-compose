@@ -83,6 +83,11 @@ Start it:
 local` stops with the exact edit when that is missing. `mesh` is the shared server. `levantar-micro` still
 exists for a micro with no variant (it keeps `APP_VARIANT` empty).
 
+When the dev starts a variant, one more line, in Spanish:
+
+> Tu variante usa su propio Kafka: no recibe los eventos reales; si necesitás eventos reales, `KAFKA_MODE=shared`,
+> sabiendo que tu micro tiene que sumar el sufijo al grupo o competirá con la estable.
+
 `up.sh` also applies the micro's migrations to the variant's empty database when the micro ships
 `src/main/resources/db/migration/V*__*.sql` and does not embed Flyway (no `flyway` in its
 `pom.xml`/`build.gradle*`): a one-shot `flyway/flyway` container runs first and the app waits for it.
@@ -175,4 +180,8 @@ It is idempotent. Then delete the variant's Kafka group once its consumer is sto
   a name. Use your own name.
 - The local front reaches the shared Garage through its own edge (`/_s3`); there is no local Garage. Step 3 puts the
   template's edge config (`.tpi/platform/front-nginx/`) in a front that lacks it, before `front-variant.sh on`.
-- Delete the Kafka group once the variant is stopped; an abandoned group keeps accumulating lag.
+- A variant in `mesh` runs its own Kafka by default: it neither reads nor writes the real topics. With
+  `KAFKA_MODE=shared` it uses the platform's broker again and the micro has to append
+  `${APP_VARIANT_GROUP_SUFFIX:}` to its group or it competes with the stable instance; then delete the group
+  (`kafka-consumer-groups.sh --delete --group <base>.<group>`) once the variant is stopped, or it keeps
+  accumulating lag.
