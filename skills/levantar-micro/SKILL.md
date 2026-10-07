@@ -41,6 +41,11 @@ of an already onboarded micro next to the stable one, selected by the caller. Le
 
     .tpi/platform/up.sh <local|mesh>
 
+`up.sh` applies the micro's migrations to the empty database before the app starts when the micro
+ships `src/main/resources/db/migration` and does not embed Flyway: `MIGRATIONS=auto` (default),
+`on` forces it, `off` disables it, `MIGRATIONS_DIR` points at another folder (docs/databases.md).
+`verify.sh` checks the schema it produced.
+
 ## Step 4: Verify
 
     .tpi/platform/verify.sh <local|mesh>
@@ -51,8 +56,8 @@ debugging.
 
 ## Variant (optional)
 
-Plug and play — suggested name, the micro, the local front and the verification in one skill:
-`skills/levantar-segunda-instancia/SKILL.md`. The steps below are the manual version.
+Plug and play — suggested name, the micro, the local front (its edge also carries the shared Garage) and the
+verification in one skill: `skills/levantar-segunda-instancia/SKILL.md`. The steps below are the manual version.
 
 A variant needs no onboarding: the micro is already in the registry. Set `APP_VARIANT=<hint>` in `.env`, then
 `up.sh mesh` and `verify.sh mesh` as usual. The template gives the variant its own project, containers, volumes,

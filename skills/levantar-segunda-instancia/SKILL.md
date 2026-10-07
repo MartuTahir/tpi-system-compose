@@ -83,6 +83,13 @@ Start it:
 local` stops with the exact edit when that is missing. `mesh` is the shared server. `levantar-micro` still
 exists for a micro with no variant (it keeps `APP_VARIANT` empty).
 
+`up.sh` also applies the micro's migrations to the variant's empty database when the micro ships
+`src/main/resources/db/migration/V*__*.sql` and does not embed Flyway (no `flyway` in its
+`pom.xml`/`build.gradle*`): a one-shot `flyway/flyway` container runs first and the app waits for it.
+Set `MIGRATIONS=off` in `.tpi/platform/.env` to disable it (or `on` to force it); `MIGRATIONS_DIR`
+points at another folder. `verify.sh` fails on a missing or failed migration history and warns when
+the database has no tables; a micro that embeds Flyway migrates itself and the template does nothing.
+
 ## Step 3: the local front (optional)
 
 Ask the dev, in Spanish, and do nothing else here until they answer:
@@ -93,7 +100,24 @@ Ask the dev, in Spanish, and do nothing else here until they answer:
 If they only want to offer the instance, skip to Step 4: the micro is already reachable by anyone who selects the
 name, and no front, front key or `front-variant.sh` is involved. If they want their local front on it:
 
-The local front is the folder with its own `docker-compose.yml`. When it exists:
+The local front is the folder with its own `docker-compose.yml`. When it exists, first make sure its edge is the
+current one: it must carry the route to the shared object storage (`/_s3/`, there is no local Garage) and the long
+timeouts that hot reload and the event streams need (an older edge reloads the page by itself every 30 s). This
+step does not depend on any other skill: the template ships the pair of files in `.tpi/platform/front-nginx/`
+(`default.conf` and `proxy-common.inc`), the same pair as the catalogue entry `local-front-through-tailscale-mesh`,
+section "The edge nginx config". They go together: the new `default.conf` sets the timeouts per location and the new
+include sets none.
+
+    FRONT=<local-front-dir>
+    if ! { grep -q -F 'location /_s3/' "$FRONT/nginx/default.conf" && grep -q -F '/stream' "$FRONT/nginx/default.conf"; }; then
+      cp -n "$FRONT/nginx/default.conf" "$FRONT/nginx/default.conf.pre-storage"
+      cp -n "$FRONT/nginx/proxy-common.inc" "$FRONT/nginx/proxy-common.inc.pre-storage"
+      cp .tpi/platform/front-nginx/default.conf .tpi/platform/front-nginx/proxy-common.inc "$FRONT/nginx/"
+    fi
+
+When it copied, tell the dev, in Spanish: "Actualicé el nginx de tu front para que llegue al Garage del servidor y no
+se recargue solo; guardé los originales como `.pre-storage`." Then point the front at the variant (the next command
+regenerates the variant include from the new `proxy-common.inc` and recreates the edge):
 
     .tpi/platform/front-variant.sh <local-front-dir> on
 
@@ -113,8 +137,14 @@ The catalogue skill `local-front-through-tailscale-mesh` builds it: fetch it wit
 
     .tpi/platform/verify.sh <local|mesh>
 
-It checks the Eureka hint and the route through the gateway, and every failure names its next action. Then
-tell the dev how to see it, in Spanish. With the local front: open it and look at the response; it carries
+It checks the Eureka hint and the route through the gateway, and every failure names its next action. When
+Step 3 set up the local front, check that it still reaches the shared storage:
+
+    curl -s -o /dev/null -w '%{http_code}\n' http://localhost:<LOCAL_PORT>/_s3/
+
+`403` means the edge reaches Garage; a timeout, `502` or `504` means the sidecar does not reach `:3900` (ACL or
+sidecar down); a `404` from nginx means the two files of Step 3 are not in place.
+Then tell the dev how to see it, in Spanish. With the local front: open it and look at the response; it carries
 `X-Tpi-Served-By: <instance>`, and that instance is theirs when the name matches, and with the browser devtools open every
 `/api/` and `/.well-known/` call carries their `X-Tpi-Variant`. Without a front (only offering the instance): anyone can
 try it by sending the header `X-Tpi-Variant: <name>` to the gateway, or by activating the cookie from a page served by the
@@ -143,4 +173,6 @@ It is idempotent. Then delete the variant's Kafka group once its consumer is sto
 - Never add `ports:` to the micro; never forward `:8082` or any platform port.
 - Two people with the same name overwrite the same instance **of the same micro**; different micros can share
   a name. Use your own name.
+- The local front reaches the shared Garage through its own edge (`/_s3`); there is no local Garage. Step 3 puts the
+  template's edge config (`.tpi/platform/front-nginx/`) in a front that lacks it, before `front-variant.sh on`.
 - Delete the Kafka group once the variant is stopped; an abandoned group keeps accumulating lag.

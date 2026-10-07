@@ -1,0 +1,27 @@
+# Team template, migrations overlay: up.sh renders and loads it only when the micro ships Flyway
+# migrations it does not apply itself. __DB_SERVICE__ is the database service of this instance;
+# Compose does not interpolate depends_on keys, so up.sh substitutes it (docs/databases.md).
+services:
+  migrate:
+    image: flyway/flyway:13.7.0-alpine
+    container_name: ${INSTANCE:-${SERVICE_ID}}-migrate
+    command: migrate
+    environment:
+      FLYWAY_URL: ${MIGRATIONS_URL:?run through up.sh}
+      FLYWAY_USER: ${SEGMENT:?set SEGMENT in .env}
+      FLYWAY_PASSWORD: ${DB_PASSWORD:-}
+      FLYWAY_LOCATIONS: filesystem:/flyway/sql
+    volumes:
+      # Long syntax: a bare relative MIGRATIONS_PATH would otherwise read as a named volume.
+      - type: bind
+        source: ${MIGRATIONS_PATH:?run through up.sh}
+        target: /flyway/sql
+        read_only: true
+    networks: [internal]
+    depends_on:
+      __DB_SERVICE__: {condition: service_healthy}
+    restart: "no"
+
+  app:
+    depends_on:
+      migrate: {condition: service_completed_successfully}

@@ -16,6 +16,14 @@ Teams choose MySQL or Postgres, and both get the same treatment. A third engine 
   database the platform created.
 - **Passwords**: flow A reads `<SEGMENT>_DB_PASSWORD` from `.env`. With Vault, the team stores
   `DB_PASSWORD` in `secret/tpi/<team>/env`.
+- **Minimum privilege, never root**: the platform's own `users-service` connects as `users_service`,
+  never root. `mysql-user-init` revokes everything first (`REVOKE ALL PRIVILEGES, GRANT OPTION`) and
+  then grants only the DDL/DML privileges Flyway and the app need
+  (`SELECT, INSERT, UPDATE, DELETE, CREATE, ALTER, DROP, INDEX, REFERENCES, TRIGGER`) on `users.*` —
+  so the minimum applies even on volumes where the old `ALL PRIVILEGES` was already granted. The
+  micro's default datasource user is `users_service`
+  (`spring.datasource.username=${DB_USER:users_service}`), so a missing `DB_USER` fails as
+  `users_service`, never as root.
 - **MySQL applies `MYSQL_ROOT_PASSWORD` / `MYSQL_PASSWORD` only when it creates the volume.**
   Changing it later in `.env` does nothing until the volume is recreated.
 - **Audit triggers need `--log-bin-trust-function-creators=1`**: MySQL 8.4 logs to the binary log by
@@ -31,4 +39,10 @@ Teams choose MySQL or Postgres, and both get the same treatment. A third engine 
 - **`tpi-data` is the platform's only.** A micro has no way to point at it: the registry schema has
   no such field, and the render builds `DB_URL` itself.
 - **Schema is the team's.** The platform hands over an empty database; migrations (Flyway,
-  engine-specific SQL) belong to the micro.
+  engine-specific SQL) belong to the micro. The micro ships them and the team template applies them
+  before the app starts: with `MIGRATIONS=auto` (the default), `team/up.sh` runs a one-shot
+  `flyway/flyway` container when the micro has `src/main/resources/db/migration/V*__*.sql` and does
+  not embed Flyway (no `flyway` in its `pom.xml`/`build.gradle*`). `MIGRATIONS=off` disables it,
+  `on` forces it, and `MIGRATIONS_DIR` points at another folder. `verify.sh` fails when
+  `flyway_schema_history` is missing or has a failed row, and warns when the micro ships migrations
+  but the database has no tables.
