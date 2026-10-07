@@ -23,17 +23,19 @@ Nothing leaves the server: every mail the micro sends lands in Mailpit. Its UI i
 
 ## The image
 
-Until Group 2 publishes to ghcr, the image is built on the server from a pinned commit plus the
-platform fixes (a local branch, never pushed):
+Until Group 2 publishes to ghcr, the image is built on the server from the `server/platform-build` branch of
+`~/tpi-notifications`, which since 2026-10-07 is `develop` (the local platform patch is gone: develop carries
+the public probe, Eureka, the `users.events` topic and the prometheus exposure):
 
 ```bash
-git clone git@github.com:2026-P4-BE/tpi-notifications.git ~/tpi-notifications
-cd ~/tpi-notifications && git switch -c server/platform-build <commit> && git am <platform-fixes.patch>
-cd notificaciones && docker build -t tpi-notifications:<commit>-platform .
+cd ~/tpi-notifications && git fetch origin && git merge origin/develop
+cd notificaciones && docker build -t tpi-notifications:$(git rev-parse --short HEAD)-platform .
 ```
 
-Then set `NOTIFICATIONS_IMAGE` in `.env` to that tag. When a ghcr tag exists, it replaces the local
-one and the clone can go.
+Then set `NOTIFICATIONS_IMAGE` in `.env` to that tag and recreate only the micro
+(`docker compose up -d --no-deps notifications-service`). A team can also run a variant of the micro from its
+branch through the team template: `docs/variants.md`, "A variant of a platform service (notifications)". When a
+ghcr tag exists, it replaces the local one and the clone can go.
 
 ## Deploy
 

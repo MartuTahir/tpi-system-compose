@@ -89,6 +89,10 @@ At this step, ask the dev in Spanish to enter each value directly in `.tpi/platf
 send it in the conversation or save it in a repository, a log, or a chat. If they do not have a key or password,
 tell them in Spanish to ask Rami Ibazeta or Santiago Moya.
 
+For a platform service (`notifications`) there is no `tpi-integration.yml`: take `SERVICE_ID`, `SEGMENT`, `PORT`,
+`SPRING_PROFILES_ACTIVE`, `DATABASE` and `BUILD_CONTEXT` from `docs/notifications.md`, and add
+`EXTRAS=redis,mail` so the variant gets its own cache and mail sink.
+
 Start it:
 
     .tpi/platform/up.sh <local|mesh>
@@ -101,6 +105,11 @@ When the dev starts a variant, one more line, in Spanish:
 
 > Tu variante usa su propio Kafka: no recibe los eventos reales; si necesitás eventos reales, `KAFKA_MODE=shared`,
 > sabiendo que tu micro tiene que sumar el sufijo al grupo o competirá con la estable.
+
+With extras, one more line, in Spanish:
+
+> Tu variante tiene su propio Redis y su propio Mailpit: los mails no salen a ningún lado y no tocan los de la
+> plataforma. Leelos con `docker exec <instancia>-mailpit-1 wget -qO- http://127.0.0.1:8025/api/v1/messages`.
 
 `up.sh` also applies the micro's migrations to the variant's empty database when the micro ships
 `src/main/resources/db/migration/V*__*.sql` and does not embed Flyway (no `flyway` in its
