@@ -83,7 +83,7 @@ curl -i "$H/api/course/public/ping"  # still 200
 - Each micro has its own Garage credential, named after its `serviceId`. That credential has read
   and write on **its own buckets only**: Garage enforces it, not a convention.
 - A micro that needs another micro's file asks the owner's API and gets a presigned URL, never
-  a credential. For example, `GET /api/users/profile/{id}` returns `avatarUrl`.
+  a credential. For example, `GET /api/users/profile/{id}` returns `avatar_url`.
 - A real cross-service need is an explicit, scoped `grants` entry in `registry/storage.yml`.
   It never widens the owner's credential.
 - `owner` (change bucket settings such as CORS) belongs only to `tpi-admin`, the operators'
@@ -303,7 +303,7 @@ curl -s -m 5 http://$H:3903/ || echo "3903 closed (expected)"
 ```
 
 Then log in on the web and upload a photo on the profile page. `GET /api/users/me` should now
-return an `avatarUrl`. A timeout on `:3900` means the ACL or `tailscale serve`. A `403` on the
+return an `avatar_url`. A timeout on `:3900` means the ACL or `tailscale serve`. A `403` on the
 browser's `PUT` means the URL was signed for another host (`S3_PUBLIC_ENDPOINT`) or the
 `Content-Type` differs from the signed one.
 

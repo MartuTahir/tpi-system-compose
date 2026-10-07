@@ -140,13 +140,13 @@ cat <<FIN
 
   The owning team reads it with its own AppRole; nobody has to pass it around.
 
-  How the owning team uses it — WATCH OUT, grantType is required:
+  How the owning team uses it — WATCH OUT, grant_type is required:
 
     POST http://localhost:3000/api/users/public/auth/token
     {
-      "clientId":     "${CLIENT_ID}",
-      "clientSecret": "...",
-      "grantType":    "client_credentials",
+      "client_id":     "${CLIENT_ID}",
+      "client_secret": "...",
+      "grant_type":    "client_credentials",
       "scope":        "${SCOPES%%,*}",
       "audience":     "users-service"
     }
