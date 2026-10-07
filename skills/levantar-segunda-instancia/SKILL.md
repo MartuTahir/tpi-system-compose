@@ -17,20 +17,25 @@ you tell them and the scripts' output — is in Spanish.
 
 ## Step 0: say what is going to happen
 
-Before running anything, two lines, in Spanish, naming the micro and the keys you are going to ask for:
+Before running anything, say this in Spanish, naming the micro. Do not ask for keys yet; ask for each one at the
+step where it is used:
 
 > Vamos a levantar tu versión de `<micro>` al lado de la estable, con su propia base de datos y su propio
-> nodo en la tailnet.
-> Te voy a pedir la clave de Tailscale del micro (`tag:microservicio`) y la contraseña de la base. Si además
-> querés que tu front local le pegue a tu instancia, te pregunto después y, si hay que armarlo, te pido su
-> clave (`tag:frontend-edge`).
+> nodo en la tailnet. Primero vemos si la variante se comparte con alguien más; después te pido cada clave
+> cuando haga falta.
 
-## Step 1: the name
+## Step 1: choose the shared name
 
 The name is what unites the micros: any micro whose owner starts it with the same name joins the same path.
-The template library suggests it with `variant_suggest_name`. If the micro already has the template, source
-`.tpi/platform/variant-lib.sh`; on a first run fetch the pinned template first (Step 2 installs the micro from
-the same clone):
+Before suggesting a name, ask in Spanish whether this variant will be shared with another person or with other
+micros from the same work. If it will be shared, ask which name they use and set that exact name; do not suggest
+a separate one. Anyone selecting that name reaches every instance that uses it. If it will not be shared, suggest
+the name below and tell the dev, in Spanish, that another person using the same name will use the same instance of
+the same micro.
+
+For a standalone variant, the template library suggests a name with `variant_suggest_name`. If the micro
+already has the template, source `.tpi/platform/variant-lib.sh`; on a first run fetch the pinned template first
+(Step 2 installs the micro from the same clone):
 
     ( . .tpi/platform/variant-lib.sh && variant_suggest_name )
 
@@ -39,12 +44,17 @@ the same clone):
     git -C /tmp/tsc sparse-checkout set team
     ( . /tmp/tsc/team/variant-lib.sh && variant_suggest_name )
 
-The order is `APP_VARIANT`, the surname in `TS_HOSTNAME` (`group-NN-frontend-<surname>`), the last word of
-`git config user.name`, then `$USER`. When none is usable it prints nothing: ask the dev for a name (lower
-case, numbers and inner dashes, up to 24 characters).
+Use this suggestion only when the variant is not shared. The order is `APP_VARIANT`, the surname in
+`TS_HOSTNAME` (`group-NN-frontend-<surname>`), the last word of `git config user.name`, then `$USER`. When
+none is usable it prints nothing: ask the dev for a name (lower case, numbers and inner dashes, up to 24
+characters).
 
-Tell them, in Spanish: **"Tu variante se llama `<nombre>`."** Ask only if they want a different one; never
-make them choose from scratch. One more line, in Spanish:
+If the variant is not shared, tell them, in Spanish: **"Tu variante se llama `<nombre>`."** Ask only if they want
+a different one; never make them choose from scratch. For a list of names, explain in Spanish that commas set
+priority: `ibazeta,moya` tries `ibazeta` first, then `moya`, then the stable instance.
+
+When the variant is shared, confirm the agreed name in Spanish. The general rule below to use your own name
+applies only when working alone. In either case, add this line in Spanish:
 
 > Ese nombre es el que une los micros: si otro micro se levanta con el mismo nombre, quien use ese nombre
 > (con el header o la cookie, o tu front local si lo conectás) también pega a esa instancia.
@@ -71,9 +81,13 @@ Idempotent and portable across Git Bash, Linux and macOS (git ≥ 2.25). Commit 
 Copy `.tpi/platform/.env.example` to `.tpi/platform/.env` and fill it from `tpi-integration.yml`:
 `SERVICE_ID`, `SEGMENT`, `PORT`, `DATABASE`, `BUILD_CONTEXT=../..`, plus `APP_VARIANT=<name>`. Ask only for:
 
-- `TS_AUTHKEY`: reusable key with `tag:microservicio` (mesh mode only);
-- `DB_PASSWORD`: the team picks it;
-- `APP_CLIENT_SECRET`: only when the micro calls other services.
+- `TS_AUTHKEY`: for `mesh` mode, a reusable Tailscale key tagged `tag:microservicio`;
+- `DB_PASSWORD`: the database password chosen by the team;
+- `APP_CLIENT_SECRET`: only if this micro calls other services.
+
+At this step, ask the dev in Spanish to enter each value directly in `.tpi/platform/.env`; tell them never to
+send it in the conversation or save it in a repository, a log, or a chat. If they do not have a key or password,
+tell them in Spanish to ask Rami Ibazeta or Santiago Moya.
 
 Start it:
 
@@ -127,11 +141,15 @@ compose overlay that mounts it on the `edge` service, starts the stack, and prin
 
 When the folder does not exist, tell the dev, in Spanish, that the local front comes first:
 
-> Todavía no tenés el front local: hay que armarlo una vez. Te voy a pedir la clave de Tailscale con etiqueta
-> `tag:frontend-edge` y tu grupo y apellido para el nombre del nodo (`group-NN-frontend-<apellido>`).
+> Todavía no tenés el front local: hay que armarlo una vez. Para el nodo necesito tu grupo y apellido
+> (`group-NN-frontend-<apellido>`) y una clave reutilizable de Tailscale con etiqueta `tag:frontend-edge`.
 
-The catalogue skill `local-front-through-tailscale-mesh` builds it: fetch it with `get_skill` and follow it
-(it asks for that `tag:frontend-edge` key and the surname for `TS_HOSTNAME`), then come back to this step.
+Save that key only in the front's `.env`, never in a repository, a log, or a chat. If they do not have it,
+tell them in Spanish to ask Rami Ibazeta or Santiago Moya. Do not ask for the micro's key to let the front
+reach more services.
+
+The catalogue skill `local-front-through-tailscale-mesh` builds it: fetch it with `get_skill` and follow it,
+using the key and node name already collected, then come back to this step.
 
 ## Step 4: verify
 
@@ -152,9 +170,8 @@ platform edge (`docs/variants.md`).
 
 ## Step 5: another micro on the same path
 
-Any micro joins when its owner starts it with the same `APP_VARIANT`; nothing else changes. Several names
-separated by commas are a priority order: with `ibazeta,moya` the gateway tries `ibazeta` first, then `moya`,
-then the stable instance. The first name (or `APP_VARIANT_GROUP`) names the containers and the Kafka group.
+Any micro joins when its owner starts it with the same `APP_VARIANT`; nothing else changes. The first name (or
+`APP_VARIANT_GROUP`) names the containers and the Kafka group.
 
 ## Step 6: tear it down
 
