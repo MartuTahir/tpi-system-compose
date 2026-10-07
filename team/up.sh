@@ -2,9 +2,10 @@
 # ./up.sh local | mesh [--vault]   Starts the micro against a flow-A platform on this PC, or
 # against the server. --vault (mesh only) adds the team's own Vault Agent; needs .vault/ set up
 # by vault-onboard-team.sh (see docs/vault-teams.md). APP_VARIANT=<hint> in .env starts a variant
-# next to the stable micro, with its own Kafka unless KAFKA_MODE=shared (docs/variants.md). Add --down
+# next to the stable micro, with its own Kafka unless KAFKA_MODE=shared (docs/variants.md).
+# EXTRAS=redis,mail adds the instance's own cache and mail sink. Add --down
 # (and --volumes to drop the volumes) to remove the same containers: the micro, the sidecar, the Vault
-# Agent, the database and the isolated broker.
+# Agent, the database, the isolated broker and the extras.
 set -euo pipefail
 cd "$(dirname "$0")"
 MODE="${1:-}"
@@ -18,8 +19,10 @@ case "$MODE" in local|mesh) ;; *) echo "$USAGE"; exit 2 ;; esac
 [ -f .env ] || { echo "missing .env: copy .env.example (levantar-micro fills it)"; exit 1; }
 set -a; . ./.env; set +a
 . ./variant-lib.sh
+. ./extras-lib.sh
 variant_resolve || exit 2
 KAFKA_MODE_RESOLVED="$(variant_kafka_mode "$MODE" "${APP_VARIANT:-}" "${KAFKA_MODE:-}")" || exit 2
+EXTRAS_RESOLVED="$(extras_resolve "${EXTRAS:-}")" || exit 2
 
 export MGMT_PORT=$((PORT + 1))
 TAILNET_HOST="tpi-plataforma.tail767776.ts.net"
@@ -56,6 +59,7 @@ case "$KAFKA_MODE_RESOLVED" in
   isolated) files="$files:docker-compose.kafka-isolated.yml" ;;
   shared)   files="$files:docker-compose.kafka-shared.yml" ;;
 esac
+for extra in ${EXTRAS_RESOLVED//,/ }; do files="$files:docker-compose.$extra.yml"; done
 
 if [ "${DATABASE:-none}" != none ]; then
   mkdir -p .generated
@@ -106,6 +110,12 @@ if [ "$up_rc" -ne 0 ]; then
 fi
 suffix=""; [ "$VAULT" -eq 1 ] && suffix=", vault"
 echo "started ($MODE$suffix). Next: ./verify.sh $MODE"
+if [ -n "$EXTRAS_RESOLVED" ]; then
+  echo "Extras: $EXTRAS_RESOLVED propios de la instancia (no tocan los de la plataforma)"
+  case ",$EXTRAS_RESOLVED," in
+    *,mail,*) echo "  mails: docker exec $INSTANCE-mailpit-1 wget -qO- http://127.0.0.1:8025/api/v1/messages" ;;
+  esac
+fi
 if [ -n "$APP_VARIANT_HINTS" ]; then
   echo "variant $APP_VARIANT_HINTS: instance $INSTANCE, Eureka id $APP_INSTANCE_ID (if the gateway ignores the hint: the variant flag is off, GATEWAY_VARIANTS_HINTS is empty (set it to * to let any declared hint select), or the caches need 30-60 s; docs/variants.md)"
   case "$KAFKA_MODE_RESOLVED" in

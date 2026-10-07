@@ -8,9 +8,11 @@ MODE="${1:-}"
 case "$MODE" in local|mesh) ;; *) echo "usage: ./verify.sh local|mesh"; exit 2 ;; esac
 set -a; . ./.env; set +a
 . ./variant-lib.sh
+. ./extras-lib.sh
 . ./migrations-lib.sh
 variant_resolve || exit 2
 KAFKA_MODE_RESOLVED="$(variant_kafka_mode "$MODE" "${APP_VARIANT:-}" "${KAFKA_MODE:-}")" || exit 2
+EXTRAS_RESOLVED="$(extras_resolve "${EXTRAS:-}")" || exit 2
 MICRO="$INSTANCE"; SIDECAR="$INSTANCE-mesh"; MGMT_PORT=$((PORT + 1))
 APP_UPPER="$(printf '%s' "$SERVICE_ID" | tr '[:lower:]' '[:upper:]')"
 if [ "$MODE" = mesh ]; then HOST="tpi-plataforma.tail767776.ts.net"; EUREKA="$HOST"; GATEWAY="$HOST"
@@ -152,6 +154,19 @@ if [ "$KAFKA_MODE_RESOLVED" != none ]; then
   else
     warn "Kafka compartido: el micro tiene que sumar \${APP_VARIANT_GROUP_SUFFIX:} a su grupo o competirá con la estable"
   fi
+fi
+
+if [ -n "$EXTRAS_RESOLVED" ]; then
+  echo "== extras =="
+  for extra in ${EXTRAS_RESOLVED//,/ }; do
+    case "$extra" in
+      redis) container="$INSTANCE-redis-1"; label="its own Redis" ;;
+      mail)  container="$INSTANCE-mailpit-1"; label="its own Mailpit" ;;
+    esac
+    st="$(docker inspect -f '{{.State.Health.Status}}' "$container" 2>/dev/null || echo missing)"
+    if [ "$st" = healthy ]; then ok "$container healthy: the instance uses $label, not the platform's"
+    else fail "$container is $st: run ./up.sh $MODE (docker logs $container)"; fi
+  done
 fi
 
 echo "== closed to the micro (negatives) =="

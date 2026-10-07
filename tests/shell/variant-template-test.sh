@@ -4,6 +4,7 @@ set -u
 REPO="$(cd "$(dirname "$0")/../.." && pwd)"
 cd "$REPO/team"
 . ./variant-lib.sh
+. ./extras-lib.sh
 fail=0
 check() { if [ "$2" = "$3" ]; then echo "ok   $1"; else echo "FAIL $1: expected [$2] got [$3]"; fail=1; fi; }
 has() { grep -c -F -x -e "$2" <<< "$1"; }
@@ -15,7 +16,7 @@ contains() { grep -c -F -e "$2" <<< "$1"; }
 render() {
   ( export COMPOSE_PATH_SEPARATOR=:
     export SERVICE_ID=course-service SEGMENT=course PORT=8090 MGMT_PORT=8091 TS_AUTHKEY=x DB_PASSWORD=x VAULT_ADDR=https://tpi-vault:8200
-    unset APP_VARIANT APP_VARIANT_GROUP APP_INSTANCE_ID INSTANCE KAFKA_MODE
+    unset APP_VARIANT APP_VARIANT_GROUP APP_INSTANCE_ID INSTANCE KAFKA_MODE EXTRAS
     for kv in "$@"; do export "$kv"; done
     variant_resolve || exit 1
     dbfile="$(mktemp ./.db-test.XXXXXX)"; trap 'rm -f "$dbfile" "$dbfile.new"' EXIT
@@ -31,6 +32,8 @@ render() {
         isolated) files="$files:docker-compose.kafka-isolated.yml" ;;
         shared)   files="$files:docker-compose.kafka-shared.yml" ;;
       esac
+      extras="$(extras_resolve "${EXTRAS:-}")" || exit 1
+      for extra in ${extras//,/ }; do files="$files:docker-compose.$extra.yml"; done
     fi
     if [ -n "${APP_VARIANT:-}" ]; then variant_rename_db "$dbfile" "$SEGMENT" "$INSTANCE"; fi
     COMPOSE_FILE="$files:$dbfile" docker compose config )
@@ -48,6 +51,9 @@ check "plain: no hint metadata" "0" "$(contains "$plain" 'EUREKA_INSTANCE_METADA
 check "plain: no group suffix" "0" "$(contains "$plain" 'APP_VARIANT_GROUP_SUFFIX')"
 check "plain: no kafka service" "0" "$(has "$plain" '  kafka:')"
 check "plain: no isolated broker" "0" "$(contains "$plain" 'KAFKA_SERVERS: kafka:9092')"
+check "plain: no extras services" "0" "$(contains "$plain" '  redis:')"
+check "plain: no cache env" "0" "$(contains "$plain" 'REDIS_HOST')"
+check "plain: no mail env" "0" "$(contains "$plain" 'MAIL_HOST')"
 
 # (c) Mesh without a variant: byte for byte the config without the Kafka overlays.
 legacy="$(render RAW_FILES="docker-compose.yml:docker-compose.mesh.yml:docker-compose.vault.yml")" \
@@ -68,6 +74,24 @@ check "variant: isolated broker service" "1" "$(has "$variant" '  kafka:')"
 check "variant: the micro points at its own broker" "1" "$(contains "$variant" 'KAFKA_SERVERS: kafka:9092')"
 check "variant: no group suffix by default" "0" "$(contains "$variant" 'APP_VARIANT_GROUP_SUFFIX')"
 
+# Extras: the instance's own cache and mail sink, only when EXTRAS asks for them.
+extras="$(render APP_VARIANT=ramiro EXTRAS=redis,mail)" || { echo "FAIL the extras render failed"; exit 1; }
+check "extras: the cache service" "1" "$(has "$extras" '  redis:')"
+check "extras: the mail service" "1" "$(has "$extras" '  mailpit:')"
+check "extras: the micro points at its own cache" "1" "$(contains "$extras" 'REDIS_HOST: redis')"
+check "extras: the micro points at its own mail sink" "1" "$(contains "$extras" 'MAIL_HOST: mailpit')"
+check "extras: the variant keeps its own broker" "1" "$(contains "$extras" 'KAFKA_SERVERS: kafka:9092')"
+
+redis_only="$(render APP_VARIANT=ramiro EXTRAS=redis)" || { echo "FAIL the redis-only render failed"; exit 1; }
+check "redis only: the cache service" "1" "$(has "$redis_only" '  redis:')"
+check "redis only: no mail service" "0" "$(has "$redis_only" '  mailpit:')"
+check "redis only: no mail env" "0" "$(contains "$redis_only" 'MAIL_HOST')"
+
+mail_only="$(render APP_VARIANT=ramiro EXTRAS=mail)" || { echo "FAIL the mail-only render failed"; exit 1; }
+check "mail only: the mail service" "1" "$(has "$mail_only" '  mailpit:')"
+check "mail only: no cache service" "0" "$(has "$mail_only" '  redis:')"
+check "mail only: no cache env" "0" "$(contains "$mail_only" 'REDIS_HOST')"
+
 # (b) Shared opt-in: the platform's broker again, with the group suffix for the micro.
 shared="$(render APP_VARIANT=ramiro KAFKA_MODE=shared)" || { echo "FAIL the shared render failed"; exit 1; }
 check "shared: no kafka service" "0" "$(has "$shared" '  kafka:')"
@@ -81,6 +105,16 @@ check "multi-hint: hints in Eureka" "1" "$(contains "$two" 'EUREKA_INSTANCE_META
 check "multi-hint: names use the group" "1" "$(has "$two" 'name: course-service-martina')"
 check "multi-hint: isolated broker service" "1" "$(has "$two" '  kafka:')"
 check "multi-hint: no group suffix by default" "0" "$(contains "$two" 'APP_VARIANT_GROUP_SUFFIX')"
+
+# A platform service (notifications) renders from the values in .env: it has no registry entry to read.
+notif="$(render SERVICE_ID=notifications-service SEGMENT=notifications PORT=8102 MGMT_PORT=8103 SPRING_PROFILES_ACTIVE=kafka DATABASE=postgres APP_VARIANT=ramiro EXTRAS=redis,mail)" \
+  || { echo "FAIL the notifications render failed"; exit 1; }
+check "notifications: project" "1" "$(has "$notif" 'name: notifications-service-ramiro')"
+check "notifications: the kafka profile" "1" "$(contains "$notif" 'SPRING_PROFILES_ACTIVE: kafka')"
+check "notifications: its own broker" "1" "$(contains "$notif" 'KAFKA_SERVERS: kafka:9092')"
+check "notifications: its own mail sink" "1" "$(contains "$notif" 'MAIL_HOST: mailpit')"
+check "notifications: the hint metadata" "1" "$(contains "$notif" 'EUREKA_INSTANCE_METADATAMAP_HINT: ramiro')"
+check "notifications: the tailnet name" "1" "$(contains "$notif" 'TS_HOSTNAME: notifications-service-ramiro')"
 
 # (d) Local with a variant: byte for byte the config without the Kafka overlays.
 localv="$(render TEST_MODE=local APP_VARIANT=ramiro)" || { echo "FAIL the local variant render failed"; exit 1; }
@@ -128,6 +162,22 @@ check "mesh variant shared: composes the shared overlay" "1" \
   "$(grep -c -F 'docker-compose.yml:docker-compose.mesh.yml:docker-compose.variant.yml:docker-compose.kafka-shared.yml:.generated/db.yml' <<< "$(composed)")"
 check "mesh variant shared: no isolated broker" "0" "$(grep -c 'kafka-isolated' <<< "$(composed)")"
 check "mesh variant shared: warns about the group suffix, in Spanish" "1" "$(grep -c 'Kafka de la variante: compartido' <<< "$out")"
+
+# Extras: the overlays load after the Kafka one and the run announces them.
+printf 'SERVICE_ID=course-service\nSEGMENT=course\nPORT=8090\nDATABASE=postgres\nTS_AUTHKEY=x\nAPP_VARIANT=ramiro\nEXTRAS=redis,mail\n' > .env
+out="$(up mesh)"; rc=$?
+check "extras: up.sh succeeds" "0" "$rc"
+check "extras: composes both extras after the broker" "1" \
+  "$(grep -c -F 'docker-compose.yml:docker-compose.mesh.yml:docker-compose.variant.yml:docker-compose.kafka-isolated.yml:docker-compose.redis.yml:docker-compose.mail.yml:.generated/db.yml' <<< "$(composed)")"
+check "extras: announces them in Spanish" "1" "$(grep -c 'Extras: redis,mail' <<< "$out")"
+check "extras: names the mail read command" "1" "$(grep -c 'mailpit-1' <<< "$out")"
+
+# An unknown extra is refused before Docker, like a bad KAFKA_MODE.
+printf 'SERVICE_ID=course-service\nSEGMENT=course\nPORT=8090\nDATABASE=none\nTS_AUTHKEY=x\nAPP_VARIANT=ramiro\nEXTRAS=redis,platform\n' > .env
+out="$(up mesh)"; rc=$?
+check "up.sh refuses an unknown EXTRAS value" "1" "$([ "$rc" -eq 2 ] && echo 1 || echo 0)"
+check "up.sh names EXTRAS in Spanish" "1" "$(grep -c 'EXTRAS.*no es válido' <<< "$out")"
+check "up.sh does not reach Docker with a bad EXTRAS" "0" "$(wc -l < "$DOCKER_CALLS")"
 
 # (c) Mesh without a variant: exactly the files and the output of before.
 printf 'SERVICE_ID=course-service\nSEGMENT=course\nPORT=8090\nDATABASE=postgres\nTS_AUTHKEY=x\n' > .env

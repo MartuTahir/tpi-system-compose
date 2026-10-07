@@ -88,6 +88,13 @@ else
 fi
 checked=$((checked + 1))
 
+if bash tests/shell/extras-lib-test.sh >/dev/null; then
+  echo "OK    extras template"
+else
+  echo "FAIL  extras template (run bash tests/shell/extras-lib-test.sh)"; fail=1
+fi
+checked=$((checked + 1))
+
 if bash tests/shell/migrations-test.sh >/dev/null; then
   echo "OK    migrations template"
 else
@@ -108,9 +115,16 @@ if command -v docker >/dev/null 2>&1 && docker info >/dev/null 2>&1; then
     echo "FAIL  kafka isolated (run bash tests/shell/kafka-isolated-docker-test.sh)"; fail=1
   fi
   checked=$((checked + 1))
+  if bash tests/shell/extras-docker-test.sh >/dev/null; then
+    echo "OK    extras containers"
+  else
+    echo "FAIL  extras containers (run bash tests/shell/extras-docker-test.sh)"; fail=1
+  fi
+  checked=$((checked + 1))
 else
   echo "SKIP  migrations database (no Docker daemon)"
   echo "SKIP  kafka isolated (no Docker daemon)"
+  echo "SKIP  extras containers (no Docker daemon)"
 fi
 
 if bash tests/shell/variant-front-test.sh >/dev/null; then
