@@ -2,7 +2,7 @@
 platform:
   users-service:
     segment: users
-    offers: [users.profile.read, users.legajo.read, users.git-author.read, users.assets.write]
+    offers: [users.profile.read, users.legajo.read, users.git-author.read, users.assets.write, users.roster.read]
     account_exempt: /api/users/**
   notifications-service:
     segment: notifications
@@ -19,6 +19,7 @@ services:
     - course.activities.read
     needs:
     - users.profile.read
+    - users.roster.read
   llm-service:
     segment: llm
     port: 8084
@@ -115,3 +116,5 @@ services:
     database: postgres
     offers:
     - market.catalog.read
+    needs:
+    - accounting.account.read
