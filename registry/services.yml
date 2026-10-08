@@ -17,6 +17,8 @@ services:
     - course.enrollment.read
     - course.sections.read
     - course.activities.read
+    - course.groups.read
+    - course.restrictions.read
     needs:
     - users.profile.read
     - users.roster.read
@@ -102,6 +104,8 @@ services:
     - course.sections.read
     - course.activities.read
     - users.assets.write
+    - course.groups.read
+    - course.restrictions.read
   backoffice-service:
     segment: backoffice
     port: 8098
