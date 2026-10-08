@@ -26,6 +26,7 @@ services:
     environment:
       S3_ENDPOINT: http://garage:3900
       S3_PUBLIC_ENDPOINT: http://${MESH_ADDRESS:?missing MESH_ADDRESS in .env}:3900
+      ASSETS_UPLOAD_ENDPOINT: ${ASSETS_UPLOAD_ENDPOINT:-http://${MESH_ADDRESS:?missing MESH_ADDRESS in .env}:3900}
 
   # Same as the notifications layer, plus Garage's S3 API on tailnet :3900 (never :3903).
   tailscale-serve:

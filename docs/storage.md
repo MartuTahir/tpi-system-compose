@@ -38,6 +38,21 @@ network call, and Garage checks the signature against the `Host` the browser use
 the platform front uses that host directly; a local front rewrites it to its own origin and serves
 it from `/_s3` ([below](#files-from-a-local-front)).
 
+The users-service content-addressed assets API is enabled by default in the platform compose file
+with `ASSETS_ENABLED=true` and uses the existing `users-assets` bucket via `S3_ASSETS_BUCKET`.
+Override `ASSETS_ENABLED=false` to disable it. The presigned asset PUT URL is for a caller outside
+the users-service container, so the storage override sets `ASSETS_UPLOAD_ENDPOINT` to the same
+tailnet Garage address used by `S3_PUBLIC_ENDPOINT`; override it only when asset callers need a
+different reachable address. Garage credentials continue to come from the existing Vault-rendered
+config tree and are not set in compose.
+
+Enabling the API does not make the feature ready for callers by itself. The gateway must first
+configure a dedicated route for `/api/users/public/assets/**` with the timeout and protections
+tracked in [tpi-api-gateway#38](https://github.com/2026-P4-BE/tpi-api-gateway/issues/38); its current
+global timeout is too short for the supported asset sizes. The `users.assets.write` service scope
+is a separate prerequisite handled outside this change. Do not grant or seed that scope as part of
+this deployment setting.
+
 ## Files from a local front
 
 A dev front built by the `local-front-through-tailscale-mesh` skill talks to the platform over the
@@ -83,7 +98,7 @@ curl -i "$H/api/course/public/ping"  # still 200
 - Each micro has its own Garage credential, named after its `serviceId`. That credential has read
   and write on **its own buckets only**: Garage enforces it, not a convention.
 - A micro that needs another micro's file asks the owner's API and gets a presigned URL, never
-  a credential. For example, `GET /api/users/profile/{id}` returns `avatarUrl`.
+  a credential. For example, `GET /api/users/profile/{id}` returns `avatar_url`.
 - A real cross-service need is an explicit, scoped `grants` entry in `registry/storage.yml`.
   It never widens the owner's credential.
 - `owner` (change bucket settings such as CORS) belongs only to `tpi-admin`, the operators'
@@ -303,7 +318,7 @@ curl -s -m 5 http://$H:3903/ || echo "3903 closed (expected)"
 ```
 
 Then log in on the web and upload a photo on the profile page. `GET /api/users/me` should now
-return an `avatarUrl`. A timeout on `:3900` means the ACL or `tailscale serve`. A `403` on the
+return an `avatar_url`. A timeout on `:3900` means the ACL or `tailscale serve`. A `403` on the
 browser's `PUT` means the URL was signed for another host (`S3_PUBLIC_ENDPOINT`) or the
 `Content-Type` differs from the signed one.
 

@@ -8,8 +8,11 @@ MODE="${1:-}"
 case "$MODE" in local|mesh) ;; *) echo "usage: ./verify.sh local|mesh"; exit 2 ;; esac
 set -a; . ./.env; set +a
 . ./variant-lib.sh
+. ./extras-lib.sh
 . ./migrations-lib.sh
 variant_resolve || exit 2
+KAFKA_MODE_RESOLVED="$(variant_kafka_mode "$MODE" "${APP_VARIANT:-}" "${KAFKA_MODE:-}")" || exit 2
+EXTRAS_RESOLVED="$(extras_resolve "${EXTRAS:-}")" || exit 2
 MICRO="$INSTANCE"; SIDECAR="$INSTANCE-mesh"; MGMT_PORT=$((PORT + 1))
 APP_UPPER="$(printf '%s' "$SERVICE_ID" | tr '[:lower:]' '[:upper:]')"
 if [ "$MODE" = mesh ]; then HOST="tpi-plataforma.tail767776.ts.net"; EUREKA="$HOST"; GATEWAY="$HOST"
@@ -47,7 +50,11 @@ if [ "$MODE" = mesh ]; then
 fi
 if [ "${DATABASE:-none}" != none ]; then
   DB_HOST="$(variant_db_host "$SEGMENT")"
-  bb nslookup "$DB_HOST" >/dev/null 2>&1 && ok "database $DB_HOST resolves" || fail "database $DB_HOST does not resolve"
+  if bb nslookup "$DB_HOST" >/dev/null 2>&1; then ok "database $DB_HOST resolves"
+  else
+    db_state="$(docker inspect -f '{{.State.Health.Status}}' "$DB_HOST" 2>/dev/null || echo missing)"
+    fail "database $DB_HOST does not resolve from the micro (its container is $db_state): if the app is healthy and its migrations ran, the app reaches the database and this is a resolver difference of the mesh network; otherwise check docker logs $DB_HOST"
+  fi
 fi
 
 echo "== migrations =="
@@ -142,6 +149,30 @@ if [ -n "$APP_VARIANT_HINTS" ]; then
   fi
 fi
 
+if [ "$KAFKA_MODE_RESOLVED" != none ]; then
+  echo "== kafka =="
+  if [ "$KAFKA_MODE_RESOLVED" = isolated ]; then
+    st="$(docker inspect -f '{{.State.Health.Status}}' "$INSTANCE-kafka-1" 2>/dev/null || echo missing)"
+    if [ "$st" = healthy ]; then ok "$INSTANCE-kafka-1 healthy: the variant uses its own broker, not the platform's"
+    else fail "${INSTANCE}-kafka-1 is $st: run ./up.sh $MODE (docker logs $INSTANCE-kafka-1)"; fi
+  else
+    warn "Kafka compartido: el micro tiene que sumar \${APP_VARIANT_GROUP_SUFFIX:} a su grupo o competirá con la estable"
+  fi
+fi
+
+if [ -n "$EXTRAS_RESOLVED" ]; then
+  echo "== extras =="
+  for extra in ${EXTRAS_RESOLVED//,/ }; do
+    case "$extra" in
+      redis) container="$INSTANCE-redis-1"; label="its own Redis" ;;
+      mail)  container="$INSTANCE-mailpit-1"; label="its own Mailpit" ;;
+    esac
+    st="$(docker inspect -f '{{.State.Health.Status}}' "$container" 2>/dev/null || echo missing)"
+    if [ "$st" = healthy ]; then ok "$container healthy: the instance uses $label, not the platform's"
+    else fail "$container is $st: run ./up.sh $MODE (docker logs $container)"; fi
+  done
+fi
+
 echo "== closed to the micro (negatives) =="
 if [ "$CONTROL" -ne 1 ]; then skip "no positive control"
 elif [ "$MODE" = mesh ]; then
@@ -155,7 +186,12 @@ code="$(bb wget -S -O /dev/null -T 10 "http://$GATEWAY:8080/api/$SEGMENT/public/
 case "$code" in
   200) ok "gateway routes /api/$SEGMENT/public/ping" ;;
   404) warn "404: $SERVICE_ID not in GATEWAY_ALLOWLIST yet (onboarding PR merged and deployed?)" ;;
-  503) fail "503: gateway cannot reach the micro (ACL, stale IP in Eureka, or micro not ready); right after a restart the caches need 30-60 s: re-run" ;;
+  503)
+    if [ "$MODE" = mesh ] && [ -n "$APP_VARIANT_HINTS" ]; then
+      warn "503 on the route without a header: it goes to the stable instance, which may not be running; the variant route is checked below with X-Tpi-Variant"
+    else
+      fail "503: gateway cannot reach the micro (ACL, stale IP in Eureka, or micro not ready); right after a restart the caches need 30-60 s: re-run"
+    fi ;;
   *)   warn "gateway answered '${code:-nothing}' for /api/$SEGMENT/public/ping (does that route exist?)" ;;
 esac
 

@@ -41,14 +41,21 @@ if [ "${1:-}" = exec ]; then
         */eureka/apps/*) cat "${FAKE_EUREKA_XML:?}"; exit 0 ;;
         */eureka/apps) printf 'HTTP/1.1 200 OK\n'; exit 0 ;;
       esac
-      printf 'HTTP/1.1 200 OK\n'
+      if [ "$hinted" = 0 ]; then printf 'HTTP/1.1 %s X\n' "${FAKE_GATEWAY_CODE:-200}"; else printf 'HTTP/1.1 200 OK\n'; fi
       [ "$hinted" = 1 ] && printf 'X-Tpi-Served-By: %s\n' "${FAKE_SERVED_BY:-}"
       exit 0 ;;
   esac
   exit 0
 fi
 if [ "${1:-}" = inspect ]; then
-  for a in "$@"; do case "$a" in *-vault-agent) exit 1 ;; esac; done
+  for a in "$@"; do
+    case "$a" in
+      *-vault-agent) exit 1 ;;
+      *-kafka-1) printf '%s\n' "${FAKE_KAFKA_HEALTH:-healthy}"; exit 0 ;;
+      *-redis-1) printf '%s\n' "${FAKE_REDIS_HEALTH:-healthy}"; exit 0 ;;
+      *-mailpit-1) printf '%s\n' "${FAKE_MAIL_HEALTH:-healthy}"; exit 0 ;;
+    esac
+  done
   printf 'healthy\n'
   exit 0
 fi
@@ -113,11 +120,54 @@ out="$(run "$fqdn" "$ID_STABLE")"; rc=$?
 check "(f) another instance answers: exit 0" "0" "$rc"
 check "(f) another instance answers: warning with both ids" "1" "$(contains "$out" "WARN  hint ramiro was served by '$ID_STABLE', not by $ID_FQDN")"
 
-# (g) Parity: without a variant the variant section does not run.
+# (g) Variant in mesh, default mode: it uses its own broker, and verify checks it is healthy.
+out="$(run "$fqdn" "$ID_FQDN")"; rc=$?
+check "(g) isolated: exit 0" "0" "$rc"
+check "(g) isolated: the broker is healthy" "1" "$(contains "$out" "OK    course-service-ramiro-kafka-1 healthy")"
+check "(g) isolated: no shared warning" "0" "$(contains "$out" 'Kafka compartido')"
+
+# (h) The broker is not healthy: FAIL with the next action.
+out="$( (export FAKE_KAFKA_HEALTH=starting; run "$fqdn" "$ID_FQDN") )"; rc=$?
+check "(h) broker unhealthy: exit 1" "1" "$rc"
+check "(h) broker unhealthy: FAIL names the container" "1" "$(contains "$out" 'FAIL  course-service-ramiro-kafka-1 is starting')"
+check "(h) broker unhealthy: names the next action" "1" "$(contains "$out" './up.sh mesh')"
+
+# (i) KAFKA_MODE=shared: a non-fatal warning about the group suffix, no broker check.
+printf 'SERVICE_ID=course-service\nSEGMENT=course\nPORT=8090\nDATABASE=none\nAPP_VARIANT=ramiro\nKAFKA_MODE=shared\n' > "$work/team/.env"
+out="$(run "$fqdn" "$ID_FQDN")"; rc=$?
+check "(i) shared: exit 0" "0" "$rc"
+check "(i) shared: warns about the group suffix" "1" "$(contains "$out" 'WARN  Kafka compartido')"
+
+# (j) Parity: without a variant the variant and Kafka sections do not run.
 printf 'SERVICE_ID=course-service\nSEGMENT=course\nPORT=8090\nDATABASE=none\n' > "$work/team/.env"
 out="$(run "$literal")"; rc=$?
-check "(g) no variant: exit 0" "0" "$rc"
-check "(g) no variant: no variant section" "0" "$(contains "$out" '== variant ==')"
+check "(j) no variant: exit 0" "0" "$rc"
+check "(j) no variant: no variant section" "0" "$(contains "$out" '== variant ==')"
+check "(j) no variant: no kafka section" "0" "$(contains "$out" '== kafka ==')"
 printf 'SERVICE_ID=course-service\nSEGMENT=course\nPORT=8090\nDATABASE=none\nAPP_VARIANT=ramiro\n' > "$work/team/.env"
+
+# (k) Extras: the instance's own cache and mail sink are healthy.
+printf 'SERVICE_ID=course-service\nSEGMENT=course\nPORT=8090\nDATABASE=none\nAPP_VARIANT=ramiro\nEXTRAS=redis,mail\n' > "$work/team/.env"
+out="$(run "$fqdn" "$ID_FQDN")"; rc=$?
+check "(k) extras: exit 0" "0" "$rc"
+check "(k) extras: the cache is healthy" "1" "$(contains "$out" 'OK    course-service-ramiro-redis-1 healthy')"
+check "(k) extras: the mail sink is healthy" "1" "$(contains "$out" 'OK    course-service-ramiro-mailpit-1 healthy')"
+
+# (l) The mail sink is not healthy: FAIL with the next action.
+out="$( (export FAKE_MAIL_HEALTH=starting; run "$fqdn" "$ID_FQDN") )"; rc=$?
+check "(l) mail sink unhealthy: exit 1" "1" "$rc"
+check "(l) mail sink unhealthy: FAIL names the container" "1" "$(contains "$out" 'FAIL  course-service-ramiro-mailpit-1 is starting')"
+check "(l) mail sink unhealthy: names the next action" "1" "$(contains "$out" './up.sh mesh')"
+
+# (m) Parity: without EXTRAS the extras section does not run.
+printf 'SERVICE_ID=course-service\nSEGMENT=course\nPORT=8090\nDATABASE=none\nAPP_VARIANT=ramiro\n' > "$work/team/.env"
+out="$(run "$fqdn" "$ID_FQDN")"; rc=$?
+check "(m) no extras: no extras section" "0" "$(contains "$out" '== extras ==')"
+
+# (n) The route without a header goes to the stable instance: a 503 there is a warning for a variant, not a FAIL.
+out="$( (export FAKE_GATEWAY_CODE=503; run "$fqdn" "$ID_FQDN") )"; rc=$?
+check "(n) stable 503 with a variant: exit 0" "0" "$rc"
+check "(n) stable 503 with a variant: warning" "1" "$(contains "$out" 'WARN  503 on the route without a header')"
+check "(n) stable 503 with a variant: the variant route is still OK" "1" "$(contains "$out" "OK    the gateway routes hint ramiro to $ID_FQDN")"
 
 exit "$fail"

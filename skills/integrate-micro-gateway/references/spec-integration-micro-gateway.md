@@ -1,6 +1,6 @@
 # SPEC — Integration of a Spring Boot MVC microservice with the API Gateway (Topic 01)
 
-> Version: 2026-09-27 rev 17. Precedence rule (valid on any machine, in any
+> Version: 2026-10-03 rev 18. Precedence rule (valid on any machine, in any
 > direction): between this canonical file (`spec-integration-micro-gateway.md`)
 > and the snapshot (`SPEC.md`), **the highest rev wins, whichever file it is**;
 > the lower-rev one is refreshed from the higher one. If either has no Version
@@ -399,13 +399,13 @@ public class HttpClientConfig {
 //      `tpi-system-compose/scripts/seed-service-client-v2.sh --team <team> <clientId>
 //      <scopes>` (idempotent; the secret goes to Vault, only its hash to MySQL).
 // Request both together with the allowlist (§9), not after.
-Map<String, String> body = Map.of("clientId", clientId, "clientSecret", clientSecret,
-    "grantType", "client_credentials", "scope", "<catalog-scope>",
+Map<String, String> body = Map.of("client_id", clientId, "client_secret", clientSecret,
+    "grant_type", "client_credentials", "scope", "<catalog-scope>",
     "audience", "<target>-service");   // = the target the catalog associates with the scope
 Map<?, ?> r = http.post().uri("/api/users/public/auth/token")
     .contentType(MediaType.APPLICATION_JSON).body(body)
     .retrieve().body(Map.class);
-String token = (String) r.get("accessToken");
+String token = (String) r.get("access_token");
 
 // 2) Use it against the target through the Gateway:
 http.get().uri("/api/<target>/.../{id}", id)
@@ -450,7 +450,7 @@ travels downstream and is verified in the micro's logs, not in the response—):
 1. `GET $GATEWAY/api/$SEG/public/ping` without a token (+ a spoofed `X-User-Roles: ADMIN` header) → 200 and role NOT propagated.
 2. Person login in users (the access token travels in the `fu_at` cookie, NOT in `Authorization`; it only exists after `/auth/2fa/verify`) → `GET $GATEWAY/api/$SEG/whoami` → 200 with `X-User-Id`.
    (No intermediate segment: `private-path` is `/api/<seg>` by itself.)
-3. `POST $GATEWAY/api/users/public/auth/token` `{client_credentials, scope, audience:<SERVICE_ID>}` → `accessToken`.
+3. `POST $GATEWAY/api/users/public/auth/token` `{client_credentials, scope, audience:<SERVICE_ID>}` → `access_token`.
 4. `GET $GATEWAY/api/$SEG/…/internal` with that token → 200.
 5. Same token against another target (`/api/echo/internal`) → 403 `invalid-audience`.
 6. `mvn -q compile` + blocking grep: no literal `@*Mapping("/api/`; `public-path` ends in `/public` and `private-path` is its prefix; `SecurityConfig` uses `@Value`, not a literal.

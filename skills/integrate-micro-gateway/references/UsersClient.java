@@ -73,9 +73,9 @@ public class UsersClient {
 
     protected String requestServiceToken(String audience, String scope) {
         Map<String, String> body = Map.of(
-                "clientId", clientId,
-                "clientSecret", clientSecret,
-                "grantType", "client_credentials",
+                "client_id", clientId,
+                "client_secret", clientSecret,
+                "grant_type", "client_credentials",
                 "scope", scope,
                 "audience", audience);
 
@@ -87,9 +87,9 @@ public class UsersClient {
                 .retrieve()
                 .body(Map.class);
 
-        if (response == null || response.get("accessToken") == null) {
-            throw new IllegalStateException("The response carries no accessToken");
+        if (response == null || response.get("access_token") == null) {
+            throw new IllegalStateException("The response carries no access_token");
         }
-        return (String) response.get("accessToken");
+        return (String) response.get("access_token");
     }
 }

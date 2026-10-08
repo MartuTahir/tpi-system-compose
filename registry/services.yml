@@ -2,7 +2,7 @@
 platform:
   users-service:
     segment: users
-    offers: [users.profile.read]
+    offers: [users.profile.read, users.legajo.read, users.git-author.read, users.assets.write]
     account_exempt: /api/users/**
   notifications-service:
     segment: notifications
@@ -16,6 +16,7 @@ services:
     offers:
     - course.enrollment.read
     - course.sections.read
+    - course.activities.read
     needs:
     - users.profile.read
   llm-service:
@@ -63,6 +64,8 @@ services:
     - practical-challenge.ping.read
     needs:
     - users.profile.read
+    - users.legajo.read
+    - users.git-author.read
     - sandbox.executions.use
     - llm.tutor.interact
     - practical-challenge.ping.read
@@ -96,6 +99,8 @@ services:
     - challenges.catalog.read
     - backoffice.parameters.read
     - course.sections.read
+    - course.activities.read
+    - users.assets.write
   backoffice-service:
     segment: backoffice
     port: 8098

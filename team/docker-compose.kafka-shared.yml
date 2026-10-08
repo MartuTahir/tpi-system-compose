@@ -1,0 +1,7 @@
+# Team template, shared-Kafka overlay: up.sh loads it only with KAFKA_MODE=shared, so the variant
+# uses the platform's broker again and gets the group suffix a micro must append to its consumer
+# group if it does not want to compete with the stable instance (docs/variants.md).
+services:
+  app:
+    environment:
+      APP_VARIANT_GROUP_SUFFIX: ${APP_VARIANT_GROUP_SUFFIX:?run through up.sh}

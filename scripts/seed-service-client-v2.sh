@@ -65,12 +65,15 @@ the `sub` of the token and in the X-Service-Id header, so them matching saves
 surprises. --team is the value from that micro's registry entry (team:), and is
 required unless it equals the clientId with "-service" stripped.
 
-Scopes that can be issued today (ScopeCatalog of users-service, CLOSED
-catalog):
-  users.profile.read   -> audience users-service
+Scopes that can be issued today are the rendered catalogue (USERS_SCOPE_CATALOG
+in registry/generated/platform.env), built from the offers in
+registry/services.yml. List them with:
 
-A scope that is not in that catalog is rejected AT ISSUE, not at use. Adding
-one is touching ScopeCatalog.java and deploying users-service.
+  sed -n 's/^USERS_SCOPE_CATALOG=//p' registry/generated/platform.env | tr ',' '\n'
+
+A scope that is not in that catalogue is rejected AT ISSUE, not at use. Adding
+one is a registry change (an offer in registry/services.yml), rendered, released
+and recreated in users-service and api-gateway.
 USAGE
   exit 1
 fi
@@ -140,13 +143,13 @@ cat <<FIN
 
   The owning team reads it with its own AppRole; nobody has to pass it around.
 
-  How the owning team uses it — WATCH OUT, grantType is required:
+  How the owning team uses it — WATCH OUT, grant_type is required:
 
     POST http://localhost:3000/api/users/public/auth/token
     {
-      "clientId":     "${CLIENT_ID}",
-      "clientSecret": "...",
-      "grantType":    "client_credentials",
+      "client_id":     "${CLIENT_ID}",
+      "client_secret": "...",
+      "grant_type":    "client_credentials",
       "scope":        "${SCOPES%%,*}",
       "audience":     "users-service"
     }
