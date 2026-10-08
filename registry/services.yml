@@ -2,7 +2,7 @@
 platform:
   users-service:
     segment: users
-    offers: [users.profile.read, users.legajo.read, users.git-author.read]
+    offers: [users.profile.read, users.legajo.read, users.git-author.read, users.assets.write]
     account_exempt: /api/users/**
   notifications-service:
     segment: notifications
@@ -100,6 +100,7 @@ services:
     - backoffice.parameters.read
     - course.sections.read
     - course.activities.read
+    - users.assets.write
   backoffice-service:
     segment: backoffice
     port: 8098
