@@ -221,6 +221,8 @@ services:
       GITHUB_REDIRECT_URI: ${GITHUB_REDIRECT_URI:-}
       GITHUB_SCOPE: ${GITHUB_SCOPE:-}
       GITHUB_STATE_TTL: ${GITHUB_STATE_TTL:-PT5M}
+      ASSETS_ENABLED: ${ASSETS_ENABLED:-true}
+      S3_ASSETS_BUCKET: ${S3_ASSETS_BUCKET:-users-assets}
     volumes: ["jwt-secrets:/run/secrets:ro", "hc:/hc:ro"]
     depends_on:
       hc-tools: {condition: service_completed_successfully}

@@ -38,6 +38,21 @@ network call, and Garage checks the signature against the `Host` the browser use
 the platform front uses that host directly; a local front rewrites it to its own origin and serves
 it from `/_s3` ([below](#files-from-a-local-front)).
 
+The users-service content-addressed assets API is enabled by default in the platform compose file
+with `ASSETS_ENABLED=true` and uses the existing `users-assets` bucket via `S3_ASSETS_BUCKET`.
+Override `ASSETS_ENABLED=false` to disable it. The presigned asset PUT URL is for a caller outside
+the users-service container, so the storage override sets `ASSETS_UPLOAD_ENDPOINT` to the same
+tailnet Garage address used by `S3_PUBLIC_ENDPOINT`; override it only when asset callers need a
+different reachable address. Garage credentials continue to come from the existing Vault-rendered
+config tree and are not set in compose.
+
+Enabling the API does not make the feature ready for callers by itself. The gateway must first
+configure a dedicated route for `/api/users/public/assets/**` with the timeout and protections
+tracked in [tpi-api-gateway#38](https://github.com/2026-P4-BE/tpi-api-gateway/issues/38); its current
+global timeout is too short for the supported asset sizes. The `users.assets.write` service scope
+is a separate prerequisite handled outside this change. Do not grant or seed that scope as part of
+this deployment setting.
+
 ## Files from a local front
 
 A dev front built by the `local-front-through-tailscale-mesh` skill talks to the platform over the
