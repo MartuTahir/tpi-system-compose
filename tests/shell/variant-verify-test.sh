@@ -41,7 +41,7 @@ if [ "${1:-}" = exec ]; then
         */eureka/apps/*) cat "${FAKE_EUREKA_XML:?}"; exit 0 ;;
         */eureka/apps) printf 'HTTP/1.1 200 OK\n'; exit 0 ;;
       esac
-      printf 'HTTP/1.1 200 OK\n'
+      if [ "$hinted" = 0 ]; then printf 'HTTP/1.1 %s X\n' "${FAKE_GATEWAY_CODE:-200}"; else printf 'HTTP/1.1 200 OK\n'; fi
       [ "$hinted" = 1 ] && printf 'X-Tpi-Served-By: %s\n' "${FAKE_SERVED_BY:-}"
       exit 0 ;;
   esac
@@ -163,5 +163,11 @@ check "(l) mail sink unhealthy: names the next action" "1" "$(contains "$out" '.
 printf 'SERVICE_ID=course-service\nSEGMENT=course\nPORT=8090\nDATABASE=none\nAPP_VARIANT=ramiro\n' > "$work/team/.env"
 out="$(run "$fqdn" "$ID_FQDN")"; rc=$?
 check "(m) no extras: no extras section" "0" "$(contains "$out" '== extras ==')"
+
+# (n) The route without a header goes to the stable instance: a 503 there is a warning for a variant, not a FAIL.
+out="$( (export FAKE_GATEWAY_CODE=503; run "$fqdn" "$ID_FQDN") )"; rc=$?
+check "(n) stable 503 with a variant: exit 0" "0" "$rc"
+check "(n) stable 503 with a variant: warning" "1" "$(contains "$out" 'WARN  503 on the route without a header')"
+check "(n) stable 503 with a variant: the variant route is still OK" "1" "$(contains "$out" "OK    the gateway routes hint ramiro to $ID_FQDN")"
 
 exit "$fail"
