@@ -53,15 +53,15 @@ variant_agent_preflight() {
     detail="$(docker image inspect -f '{{json .Config.Entrypoint}} {{json .Config.Cmd}}' "$image" 2>/dev/null || true)"
   fi
   if [ -n "$detail" ]; then
-    case "${detail,,}" in *java*|*jre*|*jdk*) ;; *) ROUTED_AGENT_REASON="la imagen disponible no muestra un arranque JVM"; return 1 ;; esac
+    case "$(printf '%s' "$detail" | tr '[:upper:]' '[:lower:]')" in *java*|*jre*|*jdk*) ;; *) ROUTED_AGENT_REASON="la imagen disponible no muestra un arranque JVM"; return 1 ;; esac
     image="$(docker inspect -f '{{.Config.Image}}' "$INSTANCE" 2>/dev/null || true)"
   else
     dockerfile="${BUILD_CONTEXT:-../..}/Dockerfile"
-    base="$(sed -n 's/^[[:space:]]*FROM[[:space:]]\+//Ip' "$dockerfile" 2>/dev/null | tail -1)"
-    case "${base,,}" in *java*|*jre*|*jdk*) ;; *) ROUTED_AGENT_REASON="no se pudo confirmar que la imagen del micro sea una JVM"; return 1 ;; esac
+    base="$(grep -i '^[[:space:]]*FROM[[:space:]]' "$dockerfile" 2>/dev/null | tail -1 | sed -E 's/^[[:space:]]*[Ff][Rr][Oo][Mm][[:space:]]+//')"
+    case "$(printf '%s' "$base" | tr '[:upper:]' '[:lower:]')" in *java*|*jre*|*jdk*) ;; *) ROUTED_AGENT_REASON="no se pudo confirmar que la imagen del micro sea una JVM"; return 1 ;; esac
     image="$base"
   fi
-  java_version="$(printf '%s\n' "$detail $image $base" | sed -nE 's/.*(temurin|openjdk|java|jdk|jre)[^0-9]*([0-9]{2,}).*/\2/ip' | head -1)"
+  java_version="$(printf '%s\n' "$detail $image $base" | tr '[:upper:]' '[:lower:]' | sed -nE 's/.*(temurin|openjdk|java|jdk|jre)[^0-9]*([0-9]{2,}).*/\2/p' | head -1)"
   if [ -n "$java_version" ] && [ "$java_version" -lt 21 ]; then
     ROUTED_AGENT_REASON="la imagen usa Java $java_version y el agente requiere Java 21 o superior"
     return 1
