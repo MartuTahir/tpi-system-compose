@@ -1,0 +1,11 @@
+# Team template, routed-Kafka overlay: only a variant with a valid local agent loads this file.
+services:
+  app:
+    environment:
+      APP_VARIANT: ${APP_VARIANT:?run through up.sh}
+      APP_VARIANT_GROUP: ${APP_VARIANT_GROUP:?run through up.sh}
+      APP_VARIANT_GROUP_SUFFIX: ${APP_VARIANT_GROUP_SUFFIX:?run through up.sh}
+      SPRING_KAFKA_CONSUMER_AUTO_OFFSET_RESET: latest
+      JAVA_TOOL_OPTIONS: ${TPI_ROUTED_JAVA_TOOL_OPTIONS:?preflight required}
+    volumes:
+      - ./agent/variant-agent.jar:/opt/tpi/variant-agent.jar:ro

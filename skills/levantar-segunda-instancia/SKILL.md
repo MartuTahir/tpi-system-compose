@@ -12,6 +12,9 @@ their local front at the instance. The front is optional: a dev may only offer t
 header or the cookie, without running any front. Architecture, limits and rollout live in
 `tpi-system-compose/docs/variants.md`.
 
+Para Kafka compartido con aislamiento automático, elegí `KAFKA_MODE=routed`: el template valida el agente antes de
+arrancar y muestra cómo comprobar su carga con `verify.sh mesh`.
+
 **Language rule:** this file and every command stay in English; everything the dev reads on screen — what
 you tell them and the scripts' output — is in Spanish.
 

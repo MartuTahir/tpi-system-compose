@@ -155,6 +155,27 @@ if [ "$KAFKA_MODE_RESOLVED" != none ]; then
     st="$(docker inspect -f '{{.State.Health.Status}}' "$INSTANCE-kafka-1" 2>/dev/null || echo missing)"
     if [ "$st" = healthy ]; then ok "$INSTANCE-kafka-1 healthy: the variant uses its own broker, not the platform's"
     else fail "${INSTANCE}-kafka-1 is $st: run ./up.sh $MODE (docker logs $INSTANCE-kafka-1)"; fi
+  elif [ "$KAFKA_MODE_RESOLVED" = routed ]; then
+    echo "== kafka routed =="
+    . ./variant-agent-lib.sh
+    if ! variant_agent_preflight; then
+      warn "modo routed solicitado, pero el preflight no está activo: $ROUTED_AGENT_REASON; ./up.sh mesh lo inicia en aislado"
+    else
+      ROUTED_LOGS="$(docker logs "$MICRO" 2>&1 | grep -F '[TPI-ROUTED]' || true)"
+      if grep -Fq '[TPI-ROUTED] installed' <<< "$ROUTED_LOGS"; then
+        ok "agente Kafka cargado en modo routed"
+      else
+        warn "no aparece el log de carga del agente; puede que la JVM aún no haya iniciado o que el contenedor use otra imagen"
+      fi
+      GROUP_LOG="$(grep -F 'consumer group=' <<< "$ROUTED_LOGS" | grep -F ".variant.${APP_VARIANT_GROUP}" | grep -F 'auto.offset.reset=latest' | head -1 || true)"
+      if [ -n "$GROUP_LOG" ]; then
+        ok "grupo Kafka con sufijo .variant.${APP_VARIANT_GROUP} y auto.offset.reset=latest"
+      elif grep -Fq 'consumer group=' <<< "$ROUTED_LOGS"; then
+        warn "el agente registró grupos, pero no se encontró el sufijo esperado .variant.${APP_VARIANT_GROUP}"
+      else
+        warn "todavía no hay un grupo Kafka iniciado; se comprobará cuando el micro cree su consumidor"
+      fi
+    fi
   else
     warn "Kafka compartido: el micro tiene que sumar \${APP_VARIANT_GROUP_SUFFIX:} a su grupo o competirá con la estable"
   fi

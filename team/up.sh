@@ -2,7 +2,7 @@
 # ./up.sh local | mesh [--vault]   Starts the micro against a flow-A platform on this PC, or
 # against the server. --vault (mesh only) adds the team's own Vault Agent; needs .vault/ set up
 # by vault-onboard-team.sh (see docs/vault-teams.md). APP_VARIANT=<hint> in .env starts a variant
-# next to the stable micro, with its own Kafka unless KAFKA_MODE=shared (docs/variants.md).
+# next to the stable micro, with its own Kafka unless KAFKA_MODE=shared or routed (docs/variants.md).
 # EXTRAS=redis,mail adds the instance's own cache and mail sink. Add --down
 # (and --volumes to drop the volumes) to remove the same containers: the micro, the sidecar, the Vault
 # Agent, the database, the isolated broker and the extras.
@@ -22,6 +22,15 @@ set -a; . ./.env; set +a
 . ./extras-lib.sh
 variant_resolve || exit 2
 KAFKA_MODE_RESOLVED="$(variant_kafka_mode "$MODE" "${APP_VARIANT:-}" "${KAFKA_MODE:-}")" || exit 2
+if [ "$KAFKA_MODE_RESOLVED" = routed ]; then
+  . ./variant-agent-lib.sh
+  if [ "$MODE" = mesh ] && [ -n "${APP_VARIANT:-}" ] && variant_agent_preflight; then
+    variant_agent_add_options
+  else
+    echo "Aviso: no se activó el enrutamiento Kafka (${ROUTED_AGENT_REASON:-solo está disponible para variantes mesh}); se inicia en modo aislado." >&2
+    KAFKA_MODE_RESOLVED=isolated
+  fi
+fi
 EXTRAS_RESOLVED="$(extras_resolve "${EXTRAS:-}")" || exit 2
 
 export MGMT_PORT=$((PORT + 1))
@@ -58,6 +67,7 @@ export S3_ENDPOINT="http://$S3_HOST" S3_PUBLIC_ENDPOINT="http://$S3_HOST"
 case "$KAFKA_MODE_RESOLVED" in
   isolated) files="$files:docker-compose.kafka-isolated.yml" ;;
   shared)   files="$files:docker-compose.kafka-shared.yml" ;;
+  routed)   files="$files:docker-compose.kafka-routed.yml" ;;
 esac
 for extra in ${EXTRAS_RESOLVED//,/ }; do files="$files:docker-compose.$extra.yml"; done
 
@@ -121,6 +131,7 @@ if [ -n "$APP_VARIANT_HINTS" ]; then
   case "$KAFKA_MODE_RESOLVED" in
     isolated) echo "Kafka de la variante: propio y aislado: no recibe los eventos reales (KAFKA_MODE=shared para usar el de la plataforma)" ;;
     shared)   echo "Kafka de la variante: compartido (KAFKA_MODE=shared): sumá \${APP_VARIANT_GROUP_SUFFIX:} al grupo del micro o competirá con la estable" ;;
+    routed)   echo "Kafka de la variante: compartido con agente de enrutamiento (KAFKA_MODE=routed); revisá ./verify.sh mesh" ;;
   esac
 fi
 if [ "$VAULT" -eq 0 ] && [ -z "${APP_CLIENT_SECRET:-}" ]; then

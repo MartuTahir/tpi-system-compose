@@ -56,6 +56,29 @@ the platform's broker again and the template passes `APP_VARIANT_GROUP_SUFFIX=.<
 the variable still competes. `verify.sh` prints the mode it found (and checks the variant's own broker in the
 default one), and warns in `shared` mode.
 
+### Enrutamiento con el agente (etapa 1)
+
+Para probar una variante contra Kafka real sin cambiar el micro, usá `KAFKA_MODE=routed` en `.tpi/platform/.env`.
+Este modo solo está disponible para una variante en `mesh`: conserva la conexión al broker real, monta
+`team/agent/variant-agent.jar` como solo lectura y agrega `-javaagent` al final de `JAVA_TOOL_OPTIONS`, respetando
+las opciones que ya estaban configuradas.
+
+Antes de agregar esa variable, `up.sh` comprueba que el jar sea legible, que coincida con su SHA-256 y que el
+arranque de la imagen pueda identificarse como JVM. Si falta una condición, avisa en español y levanta la variante
+en `isolated`, como hasta ahora. `verify.sh mesh` muestra el modo, el log de carga, el grupo con sufijo y
+`auto.offset.reset=latest`; si el micro todavía no creó un consumidor, informa que esa comprobación queda pendiente.
+
+El agente propaga `X-Tpi-Variant` desde Spring MVC y `ThreadPoolTaskExecutor` a los records y reacciones Kafka,
+etiqueta con el nombre de la variante lo que emite una instancia variante (incluido su outbox después de reiniciar),
+y agrega el sufijo a los grupos incluso cuando el micro los fija en código. Cada grupo de variante procesa solo
+records con una de sus pistas; los demás avanzan en ese grupo independiente y no alteran los offsets estables.
+Los grupos nuevos empiezan en `latest` para no reproducir el historial anterior a la creación del grupo: se evita
+que una variante nueva ejecute efectos sobre eventos pasados. `earliest` haría justamente esa reproducción.
+
+En WebFlux, listeners batch y ejecutores no cubiertos el agente avisa y desactiva el enrutamiento. La etapa 1 no
+instrumenta las instancias estables; por eso sus efectos siguen el comportamiento actual. No se debe usar para
+afirmar procesamiento único entre la estable y la variante.
+
 ## Extras: Redis and a mail sink
 
 A micro that needs a cache or sends mail (notifications sends the 2FA, activation and reset mails) can get both
