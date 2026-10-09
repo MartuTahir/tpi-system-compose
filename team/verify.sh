@@ -159,13 +159,16 @@ if [ "$KAFKA_MODE_RESOLVED" != none ]; then
     echo "== kafka routed =="
     . ./variant-agent-lib.sh
     if ! variant_agent_preflight; then
-      warn "modo routed solicitado, pero el preflight no está activo: $ROUTED_AGENT_REASON; ./up.sh mesh lo inicia en aislado"
+      fail "modo routed no puede activarse: $ROUTED_AGENT_REASON; ./up.sh mesh lo inicia en aislado"
     else
       ROUTED_LOGS="$(docker logs "$MICRO" 2>&1 | grep -F '[TPI-ROUTED]' || true)"
-      if grep -Fq '[TPI-ROUTED] installed' <<< "$ROUTED_LOGS"; then
+      if grep -Fq '[TPI-ROUTED] installed' <<< "$ROUTED_LOGS" \
+          && ! grep -Fq 'routing disabled' <<< "$ROUTED_LOGS"; then
         ok "agente Kafka cargado en modo routed"
+      elif grep -Fq 'routing disabled' <<< "$ROUTED_LOGS"; then
+        fail "el agente cargó, pero desactivó el enrutamiento: revisá los avisos [TPI-ROUTED] en docker logs $MICRO"
       else
-        warn "no aparece el log de carga del agente; puede que la JVM aún no haya iniciado o que el contenedor use otra imagen"
+        fail "no se confirmó la carga del agente routed; revisá JAVA_TOOL_OPTIONS y docker logs $MICRO"
       fi
       GROUP_LOG="$(grep -F 'consumer group=' <<< "$ROUTED_LOGS" | grep -F ".variant.${APP_VARIANT_GROUP}" | grep -F 'auto.offset.reset=latest' | head -1 || true)"
       if [ -n "$GROUP_LOG" ]; then

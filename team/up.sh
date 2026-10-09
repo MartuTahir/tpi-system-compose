@@ -129,9 +129,9 @@ fi
 if [ -n "$APP_VARIANT_HINTS" ]; then
   echo "variant $APP_VARIANT_HINTS: instance $INSTANCE, Eureka id $APP_INSTANCE_ID (if the gateway ignores the hint: the variant flag is off, GATEWAY_VARIANTS_HINTS is empty (set it to * to let any declared hint select), or the caches need 30-60 s; docs/variants.md)"
   case "$KAFKA_MODE_RESOLVED" in
-    isolated) echo "Kafka de la variante: propio y aislado: no recibe los eventos reales (KAFKA_MODE=shared para usar el de la plataforma)" ;;
-    shared)   echo "Kafka de la variante: compartido (KAFKA_MODE=shared): sumá \${APP_VARIANT_GROUP_SUFFIX:} al grupo del micro o competirá con la estable" ;;
-    routed)   echo "Kafka de la variante: compartido con agente de enrutamiento (KAFKA_MODE=routed); revisá ./verify.sh mesh" ;;
+    isolated) echo "Kafka de la variante: propio y aislado; no recibe eventos reales" ;;
+    shared)   echo "Kafka compartido real: configurá un grupo propio; shared no filtra records y puede repetir efectos de la estable" ;;
+    routed)   echo "Kafka compartido real con grupo propio y filtrado por pista; no garantiza efectos únicos frente a la estable; revisá ./verify.sh mesh" ;;
   esac
 fi
 if [ "$VAULT" -eq 0 ] && [ -z "${APP_CLIENT_SECRET:-}" ]; then
