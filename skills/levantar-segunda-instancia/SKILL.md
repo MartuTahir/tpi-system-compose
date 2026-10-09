@@ -12,8 +12,8 @@ their local front at the instance. The front is optional: a dev may only offer t
 header or the cookie, without running any front. Architecture, limits and rollout live in
 `tpi-system-compose/docs/variants.md`.
 
-Para Kafka compartido con aislamiento automático, elegí `KAFKA_MODE=routed`: el template valida el agente antes de
-arrancar y muestra cómo comprobar su carga con `verify.sh mesh`.
+Para probar con eventos reales de Kafka, la skill te pregunta y deja `KAFKA_MODE=routed` en tu `.env`: el template valida
+el agente antes de arrancar y muestra cómo comprobar su carga con `verify.sh mesh`.
 
 **Language rule:** this file and every command stay in English; everything the dev reads on screen — what
 you tell them and the scripts' output — is in Spanish.
@@ -112,6 +112,18 @@ the variables you were told to, straight into `.env` without printing them.
 For a platform service (`notifications`) there is no `tpi-integration.yml`: take `SERVICE_ID`, `SEGMENT`, `PORT`,
 `SPRING_PROFILES_ACTIVE`, `DATABASE` and `BUILD_CONTEXT` from `docs/notifications.md`, and add
 `EXTRAS=redis,mail` so the variant gets its own cache and mail sink.
+
+For a variant in `mesh` mode, ask the dev about Kafka before starting it, and write the answer in `.tpi/platform/.env`
+(create the `KAFKA_MODE` line if it is missing; it is not a secret). Ask in Spanish:
+
+> ¿Tu variante necesita probar con eventos reales de Kafka (recibir lo que publican otros micros y que lo que ella publica llegue al resto)? Si no, usa su propio Kafka vacío y no toca nada real.
+
+- No, or they are not sure: leave `KAFKA_MODE` empty (isolated). Do not ask anything else about Kafka.
+- Yes: set `KAFKA_MODE=routed` and tell them, in Spanish, what it does and its limit (the `routed` sentence below). Use
+  `shared` only if the dev says explicitly that the micro already appends `${APP_VARIANT_GROUP_SUFFIX:}` to its consumer
+  group; explain that `shared` does not filter events.
+- If the dev picked `routed` for a micro that the preflight rejects, `up.sh` falls back to isolated and says why: pass
+  that explanation on in Spanish and do not retry with another mode.
 
 If the micro's `Dockerfile` copies a prebuilt artifact (for example `COPY target/*.jar`), build it first with the
 micro's own wrapper (`bash mvnw -DskipTests package`; give Maven a small heap, for example `MAVEN_OPTS=-Xmx512m`),
