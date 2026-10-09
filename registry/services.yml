@@ -19,6 +19,7 @@ services:
     - course.activities.read
     - course.groups.read
     - course.restrictions.read
+    - course.teaching-membership.read
     needs:
     - users.profile.read
     - users.roster.read
@@ -81,6 +82,7 @@ services:
     - assessment.git
     - assessment.ai
     - assessment.submit
+    - course.teaching-membership.read
   engine-challenge-service:
     segment: engine-challenge
     port: 8096
