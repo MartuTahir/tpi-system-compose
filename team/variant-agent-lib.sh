@@ -38,11 +38,11 @@ variant_agent_preflight() {
   else
     dependency_file=""
   fi
-  if [ -n "$dependency_file" ] && ! rg -qi 'spring-kafka|spring-boot-starter-kafka' "$dependency_file"; then
+  if [ -n "$dependency_file" ] && ! grep -Eqi 'spring-kafka|spring-boot-starter-kafka' "$dependency_file"; then
     ROUTED_AGENT_REASON="no se detectó Spring Kafka en las dependencias del micro"
     return 1
   fi
-  if [ -n "$dependency_file" ] && ! rg -qi 'spring-webmvc|spring-boot-starter-web' "$dependency_file"; then
+  if [ -n "$dependency_file" ] && ! grep -Eqi 'spring-webmvc|spring-boot-starter-web' "$dependency_file"; then
     ROUTED_AGENT_REASON="no se detectó Spring MVC para propagar la pista HTTP"
     return 1
   fi
