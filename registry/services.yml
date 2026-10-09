@@ -41,6 +41,8 @@ services:
     database: postgres
     offers:
     - theoretical-challenge.correction.request
+    needs:
+    - course.enrollment.read
   accounting-service:
     segment: accounting
     port: 8090
