@@ -2,7 +2,7 @@
 platform:
   users-service:
     segment: users
-    offers: [users.profile.read, users.legajo.read, users.git-author.read, users.assets.write, users.roster.read]
+    offers: [users.profile.read, users.legajo.read, users.git-author.read, users.assets.write, users.roster.read, users.assessment.issue]
     account_exempt: /api/users/**
   notifications-service:
     segment: notifications
@@ -65,6 +65,10 @@ services:
     database: postgres
     offers:
     - practical-challenge.ping.read
+    - assessment.ingest
+    - assessment.git
+    - assessment.ai
+    - assessment.submit
     needs:
     - users.profile.read
     - users.legajo.read
@@ -72,6 +76,11 @@ services:
     - sandbox.executions.use
     - llm.tutor.interact
     - practical-challenge.ping.read
+    - users.assessment.issue
+    - assessment.ingest
+    - assessment.git
+    - assessment.ai
+    - assessment.submit
   engine-challenge-service:
     segment: engine-challenge
     port: 8096
@@ -125,3 +134,4 @@ services:
     - market.catalog.read
     needs:
     - accounting.account.read
+    - course.enrollment.read
