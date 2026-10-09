@@ -23,6 +23,8 @@ topics=(
   "users.events.DLT"
   "identity.audit.events"
   "identity.audit.events.DLT"
+  "administration.events"
+  "administration.events.DLT"
   "accounting.events"
   "accounting.events.DLT"
   "roadmap.events"
