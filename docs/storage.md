@@ -48,8 +48,9 @@ config tree and are not set in compose.
 
 Enabling the API does not make the feature ready for callers by itself. The gateway must first
 configure a dedicated route for `/api/users/public/assets/**` with the timeout and protections
-tracked in [tpi-api-gateway#38](https://github.com/2026-P4-BE/tpi-api-gateway/issues/38); its current
-global timeout is too short for the supported asset sizes. The `users.assets.write` service scope
+tracked in [tpi-api-gateway#38](https://github.com/2026-P4-BE/tpi-api-gateway/issues/38).
+`config/api-gateway.env` sets `GATEWAY_ASSETS_TIMEOUT=24s` as the deadline until response headers for `/api/users/public/assets/**`, below the global `GATEWAY_TIMEOUT=25s` and nginx's `proxy_read_timeout=30s`; it takes effect from the gateway release after 2.0.0 and is ignored by earlier releases.
+The `users.assets.write` service scope
 is a separate prerequisite handled outside this change. Do not grant or seed that scope as part of
 this deployment setting.
 
