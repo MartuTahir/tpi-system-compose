@@ -2,7 +2,7 @@
 # Registers a service client (client_credentials) in users-service and hands the
 # secret to Vault instead of to the terminal.
 #
-#   ./scripts/seed-service-client-v2.sh [--team <team>] <clientId> [scope ...] [--legacy-print]
+#   ./scripts/seed-service-client-v2.sh [--team <team>] <clientId> [scope ...] [--token-type <type>] [--legacy-print]
 #   ./scripts/seed-service-client-v2.sh --team cursos course-service users.profile.read
 #   scopes: comma-separated (a,b) or separate arguments (a b).
 #
@@ -38,11 +38,13 @@ cd "$(dirname "$0")/.."
 
 PRINT=0
 TEAM=""
+TOKEN_TYPES=()
 ARGS=()
 while [ "$#" -gt 0 ]; do
   case "$1" in
     --legacy-print) PRINT=1; shift ;;
     --team) TEAM="${2:-}"; shift 2 ;;
+    --token-type) TOKEN_TYPES+=("${2:-}"); shift 2 ;;
     *) ARGS+=("$1"); shift ;;
   esac
 done
@@ -57,7 +59,7 @@ if [ -z "$CLIENT_ID" ]; then
   cat >&2 <<'USAGE'
 Missing the clientId.
 
-  ./scripts/seed-service-client-v2.sh [--team <team>] <clientId> [scope ...] [--legacy-print]
+  ./scripts/seed-service-client-v2.sh [--team <team>] <clientId> [scope ...] [--token-type <type>] [--legacy-print]
 
 By convention the clientId is the serviceId the micro registers in Eureka
 with (course-service, engine-challenge-service). It is what later travels in
@@ -74,6 +76,13 @@ registry/services.yml. List them with:
 A scope that is not in that catalogue is rejected AT ISSUE, not at use. Adding
 one is a registry change (an offer in registry/services.yml), rendered, released
 and recreated in users-service and api-gateway.
+
+--token-type grants the client a persisted token type (for example assessment):
+the service_client_token_types row the issuer checks before minting a token
+that is not a plain service token. Repeat it for several types. The insert runs
+in the same transaction as the client rows, so it survives the delete/recreate
+above (and the next re-seed has to pass it again); it needs the users-service
+migration that creates the table (V93 and up).
 USAGE
   exit 1
 fi
@@ -81,6 +90,12 @@ fi
 [[ "$SCOPES" =~ ^[A-Za-z0-9._,-]+$ ]] || { echo "invalid scopes: $SCOPES" >&2; exit 1; }
 [ -n "$TEAM" ] || TEAM="${CLIENT_ID%-service}"
 [[ "$TEAM" =~ ^[a-z][a-z0-9-]*$ ]] || { echo "invalid team: $TEAM" >&2; exit 1; }
+if [ "${#TOKEN_TYPES[@]}" -gt 0 ]; then
+  for tt in "${TOKEN_TYPES[@]}"; do
+    [ -n "$tt" ] || { echo "--token-type needs a value." >&2; exit 1; }
+    [[ "$tt" =~ ^[a-z][a-z0-9_-]*$ ]] || { echo "invalid token type: $tt" >&2; exit 1; }
+  done
+fi
 
 [ -f .env ] || { echo "Missing .env. Copy it from .env.example." >&2; exit 1; }
 set -a; . ./.env; set +a
@@ -128,16 +143,24 @@ for sc in $(echo "$SCOPES" | tr ',' ' '); do
   SQL="${SQL}
 INSERT INTO service_client_scopes (service_client_id, scope) VALUES (@id, '${sc}');"
 done
+if [ "${#TOKEN_TYPES[@]}" -gt 0 ]; then
+  for tt in "${TOKEN_TYPES[@]}"; do
+    SQL="${SQL}
+INSERT INTO service_client_token_types (service_client_id, token_type) VALUES (@id, '${tt}');"
+  done
+fi
 
 printf '%s\n' "$SQL" | docker compose exec -T -e MYSQL_PWD mysql mysql -uusers_service users
 
+TOKEN_TYPES_LINE=""
+if [ "${#TOKEN_TYPES[@]}" -gt 0 ]; then TOKEN_TYPES_LINE="    token types: ${TOKEN_TYPES[*]}"$'\n'; fi
 cat <<FIN
 
   Service client registered
     client_id: ${CLIENT_ID}
     team:      ${TEAM}
     scopes:    ${SCOPES}
-    secret:    Vault, secret/tpi/shared/clients/${TEAM} (field client_secret) and
+${TOKEN_TYPES_LINE}    secret:    Vault, secret/tpi/shared/clients/${TEAM} (field client_secret) and
                secret/tpi/${TEAM}/env (APP_CLIENT_SECRET), which the team's Agent
                renders into the micro's app.env.
 
