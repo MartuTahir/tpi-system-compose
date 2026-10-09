@@ -90,7 +90,8 @@ export VAULT_ADDR=https://tpi-vault:8200 VAULT_USER=<operator>
 Hand over, by a private channel: `VAULT_ADDR`, `role_id`, the wrapping token (10 minutes, one use),
 `ca.pem`, and `secrets/vault/teams/<team>/agent.hcl`. The team's own client secret — if it calls
 other micros — comes from `./scripts/seed-service-client-v2.sh --team <team> <serviceId> <scopes>`,
-run as the last onboarding step (see `docs/onboarding.md`).
+run as the last onboarding step (see `docs/onboarding.md`). Add `--token-type <type>` (repeatable) when
+the client also needs a persisted token type, such as `assessment` for the exam app.
 
 ### Team side, one time
 
