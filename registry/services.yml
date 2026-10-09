@@ -113,6 +113,9 @@ services:
     database: postgres
     offers:
     - backoffice.parameters.read
+    needs:
+    - llm.golden-set.manage
+    - llm.institutional-calibration.manage
   market-service:
     segment: market
     port: 8100
