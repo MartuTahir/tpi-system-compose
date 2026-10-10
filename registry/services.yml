@@ -93,6 +93,7 @@ services:
     offers:
     - engine-challenge.ping.read
     - challenges.catalog.read
+    - attempts.open.read
     needs:
     - course.enrollment.read
     - practical-challenge.ping.read
