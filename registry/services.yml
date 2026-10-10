@@ -85,6 +85,7 @@ services:
     - assessment.ai
     - assessment.submit
     - course.teaching-membership.read
+    - challenges.catalog.read
   engine-challenge-service:
     segment: engine-challenge
     port: 8096
