@@ -22,7 +22,13 @@ case "$1" in
     esac
     ;;
   stats) printf '%s.00%%\n' "${VA3_MEM_PERCENT:-70}" ;;
-  inspect) printf 'healthy\n' ;;
+  inspect)
+    case "$*" in
+      *config_files*) [ "${VA3_NO_LABELS:-0}" = 1 ] || printf '%s,%s\n' "$VA3_ROOT/docker-compose.yml" "$VA3_ROOT/docker-compose.storage.yml" ;;
+      *project.working_dir*) [ "${VA3_NO_LABELS:-0}" = 1 ] || printf '%s\n' "${VA3_WORKDIR:-$VA3_ROOT}" ;;
+      *compose.project*) [ "${VA3_NO_LABELS:-0}" = 1 ] || printf 'tpi-plataforma\n' ;;
+      *) printf 'healthy\n' ;;
+    esac ;;
   *) exit 0 ;;
 esac
 DOCKER
@@ -32,6 +38,7 @@ printf '{"status":"UP"}\n'
 CURL
 chmod +x "$work/bin/docker" "$work/bin/curl"
 export VA3_DOCKER_LOG="$work/docker.log"
+export VA3_ROOT="$ROOT"
 export AGENT_STAGE2_STATE_DIR="$work/state"
 export PATH="$work/bin:$PATH"
 
@@ -68,4 +75,24 @@ if VA3_PROMPT_SECRETS=1 "$ROOT/scripts/agent-stage2.sh" apply users-service --ye
 fi
 grep -q 'jwt-secrets' "$work/state/users-service-compose-output.tmp"
 [ "$(grep -c ' up -d --no-deps users-service' "$VA3_DOCKER_LOG")" -eq 2 ]
+# The recreate must use the files and project of the running container (storage overlay included).
+: > "$VA3_DOCKER_LOG"
+"$ROOT/scripts/agent-stage2.sh" apply users-service --yes > /dev/null
+grep -q -- "-p tpi-plataforma" "$VA3_DOCKER_LOG"
+grep -q -- "-f $ROOT/docker-compose.storage.yml" "$VA3_DOCKER_LOG"
+"$ROOT/scripts/agent-stage2.sh" rollback users-service --yes > /dev/null
+rb=$(grep ' up -d --no-deps users-service' "$VA3_DOCKER_LOG" | tail -1)
+case "$rb" in *docker-compose.storage.yml*) ;; *) echo 'FAIL rollback lost the storage overlay' >&2; exit 1 ;; esac
+case "$rb" in *docker-compose.agent.yml*) echo 'FAIL rollback kept the agent overlay' >&2; exit 1 ;; esac
+# A checkout different from the one that created the container is refused before touching Compose.
+: > "$VA3_DOCKER_LOG"
+if VA3_WORKDIR=/somewhere/else "$ROOT/scripts/agent-stage2.sh" apply users-service --yes > /dev/null 2>&1; then
+  echo 'FAIL apply accepted a different working directory' >&2
+  exit 1
+fi
+if grep -q ' up ' "$VA3_DOCKER_LOG"; then echo 'FAIL different checkout reached Compose' >&2; exit 1; fi
+# Without labels the default five files (storage included) are used.
+: > "$VA3_DOCKER_LOG"
+VA3_NO_LABELS=1 "$ROOT/scripts/agent-stage2.sh" apply users-service --yes > /dev/null 2>&1
+grep -q -- "-f $ROOT/docker-compose.storage.yml" "$VA3_DOCKER_LOG"
 printf 'PASS agent-stage2 plan is read-only and apply validates artifact before Compose\n'
