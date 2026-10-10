@@ -3,7 +3,6 @@ set -eu
 
 ROOT=$(CDPATH= cd "$(dirname "$0")/.." && pwd)
 STATE_DIR=${AGENT_STAGE2_STATE_DIR:-"$ROOT/.agent-stage2-backups"}
-EUREKA_URL=${AGENT_STAGE2_EUREKA_URL:-http://127.0.0.1:8761/eureka}
 TIMEOUT=${AGENT_STAGE2_TIMEOUT_SECONDS:-240}
 SERVICE=${2:-}
 
@@ -109,6 +108,14 @@ health_ready() {
   [ "$state" = healthy ]
 }
 
+# Eureka is not published on the host: reach it through the container address on the Docker network
+# (AGENT_STAGE2_EUREKA_URL overrides it).
+eureka_base() {
+  if [ -n "${AGENT_STAGE2_EUREKA_URL:-}" ]; then printf '%s\n' "$AGENT_STAGE2_EUREKA_URL"; return 0; fi
+  eureka_ip=$(docker inspect -f '{{range .NetworkSettings.Networks}}{{.IPAddress}} {{end}}' eureka 2>/dev/null | awk '{print $1}')
+  if [ -n "$eureka_ip" ]; then printf 'http://%s:8761/eureka\n' "$eureka_ip"; else printf 'http://127.0.0.1:8761/eureka\n'; fi
+}
+
 eureka_ready() {
   case "$1" in
     api-gateway) app=API-GATEWAY ;;
@@ -116,7 +123,9 @@ eureka_ready() {
     notifications-service) app=NOTIFICATIONS-SERVICE ;;
   esac
   command -v curl >/dev/null 2>&1 || return 1
-  curl -fsS "$EUREKA_URL/apps/$app" 2>/dev/null | grep -Eq '"status"[[:space:]]*:[[:space:]]*"UP"'
+  # The Eureka server answers XML by default and JSON when asked: accept either form.
+  curl -fsS -m 8 -H 'Accept: application/json' "$(eureka_base)/apps/$app" 2>/dev/null \
+    | grep -Eq '"status"[[:space:]]*:[[:space:]]*"UP"|<status>UP</status>'
 }
 
 wait_ready() {
