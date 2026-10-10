@@ -47,6 +47,44 @@ After deploying a changed list, recreate `kafka-init`
 (`docker compose up -d --force-recreate --no-deps kafka-init`): it bind-mounts the script and a
 `git pull` replaces the inode, so the running loop keeps reading the old list otherwise.
 
+## Events
+
+Names below are the `eventType` values from `2026-P4-BE/tpi-notifications` `feature/fix`
+(`docs/contratos-kafka.md`, `617ce28`). Payloads stay in that document. Routing is by `eventType`
+on the domain topic. The envelope is `eventId`, `eventType`, `eventVersion` (`1`), `timestamp`,
+`producer`, `payload`. `CHAT_UNREAD_MESSAGES` is the documented exception and omits `eventVersion`.
+
+| Topic | `eventType` |
+| --- | --- |
+| `challenges.events` | `CHALLENGE_COMPLETED` |
+| `llm.events` | `SCORE_CALCULATED`, `SCORE_DEFERRED`, `MESSAGE_UNBLOCKED`, `CALIBRATION_SUSPENDED`, `AI_GOVERNANCE_ALERT` |
+| `chat.events` | `CHAT_MESSAGE_SENT`, `CHAT_UNREAD_MESSAGES`, `MODERATION_DECISION_RESOLVED` |
+| `notifications.events` | `ACADEMIC_DATA_EXPIRING`, `STUDENT_AT_HIGH_RISK`, `EXPORT_READY`, `MAIL_DELIVERY_RESULT`, and the `EMAIL_*` requests below |
+| `market.events` | `TRADE_ITEM_PUBLISHED`, `AUCTION_STARTED`, `AUCTION_CLOSED`, `AUCTION_CANCELLED` |
+| `courses.events` | `COURSE_COHORT_CREATED`, `COURSE_COHORT_ACTIVATED`, `PROFESSOR_ASSIGNED` |
+| `users.events`, `identity.audit.events` | `PASSWORD_CHANGED`, `STUDENT_REGISTERED`, `PROFILE_COMPLETED`, `TOUR_COMPLETED`, `ACCOUNT_DEACTIVATED` |
+| `accounting.events` | `BALANCE_CREDITED`, `BALANCE_DEBITED`, `MOVEMENT_REVERSED`, `LIFE_CREDITED`, `LIFE_DEBITED`, `HOLD_CREATED`, `HOLD_INCREASED`, `HOLD_CONFIRMED`, `HOLD_RELEASED`, `HOLD_REJECTED`, `HOLD_EXPIRED`, `ITEM_CREDITED`, `ITEM_CONSUMED`, `ITEM_EQUIP_RESULT`, `ITEM_UNEQUIP_RESULT`, `LIFE_HOLD_RELEASED`, `LIQUIDATION_REJECTED`, `LIQUIDATION_APPLIED`. Commands sent to Accounting: `HOLD_*_REQUESTED`, `ITEM_EQUIP_REQUESTED`, `ITEM_UNEQUIP_REQUESTED`. Key: `studentId:courseId` |
+| `roadmap.events` | Roadmap domain facts. The broker creates the topic. Notifications does not consume it. |
+| `sandbox.events` | Sandbox execution facts. No `eventType` catalog in the notifications contract. |
+| `administration.events` | `GLOBAL_CONFIGURATION_CHANGED` |
+
+`EMAIL_*` on `notifications.events`: `EMAIL_2FA`, `EMAIL_ACCOUNT_ACTIVATION`, `EMAIL_RESET_PASSWORD`,
+`EMAIL_SECONDARY_EMAIL_CHANGE_CODE`, `EMAIL_GOOGLE_LINK_CODE`, `EMAIL_SECONDARY_EMAIL_VERIFICATION`,
+`EMAIL_WHITELIST_REQUEST_PENDING`, `EMAIL_WHITELIST_REQUEST_RESOLVED`, `EMAIL_BREAKGLASS_ALERT`,
+`EMAIL_WHITELIST_SUBMISSION`, `EMAIL_WHITELIST_DECISION`, `EMAIL_WHITELIST_REGISTRATION_INVITATION`,
+`EMAIL_COURSE_INVITATION_EXISTING`, `EMAIL_COURSE_INVITATION_NEW`, `EMAIL_COHORT_INVITATION_ALERT`,
+`EMAIL_LOGIN_NOTICE`.
+
+The broker does not create `accounting.holds.commands`, `accounting.holds.events`,
+`inventory.items.commands`, `inventory.items.events`, `market.orders.events`, `mail.events` or
+`system.events`. Mail retries use `mail.events.retry.short`, `mail.events.retry.standard`,
+`mail.events.retry.quota`. The fatal mailbox is `mail.events.dlt`.
+
+`producer` is mandatory and stable: `tema-XX-service-name` (two-digit tema number, lowercase,
+hyphens). It is not the topic name, not the `eventType`, not a Java class, and not
+`SCREAMING_SNAKE`. Examples: `tema-01-users-service`, `tema-03-challenges-service`,
+`tema-11-social-notifications`, `tema-11-chat`.
+
 ## Listeners
 
 ```yaml
@@ -69,16 +107,12 @@ nc -vz tpi-plataforma.tail767776.ts.net 9092
 
 - `users.events` / `users.events.DLT`: platform addition for the users-service, now in the source
   repo too (its PR #40).
-- `roadmap.events` / `roadmap.events.DLT`: platform addition. Group 2's list does not create it yet.
+- `administration.events` / `administration.events.DLT`: kept on the platform list. Group 2's
+  `init-topics.sh` does not create them. The notifications service still declares them as `NewTopic`
+  beans under the `kafka` profile (`AdministrationKafkaConfig`).
 - `KAFKA_LOG_DIRS=/var/lib/kafka/data`: the image defaults `log.dirs` to `/tmp`, so a compose that
-  mounts the data volume has to set it (checked on the running broker); both composes do since the
-  source's PR #40.
-- `KAFKA_HEAP_OPTS` and the healthcheck margins: sized for the server, not for a laptop. Every
-  healthcheck run starts a JVM, so it runs every 30 s (every 5 s during startup).
-- Reconciler: `init-topics.sh` lists the topics once per cycle and only runs `--create` for the
-  missing ones. The source script runs one `--create` (one JVM) per topic, which kept the server CPU
-  busy with ~27 JVM starts per minute. Reported upstream: `tpi-notifications` #49.
+  mounts the data volume has to set it. Both composes set it.
 - `profiles: [kafka]`: the server gates the broker until Group 2 runs a replacement.
-- Exposure: the source compose runs its own Tailscale sidecar (`event-bus.tail767776.ts.net:9092`);
-  the server publishes `:9092` through the platform Tailscale node (`tpi-plataforma...`) to the
-  same broker.
+- Exposure: both advertise `tpi-plataforma.tail767776.ts.net:9092` by default. The source compose
+  still ships its own Tailscale sidecar (`profiles: [tailscale]`, network `tpi-event-bus`). The
+  server publishes `:9092` through the platform Tailscale node, on network `tpi-users`.
