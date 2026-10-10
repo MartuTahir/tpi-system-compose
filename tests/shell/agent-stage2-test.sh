@@ -126,4 +126,12 @@ fi
 grep -q 'ALERT' "$work/vol.out"
 [ "$(grep -c ' up -d --no-deps users-service' "$VA3_DOCKER_LOG")" -eq 1 ]
 rm -f "$VA3_VOLUME_MARK"
+# users-service and notifications-service get memory headroom in the overlay; the gateway keeps its limit.
+for svc in users-service notifications-service; do
+  sed -n "/^  $svc:/,/^  [a-z-]*:/p" "$ROOT/docker-compose.agent.yml" | grep -q 'memory: 896M'
+done
+if sed -n '/^  api-gateway:/,/^  [a-z-]*:/p' "$ROOT/docker-compose.agent.yml" | grep -q 'memory:'; then
+  echo 'FAIL the gateway limit must not change' >&2
+  exit 1
+fi
 printf 'PASS agent-stage2 plan is read-only and apply validates artifact before Compose\n'

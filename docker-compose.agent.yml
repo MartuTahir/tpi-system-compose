@@ -1,3 +1,5 @@
+# The agent adds a few tens of MiB. users-service and notifications-service already run at 76-83% of 768M,
+# so the overlay gives them 128M more (the limit goes back with the overlay on rollback).
 services:
   api-gateway:
     environment:
@@ -8,6 +10,7 @@ services:
       - ./team/agent/variant-agent.jar:/opt/tpi/variant-agent.jar:ro
 
   users-service:
+    deploy: {resources: {limits: {memory: 896M}}}
     environment:
       JDK_JAVA_OPTIONS: "${JDK_JAVA_OPTIONS:-} -javaagent:/opt/tpi/variant-agent.jar"
       TPI_AGENT_MODE: passive
@@ -16,6 +19,7 @@ services:
       - ./team/agent/variant-agent.jar:/opt/tpi/variant-agent.jar:ro
 
   notifications-service:
+    deploy: {resources: {limits: {memory: 896M}}}
     environment:
       JDK_JAVA_OPTIONS: "${JDK_JAVA_OPTIONS:-} -javaagent:/opt/tpi/variant-agent.jar"
       TPI_AGENT_MODE: passive
