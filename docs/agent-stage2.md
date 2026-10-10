@@ -23,7 +23,7 @@ Before each service:
 
 Do not run `docker compose config`, print environment values, or copy `.env` files as part of this procedure. Keep the
 existing server compose files and env-files in place. Never answer yes to a prompt about a `*-secrets` volume; the
-script feeds `/dev/null` to Compose and stops if its output mentions `secrets`.
+script feeds `/dev/null` to Compose (which then answers no) and compares the creation time of every `*-secrets` volume before and after: Compose always prints its warning about those volumes on this stack, so the text alone is expected, but a changed creation time stops the script with an ALERT and no second recreate.
 
 > The script recreates a service with the exact compose files and project name that created the running container (read from its `com.docker.compose.*` labels), so overlays such as `docker-compose.storage.yml` are never dropped. If the labels are missing it falls back to the five default files and says so; it refuses to run from a checkout other than the one that created the container.
 

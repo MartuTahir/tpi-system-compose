@@ -13,6 +13,8 @@ case "$1" in
       *" ps -q "*) printf 'toy-container\n' ;;
       *" ps --format "*) printf 'healthy\n' ;;
       *" up "*)
+        [ "${VA3_RECREATE_VOLUME:-0}" = 1 ] && : > "$VA3_VOLUME_MARK"
+        [ "${VA3_SECRETS_WARNING:-0}" = 1 ] && printf 'Volume "tpi-plataforma_users-secrets" exists but doesn'"'"'t match configuration in compose file. Recreate (data will be lost)?\n'
         case " $* " in
           *docker-compose.agent.yml*)
             if [ "${VA3_PROMPT_SECRETS:-0}" = 1 ]; then printf 'Confirm volume jwt-secrets? [y/N]\n'; exit 1; fi
@@ -21,6 +23,11 @@ case "$1" in
         ;;
     esac
     ;;
+  volume)
+    case "$1 $2" in
+      "volume ls") printf 'tpi-plataforma_users-secrets\n' ;;
+      "volume inspect") if [ -e "$VA3_VOLUME_MARK" ]; then printf '2026-10-10T07:00:00Z\n'; else printf '2026-09-22T07:04:45Z\n'; fi ;;
+    esac ;;
   stats) printf '%s.00%%\n' "${VA3_MEM_PERCENT:-70}" ;;
   inspect)
     case "$*" in
@@ -42,6 +49,7 @@ chmod +x "$work/bin/docker" "$work/bin/curl"
 export VA3_DOCKER_LOG="$work/docker.log"
 export VA3_ROOT="$ROOT"
 export VA3_CURL_LOG="$work/curl.log"
+export VA3_VOLUME_MARK="$work/volume-recreated"
 export AGENT_STAGE2_STATE_DIR="$work/state"
 export PATH="$work/bin:$PATH"
 
@@ -104,4 +112,18 @@ grep -q -- "Accept: application/json" "$VA3_CURL_LOG"
 : > "$VA3_DOCKER_LOG"
 VA3_EUREKA_XML=1 "$ROOT/scripts/agent-stage2.sh" apply users-service --yes > /dev/null 2>&1
 grep -q ' up -d --no-deps users-service' "$VA3_DOCKER_LOG"
+# The usual *-secrets warning is not an error when the volumes are untouched: one recreate, no rollback.
+: > "$VA3_DOCKER_LOG"
+VA3_SECRETS_WARNING=1 "$ROOT/scripts/agent-stage2.sh" apply users-service --yes > "$work/warn.out" 2>&1
+grep -q 'Passive agent is active' "$work/warn.out"
+[ "$(grep -c ' up -d --no-deps users-service' "$VA3_DOCKER_LOG")" -eq 1 ]
+# A *-secrets volume that really changed stops the script without a second recreate.
+: > "$VA3_DOCKER_LOG"; rm -f "$VA3_VOLUME_MARK"
+if VA3_RECREATE_VOLUME=1 "$ROOT/scripts/agent-stage2.sh" apply users-service --yes > "$work/vol.out" 2>&1; then
+  echo 'FAIL a recreated secrets volume was accepted' >&2
+  exit 1
+fi
+grep -q 'ALERT' "$work/vol.out"
+[ "$(grep -c ' up -d --no-deps users-service' "$VA3_DOCKER_LOG")" -eq 1 ]
+rm -f "$VA3_VOLUME_MARK"
 printf 'PASS agent-stage2 plan is read-only and apply validates artifact before Compose\n'
