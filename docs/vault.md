@@ -5,6 +5,8 @@ working exactly as before (`docker-compose.yml` + `docker-compose.mesh.yml`). Ad
 `docker-compose.vault.yml` to switch mysql, grafana and users-service to reading their secrets from
 Vault instead.
 
+See also: [secrets inventory](vault-secrets-inventory.md), [protection decision](dec-vault-secrets-protection.md), and [JWT signing-key rotation](vault-jwt-rotation.md).
+
 ## Namespace
 
 | Path | Who reads it |
