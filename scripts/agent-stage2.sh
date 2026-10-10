@@ -20,10 +20,41 @@ valid_service() {
   case "$1" in api-gateway|users-service|notifications-service) return 0 ;; *) return 1 ;; esac
 }
 
+# Compose must use exactly the files and the project that created the running container, otherwise
+# recreating a service can drop settings (for example the storage overlay of users-service).
+COMPOSE_FLAGS=""
+COMPOSE_PROJECT=""
+
+load_compose_context() {
+  label_files=$(docker inspect -f '{{index .Config.Labels "com.docker.compose.project.config_files"}}' "$1" 2>/dev/null || true)
+  COMPOSE_PROJECT=$(docker inspect -f '{{index .Config.Labels "com.docker.compose.project"}}' "$1" 2>/dev/null || true)
+  workdir=$(docker inspect -f '{{index .Config.Labels "com.docker.compose.project.working_dir"}}' "$1" 2>/dev/null || true)
+  if [ -n "$workdir" ] && [ "$workdir" != "$ROOT" ]; then
+    echo "The running $1 was created from $workdir, not from $ROOT; run the script from that checkout." >&2
+    return 1
+  fi
+  if [ -z "$label_files" ]; then
+    label_files="$ROOT/docker-compose.yml,$ROOT/docker-compose.mesh.yml,$ROOT/docker-compose.vault.yml,$ROOT/docker-compose.notifications.yml,$ROOT/docker-compose.storage.yml"
+    echo "No compose labels found on $1; falling back to the default file set." >&2
+  fi
+  COMPOSE_FLAGS=""
+  old_ifs=$IFS
+  IFS=,
+  for f in $label_files; do
+    case "$f" in *[[:space:]]*) IFS=$old_ifs; echo "Compose file path with spaces is not supported: $f" >&2; return 1 ;; esac
+    [ -r "$f" ] || { IFS=$old_ifs; echo "Compose file not readable: $f" >&2; return 1; }
+    COMPOSE_FLAGS="$COMPOSE_FLAGS -f $f"
+  done
+  IFS=$old_ifs
+  [ -n "$COMPOSE_PROJECT" ] || COMPOSE_PROJECT=$(sed -n 's/^COMPOSE_PROJECT_NAME=//p' "$ROOT/.env" 2>/dev/null | head -1)
+}
+
 compose() {
-  docker compose --project-directory "$ROOT" -f "$ROOT/docker-compose.yml" \
-    -f "$ROOT/docker-compose.mesh.yml" -f "$ROOT/docker-compose.vault.yml" \
-    -f "$ROOT/docker-compose.notifications.yml" "$@"
+  if [ -n "$COMPOSE_PROJECT" ]; then
+    docker compose -p "$COMPOSE_PROJECT" --project-directory "$ROOT" $COMPOSE_FLAGS "$@"
+  else
+    docker compose --project-directory "$ROOT" $COMPOSE_FLAGS "$@"
+  fi
 }
 
 compose_agent() {
@@ -106,7 +137,7 @@ backup_compose() {
   stamp=$(date -u '+%Y%m%dT%H%M%SZ')
   backup="$STATE_DIR/$service_id-$stamp"
   mkdir -p "$backup"
-  for file in docker-compose.yml docker-compose.mesh.yml docker-compose.vault.yml docker-compose.notifications.yml docker-compose.agent.yml; do
+  for file in docker-compose.yml docker-compose.mesh.yml docker-compose.vault.yml docker-compose.notifications.yml docker-compose.storage.yml docker-compose.agent.yml; do
     [ ! -f "$ROOT/$file" ] || cp "$ROOT/$file" "$backup/$file"
   done
   cp "$ROOT/team/agent/variant-agent.jar" "$backup/variant-agent.jar"
@@ -175,6 +206,7 @@ case "$command" in
 esac
 
 cd "$ROOT"
+load_compose_context "$SERVICE" || exit 1
 case "$command" in
   apply)
     [ -r "$ROOT/team/agent/variant-agent.jar" ] && [ -r "$ROOT/team/agent/variant-agent.jar.sha256" ] || {
