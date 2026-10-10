@@ -21,3 +21,4 @@ __pycache__/
 # scripts/ci-verify.sh's own scratch dir (removed on exit; this only catches a leftover after a
 # crash or a Ctrl-C).
 .ci-tmp.*
+.agent-stage2-backups/

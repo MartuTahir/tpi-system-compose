@@ -7,9 +7,108 @@ import java.io.ByteArrayOutputStream;
 import java.io.PrintStream;
 import java.util.HashMap;
 import java.util.Set;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 class AgentTest {
+    @BeforeEach
+    void resetAgentState() {
+        Agent.enabled = false;
+        Agent.passive = false;
+        Agent.unsupported = false;
+        Agent.listenerObserved = false;
+        Agent.identity = null;
+        Agent.declaredHints = Set.of();
+        Agent.CONTEXT.remove();
+    }
+
+    @Test
+    void passiveModeUsesVariantGrammarWithoutInstanceIdentity() {
+        assertTrue(Agent.validHint("alice-2"));
+        assertFalse(Agent.validHint("Alice"));
+        assertFalse(Agent.validHint("clear"));
+        assertFalse(Agent.validHint("two words"));
+        assertEquals("alice-2", Agent.selectValidHint("bad value, alice-2"));
+    }
+
+    @Test
+    void passiveProducerDoesNothingWithoutContextEvenWhenIdentityExists() throws Exception {
+        Agent.enabled = true;
+        Agent.passive = true;
+        Agent.unsupported = false;
+        Agent.identity = "should-never-be-used";
+        Agent.CONTEXT.remove();
+        Record record = new Record(null);
+        assertFalse(Agent.ProducerAdvice.enter(record));
+        assertEquals(null, Agent.recordHint(record));
+    }
+
+    @Test
+    void passiveProducerPropagatesContextAndInstrumentationFailureDoesNotSuppressSend() throws Exception {
+        Agent.enabled = true;
+        Agent.passive = true;
+        Agent.unsupported = false;
+        Agent.CONTEXT.set("alice");
+        Record record = new Record(null);
+        assertFalse(Agent.ProducerAdvice.enter(record));
+        assertEquals("alice", Agent.recordHint(record));
+
+        Agent.CONTEXT.set("alice");
+        assertFalse(Agent.ProducerAdvice.enter(new Object()));
+        assertFalse(Agent.enabled);
+        Agent.CONTEXT.remove();
+    }
+
+    @Test
+    void passiveListenerPropagatesHeaderForHandlerAndRestoresContext() throws Exception {
+        Agent.enabled = true;
+        Agent.passive = true;
+        Agent.unsupported = false;
+        Agent.CONTEXT.remove();
+        assertFalse(Agent.ListenerAdvice.enter(new Record("alice"), null, null));
+        assertEquals("alice", Agent.CONTEXT.get());
+        Agent.ListenerAdvice.exit(null, null);
+        assertEquals(null, Agent.CONTEXT.get());
+        Agent.CONTEXT.remove();
+    }
+
+    @Test
+    void passiveListenerProcessesTaggedAndUntaggedRecordsWithoutAcknowledgingOrFiltering() {
+        Agent.enabled = true;
+        Agent.passive = true;
+        Agent.unsupported = false;
+        Acknowledgment acknowledgment = new Acknowledgment();
+        for (String tag : new String[]{"alice", null, "bob"}) {
+            assertFalse(Agent.ListenerAdvice.enter(new Record(tag), acknowledgment, null));
+            Agent.ListenerAdvice.exit(null, null);
+        }
+        assertEquals(0, acknowledgment.count);
+    }
+
+    @Test
+    void passiveListenerInspectionFailureDisablesAgentAndStillRunsHandler() {
+        Agent.enabled = true;
+        Agent.passive = true;
+        Agent.unsupported = false;
+        assertFalse(Agent.ListenerAdvice.enter(new Object(), null, null));
+        assertFalse(Agent.enabled);
+        assertFalse(Agent.passive);
+    }
+
+    @Test
+    void outboxWithoutPersistedHintLosesContextAfterRestart() throws Exception {
+        Agent.enabled = true;
+        Agent.passive = true;
+        Agent.unsupported = false;
+        Agent.CONTEXT.set("alice");
+        OutboxRow row = new OutboxRow("payload only");
+        Agent.CONTEXT.remove(); // A later outbox poll has no request or record context to restore.
+        Record replayed = new Record(null);
+        assertFalse(Agent.ProducerAdvice.enter(replayed));
+        assertEquals(null, Agent.recordHint(replayed));
+        assertEquals("payload only", row.payload());
+    }
+
     @Test
     void listenerInspectionFailureMustNotInvokeTheHandler() {
         Agent.enabled = true;
@@ -91,7 +190,7 @@ class AgentTest {
         };
         String previous = Agent.HttpAdvice.enter(unreadableRequest);
         assertTrue(Agent.unsupported);
-        assertEquals(null, Agent.CONTEXT.get());
+        assertEquals("previous", Agent.CONTEXT.get());
         Agent.HttpAdvice.exit(previous);
         assertEquals("previous", Agent.CONTEXT.get());
         Agent.CONTEXT.remove();
@@ -142,4 +241,6 @@ class AgentTest {
         private int count;
         public void acknowledge() { count++; }
     }
+
+    private record OutboxRow(String payload) {}
 }

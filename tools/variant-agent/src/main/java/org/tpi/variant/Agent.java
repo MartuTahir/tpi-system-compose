@@ -17,9 +17,10 @@ import net.bytebuddy.asm.Advice;
 import net.bytebuddy.utility.JavaModule;
 import static net.bytebuddy.matcher.ElementMatchers.*;
 
-/** Platform-owned Kafka routing for a single team variant. */
+/** Platform-owned Kafka routing for a variant and passive propagation for stable services. */
 public final class Agent {
     public static final String PREFIX = "[TPI-ROUTED]";
+    public static final String PASSIVE_PREFIX = "[TPI-PASSIVE]";
     public static final String HEADER = "X-Tpi-Variant";
     public static final ThreadLocal<String> CONTEXT = new ThreadLocal<>();
     public static final LongAdder PRODUCED = new LongAdder();
@@ -34,6 +35,7 @@ public final class Agent {
     private static volatile boolean consumerConfigObserved;
     private static volatile boolean installationComplete;
     public static volatile boolean enabled;
+    public static volatile boolean passive;
     public static volatile boolean unsupported;
     public static String identity;
     public static Set<String> declaredHints = Set.of();
@@ -41,19 +43,40 @@ public final class Agent {
     private Agent() {}
 
     public static void premain(String ignored, Instrumentation instrumentation) {
+        String configuredMode = trim(System.getenv("TPI_AGENT_MODE"));
         String configured = trim(System.getenv("APP_VARIANT"));
+        if ("passive".equals(configuredMode)) {
+            if (!configured.isEmpty()) {
+                System.err.println(PASSIVE_PREFIX + " inactive: APP_VARIANT must be empty");
+                return;
+            }
+            install(instrumentation, true);
+            return;
+        }
+        if (!configuredMode.isEmpty() && !"routed".equals(configuredMode)) {
+            System.err.println(PREFIX + " inactive: unknown TPI_AGENT_MODE");
+            return;
+        }
         if (configured.isEmpty()) {
             System.err.println(PREFIX + " inactive: APP_VARIANT is empty");
             return;
         }
+        install(instrumentation, false);
+    }
+
+    private static void install(Instrumentation instrumentation, boolean passiveMode) {
+        String configured = trim(System.getenv("APP_VARIANT"));
         try {
             if (Runtime.version().feature() < 21) {
                 failClosed("Java 21 or newer is required");
                 return;
             }
-            String group = trim(System.getenv("APP_VARIANT_GROUP"));
-            identity = group.isEmpty() ? configured : group;
-            declaredHints = parseHints(configured);
+            passive = passiveMode;
+            if (!passiveMode) {
+                String group = trim(System.getenv("APP_VARIANT_GROUP"));
+                identity = group.isEmpty() ? configured : group;
+                declaredHints = parseHints(configured);
+            }
 
             AgentBuilder.Listener listener = new AgentBuilder.Listener.Adapter() {
                 @Override
@@ -71,13 +94,16 @@ public final class Agent {
                 @Override
                 public void onError(String typeName, ClassLoader classLoader, JavaModule module,
                         boolean loaded, Throwable throwable) {
-                    rethrowFatal(throwable);
-                    failClosed("instrumentation failed for " + typeName + " ("
-                            + throwable.getClass().getSimpleName() + ")");
+                    if (passiveMode) disablePassive("instrumentation failed for " + typeName);
+                    else {
+                        rethrowFatal(throwable);
+                        failClosed("instrumentation failed for " + typeName + " ("
+                                + throwable.getClass().getSimpleName() + ")");
+                    }
                 }
             };
 
-            new AgentBuilder.Default()
+            AgentBuilder agentBuilder = new AgentBuilder.Default()
                     .with(listener)
                     .ignore(nameStartsWith("net.bytebuddy.").or(nameStartsWith("org.tpi.variant.")))
                     .type(named("org.springframework.web.servlet.FrameworkServlet"))
@@ -92,12 +118,27 @@ public final class Agent {
                     .type(named("org.apache.kafka.clients.producer.KafkaProducer"))
                     .transform((builder, type, typeLoader, module, domain) -> {
                         if (type.getDeclaredMethods().filter(named("send").and(takesArguments(2))).isEmpty()) {
-                            unsupported("KafkaProducer send API changed");
+                            if (passiveMode) disablePassive("KafkaProducer send API changed");
+                            else unsupported("KafkaProducer send API changed");
                             return builder;
                         }
                         return builder.visit(Advice.to(ProducerAdvice.class).on(
                                 named("send").and(takesArguments(2))));
                     })
+                    .type(named("org.springframework.kafka.listener.adapter.RecordMessagingMessageListenerAdapter"))
+                    .transform((builder, type, typeLoader, module, domain) -> {
+                        var methods = type.getDeclaredMethods().filter(named("onMessage").and(takesArgument(0,
+                                named("org.apache.kafka.clients.consumer.ConsumerRecord"))));
+                        if (methods.isEmpty()) {
+                            if (passiveMode) disablePassive("Spring Kafka record listener API changed");
+                            else unsupported("Spring Kafka record listener API changed");
+                            return builder;
+                        }
+                        return builder.visit(Advice.to(ListenerAdvice.class).on(named("onMessage").and(
+                                takesArgument(0, named("org.apache.kafka.clients.consumer.ConsumerRecord")))));
+                    });
+
+            if (!passiveMode) agentBuilder = agentBuilder
                     .type(named("org.apache.kafka.clients.consumer.ConsumerConfig"))
                     .transform((builder, type, typeLoader, module, domain) -> {
                         if (type.getDeclaredMethods().filter(isConstructor().and(takesArgument(0, Map.class))).isEmpty()) {
@@ -107,16 +148,6 @@ public final class Agent {
                         return builder.visit(Advice.to(GroupAdvice.class).on(
                                 isConstructor().and(takesArgument(0, Map.class))));
                     })
-                    .type(named("org.springframework.kafka.listener.adapter.RecordMessagingMessageListenerAdapter"))
-                    .transform((builder, type, typeLoader, module, domain) -> {
-                        if (type.getDeclaredMethods().filter(named("onMessage").and(takesArgument(0,
-                                named("org.apache.kafka.clients.consumer.ConsumerRecord")))).isEmpty()) {
-                            unsupported("Spring Kafka record listener API changed");
-                            return builder;
-                        }
-                        return builder.visit(Advice.to(ListenerAdvice.class).on(named("onMessage").and(
-                                takesArgument(0, named("org.apache.kafka.clients.consumer.ConsumerRecord")))));
-                    })
                     .type(named("org.apache.kafka.clients.consumer.KafkaConsumer"))
                     .transform((builder, type, typeLoader, module, domain) -> builder.visit(
                             Advice.to(ConsumerAdvice.class).on(named("poll").and(returns(
@@ -125,15 +156,29 @@ public final class Agent {
                             .or(named("org.springframework.kafka.listener.adapter.BatchMessagingMessageListenerAdapter")))
                     .transform((builder, type, typeLoader, module, domain) -> builder.visit(
                             Advice.to(UnsupportedAdvice.class).on(isConstructor())))
-                    .installOn(instrumentation);
-            enabled = true;
+                    ;
+            agentBuilder.installOn(instrumentation);
             installationComplete = true;
-            System.err.println(PREFIX + " installed identity=" + identity + " hints=" + String.join(",", declaredHints));
-            startSummary();
+            if (!passiveMode || passive) enabled = true;
+            if (passiveMode) {
+                if (passive) System.err.println(PASSIVE_PREFIX + " installed");
+            } else {
+                System.err.println(PREFIX + " installed identity=" + identity + " hints=" + String.join(",", declaredHints));
+                startSummary();
+            }
         } catch (Throwable throwable) {
-            rethrowFatal(throwable);
-            failClosed("agent installation failed (" + throwable.getClass().getSimpleName() + ")");
+            if (passiveMode) disablePassive("agent installation failed (" + throwable.getClass().getSimpleName() + ")");
+            else {
+                rethrowFatal(throwable);
+                failClosed("agent installation failed (" + throwable.getClass().getSimpleName() + ")");
+            }
         }
+    }
+
+    private static void disablePassive(String reason) {
+        passive = false;
+        enabled = false;
+        System.err.println(PASSIVE_PREFIX + " disabled: " + reason + "; application continues without propagation");
     }
 
     public static void rethrowFatal(Throwable throwable) {
@@ -197,6 +242,20 @@ public final class Agent {
         return null;
     }
 
+    public static boolean validHint(String hint) {
+        return hint != null && hint.matches("[a-z0-9](?:[a-z0-9-]{0,22}[a-z0-9])?")
+                && !hint.equals("clear") && !hint.equals("status");
+    }
+
+    public static String selectValidHint(String header) {
+        if (header == null) return null;
+        for (String candidate : header.split(",")) {
+            String normalized = trim(candidate);
+            if (validHint(normalized)) return normalized;
+        }
+        return null;
+    }
+
     public static boolean routingEnabled() { return enabled; }
 
     public static Object call(Object target, String method, Class<?>[] parameterTypes, Object... arguments) throws Exception {
@@ -216,21 +275,24 @@ public final class Agent {
     public static final class HttpAdvice {
         @Advice.OnMethodEnter
         public static String enter(@Advice.Argument(0) Object request) {
-            if (!enabled || unsupported) return null;
+            if (!enabled || (unsupported && !passive)) return null;
             String old = previousContext();
             try {
                 String value = (String) call(request, "getHeader", new Class<?>[]{String.class}, HEADER);
-                restore(selectHint(value, declaredHints));
+                restore(passive ? selectValidHint(value) : selectHint(value, declaredHints));
             } catch (Throwable throwable) {
-                rethrowFatal(throwable);
-                unsupported("could not inspect HTTP variant header");
-                restore(null);
+                if (passive) disablePassive("could not inspect HTTP variant header");
+                else {
+                    rethrowFatal(throwable);
+                    unsupported("could not inspect HTTP variant header");
+                }
+                restore(old);
             }
             return old;
         }
 
         @Advice.OnMethodExit(onThrowable = Throwable.class)
-        public static void exit(@Advice.Enter String old) { if (enabled) restore(old); }
+        public static void exit(@Advice.Enter String old) { if (enabled || passive) restore(old); }
     }
 
     public static Object wrap(Object task) {
@@ -250,7 +312,16 @@ public final class Agent {
         @Advice.OnMethodEnter
         public static void enter(@Advice.Argument(value = 0, readOnly = false,
                 typing = net.bytebuddy.implementation.bytecode.assign.Assigner.Typing.DYNAMIC) Object task) {
-            if (enabled && !unsupported) task = wrap(task);
+            if (enabled && !unsupported) {
+                try { task = wrap(task); }
+                catch (Throwable throwable) {
+                    if (passive) disablePassive("could not capture async context");
+                    else {
+                        rethrowFatal(throwable);
+                        unsupported("could not capture async context");
+                    }
+                }
+            }
         }
     }
 
@@ -258,6 +329,18 @@ public final class Agent {
         @Advice.OnMethodEnter(skipOn = Advice.OnNonDefaultValue.class)
         public static boolean enter(@Advice.Argument(0) Object record) {
             if (!enabled) return false;
+            if (passive) {
+                if (!validHint(CONTEXT.get())) return false;
+                try {
+                    Object headers = call(record, "headers", new Class<?>[0]);
+                    call(headers, "add", new Class<?>[]{String.class, byte[].class}, HEADER,
+                            CONTEXT.get().getBytes(StandardCharsets.UTF_8));
+                    return false;
+                } catch (Throwable throwable) {
+                    disablePassive("could not add Kafka variant header");
+                    return false;
+                }
+            }
             if (unsupported) return true;
             try {
                 String value = CONTEXT.get();
@@ -307,6 +390,17 @@ public final class Agent {
                 @Advice.Argument(value = 1, optional = true) Object acknowledgment,
                 @Advice.Local("previous") String previous) {
             if (!enabled) return false;
+            if (passive) {
+                previous = previousContext();
+                try {
+                    String hint = recordHint(record);
+                    if (validHint(hint)) restore(hint);
+                    return false;
+                } catch (Throwable throwable) {
+                    disablePassive("could not inspect Kafka record routing header");
+                    return false;
+                }
+            }
             previous = null;
             restore(null);
             if (unsupported) return skip(acknowledgment);

@@ -168,3 +168,18 @@ accumulating lag.
 
 Rollback: set `GATEWAY_VARIANTS_ENABLED=false` and recreate the gateway; revert the nginx files; stop the variants.
 `users-service` has no variant lane in v1.
+
+### Propagación pasiva en servicios estables
+
+El agente también puede arrancar en una instancia estable con `TPI_AGENT_MODE=passive` y `APP_VARIANT` vacío. En
+este modo valida `X-Tpi-Variant` con la misma gramática de hints, conserva el contexto durante HTTP y tareas async,
+y agrega el header a un `KafkaProducer.send` solo cuando hay un hint activo. Un listener record-level conserva el hint
+del record durante su handler y las reacciones que publique; no filtra records, confirma offsets, cambia grupos ni
+fuerza `auto.offset.reset`. Sin hint no agrega un header ni modifica la publicación.
+
+Una fila de outbox solo conserva la etiqueta si la propia fila la persiste. El agente no modifica el esquema ni agrega
+persistencia: si el handler guarda únicamente el payload, el poller que publica después del reinicio no tiene contexto
+y el record sale sin `X-Tpi-Variant`. `AgentTest.outboxWithoutPersistedHintLosesContextAfterRestart` documenta este límite.
+
+Activá este modo con el overlay opcional `docker-compose.agent.yml`; su detalle de despliegue, mediciones, abortos y
+rollback está en [agent-stage2.md](agent-stage2.md).
