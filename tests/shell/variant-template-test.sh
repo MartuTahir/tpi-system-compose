@@ -31,6 +31,7 @@ render() {
       case "$kmode" in
         isolated) files="$files:docker-compose.kafka-isolated.yml" ;;
         shared)   files="$files:docker-compose.kafka-shared.yml" ;;
+        routed)   files="$files:docker-compose.kafka-routed.yml" ;;
       esac
       extras="$(extras_resolve "${EXTRAS:-}")" || exit 1
       for extra in ${extras//,/ }; do files="$files:docker-compose.$extra.yml"; done
@@ -100,6 +101,16 @@ check "shared: not the isolated broker" "0" "$(contains "$shared" 'KAFKA_SERVERS
 check "shared: group suffix" "1" "$(contains "$shared" 'APP_VARIANT_GROUP_SUFFIX: .ramiro')"
 check "shared: project" "1" "$(has "$shared" 'name: course-service-ramiro')"
 
+routed="$(render APP_VARIANT=ramiro KAFKA_MODE=routed TPI_ROUTED_JAVA_TOOL_OPTIONS='-Xms64m -javaagent:/opt/tpi/variant-agent.jar')" \
+  || { echo "FAIL the routed render failed"; exit 1; }
+check "routed: no isolated broker" "0" "$(has "$routed" '  kafka:')"
+check "routed: keeps the platform broker" "$(servers "$plain")" "$(servers "$routed")"
+check "routed: injects the local agent" "1" "$(contains "$routed" 'JAVA_TOOL_OPTIONS: -Xms64m -javaagent:/opt/tpi/variant-agent.jar')"
+check "routed: mounts the agent read-only" "1" "$(contains "$routed" 'target: /opt/tpi/variant-agent.jar')"
+check "routed: marks the bind read-only" "1" "$(grep -c 'variant-agent.jar:ro' docker-compose.kafka-routed.yml)"
+check "routed: forces latest offsets for new groups" "1" "$(contains "$routed" 'SPRING_KAFKA_CONSUMER_AUTO_OFFSET_RESET: latest')"
+check "routed: passes the group suffix" "1" "$(contains "$routed" 'APP_VARIANT_GROUP_SUFFIX: .ramiro')"
+
 two="$(render APP_VARIANT=ramiro,martina APP_VARIANT_GROUP=martina)" || { echo "FAIL the multi-hint render failed"; exit 1; }
 check "multi-hint: hints in Eureka" "1" "$(contains "$two" 'EUREKA_INSTANCE_METADATAMAP_HINT: ramiro,martina')"
 check "multi-hint: names use the group" "1" "$(has "$two" 'name: course-service-martina')"
@@ -129,7 +140,7 @@ check "local variant: broker unchanged" "0" "$(contains "$localv" 'KAFKA_SERVERS
 cd "$REPO/team"
 tmpenv="$(mktemp -d)"; cp -R . "$tmpenv/t"; cd "$tmpenv/t"
 fakebin="$tmpenv/bin"; mkdir -p "$fakebin"
-printf '#!/usr/bin/env bash\necho "$* | $COMPOSE_FILE" >> "${DOCKER_CALLS:?}"\nexit 0\n' > "$fakebin/docker"; chmod +x "$fakebin/docker"
+printf '#!/usr/bin/env bash\nif [ "$1" = inspect ] && [[ "${3:-}" == *Entrypoint* ]]; then echo "${FAKE_JAVA_DETAIL:-java -jar}"; exit 0; fi\nif [ "$1" = inspect ] && [[ "${3:-}" == *Config.Image* ]]; then echo "${FAKE_JAVA_IMAGE:-java -jar}"; exit 0; fi\nif [ "$1" = image ] && [ "${2:-}" = inspect ]; then echo "${FAKE_JAVA_IMAGE:-java -jar}"; exit 0; fi\necho "$* | $COMPOSE_FILE | ${TPI_ROUTED_JAVA_TOOL_OPTIONS:-}" >> "${DOCKER_CALLS:?}"\nexit 0\n' > "$fakebin/docker"; chmod +x "$fakebin/docker"
 export DOCKER_CALLS="$tmpenv/docker-calls"
 up() { : > "$DOCKER_CALLS"; PATH="$fakebin:$PATH" ./up.sh "$@" 2>&1; }
 composed() { grep -o ' | .*' "$DOCKER_CALLS" | tail -1 | sed 's/^ | //'; }
@@ -161,7 +172,72 @@ check "mesh variant shared: up.sh succeeds" "0" "$rc"
 check "mesh variant shared: composes the shared overlay" "1" \
   "$(grep -c -F 'docker-compose.yml:docker-compose.mesh.yml:docker-compose.variant.yml:docker-compose.kafka-shared.yml:.generated/db.yml' <<< "$(composed)")"
 check "mesh variant shared: no isolated broker" "0" "$(grep -c 'kafka-isolated' <<< "$(composed)")"
-check "mesh variant shared: warns about the group suffix, in Spanish" "1" "$(grep -c 'Kafka de la variante: compartido' <<< "$out")"
+check "mesh variant shared: explains real broker and manual group in Spanish" "1" "$(grep -c 'Kafka compartido real: configurá un grupo propio' <<< "$out")"
+
+# Routed preflight: valid jar keeps existing JVM flags; missing or mismatched artifacts fall back to isolated.
+printf 'SERVICE_ID=course-service\nSEGMENT=course\nPORT=8090\nDATABASE=none\nTS_AUTHKEY=x\nAPP_VARIANT=ramiro\nKAFKA_MODE=routed\nJAVA_TOOL_OPTIONS=-Xms64m\n' > .env
+out="$(up mesh)"; rc=$?
+check "routed preflight accepts the bundled agent" "0" "$rc"
+check "routed preflight selects the routed overlay" "1" "$(grep -c 'docker-compose.kafka-routed.yml' <<< "$(composed)")"
+check "routed preflight preserves existing JVM options" "1" "$(grep -c -- '-Xms64m -javaagent:/opt/tpi/variant-agent.jar' "$DOCKER_CALLS")"
+check "routed preflight leaves real Kafka selected" "0" "$(grep -c 'docker-compose.kafka-isolated.yml' <<< "$(composed)")"
+check "routed preflight explains filtering and stable-instance limits" "1" "$(grep -c 'filtrado por pista; no garantiza efectos únicos frente a la estable' <<< "$out")"
+
+rm -f agent/variant-agent.jar
+out="$(up mesh)"; rc=$?
+check "routed missing jar falls back successfully" "0" "$rc"
+check "routed missing jar warns in Spanish" "1" "$(grep -c 'no se encontró' <<< "$out")"
+check "routed missing jar does not add Java options" "0" "$(grep -c -- '-javaagent:' "$DOCKER_CALLS")"
+check "routed missing jar starts isolated" "1" "$(grep -c 'docker-compose.kafka-isolated.yml' <<< "$(composed)")"
+cp "$REPO/team/agent/variant-agent.jar" agent/variant-agent.jar 2>/dev/null || true
+cp "$REPO/team/agent/variant-agent.jar.sha256" agent/variant-agent.jar.sha256
+printf '%064d  variant-agent.jar\n' 0 > agent/variant-agent.jar.sha256
+out="$(up mesh)"; rc=$?
+check "routed bad checksum falls back successfully" "0" "$rc"
+check "routed bad checksum warns in Spanish" "1" "$(grep -c 'checksum del agente no coincide' <<< "$out")"
+check "routed bad checksum does not add Java options" "0" "$(grep -c -- '-javaagent:' "$DOCKER_CALLS")"
+check "routed bad checksum starts isolated" "1" "$(grep -c 'docker-compose.kafka-isolated.yml' <<< "$(composed)")"
+cp "$REPO/team/agent/variant-agent.jar.sha256" agent/variant-agent.jar.sha256
+
+# Known Java 17 images must fall back; Java 21 and custom Java entrypoints remain supported.
+export FAKE_JAVA_IMAGE=eclipse-temurin:17-jre
+out="$(up mesh)"; rc=$?
+check "routed Java 17 falls back successfully" "0" "$rc"
+check "routed Java 17 warns about the minimum" "1" "$(grep -c 'Java 17 y el agente requiere Java 21' <<< "$out")"
+check "routed Java 17 starts isolated" "1" "$(grep -c 'docker-compose.kafka-isolated.yml' <<< "$(composed)")"
+export FAKE_JAVA_IMAGE=eclipse-temurin:21-jre
+export FAKE_JAVA_DETAIL='eclipse-temurin:21-jre ["/opt/custom/java-wrapper"] ["--app"]'
+cat > .env <<'ENV'
+SERVICE_ID=course-service
+SEGMENT=course
+PORT=8090
+DATABASE=none
+TS_AUTHKEY=x
+APP_VARIANT=ramiro
+KAFKA_MODE=routed
+JAVA_TOOL_OPTIONS='-Xms64m -Dlabel=two words -Dquote="a b" -javaagent:/opt/tpi/variant-agent.jar'
+ENV
+out="$(up mesh)"; rc=$?
+check "routed Java 21 with custom entrypoint succeeds" "0" "$rc"
+check "existing routed javaagent is not duplicated" "1" "$(grep -c -- '-javaagent:/opt/tpi/variant-agent.jar' "$DOCKER_CALLS")"
+check "JVM options with spaces and quotes are preserved" "1" "$(grep -F -c -- '-Xms64m -Dlabel=two words -Dquote="a b" -javaagent:/opt/tpi/variant-agent.jar' "$DOCKER_CALLS")"
+mkdir -p "$tmpenv/app"
+printf '<project><dependencies><dependency><artifactId>spring-boot-starter-web</artifactId></dependency></dependencies></project>\n' > "$tmpenv/app/pom.xml"
+printf 'SERVICE_ID=course-service\nSEGMENT=course\nPORT=8090\nDATABASE=none\nTS_AUTHKEY=x\nAPP_VARIANT=ramiro\nKAFKA_MODE=routed\nBUILD_CONTEXT=../app\n' > .env
+out="$(up mesh)"; rc=$?
+check "routed micro without Spring Kafka falls back successfully" "0" "$rc"
+check "routed micro without Spring Kafka warns clearly" "1" "$(grep -c 'no se detectó Spring Kafka' <<< "$out")"
+check "routed micro without Spring Kafka starts isolated" "1" "$(grep -c 'docker-compose.kafka-isolated.yml' <<< "$(composed)")"
+printf '<project><dependencies><dependency><artifactId>spring-boot-starter-kafka</artifactId></dependency></dependencies></project>\n' > "$tmpenv/app/pom.xml"
+out="$(up mesh)"; rc=$?
+check "routed micro without Spring MVC falls back successfully" "0" "$rc"
+check "routed micro without Spring MVC warns clearly" "1" "$(grep -c 'no se detectó Spring MVC' <<< "$out")"
+check "routed micro without Spring MVC starts isolated" "1" "$(grep -c 'docker-compose.kafka-isolated.yml' <<< "$(composed)")"
+printf '<project><dependencies><dependency><artifactId>spring-boot-starter-kafka</artifactId></dependency><dependency><artifactId>spring-boot-starter-web</artifactId></dependency></dependencies></project>\n' > "$tmpenv/app/pom.xml"
+out="$(up mesh)"; rc=$?
+check "routed micro with Spring Kafka and MVC remains enabled" "0" "$rc"
+check "routed micro with Spring Kafka and MVC keeps routed overlay" "1" "$(grep -c 'docker-compose.kafka-routed.yml' <<< "$(composed)")"
+unset FAKE_JAVA_IMAGE FAKE_JAVA_DETAIL
 
 # Extras: the overlays load after the Kafka one and the run announces them.
 printf 'SERVICE_ID=course-service\nSEGMENT=course\nPORT=8090\nDATABASE=postgres\nTS_AUTHKEY=x\nAPP_VARIANT=ramiro\nEXTRAS=redis,mail\n' > .env

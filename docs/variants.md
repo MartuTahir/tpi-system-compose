@@ -25,7 +25,7 @@ Design: `docs/superpowers/specs/2026-10-04-variant-routing-design.md`.
    and its `hint` metadata and checks the gateway route, so a micro that does not bind
    `eureka.instance.instance-id` to `APP_INSTANCE_ID` still verifies.
 4. Kafka: a variant in `mesh` mode gets its own broker by default (see "Kafka" below) and does not see the
-   real events. A variant that publishes feeds every consumer only in `KAFKA_MODE=shared`.
+   real events. Publishing to the real broker feeds its consumers in `shared` and `routed` modes.
 5. The variant database starts empty like the stable one: the template applies the micro's migrations to it
    before the app starts, exactly as in [databases.md](databases.md); a micro that embeds Flyway migrates itself.
 
@@ -50,11 +50,37 @@ Why it is harmless:
 What changes for whoever runs the variant: it no longer receives the real events; it sees only the events it
 publishes itself into its own broker, which is what almost every test wants.
 
-To use the real events anyway, opt in with `KAFKA_MODE=shared` in `.tpi/platform/.env`: the variant talks to
-the platform's broker again and the template passes `APP_VARIANT_GROUP_SUFFIX=.<hint>` so a micro that appends
-`${APP_VARIANT_GROUP_SUFFIX:}` to its group id does not compete with the stable instance. A micro that ignores
-the variable still competes. `verify.sh` prints the mode it found (and checks the variant's own broker in the
-default one), and warns in `shared` mode.
+To use the real broker, opt in with `KAFKA_MODE=shared` in `.tpi/platform/.env`: the template passes
+`APP_VARIANT_GROUP_SUFFIX=.<hint>` so a micro that appends `${APP_VARIANT_GROUP_SUFFIX:}` to its group id has a
+separate group. Shared mode does not filter records; choose a group that does not compete with the stable instance.
+`verify.sh` prints the selected mode and warns when the group is not confirmed.
+
+### Enrutamiento con el agente (etapa 1)
+
+Para probar una variante contra Kafka real sin cambiar el micro, usá `KAFKA_MODE=routed` en `.tpi/platform/.env`.
+Este modo solo está disponible para una variante en `mesh`: conserva la conexión al broker real, monta
+`team/agent/variant-agent.jar` como solo lectura y agrega `-javaagent` una sola vez al `JAVA_TOOL_OPTIONS` existente.
+
+Antes de agregar esa variable, `up.sh` comprueba legibilidad y SHA-256 del jar, busca Spring Kafka en las dependencias
+cuando el proyecto es reconocible, requiere Spring MVC para capturar pistas HTTP, identifica el arranque JVM y detecta
+la versión Java cuando la imagen la expone. Java anterior a 21, un jar inválido o la ausencia de Spring Kafka o MVC
+detectada hacen que la variante arranque en `isolated`.
+`verify.sh mesh` falla si no puede confirmar la carga del agente; si el agente cargó y todavía no hay grupos, muestra
+un aviso claro de actividad pendiente.
+
+El agente propaga `X-Tpi-Variant` desde Spring MVC y `ThreadPoolTaskExecutor` a los records y reacciones Kafka,
+etiqueta con la pista activa lo que emite una instancia variante (incluido su outbox después de reiniciar), y agrega
+el sufijo a los grupos aunque el micro los fije en código. Cada grupo de variante procesa solo records con una pista
+declarada; los demás avanzan en ese grupo independiente y no alteran los offsets estables. Los grupos nuevos empiezan
+en `latest` para no reproducir el historial anterior a la creación del grupo.
+
+Si falla la instrumentación o la lectura de una pista, el agente avisa una vez, desactiva el enrutamiento, suprime los
+envíos de productores y devuelve polls vacíos para que la variante no procese records compartidos. En WebFlux, batch
+listeners y ejecutores no cubiertos también desactiva el enrutamiento. Repropaga `VirtualMachineError` (incluidos
+out-of-memory y stack overflow) y `ThreadDeath`; el guard externo de `premain` evita que fallos ordinarios de instalación
+aborten el arranque de la aplicación. Los errores del listener conservan la pista original durante retry/DLT en el mismo
+hilo; otros patrones de manejo de errores no están cubiertos. Las instancias estables no se instrumentan, así que no
+se garantiza procesamiento único ni ausencia de efectos duplicados entre estable y variante.
 
 ## Extras: Redis and a mail sink
 
@@ -106,9 +132,9 @@ If no instance matches a hint at some hop, that hop is served by the stable inst
 ## Tear down
 
 Stop the variant with `.tpi/platform/up.sh <mode> [--vault] --down` (add `--volumes` to drop its database, its
-broker and its tailnet state; use the same mode and `--vault` flag you started it with). Only in
-`KAFKA_MODE=shared` there is a real Kafka group to delete once the consumer is stopped:
-`kafka-consumer-groups.sh --delete --group <base>.<group>`. An abandoned group keeps accumulating lag.
+broker and its tailnet state; use the same mode and `--vault` flag you started it with). With `KAFKA_MODE=shared`, delete only the group's configured suffix after stopping the consumer. With `routed`, stop
+the variant and delete only its `.variant.<group>` group. Never delete the stable group; abandoned groups keep
+accumulating lag.
 
 ## Limits
 
@@ -119,8 +145,8 @@ broker and its tailnet state; use the same mode and `--vault` flag you started i
   **not** fall back to the stable instance.
 - A variant that publishes to a shared Kafka topic feeds every consumer, and one that consumes sends the same mails and writes
   the same rows: use sandboxed resources or switch those effects off. A restarted variant resumes from its old offsets.
-- In the default mode a variant does not touch the real Kafka (see "Kafka"); with `KAFKA_MODE=shared` the previous
-  bullet applies to it again.
+- By default a variant does not touch real Kafka (see "Kafka"); `shared` and `routed` use the real broker with
+  separate groups. Only `routed` filters by hint, and neither mode guarantees unique effects against the stable app.
 
 ## For Identity: rollout (each step reversible)
 
@@ -142,3 +168,18 @@ broker and its tailnet state; use the same mode and `--vault` flag you started i
 
 Rollback: set `GATEWAY_VARIANTS_ENABLED=false` and recreate the gateway; revert the nginx files; stop the variants.
 `users-service` has no variant lane in v1.
+
+### Propagación pasiva en servicios estables
+
+El agente también puede arrancar en una instancia estable con `TPI_AGENT_MODE=passive` y `APP_VARIANT` vacío. En
+este modo valida `X-Tpi-Variant` con la misma gramática de hints, conserva el contexto durante HTTP y tareas async,
+y agrega el header a un `KafkaProducer.send` solo cuando hay un hint activo. Un listener record-level conserva el hint
+del record durante su handler y las reacciones que publique; no filtra records, confirma offsets, cambia grupos ni
+fuerza `auto.offset.reset`. Sin hint no agrega un header ni modifica la publicación.
+
+Una fila de outbox solo conserva la etiqueta si la propia fila la persiste. El agente no modifica el esquema ni agrega
+persistencia: si el handler guarda únicamente el payload, el poller que publica después del reinicio no tiene contexto
+y el record sale sin `X-Tpi-Variant`. `AgentTest.outboxWithoutPersistedHintLosesContextAfterRestart` documenta este límite.
+
+Activá este modo con el overlay opcional `docker-compose.agent.yml`; su detalle de despliegue, mediciones, abortos y
+rollback está en [agent-stage2.md](agent-stage2.md).
