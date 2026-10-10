@@ -113,15 +113,18 @@ For a platform service (`notifications`) there is no `tpi-integration.yml`: take
 `SPRING_PROFILES_ACTIVE`, `DATABASE` and `BUILD_CONTEXT` from `docs/notifications.md`, and add
 `EXTRAS=redis,mail` so the variant gets its own cache and mail sink.
 
-For a variant in `mesh` mode, ask the dev about Kafka before starting it, and write the answer in `.tpi/platform/.env`
-(create the `KAFKA_MODE` line if it is missing; it is not a secret). Ask in Spanish:
+For a variant in `mesh` mode, inspect the micro before offering `shared`: search its source tree and non-secret
+configuration with `grep -r 'APP_VARIANT_GROUP_SUFFIX' src/` (and the equivalent configuration directory when it exists).
+Offer `shared` only when that suffix appears; otherwise offer only isolated or routed. Do not infer support from a verbal
+claim. Then ask the dev about Kafka before starting it, and write the answer in `.tpi/platform/.env` (create the
+`KAFKA_MODE` line if it is missing; it is not a secret). Ask in Spanish:
 
 > ¿Tu variante necesita probar con eventos reales de Kafka (recibir lo que publican otros micros y que lo que ella publica llegue al resto)? Si no, usa su propio Kafka vacío y no toca nada real.
 
 - No, or they are not sure: leave `KAFKA_MODE` empty (isolated). Do not ask anything else about Kafka.
-- Yes: set `KAFKA_MODE=routed` and tell them, in Spanish, what it does and its limit (the `routed` sentence below). Use
-  `shared` only if the dev says explicitly that the micro already appends `${APP_VARIANT_GROUP_SUFFIX:}` to its consumer
-  group; explain that `shared` does not filter events.
+- Yes: set `KAFKA_MODE=routed` and tell them, in Spanish, what it does and its limit (the `routed` sentence below).
+  Set `shared` only when the source/configuration search above finds `${APP_VARIANT_GROUP_SUFFIX:}` in the consumer
+  group definition; explain that `shared` does not filter events.
 - If the dev picked `routed` for a micro that the preflight rejects, `up.sh` falls back to isolated and says why: pass
   that explanation on in Spanish and do not retry with another mode.
 
