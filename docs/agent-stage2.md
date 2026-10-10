@@ -90,3 +90,5 @@ The prior server survey measured roughly 18 seconds of gateway interruption and 
 recreations. Reserve a quiet window and tell service owners before each one. Notifications has no measured recent
 recreation duration; reserve at least four minutes for health and Eureka registration, including its 90-second health
 start period, and measure the actual interruption during the rollout.
+
+> Memory headroom: the overlay raises the limit of `users-service` and `notifications-service` from 768M to 896M (they already ran at 76-83% of 768M). Their JVM options take 75% of the limit as maximum heap, so the maximum heap grows with it. The gateway keeps its limit. Rolling back (recreating without the overlay) restores 768M.
