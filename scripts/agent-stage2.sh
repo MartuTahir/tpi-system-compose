@@ -155,14 +155,28 @@ backup_compose() {
   printf 'Backup: %s (compose files and agent artifact; no .env files)\n' "$backup"
 }
 
+# Compose always prints a warning about the *-secrets volumes on this stack ("exists but doesn't match
+# configuration. Recreate (data will be lost)?"). With stdin closed it answers no and carries on, so the text
+# alone is not a reason to stop: what matters is whether any *-secrets volume was really recreated.
+secret_volume_stamps() {
+  docker volume ls -q 2>/dev/null | grep -- '-secrets$' | sort | while read -r volume; do
+    printf '%s %s\n' "$volume" "$(docker volume inspect -f '{{.CreatedAt}}' "$volume" 2>/dev/null)"
+  done
+}
+
 compose_apply() {
   service_id=$1
   output="$STATE_DIR/$service_id-compose-output.tmp"
   mkdir -p "$STATE_DIR"
+  before=$(secret_volume_stamps)
   if compose_agent up -d --no-deps "$service_id" </dev/null >"$output" 2>&1; then
+    after=$(secret_volume_stamps)
+    if [ "$before" != "$after" ]; then
+      echo "ALERT: a *-secrets volume was recreated (creation time changed); stopping for manual review." >&2
+      return 2
+    fi
     if grep -qi 'secrets' "$output"; then
-      echo "Compose mentioned a *-secrets volume; aborting for manual review." >&2
-      return 1
+      echo "Compose printed its usual *-secrets volume warning; the volumes were not recreated." >&2
     fi
     return 0
   fi
@@ -229,7 +243,10 @@ case "$command" in
       echo "Pre-deployment health or Eureka check failed for $SERVICE." >&2; exit 1;
     }
     backup_compose "$SERVICE"
-    if ! compose_apply "$SERVICE" || ! wait_ready "$SERVICE"; then
+    apply_rc=0
+    compose_apply "$SERVICE" || apply_rc=$?
+    if [ "$apply_rc" -eq 2 ]; then exit 2; fi
+    if [ "$apply_rc" -ne 0 ] || ! wait_ready "$SERVICE"; then
       rollback_internal "$SERVICE" || exit 1
       exit 1
     fi
