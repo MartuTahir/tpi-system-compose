@@ -100,15 +100,16 @@ variant_resolve() {
 }
 
 # variant_kafka_mode <mode> <variant_csv> <kafka_mode>: prints the Kafka a run uses. "none" without a
-# variant or outside mesh; "isolated" for the variant's own broker (the default) and "shared" for the
-# platform's broker with APP_VARIANT_GROUP_SUFFIX. Anything else is an error (empty means isolated).
+# variant or outside mesh; "isolated" for the variant's own broker (the default), "shared" for the
+# platform's broker without instrumentation, and "routed" for shared Kafka plus the variant agent.
 variant_kafka_mode() {
   local mode="${1:-}" variant="${2:-}" kafka="${3:-}"
   if [ -z "$variant" ] || [ "$mode" != mesh ]; then printf 'none\n'; return 0; fi
   case "$kafka" in
     ''|isolated) printf 'isolated\n' ;;
     shared)      printf 'shared\n' ;;
-    *) echo "KAFKA_MODE '$kafka' no es válido: usá 'isolated' (Kafka propio de la variante, por defecto) o 'shared' (el Kafka de la plataforma)" >&2; return 1 ;;
+    routed)      printf 'routed\n' ;;
+    *) echo "KAFKA_MODE '$kafka' no es válido: usá 'isolated', 'shared' o 'routed'" >&2; return 1 ;;
   esac
 }
 

@@ -47,7 +47,12 @@ if [ "${1:-}" = exec ]; then
   esac
   exit 0
 fi
+if [ "${1:-}" = logs ]; then printf '%s\n' "${FAKE_AGENT_LOGS:-}"; exit 0; fi
 if [ "${1:-}" = inspect ]; then
+  if [[ "${3:-}" == *Config.Image* ]]; then
+    if [[ "${3:-}" == *json* ]]; then printf 'java -jar\n'; else printf 'eclipse-temurin:21-jre\n'; fi
+    exit 0
+  fi
   for a in "$@"; do
     case "$a" in
       *-vault-agent) exit 1 ;;
@@ -169,5 +174,22 @@ out="$( (export FAKE_GATEWAY_CODE=503; run "$fqdn" "$ID_FQDN") )"; rc=$?
 check "(n) stable 503 with a variant: exit 0" "0" "$rc"
 check "(n) stable 503 with a variant: warning" "1" "$(contains "$out" 'WARN  503 on the route without a header')"
 check "(n) stable 503 with a variant: the variant route is still OK" "1" "$(contains "$out" "OK    the gateway routes hint ramiro to $ID_FQDN")"
+
+# Routed requires proof that the agent actually loaded; a loaded agent with no active groups is a clear WARN.
+printf 'SERVICE_ID=course-service\nSEGMENT=course\nPORT=8090\nDATABASE=none\nAPP_VARIANT=ramiro\nKAFKA_MODE=routed\n' > "$work/team/.env"
+export FAKE_AGENT_LOGS=""
+out="$(run "$fqdn" "$ID_FQDN")"; rc=$?
+check "(o) routed agent missing: exit 1" "1" "$rc"
+check "(o) routed agent missing: clear failure" "1" "$(contains "$out" 'FAIL  no se confirmó la carga del agente routed')"
+export FAKE_AGENT_LOGS='[TPI-ROUTED] installed identity=ramiro hints=ramiro'
+out="$(run "$fqdn" "$ID_FQDN")"; rc=$?
+check "(p) routed loaded with no consumer group: exit 0" "0" "$rc"
+check "(p) routed no activity: clear group warning" "1" "$(contains "$out" 'WARN  todavía no hay un grupo Kafka iniciado')"
+export FAKE_AGENT_LOGS='[TPI-ROUTED] installed identity=ramiro hints=ramiro
+[TPI-ROUTED] warning: routing disabled; variant records will be skipped'
+out="$(run "$fqdn" "$ID_FQDN")"; rc=$?
+check "(q) routed agent disabled: exit 1" "1" "$rc"
+check "(q) routed agent disabled: failure says routing is disabled" "1" "$(contains "$out" 'FAIL  el agente cargó, pero desactivó el enrutamiento')"
+unset FAKE_AGENT_LOGS
 
 exit "$fail"

@@ -12,6 +12,9 @@ their local front at the instance. The front is optional: a dev may only offer t
 header or the cookie, without running any front. Architecture, limits and rollout live in
 `tpi-system-compose/docs/variants.md`.
 
+Para probar con eventos reales de Kafka, la skill te pregunta y deja `KAFKA_MODE=routed` en tu `.env`: el template valida
+el agente antes de arrancar y muestra cómo comprobar su carga con `verify.sh mesh`.
+
 **Language rule:** this file and every command stay in English; everything the dev reads on screen — what
 you tell them and the scripts' output — is in Spanish.
 
@@ -110,6 +113,18 @@ For a platform service (`notifications`) there is no `tpi-integration.yml`: take
 `SPRING_PROFILES_ACTIVE`, `DATABASE` and `BUILD_CONTEXT` from `docs/notifications.md`, and add
 `EXTRAS=redis,mail` so the variant gets its own cache and mail sink.
 
+For a variant in `mesh` mode, ask the dev about Kafka before starting it, and write the answer in `.tpi/platform/.env`
+(create the `KAFKA_MODE` line if it is missing; it is not a secret). Ask in Spanish:
+
+> ¿Tu variante necesita probar con eventos reales de Kafka (recibir lo que publican otros micros y que lo que ella publica llegue al resto)? Si no, usa su propio Kafka vacío y no toca nada real.
+
+- No, or they are not sure: leave `KAFKA_MODE` empty (isolated). Do not ask anything else about Kafka.
+- Yes: set `KAFKA_MODE=routed` and tell them, in Spanish, what it does and its limit (the `routed` sentence below). Use
+  `shared` only if the dev says explicitly that the micro already appends `${APP_VARIANT_GROUP_SUFFIX:}` to its consumer
+  group; explain that `shared` does not filter events.
+- If the dev picked `routed` for a micro that the preflight rejects, `up.sh` falls back to isolated and says why: pass
+  that explanation on in Spanish and do not retry with another mode.
+
 If the micro's `Dockerfile` copies a prebuilt artifact (for example `COPY target/*.jar`), build it first with the
 micro's own wrapper (`bash mvnw -DskipTests package`; give Maven a small heap, for example `MAVEN_OPTS=-Xmx512m`),
 otherwise `up.sh` fails. Start it:
@@ -120,10 +135,13 @@ otherwise `up.sh` fails. Start it:
 local` stops with the exact edit when that is missing. `mesh` is the shared server. `levantar-micro` still
 exists for a micro with no variant (it keeps `APP_VARIANT` empty).
 
-When the dev starts a variant in `mesh` mode, one more line, in Spanish:
+When the dev starts a variant in `mesh` mode, explain the Kafka behavior selected by `KAFKA_MODE` in Spanish:
 
-> Tu variante usa su propio Kafka: no recibe los eventos reales; si necesitás eventos reales, `KAFKA_MODE=shared`,
-> sabiendo que tu micro tiene que sumar el sufijo al grupo o competirá con la estable.
+- Empty or `isolated`: **"Tu variante usa su propio Kafka: no recibe eventos reales."**
+- `shared`: **"Tu variante comparte el Kafka real y necesita un grupo propio. Este modo no filtra eventos; puede ejecutar los mismos efectos que la estable."**
+- `routed`: **"Tu variante comparte el Kafka real con un grupo propio y filtra por pista. No garantiza efectos únicos frente a la estable."**
+
+If routed preflight fails, `up.sh` falls back to isolated and prints that it did so; explain that actual mode.
 
 The isolated Kafka starts empty. If the micro's log reports that required topics are missing (for example
 `KafkaTopicCheck`), its event relay waits until they exist: tell the dev in Spanish that the variant has no topics of
@@ -233,10 +251,10 @@ not exchange Kafka events with each other: each one has its own broker.
     .tpi/platform/front-variant.sh "$FRONT" off      # only if the local front was pointed at the variant
 
 `off` removes the two generated files and, when the front is running, re-ups it without the variant overlay.
-It is idempotent. With the default isolated Kafka there is nothing to delete: the broker goes away with the variant.
-Only if you ran `KAFKA_MODE=shared` and the micro appends the suffix, delete your own `<base>.<group>` group once its
-consumer is stopped (`kafka-consumer-groups.sh --delete --group <base>.<group>`), or it keeps accumulating lag; never
-delete the stable group.
+It is idempotent. With isolated Kafka there is nothing to delete: the broker goes away with the variant. With
+`KAFKA_MODE=shared`, if the micro appends the configured suffix, delete only your own `<base>.<group>` group after
+stopping its consumer. With `KAFKA_MODE=routed`, stop the variant and delete only its `.variant.<group>` group; never
+delete the stable group. A stopped group otherwise keeps accumulating lag.
 
 ## Rules
 
@@ -247,7 +265,7 @@ delete the stable group.
   a name. Use your own name.
 - The local front reaches the shared Garage through its own edge (`/_s3`); there is no local Garage. Step 3 puts the
   template's edge config (`.tpi/platform/front-nginx/`) in a front that lacks it, before `front-variant.sh on`.
-- A variant in `mesh` runs its own Kafka by default: it neither reads nor writes the real topics. With
-  `KAFKA_MODE=shared` it uses the platform's broker again and the micro has to append
-  `${APP_VARIANT_GROUP_SUFFIX:}` to its group or it competes with the stable instance; then delete only your own
-  `<base>.<group>` group once the variant is stopped, or it keeps accumulating lag; never delete the stable group.
+- A variant in `mesh` runs its own Kafka by default: it neither reads nor writes the real topics. `shared` uses the
+  platform broker and requires a separate group, but does not filter records. `routed` also uses the platform broker,
+  adds a separate group and filters by hint; neither mode guarantees unique effects compared with the stable instance.
+  After stopping a routed variant, delete only its `.variant.<group>` consumer group; never delete the stable group.
