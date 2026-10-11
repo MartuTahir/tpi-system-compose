@@ -111,6 +111,7 @@ services:
     - roadmap.gate.read
     needs:
     - course.enrollment.read
+    - course.teaching-membership.read
     - accounting.account.read
     - challenges.catalog.read
     - backoffice.parameters.read

@@ -4,6 +4,6 @@ theoretical-challenge-service g04 course.enrollment.read
 accounting-service accounting course.enrollment.read,backoffice.parameters.read
 practical-challenge-service g05 users.profile.read,users.legajo.read,users.git-author.read,sandbox.executions.use,llm.tutor.interact,practical-challenge.ping.read,users.assessment.issue,assessment.ingest,assessment.git,assessment.ai,assessment.submit,course.teaching-membership.read
 engine-challenge-service g09 course.enrollment.read,practical-challenge.ping.read,theoretical-challenge.correction.request,users.profile.read,roadmap.gate.read,backoffice.parameters.read,accounting.account.read,accounting.reservation.write
-roadmap-service roadmap course.enrollment.read,accounting.account.read,challenges.catalog.read,backoffice.parameters.read,course.sections.read,course.activities.read,users.assets.write,course.groups.read,course.restrictions.read
+roadmap-service roadmap course.enrollment.read,course.teaching-membership.read,accounting.account.read,challenges.catalog.read,backoffice.parameters.read,course.sections.read,course.activities.read,users.assets.write,course.groups.read,course.restrictions.read
 backoffice-service grupo-06 llm.golden-set.manage,llm.institutional-calibration.manage
 market-service market accounting.account.read,course.enrollment.read
