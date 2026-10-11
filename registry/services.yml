@@ -2,7 +2,7 @@
 platform:
   users-service:
     segment: users
-    offers: [users.profile.read, users.legajo.read, users.git-author.read, users.assets.write, users.roster.read, users.assessment.issue]
+    offers: [users.profile.read, users.legajo.read, users.git-author.read, users.assets.write, users.roster.read, users.assessment.issue, users.notification-preferences.read]
     account_exempt: /api/users/**
   notifications-service:
     segment: notifications
