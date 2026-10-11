@@ -225,6 +225,7 @@ services:
       BITBUCKET_CLIENT_ID: ${BITBUCKET_CLIENT_ID:-}
       BITBUCKET_CLIENT_SECRET: ${BITBUCKET_CLIENT_SECRET:-}
       BITBUCKET_REDIRECT_URI: ${BITBUCKET_REDIRECT_URI:-}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
       ASSETS_ENABLED: ${ASSETS_ENABLED:-true}
       S3_ASSETS_BUCKET: ${S3_ASSETS_BUCKET:-users-assets}
     volumes: ["jwt-secrets:/run/secrets:ro", "hc:/hc:ro"]
