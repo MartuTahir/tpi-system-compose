@@ -34,6 +34,9 @@ services:
     - llm.institutional-calibration.manage
     - llm.tutor.interact
     - llm.rag.query
+    needs:
+    - course.enrollment.read
+    - course.activities.read
   theoretical-challenge-service:
     segment: theoretical-challenge
     port: 8088
