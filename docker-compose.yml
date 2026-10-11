@@ -43,7 +43,7 @@ services:
       api-gateway: {condition: service_healthy}
       webapp: {condition: service_healthy}
       grafana: {condition: service_started}
-    networks: [tpi-edge, tpi-front, tpi-monitoring]
+    networks: [tpi-edge, tpi-front, tpi-monitoring, tpi-users]
     restart: unless-stopped
     deploy: {resources: {limits: {memory: 64M}}}
 

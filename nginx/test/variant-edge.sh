@@ -10,7 +10,7 @@ trap cleanup EXIT
 
 docker network create "$NET" >/dev/null
 docker run -d --name "$NET-echo" --network "$NET" \
-  --network-alias api-gateway --network-alias webapp --network-alias grafana \
+  --network-alias api-gateway --network-alias webapp --network-alias grafana --network-alias garage \
   -v "$PWD/nginx/test/echo.js:/echo/echo.js:ro" node:22-alpine node /echo/echo.js >/dev/null
 docker run -d --name "$NET-edge" --network "$NET" -p 127.0.0.1::3000 -e WEBAPP_PORT=8080 \
   -v "$PWD/nginx/default.conf.template:/etc/nginx/templates/default.conf.template:ro" \

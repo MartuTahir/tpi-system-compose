@@ -34,9 +34,10 @@ The browser never sends the file through nginx (`client_max_body_size 2m`) or th
 **Two endpoints.** users-service runs in a plain container, which cannot resolve MagicDNS. Its
 `HEAD`/`DELETE` calls therefore go to `http://garage:3900` (`S3_ENDPOINT`). The URLs it hands to
 browsers are signed for `http://<MESH_ADDRESS>:3900` (`S3_PUBLIC_ENDPOINT`). Signing makes no
-network call, and Garage checks the signature against the `Host` the browser uses. A browser behind
-the platform front uses that host directly; a local front rewrites it to its own origin and serves
-it from `/_s3` ([below](#files-from-a-local-front)).
+network call, and Garage checks the signature against the `Host` the browser uses. The platform edge
+rewrites that origin to its own `/_s3` in every JSON body it proxies, so a browser outside the mesh
+uploads and downloads same-origin; a local front does the same in its own edge
+([below](#files-from-a-local-front)).
 
 The users-service content-addressed assets API is enabled by default in the platform compose file
 with `ASSETS_ENABLED=true` and uses the existing `users-assets` bucket via `S3_ASSETS_BUCKET`.
