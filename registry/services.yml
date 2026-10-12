@@ -139,6 +139,7 @@ services:
     needs:
     - llm.golden-set.manage
     - llm.institutional-calibration.manage
+    - course.teaching-membership.read
   market-service:
     segment: market
     port: 8100
