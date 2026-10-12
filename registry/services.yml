@@ -44,6 +44,7 @@ services:
     database: postgres
     offers:
     - theoretical-challenge.correction.request
+    - theoretical-challenge.content.copy
     needs:
     - course.enrollment.read
   accounting-service:
@@ -102,6 +103,7 @@ services:
     - course.enrollment.read
     - practical-challenge.ping.read
     - theoretical-challenge.correction.request
+    - theoretical-challenge.content.copy
     - users.profile.read
     - roadmap.gate.read
     - backoffice.parameters.read
