@@ -46,6 +46,10 @@ if [ "$MODE" = mesh ]; then
   elif docker logs "$SIDECAR" 2>&1 | grep -q "node not found"; then
     fail "the node was deleted from the tailnet: tailscale logout in the sidecar, rm it and its mesh-state volume, up.sh mesh again"
   else fail "no tailnet IP (TS_AUTHKEY valid and tagged tag:microservicio?)"; fi
+  SELF_LABEL="$(variant_tailnet_label "$SIDECAR")"
+  if [ -n "$SELF_LABEL" ] && [ "$SELF_LABEL" != "$INSTANCE" ]; then
+    warn "Tailscale nombró tu nodo '$SELF_LABEL' en vez de '$INSTANCE': ya existe otro nodo con ese nombre (uno viejo sin borrar, o una segunda instancia). Pedí que borren el viejo de la tailnet o revisá que no tengas otra instancia levantada"
+  fi
   bb nslookup "$HOST" >/dev/null 2>&1 && ok "MagicDNS resolves $HOST" || fail "MagicDNS does not resolve $HOST (sidecar dns: 100.100.100.100?)"
 fi
 if [ "${DATABASE:-none}" != none ]; then
@@ -122,6 +126,14 @@ if printf '%s' "$APPS" | grep -q '<ipAddr>'; then
   if [ -n "$DUP" ]; then fail "duplicate ip:port in Eureka: $DUP (shared APP_INSTANCE_ID or orphan)"
   elif [ "$MODE" = mesh ] && ! printf '%s\n' "$IPS" | grep -qx "$IP"; then fail "Eureka does not announce the current IP $IP (preferred-networks \"100.\"?)"
   else ok "registered: $(printf '%s' "$PAIRS" | tr '\n' ' ')"; fi
+  if [ "$MODE" = mesh ] && [ -z "$APP_VARIANT_HINTS" ] && [ -n "${IP:-}" ]; then
+    OTHERS="$(variant_unhinted_other_ips "$APPS" "$IP" | tr '\n' ' ')"
+    if [ -n "$OTHERS" ] && [ "${ALLOW_STABLE_REPLICA:-0}" = 1 ]; then
+      warn "hay otra instancia de $APP_UPPER sin hint en $OTHERS; ALLOW_STABLE_REPLICA=1 lo permite como réplica de la estable"
+    elif [ -n "$OTHERS" ]; then
+      fail "Eureka ya tiene otra instancia de $APP_UPPER sin hint ($OTHERS): el gateway la trata como la estable y le manda tráfico de todos los equipos. Si esta es tu versión de prueba, poné APP_VARIANT=<tu-nombre> en .env y corré ./up.sh mesh; si es una réplica a propósito, ALLOW_STABLE_REPLICA=1; si acabás de reiniciar la estable, esperá 90 s a que venza la anterior"
+    fi
+  fi
 else
   warn "$APP_UPPER not in Eureka yet (spring.application.name = $SERVICE_ID?)"
 fi

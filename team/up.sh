@@ -126,6 +126,15 @@ if [ -n "$EXTRAS_RESOLVED" ]; then
     *,mail,*) echo "  mails: docker exec $INSTANCE-mailpit-1 wget -qO- http://127.0.0.1:8025/api/v1/messages" ;;
   esac
 fi
+if [ "$MODE" = mesh ]; then
+  SELF_LABEL="$(variant_tailnet_label "$INSTANCE-mesh")"
+  if [ -n "$SELF_LABEL" ] && [ "$SELF_LABEL" != "$INSTANCE" ]; then
+    echo "Aviso: Tailscale nombró tu nodo '$SELF_LABEL' en vez de '$INSTANCE': ya hay otro nodo con ese nombre (uno viejo sin borrar, o una segunda instancia tuya). Revisalo antes de usar el front." >&2
+  fi
+  if [ -z "$APP_VARIANT_HINTS" ]; then
+    echo "Aviso: sin APP_VARIANT esto es tu instancia ESTABLE de $SERVICE_ID y recibe el tráfico de todos. Si ya hay una estable y querés probar una versión tuya, poné APP_VARIANT=<tu-nombre> en .env; ./verify.sh mesh avisa si hay otra instancia sin hint."
+  fi
+fi
 if [ -n "$APP_VARIANT_HINTS" ]; then
   echo "variant $APP_VARIANT_HINTS: instance $INSTANCE, Eureka id $APP_INSTANCE_ID (if the gateway ignores the hint: the variant flag is off, GATEWAY_VARIANTS_HINTS is empty (set it to * to let any declared hint select), or the caches need 30-60 s; docs/variants.md)"
   case "$KAFKA_MODE_RESOLVED" in

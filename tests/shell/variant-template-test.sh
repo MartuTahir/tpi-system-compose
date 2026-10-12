@@ -179,7 +179,7 @@ printf 'SERVICE_ID=course-service\nSEGMENT=course\nPORT=8090\nDATABASE=none\nTS_
 out="$(up mesh)"; rc=$?
 check "routed preflight accepts the bundled agent" "0" "$rc"
 check "routed preflight selects the routed overlay" "1" "$(grep -c 'docker-compose.kafka-routed.yml' <<< "$(composed)")"
-check "routed preflight preserves existing JVM options" "1" "$(grep -c -- '-Xms64m -javaagent:/opt/tpi/variant-agent.jar' "$DOCKER_CALLS")"
+check "routed preflight preserves existing JVM options" "1" "$(grep -F 'compose up' "$DOCKER_CALLS" | grep -c -- '-Xms64m -javaagent:/opt/tpi/variant-agent.jar')"
 check "routed preflight leaves real Kafka selected" "0" "$(grep -c 'docker-compose.kafka-isolated.yml' <<< "$(composed)")"
 check "routed preflight explains filtering and stable-instance limits" "1" "$(grep -c 'filtrado por pista; no garantiza efectos únicos frente a la estable' <<< "$out")"
 
@@ -219,8 +219,8 @@ JAVA_TOOL_OPTIONS='-Xms64m -Dlabel=two words -Dquote="a b" -javaagent:/opt/tpi/v
 ENV
 out="$(up mesh)"; rc=$?
 check "routed Java 21 with custom entrypoint succeeds" "0" "$rc"
-check "existing routed javaagent is not duplicated" "1" "$(grep -c -- '-javaagent:/opt/tpi/variant-agent.jar' "$DOCKER_CALLS")"
-check "JVM options with spaces and quotes are preserved" "1" "$(grep -F -c -- '-Xms64m -Dlabel=two words -Dquote="a b" -javaagent:/opt/tpi/variant-agent.jar' "$DOCKER_CALLS")"
+check "existing routed javaagent is not duplicated" "1" "$(grep -F 'compose up' "$DOCKER_CALLS" | grep -c -- '-javaagent:/opt/tpi/variant-agent.jar')"
+check "JVM options with spaces and quotes are preserved" "1" "$(grep -F 'compose up' "$DOCKER_CALLS" | grep -F -c -- '-Xms64m -Dlabel=two words -Dquote="a b" -javaagent:/opt/tpi/variant-agent.jar')"
 mkdir -p "$tmpenv/app"
 printf '<project><dependencies><dependency><artifactId>spring-boot-starter-web</artifactId></dependency></dependencies></project>\n' > "$tmpenv/app/pom.xml"
 printf 'SERVICE_ID=course-service\nSEGMENT=course\nPORT=8090\nDATABASE=none\nTS_AUTHKEY=x\nAPP_VARIANT=ramiro\nKAFKA_MODE=routed\nBUILD_CONTEXT=../app\n' > .env
