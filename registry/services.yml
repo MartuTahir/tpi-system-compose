@@ -116,6 +116,7 @@ services:
     database: postgres
     offers:
     - roadmap.gate.read
+    - roadmap.progress.read
     needs:
     - course.enrollment.read
     - course.teaching-membership.read
@@ -124,9 +125,10 @@ services:
     - backoffice.parameters.read
     - course.sections.read
     - course.activities.read
-    - users.assets.write
     - course.groups.read
     - course.restrictions.read
+    - users.profile.read
+    - users.legajo.read
   backoffice-service:
     segment: backoffice
     port: 8098
