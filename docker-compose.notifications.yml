@@ -18,8 +18,16 @@ services:
       KAFKA_SERVERS: event-bus:29092
       REDIS_HOST: notifications-redis
       REDIS_PORT: "6379"
-      MAIL_HOST: mailpit
-      MAIL_PORT: "1025"
+      # Mail relay: Brevo SMTP (real delivery); the Mailpit pair stays commented for local/dev (docs/notifications.md).
+      MAIL_HOST: ${MAIL_HOST:-smtp-relay.brevo.com}
+      MAIL_PORT: ${MAIL_PORT:-587}
+      MAIL_USERNAME: ${MAIL_USERNAME:-}
+      MAIL_PASSWORD: ${MAIL_PASSWORD:-}
+      MAIL_AUTH: ${MAIL_AUTH:-true}
+      MAIL_TLS: ${MAIL_TLS:-true}
+      MAIL_FROM: ${MAIL_FROM:-plataformagamificada@proton.me}
+      # MAIL_HOST: mailpit
+      # MAIL_PORT: "1025"
       EUREKA_URL: http://eureka:8761/eureka/
       # Two networks make the announced IP ambiguous: register by container name instead.
       EUREKA_INSTANCE_PREFERIPADDRESS: "false"

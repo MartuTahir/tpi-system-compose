@@ -15,11 +15,14 @@ like the users-service, instead of on a team PC over the mesh. It is registered 
 
 It runs the `kafka` Spring profile: that is the one Group 2 runs and tests.
 
-## Mailpit
+## Mail
 
-Nothing leaves the server: every mail the micro sends lands in Mailpit. Its UI is served on tailnet
-`:8025` (`http://tpi-plataforma.tail767776.ts.net:8025`). The ACL grants members only `:80` on
-`tag:plataforma`, so only admins reach it — the mailbox holds 2FA codes and reset links.
+The micro relays through **Brevo's SMTP** (`smtp-relay.brevo.com:587`, STARTTLS) so mails reach real
+inboxes; `MAIL_USERNAME` and `MAIL_PASSWORD` come from the server `.env` (the From is
+`plataformagamificada@proton.me`). Mailpit stays in the stack as the test mailbox for local/dev: to
+revert, uncomment its pair in `docker-compose.notifications.yml` and recreate the service. Its UI is
+served on tailnet `:8025` (`http://tpi-plataforma.tail767776.ts.net:8025`); the ACL grants members
+only `:80` on `tag:plataforma`, so only admins reach it.
 
 ## The image
 
