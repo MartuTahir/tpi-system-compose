@@ -120,6 +120,20 @@ server {
         proxy_send_timeout 30s;
     }
 
+    # Assessment Git transport: a Smart HTTP push is a long binary upload that the gateway admits for
+    # up to 300 s. The edge body ceiling sits above the service's own 20 MiB pack limit on purpose:
+    # the service answers an oversized pack with a legible problem+json, and the edge only guards
+    # against an absurd body.
+    location /api/practical-challenge/assessment/git/ {
+        proxy_pass http://api_gateway;
+        include /etc/nginx/conf.d/proxy-common.inc;
+        client_max_body_size 25m;
+        proxy_request_buffering off;
+        proxy_buffering off;
+        proxy_read_timeout 360s;
+        proxy_send_timeout 360s;
+    }
+
     # Server-sent events (the notification stream, the order status stream) are long-lived and idle
     # between events: the 30 s read timeout of /api/ cuts them, so give them an hour. Regex
     # locations win over the prefix above.
