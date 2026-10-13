@@ -22,7 +22,7 @@ NAME = re.compile(r"^[a-z][a-z0-9-]*$")
 SCOPE = re.compile(r"^[a-z][a-z0-9-]*(\.[a-z][a-z0-9-]*)+$")
 RESERVED_NAMES = {"api-gateway", "eureka", "eureka-server"}
 TOP_KEYS = {"platform", "services"}
-PLATFORM_KEYS = {"segment", "offers", "account_exempt"}
+PLATFORM_KEYS = {"segment", "offers", "needs", "team", "account_exempt"}
 SERVICE_KEYS = {"image", "segment", "port", "team", "database", "offers", "needs",
                 "account_exempt", "metrics"}
 ENGINES = {
@@ -106,6 +106,14 @@ def validate(reg) -> list[str]:
 
     for name, entry in platform.items():
         common(name, entry, PLATFORM_KEYS, is_service=False)
+        if not isinstance(entry, dict):
+            continue
+        # A platform entry runs no container here, but it can still be an M2M client: the client
+        # is seeded under its team's Vault namespace, so needs without a team cannot be seeded.
+        if not isinstance(entry.get("needs") or [], list):
+            errors.append(f"{name}: needs must be a list")
+        if entry.get("needs") and not (isinstance(entry.get("team"), str) and NAME.match(entry["team"])):
+            errors.append(f"{name}: team must match {NAME.pattern} when needs is set")
 
     for name, entry in services.items():
         common(name, entry, SERVICE_KEYS, is_service=True)
@@ -132,7 +140,7 @@ def validate(reg) -> list[str]:
         if not isinstance(entry.get("needs") or [], list):
             errors.append(f"{name}: needs must be a list")
 
-    for name, entry in services.items():
+    for name, entry in [*platform.items(), *services.items()]:
         if isinstance(entry, dict) and isinstance(entry.get("needs"), list):
             for scope in entry["needs"]:
                 if scope not in offered:
@@ -248,7 +256,7 @@ def render(reg: dict, root: Path = ROOT) -> dict[str, str]:
     micros = HEADER + (yaml.safe_dump(compose, sort_keys=False) if compose else "{}\n")
 
     clients = [f"{name} {e['team']} {','.join(e['needs'])}\n"
-               for name, e in services.items() if e.get("needs")]
+               for name, e in entries if (e or {}).get("needs")]
     return {
         "registry/generated/platform.env": HEADER + "\n".join(env_lines) + "\n",
         "registry/generated/micros.yml": micros,
