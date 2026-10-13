@@ -6,6 +6,9 @@ platform:
     account_exempt: /api/users/**
   notifications-service:
     segment: notifications
+    team: notifications
+    needs:
+    - llm.moderation.decide
 
 services:
   course-service:
@@ -34,6 +37,7 @@ services:
     - llm.institutional-calibration.manage
     - llm.tutor.interact
     - llm.rag.query
+    - llm.moderation.decide
     needs:
     - course.enrollment.read
     - course.activities.read
