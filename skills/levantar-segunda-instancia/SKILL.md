@@ -272,3 +272,6 @@ delete the stable group. A stopped group otherwise keeps accumulating lag.
   platform broker and requires a separate group, but does not filter records. `routed` also uses the platform broker,
   adds a separate group and filters by hint; neither mode guarantees unique effects compared with the stable instance.
   After stopping a routed variant, delete only its `.variant.<group>` consumer group; never delete the stable group.
+- Never start the micro in `mesh` without `APP_VARIANT` while a stable one exists: an instance with no hint is
+  treated as another stable replica and receives everybody's traffic, which shows up as intermittent 503 for the
+  whole platform. `./verify.sh mesh` fails when it sees one; remove the leftover instance before testing again.

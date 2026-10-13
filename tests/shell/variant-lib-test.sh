@@ -118,4 +118,12 @@ check "suggest: reserved status is skipped" "ERR" "$(suggest USER=status)"
 check "suggest: reserved clear is skipped" "ERR" "$(suggest FAKE_GIT_NAME=clear)"
 check "suggest: nothing usable" "ERR" "$(suggest)"
 
+# variant_unhinted_other_ips: the instances the gateway would take for stable replicas.
+xml='<application><instance><instanceId>a</instanceId><ipAddr>100.1.1.1</ipAddr><metadata></metadata></instance>'
+xml="$xml"'<instance><instanceId>b</instanceId><ipAddr>100.2.2.2</ipAddr><metadata><hint>ramiro</hint></metadata></instance>'
+xml="$xml"'<instance><instanceId>c</instanceId><ipAddr>100.3.3.3</ipAddr><metadata></metadata></instance></application>'
+check "unhinted others: skips mine and the hinted ones" "100.3.3.3" "$(variant_unhinted_other_ips "$xml" 100.1.1.1 | tr '\n' ' ' | sed 's/ $//')"
+check "unhinted others: none when only mine has no hint" "" "$(variant_unhinted_other_ips "$(sed 's#<instance><instanceId>c.*</instance>##' <<< "$xml")" 100.1.1.1)"
+check "unhinted others: empty registry" "" "$(variant_unhinted_other_ips '' 100.1.1.1)"
+
 exit "$fail"

@@ -157,3 +157,24 @@ variant_hint_registered() {
   if [ -n "${3:-}" ]; then block="$(grep -F "<instanceId>$3</instanceId>" <<< "$block")"; fi
   grep -q -F "<hint>$2</hint>" <<< "$block"
 }
+
+# variant_unhinted_other_ips <eureka_xml> <ip>: prints the ipAddr of every registered instance that declares
+# no hint and is not on that IP. The gateway treats those as stable replicas of the service and sends them
+# everybody's traffic, so a second one that is not meant to be there breaks the stable for the whole platform.
+variant_unhinted_other_ips() {
+  local block ip
+  while IFS= read -r block; do
+    [ -n "$block" ] || continue
+    grep -q -F '<hint>' <<< "$block" && continue
+    ip="$(sed -n 's#.*<ipAddr>\([^<]*\)</ipAddr>.*#\1#p' <<< "$block" | head -1)"
+    if [ -n "$ip" ] && [ "$ip" != "$2" ]; then printf '%s\n' "$ip"; fi
+  done < <(variant_instance_blocks "${1:-}")
+}
+
+# variant_tailnet_label <sidecar>: prints the first DNS label Tailscale gave the node (empty when unknown).
+# It differs from the requested hostname (INSTANCE) with a "-1" style suffix when another node already
+# has that name: a stale node, or a second instance of the same service.
+variant_tailnet_label() {
+  docker exec "$1" tailscale status --self=true --peers=false --json 2>/dev/null \
+    | sed -n 's/.*"DNSName": *"\([^."]*\)[^"]*".*/\1/p' | head -1
+}

@@ -2,13 +2,16 @@
 platform:
   users-service:
     segment: users
-    offers: [users.profile.read, users.legajo.read, users.git-author.read, users.assets.write, users.roster.read, users.assessment.issue, users.notification-preferences.read]
+    offers: [users.profile.read, users.legajo.read, users.git-author.read, users.assets.write, users.roster.read, users.assessment.issue, users.notification-preferences.read, users.directory.search, users.identity.lookup, users.directory.by-ids]
     account_exempt: /api/users/**
   notifications-service:
     segment: notifications
     team: notifications
     needs:
     - llm.moderation.decide
+    - users.directory.search
+    - users.identity.lookup
+    - users.directory.by-ids
 
 services:
   course-service:

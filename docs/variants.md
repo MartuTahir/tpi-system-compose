@@ -12,6 +12,11 @@ Design: `docs/superpowers/specs/2026-10-04-variant-routing-design.md`.
    `proxy_set_header X-Tpi-Variant "<hint>";` to the edge's shared include (the original is never edited) and starts
    the stack. That edge also carries the storage path (`/_s3`), so uploads and downloads from the
    local front need no CORS ([storage.md](storage.md)).
+   Always keep `APP_VARIANT` set: an instance started in `mesh` without it registers with no hint, the gateway
+   treats it as a stable replica and sends it everybody's traffic (intermittent 503 for the whole platform while it
+   starts or if it is down). `./verify.sh mesh` fails when Eureka shows a second instance of the service without a
+   hint (`ALLOW_STABLE_REPLICA=1` allows it on purpose), and `up.sh` warns when Tailscale had to rename the node
+   (`-1` suffix: another node already has that name).
 3. Another micro joins the same path when its owner starts it with the same `APP_VARIANT`.
 4. The answer carries `X-Tpi-Served-By: <instance>`; `verify.sh` checks the hint end to end. Tear down with
    `up.sh <mode> --down` and `front-variant.sh <dir> off`.
