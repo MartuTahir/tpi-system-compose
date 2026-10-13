@@ -31,6 +31,23 @@ class ValidateTest(unittest.TestCase):
         reg["services"].pop("market-service")
         self.assertEqual(rr.validate(reg), [])
 
+    def test_platform_entry_may_declare_needs_with_team(self):
+        reg = sample()
+        reg["platform"]["users-service"]["team"] = "identity"
+        reg["platform"]["users-service"]["needs"] = ["course.enrollment.read"]
+        self.assertEqual(rr.validate(reg), [])
+
+    def test_platform_needs_requires_team(self):
+        reg = sample()
+        reg["platform"]["users-service"]["needs"] = ["course.enrollment.read"]
+        self.assertError(reg, "users-service: team must match")
+
+    def test_platform_scope_nobody_offers(self):
+        reg = sample()
+        reg["platform"]["users-service"]["team"] = "identity"
+        reg["platform"]["users-service"]["needs"] = ["billing.read"]
+        self.assertError(reg, "needs 'billing.read', which nobody offers")
+
     def test_scope_nobody_offers(self):
         reg = sample()
         reg["services"]["course-service"]["needs"] = ["billing.read"]
