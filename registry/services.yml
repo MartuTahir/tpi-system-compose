@@ -110,6 +110,7 @@ services:
     - practical-challenge.ai-evaluation.write
     needs:
     - course.enrollment.read
+    - course.teaching-membership.read
     - practical-challenge.ping.read
     - theoretical-challenge.correction.request
     - theoretical-challenge.content.copy
