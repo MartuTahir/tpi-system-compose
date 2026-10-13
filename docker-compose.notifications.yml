@@ -28,6 +28,13 @@ services:
       MAIL_FROM: ${MAIL_FROM:-plataformagamificada@proton.me}
       # MAIL_HOST: mailpit
       # MAIL_PORT: "1025"
+      # Service-to-service calls go through the edge, which proxies /api to the gateway (the gateway has no
+      # network of its own). The M2M client (notifications-service) is seeded by scripts/seed-service-client-v2.sh;
+      # its secret is in Vault, secret/tpi/shared/clients/notifications, and mirrored in .env.
+      GATEWAY_URL: http://nginx:3000
+      LLM_MODERATION_ENDPOINT: http://nginx:3000/api/llm/moderation/v1/decisions
+      APP_CLIENT_ID: notifications-service
+      APP_CLIENT_SECRET: ${NOTIFICATIONS_CLIENT_SECRET:-}
       EUREKA_URL: http://eureka:8761/eureka/
       # Two networks make the announced IP ambiguous: register by container name instead.
       EUREKA_INSTANCE_PREFERIPADDRESS: "false"
