@@ -43,7 +43,9 @@ ghcr tag exists, it replaces the local one and the clone can go.
 ## Deploy
 
 1. Append `:docker-compose.notifications.yml` to `COMPOSE_FILE` in `.env`, set `NOTIFICATIONS_IMAGE`
-   and `NOTIFICATIONS_DB_PASSWORD`.
+   and `NOTIFICATIONS_DB_PASSWORD`. For the M2M client also set `NOTIFICATIONS_CLIENT_SECRET` (the
+   `client_secret` of `secret/tpi/shared/clients/notifications`); without it the micro starts but cannot
+   obtain service tokens (llm moderation falls back to PENDING).
 2. `docker compose up -d` — `platform.env` changed, so it also recreates api-gateway and users-service.
 3. `docker compose up -d --force-recreate --no-deps tailscale-serve` to publish the Mailpit UI.
 4. `./scripts/verify-onboarding.sh notifications-service notifications`.
