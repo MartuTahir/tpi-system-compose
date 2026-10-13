@@ -21,7 +21,12 @@ if [ "${1:-}" = exec ]; then
   shift
   container="${1:-}"; shift || true
   case "$container" in *-mesh)
-    case "${1:-}" in tailscale) printf '%s\n' "${FAKE_TAILNET_IP:?}"; exit 0 ;; esac
+    case "${1:-}" in tailscale)
+      if [ "${2:-}" = status ]; then
+        [ -n "${FAKE_TAILNET_DNS:-}" ] && printf '{"Self":{"DNSName": "%s.tail767776.ts.net."}}\n' "$FAKE_TAILNET_DNS"
+        exit 0
+      fi
+      printf '%s\n' "${FAKE_TAILNET_IP:?}"; exit 0 ;; esac
     exit 0
   esac
   [ "${1:-}" = /hc/busybox ] && shift
@@ -191,5 +196,32 @@ out="$(run "$fqdn" "$ID_FQDN")"; rc=$?
 check "(q) routed agent disabled: exit 1" "1" "$rc"
 check "(q) routed agent disabled: failure says routing is disabled" "1" "$(contains "$out" 'FAIL  el agente cargó, pero desactivó el enrutamiento')"
 unset FAKE_AGENT_LOGS
+
+# A stable (no variant) next to another instance with no hint: the gateway would treat it as a stable replica.
+printf 'SERVICE_ID=course-service\nSEGMENT=course\nPORT=8090\nDATABASE=none\n' > "$work/team/.env"
+SECOND=100.87.200.50
+twin="$(app "$(instance "$IP" "$ID_STABLE")$(instance "$SECOND" course-service-1.tail767776.ts.net:course-service:8086)")"
+out="$(run "$twin")"; rc=$?
+check "(r) second unhinted instance: exit 1" "1" "$rc"
+check "(r) second unhinted instance: FAIL names its IP" "1" "$(contains "$out" "FAIL  Eureka ya tiene otra instancia de COURSE-SERVICE sin hint ($SECOND )")"
+check "(r) second unhinted instance: names APP_VARIANT" "1" "$(contains "$out" 'APP_VARIANT=<tu-nombre>')"
+out="$( (export ALLOW_STABLE_REPLICA=1; run "$twin") )"; rc=$?
+check "(s) replica allowed: exit 0" "0" "$rc"
+check "(s) replica allowed: warning" "1" "$(contains "$out" 'WARN  hay otra instancia de COURSE-SERVICE sin hint')"
+hinted_other="$(app "$(instance "$IP" "$ID_STABLE")$(instance "$SECOND" "$ID_LITERAL" ramiro)")"
+out="$(run "$hinted_other")"; rc=$?
+check "(t) a hinted variant next to the stable: exit 0" "0" "$rc"
+check "(t) a hinted variant next to the stable: no failure" "0" "$(contains "$out" 'sin hint')"
+# A variant never reports the stable's missing hint: that one is expected.
+printf 'SERVICE_ID=course-service\nSEGMENT=course\nPORT=8090\nDATABASE=none\nAPP_VARIANT=ramiro\n' > "$work/team/.env"
+out="$(run "$(app "$(instance "$IP" "$ID_FQDN" ramiro)$(instance "$SECOND" "$ID_STABLE")")" "$ID_FQDN")"; rc=$?
+check "(u) a variant next to the unhinted stable: exit 0" "0" "$rc"
+check "(u) a variant next to the unhinted stable: no failure" "0" "$(contains "$out" 'sin hint')"
+# Tailscale renamed the node: another node already had that name.
+out="$( (export FAKE_TAILNET_DNS=course-service-ramiro-1; run "$fqdn" "$ID_FQDN") )"; rc=$?
+check "(v) tailnet name clash: exit 0" "0" "$rc"
+check "(v) tailnet name clash: warning" "1" "$(contains "$out" "WARN  Tailscale nombró tu nodo 'course-service-ramiro-1'")"
+out="$( (export FAKE_TAILNET_DNS=course-service-ramiro; run "$fqdn" "$ID_FQDN") )"
+check "(v) the requested name: no warning" "0" "$(contains "$out" 'Tailscale nombró')"
 
 exit "$fail"
