@@ -88,18 +88,13 @@ container. It affects every team at once, so it merges to `develop` first and go
 next release.
 
 After it, a login from a public address should show that address in `GET /api/users/auth/sessions`. The
-location also needs users-service to hold the DB-IP file: the compose defines no `APP_GEO_*` variable or
-volume and the image runs as a non-root user, so the default `geo-data/` path may not be writable. Check on the
-server:
-
-```
-docker exec users-service /hc/busybox id
-docker exec users-service /hc/busybox ls -ld /app /tmp
-docker logs users-service 2>&1 | grep GEO_
-```
-
-If `GEO_WAITING` or `GEO_UPDATE_FAILED` shows up, set `APP_GEO_DATABASE_PATH=/tmp/geo/dbip-city-lite.mmdb` in
-`config/users-service.env`. That is a separate change.
+location also needs users-service to hold the DB-IP file. Nothing in `main` of users-service or in this
+compose prevents it: the image runs as `nonroot` (uid 65532) and `/app` belongs to that user, so the default
+`geo-data/dbip-city-lite.mmdb` is writable (checked on the `distroless/java21` base with the same `WORKDIR`),
+and the downloader creates the missing folders. It needs outbound HTTPS to `download.db-ip.com`, and the
+file is downloaded again whenever the container is recreated, since no volume is mounted. What remains is to
+see it work on the first deployment: the users-service log shows `GEO_UPDATED` once the file is in place, or
+`GEO_UPDATE_FAILED` with the cause.
 
 ## 7. Open question for the server owner
 
