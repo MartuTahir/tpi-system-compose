@@ -49,6 +49,23 @@ class IdentityConfigTest(unittest.TestCase):
 
         self.assertTrue(expected.issubset(users))
 
+    def test_totp_encryption_key_reaches_the_service_and_is_documented(self):
+        users = self.compose["services"]["users-service"]["environment"]
+
+        self.assertIn("TOTP_ENCRYPTION_KEY", users)
+        self.assertIn("TOTP_ENCRYPTION_KEY=", self.env_example)
+        self.assertIn("TOTP_ENCRYPTION_KEY=", (ROOT / ".env.server.example").read_text())
+
+    def test_totp_key_is_read_from_vault_and_not_shadowed_by_the_environment(self):
+        # An environment variable wins over the Config Tree file, so with Vault it must be dropped.
+        overlay = (ROOT / "docker-compose.vault.yml").read_text()
+        self.assertIn("TOTP_ENCRYPTION_KEY: !reset null", overlay)
+        self.assertIn("secret/data/tpi/identity/totp", (ROOT / "vault/policies/identity-users.hcl").read_text())
+        template = (ROOT / "vault/agent/users.hcl").read_text()
+        self.assertIn("secret/data/tpi/identity/totp", template)
+        self.assertIn("/run/secrets/config/totp-encryption-key", template)
+        self.assertIn("tpi/identity/totp", (ROOT / "scripts/vault-seed-identity.sh").read_text())
+
 
 if __name__ == "__main__":
     unittest.main()

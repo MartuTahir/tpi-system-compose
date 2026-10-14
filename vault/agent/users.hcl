@@ -65,3 +65,14 @@ template {
   perms                = "0444"
   error_on_missing_key = true
 }
+
+# Key that encrypts the TOTP secrets of users-service. Not in the healthcheck on purpose, like the
+# Garage credential: a users image that does not know TOTP keeps starting while this is unseeded.
+# An image that does know it refuses to start on a blank key, with a message that names the property.
+# Never rotate it once users have TOTP: every stored secret and recovery code stops matching.
+template {
+  contents             = "{{ with secret \"secret/data/tpi/identity/totp\" }}{{ .Data.data.encryption_key }}{{ end }}"
+  destination          = "/run/secrets/config/totp-encryption-key"
+  perms                = "0444"
+  error_on_missing_key = true
+}

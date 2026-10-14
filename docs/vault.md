@@ -13,6 +13,7 @@ See also: [secrets inventory](vault-secrets-inventory.md), [protection decision]
 |---|---|
 | `secret/tpi/identity/{db,jwt,bootstrap,grafana}` | Identity's own Agents, one policy per consumer |
 | `secret/tpi/identity/storage-users` | users-service's Agent: its Garage credential ([storage.md](storage.md)) |
+| `secret/tpi/identity/totp` | users-service's Agent: the key that encrypts TOTP secrets. Seeded once, never rotated |
 | `secret/tpi/shared/clients/<team>` | that team's AppRole (its client secret, written by `seed-service-client-v2.sh`) |
 | `secret/tpi/<team>/*` | that team, read and write |
 
