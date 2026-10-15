@@ -80,6 +80,14 @@ services:
     environment:
       GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:?set GRAFANA_ADMIN_PASSWORD in .env}   # reachable from the tailnet via /grafana/
 
+networks:
+  # The edge trusts this gateway for the visitor's address (nginx/default.conf.template): keep them in step.
+  tpi-edge:
+    ipam:
+      config:
+        - subnet: 172.25.0.0/16
+          gateway: 172.25.0.1
+
 volumes:
   tailscale-state: {}
   tailscale-sock: {}
