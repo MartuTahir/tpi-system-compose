@@ -211,6 +211,8 @@ services:
       JWT_PRIVATE_KEY_PATH: /run/secrets/jwt-private.pem
       JWT_PUBLIC_KEYS_DIR: /run/secrets/jwks
       JWT_ACTIVE_KID: ${JWT_ACTIVE_KID:-dev}
+      # The TOTP-enabled users image refuses to start without it; older images ignore it.
+      TOTP_ENCRYPTION_KEY: ${TOTP_ENCRYPTION_KEY:-}
       USERS_FRONT_URL: ${USERS_FRONT_URL:?missing USERS_FRONT_URL in .env}
       ADMIN_BOOTSTRAP_EMAIL: ${ADMIN_BOOTSTRAP_EMAIL:-admin@frc.utn.edu.ar}
       ADMIN_BOOTSTRAP_PASSWORD: ${ADMIN_BOOTSTRAP_PASSWORD:-}

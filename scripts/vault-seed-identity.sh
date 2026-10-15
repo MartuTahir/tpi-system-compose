@@ -5,6 +5,7 @@
 #   secret/tpi/identity/jwt        RS256 key pair (private_key, public_key, kid)
 #   secret/tpi/identity/bootstrap  initial ADMIN password
 #   secret/tpi/identity/grafana    Grafana admin password
+#   secret/tpi/identity/totp       key that encrypts users' TOTP secrets (encryption_key)
 #
 # Idempotent: an existing secret is left alone. It never prints a value; read one
 # back with `vault kv get -mount=secret tpi/identity/bootstrap` when you need it.
@@ -51,6 +52,12 @@ fi
 
 if exists tpi/identity/grafana; then kept identity/grafana; else
   printf '%s' "$(rand 32)" | vault_cli kv put -mount=secret tpi/identity/grafana password=- >/dev/null; seeded identity/grafana
+fi
+
+# 32 random bytes in base64, as users-service expects. Never regenerated: replacing it makes every
+# stored TOTP secret unreadable, so a second run keeps the one that exists.
+if exists tpi/identity/totp; then kept identity/totp; else
+  openssl rand -base64 32 | tr -d '\n' | vault_cli kv put -mount=secret tpi/identity/totp encryption_key=- >/dev/null; seeded identity/totp
 fi
 
 if exists tpi/identity/jwt; then kept identity/jwt; else
