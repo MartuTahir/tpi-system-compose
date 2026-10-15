@@ -1,6 +1,6 @@
 # Edge real client IP: the visitor's address must reach the gateway and users-service
 
-Date: 2026-10-14 · Status: draft, pending confirmation of the server topology (section 7) · Owner: Identity team
+Date: 2026-10-14 · Status: revision 2 (trust narrowed to the edge gateway after the server check, see 4 and 7) · Owner: Identity team
 
 ## 1. Problem
 
@@ -33,26 +33,35 @@ reach the edge, and any change in users-service or the gateway.
 In the `server` block of `nginx/default.conf.template`:
 
 ```
-set_real_ip_from 172.16.0.0/12;
+set_real_ip_from 172.25.0.1;
 real_ip_header CF-Connecting-IP;
 ```
 
-With the real-IP module, when the connection comes from a trusted range nginx replaces `$remote_addr` with
+With the real-IP module, when the connection comes from the trusted address nginx replaces `$remote_addr` with
 the address in the header. `proxy-common.inc` already forwards `$remote_addr` as `X-Real-IP` and appends it to
 `X-Forwarded-For`, so no other line changes.
 
-Why `CF-Connecting-IP`: Cloudflare is in front of the public site and sets it, and a proxy hop keeps unknown
-headers as they are, while `X-Forwarded-For` is rewritten by each hop. Why `172.16.0.0/12`: it is the Docker
-range, and the same default that users-service (`app.client-ip.trusted-proxies`) and the gateway trust, so the
-three layers agree on which hops may speak for a client.
+`172.25.0.1` is the gateway of the `tpi-edge` network. On the server, ingress is `cloudflared` as a host service
+mapping the public name to `http://127.0.0.1:3000`; a connection from the host to a published port reaches nginx
+from that gateway. The edge network is pinned in `docker-compose.mesh.yml` (subnet `172.25.0.0/16`, gateway
+`172.25.0.1`), so the address does not depend on what Docker picks when the network is created.
+
+Why `CF-Connecting-IP`: Cloudflare sets it, and the tunnel and every proxy hop keep it as it is, while
+`X-Forwarded-For` is rewritten by each hop. It was seen in 7 of 7 requests captured on the server, always equal to
+the first `X-Forwarded-For` entry.
 
 ### 3.1 Behaviour
 
 | Connection from | Header | `X-Real-IP` upstream |
 |---|---|---|
-| Docker range | valid address | the header's address |
-| Docker range | absent or malformed | the connection address (as today) |
-| Anywhere else | any | the connection address (header ignored) |
+| The edge gateway | valid address (IPv4 or IPv6) | the header's address |
+| The edge gateway | absent or malformed | the connection address (as today) |
+| Any other peer, in the Docker range or not | any | the connection address (header ignored) |
+
+Seen in the module's behaviour: a comma list inside one header field selects the last address, while two
+separate header fields select the first. The raw `CF-Connecting-IP` is still forwarded unchanged upstream, even
+when it was ignored or malformed, so nothing downstream should read that header directly: `X-Real-IP` is the
+value to use.
 
 ## 4. Decisions
 
@@ -60,24 +69,28 @@ three layers agree on which hops may speak for a client.
   untrusted hop; if a hop in the chain appends a public address that is not the visitor's (a proxy, a tunnel),
   that address is recorded instead. `CF-Connecting-IP` crosses the hops intact. Revisit if the topology in
   section 7 turns out not to include Cloudflare.
-- **D2. Trust the Docker range, not Cloudflare's ranges.** The edge is never reached by Cloudflare directly:
-  there is at least one hop of ours in between (on the server, `tailscale serve` runs in the Docker
-  network and `nginx` publishes no port). Listing Cloudflare's ranges would trust nothing that ever connects.
-- **D3. Accepted limit.** Anything that reaches the edge through the Docker range can set the address,
-  including a node of the tailnet (`docs/mesh.md`, port 80). That lets a team member pick the location and
-  dodge a per-IP limit; it does not give access to anything. Closing it needs the hop to strip or overwrite the
-  header, which belongs to whoever runs that hop (section 7).
+- **D2. Trust the gateway only, not the Docker range.** The first revision trusted `172.16.0.0/12`, which also
+  holds the Tailscale container and every other container on the edge network: any of them could send a forged
+  `CF-Connecting-IP` and choose the stored session address and the rate-limit bucket (reproduced in review of
+  this PR). The only legitimate peer is the gateway, where `cloudflared` connects from, so it is the only one
+  trusted. Cloudflare's own ranges are not listed: Cloudflare never connects to nginx directly.
+- **D3. Remaining limit.** Whatever runs on the host and connects to `127.0.0.1:3000` is the gateway for nginx,
+  so a process on the host (not a container, not the tailnet) can still set the address. That is the same
+  trust the host already has over the stack.
 - **D4. No change in users-service or the gateway.** Both already trust `X-Real-IP` from the Docker range.
 
 ## 5. Verification
 
 `nginx/test/real-ip-edge.sh` (Docker, run by `scripts/ci-verify.sh` when a daemon exists) starts the edge and
-an echo upstream and sends requests from a container on a network inside `172.16.0.0/12` and from one outside
-it:
+an echo upstream. The template trusts the production gateway, which a test network cannot have, so the script
+swaps that one address for a fixed one on a throwaway network (and fails if the template does not trust exactly
+one address). It then sends requests from:
 
-- trusted network, valid header: `X-Real-IP` and `X-Forwarded-For` carry the visitor's address (IPv4 and IPv6).
-- trusted network, no header or a malformed one: the connection address is kept.
-- network outside the range, with the header: the header is ignored in both `X-Real-IP` and `X-Forwarded-For`.
+- the trusted peer, with a valid header: `X-Real-IP` and `X-Forwarded-For` carry the visitor's address (IPv4 and IPv6).
+- the trusted peer, with no header or a malformed one: the connection address is kept.
+- another container on the same network and in the same `/12`, with a forged header: its own address is kept
+  in `X-Real-IP` and in `X-Forwarded-For`.
+- a network outside the Docker ranges, with the header: the header is ignored.
 
 `nginx/test/variant-edge.sh` keeps passing unchanged, which covers the "same headers upstream" requirement.
 
@@ -85,7 +98,9 @@ it:
 
 The edge is a configuration file mounted into the `nginx` container: apply it with a restart of that
 container. It affects every team at once, so it merges to `develop` first and goes to the server with the
-next release.
+next release. Pinning the network changes its definition, so Compose recreates `tpi-plataforma_tpi-edge`
+on the next `up`: the containers on it are stopped and started again, and the subnet it already has on the
+server must be `172.25.0.0/16` (it is, per the server check), otherwise the change is a no-op for the gateway.
 
 After it, a login from a public address should show that address in `GET /api/users/auth/sessions`. The
 location also needs users-service to hold the DB-IP file. Nothing in `main` of users-service or in this
@@ -96,10 +111,11 @@ file is downloaded again whenever the container is recreated, since no volume is
 see it work on the first deployment: the users-service log shows `GEO_UPDATED` once the file is in place, or
 `GEO_UPDATE_FAILED` with the cause.
 
-## 7. Open question for the server owner
+## 7. Server topology (confirmed)
 
-How does traffic from Cloudflare reach the edge? Only the last hop is visible in this repo (`tailscale serve`
-to `nginx:3000`). The design assumes that Cloudflare's `CF-Connecting-IP` survives every hop between it and the
-edge. If some hop drops or rewrites it, the address stays private and this change has no effect (it fails
-safe: today's behaviour). If it turns out that the public site is not behind Cloudflare, D1 changes to the
-header that hop sets, with the trusted range narrowed to that hop.
+Checked read-only on the server: ingress is `cloudflared` as a host systemd service, mapping the public name to
+`http://127.0.0.1:3000`; nginx sees `172.25.0.1`, the gateway of `tpi-plataforma_tpi-edge`, as the peer. A
+60-second capture showed `CF-Connecting-IP` and `CF-Ray` in 7 of 7 requests. If the ingress ever moves (another
+tunnel, a proxy in front), the trusted address and this section change with it.
+
+After deploying, a fresh login is needed to confirm the stored address: existing sessions are not recalculated.

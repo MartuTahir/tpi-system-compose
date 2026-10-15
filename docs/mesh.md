@@ -15,11 +15,11 @@ does not "speak Tailscale" on its own — it inherits the namespace of a sidecar
 | Micro app | `<PORT>` | the gateway routes to it over the tailnet |
 | Micro management | `<PORT>+1` | healthcheck, Prometheus |
 
-The edge takes the visitor's address from `CF-Connecting-IP` (set by Cloudflare, kept by every hop) and
+The edge takes the visitor's address from `CF-Connecting-IP` (set by Cloudflare, kept by `cloudflared`) and
 passes it on as `X-Real-IP` and `X-Forwarded-For`, which the gateway's per-IP limits and users-service's
-session location rely on. It trusts the header only on connections from the Docker ranges
-(`172.16.0.0/12`), the same ones users-service trusts; any other client keeps its own address. Whoever can
-reach the edge through those ranges, a tailnet member included, can therefore set the address.
+session location rely on. It trusts the header only from `172.25.0.1`, the gateway of the `tpi-edge` network
+(where `cloudflared` connects from), which is pinned in `docker-compose.mesh.yml` for that reason. Any other
+peer keeps its own address, so no other container can choose it. Design: `docs/superpowers/specs/2026-10-14-edge-real-client-ip-design.md`.
 
 Everything above is addressed by **MagicDNS** (`tpi-plataforma.tail767776.ts.net`), never by IP. The
 only IP ever fixed is, optionally, the micro's own.
