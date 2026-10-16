@@ -170,4 +170,13 @@ if command -v docker >/dev/null 2>&1 && docker info >/dev/null 2>&1 && [ -f ngin
   checked=$((checked + 1))
 fi
 
+if command -v docker >/dev/null 2>&1 && docker info >/dev/null 2>&1 && [ -f nginx/test/real-ip-edge.sh ]; then
+  if bash nginx/test/real-ip-edge.sh >/dev/null; then
+    echo "OK    real ip edge"
+  else
+    echo "FAIL  real ip edge (run bash nginx/test/real-ip-edge.sh)"; fail=1
+  fi
+  checked=$((checked + 1))
+fi
+
 exit "$fail"
