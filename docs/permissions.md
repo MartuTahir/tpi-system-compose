@@ -1,0 +1,47 @@
+# Permission catalogue
+
+The registry declares two different catalogues. Keep them apart:
+
+| Catalogue | Key in `registry/services.yml` | Answers | Generated into |
+|---|---|---|---|
+| Service scopes | `offers` / `needs` | Which **service** may call which service | `USERS_SCOPE_CATALOG` in `platform.env` |
+| Person permissions | `permissions` | Which **person** may do what | `registry/generated/permissions.json` |
+
+A scope is requested by a service client. A permission is held by a person through packs, extras and denials, and is
+checked by each service with the authz starter. No service can request a permission as a scope or the other way round.
+
+## Declaring permissions
+
+Under the service that owns them, in the same pull request flow as the scopes (one PR per team, rebased before merge):
+
+```yaml
+services:
+  course-service:
+    segment: course
+    permissions:
+      - code: course.cohort.write
+        label: "Curso: crear y editar"
+        description: "Crear, editar, activar y archivar cursos"
+        scope: organization
+```
+
+| Field | Rule |
+|---|---|
+| `code` | `service.entity.action`: three lowercase parts, no wildcard. The first part is the service's `segment`. Actions are `read` and `write`; a third action only where two roles differ today |
+| `label`, `description` | Spanish, shown where an organization builds its packs |
+| `scope` | `organization` (valid on resources of the account's own organization) or `platform` (assignable only to accounts without organization) |
+
+## What the renderer rejects
+
+- Unknown keys, a code that is not three parts, a wildcard, uppercase.
+- A code whose first part is not the declaring service's segment.
+- The `platform` space for anyone but `users-service`; no service may register the segment `platform`.
+- A duplicated code, a missing label or description, a `scope` outside the two above.
+- A code with the **same text as any scope in any `offers`**, so logs and docs never mix the two catalogues.
+
+## Output
+
+`registry/generated/permissions.json` holds `revision` (SHA-256 of the sorted content) and the sorted `permissions`
+with their `service`. It is deterministic, so `scripts/render-registry.sh --check` keeps it in sync like the other
+generated files. Delivering it to Users, and what Users does with a missing, invalid or changed file, is a separate
+task (P2c); this file only defines the artifact.

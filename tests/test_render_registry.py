@@ -1,4 +1,5 @@
 import copy
+import json
 import sys
 import unittest
 from pathlib import Path
@@ -15,6 +16,19 @@ SAMPLE = yaml.safe_load((ROOT / "tests/fixtures/sample-services.yml").read_text(
 
 def sample():
     return copy.deepcopy(SAMPLE)
+
+
+def with_permissions():
+    reg = sample()
+    reg["services"]["course-service"]["permissions"] = [
+        {"code": "course.cohort.read", "label": "Curso: ver", "description": "Ver cursos", "scope": "organization"},
+        {"code": "course.cohort.write", "label": "Curso: editar", "description": "Editar cursos",
+         "scope": "organization"},
+    ]
+    reg["platform"]["users-service"]["permissions"] = [
+        {"code": "users.users.read", "label": "Usuarios: ver", "description": "Ver usuarios", "scope": "organization"},
+    ]
+    return reg
 
 
 class ValidateTest(unittest.TestCase):
@@ -112,6 +126,71 @@ class ValidateTest(unittest.TestCase):
     def test_env_prefix(self):
         self.assertEqual(rr.env_prefix("engine-challenge"), "ENGINE_CHALLENGE")
 
+    def test_valid_permissions(self):
+        self.assertEqual(rr.validate(with_permissions()), [])
+
+    def test_permission_code_needs_three_parts(self):
+        for code in ("course.cohort", "course.cohort.write.all", "course.*.read", "course.cohort.*", "*"):
+            reg = with_permissions()
+            reg["services"]["course-service"]["permissions"][0]["code"] = code
+            self.assertError(reg, "invalid permission code")
+
+    def test_permission_code_is_lowercase(self):
+        reg = with_permissions()
+        reg["services"]["course-service"]["permissions"][0]["code"] = "course.Cohort.read"
+        self.assertError(reg, "invalid permission code")
+
+    def test_permission_must_use_its_service_segment(self):
+        reg = with_permissions()
+        reg["services"]["course-service"]["permissions"][0]["code"] = "market.cohort.read"
+        self.assertError(reg, "must start with one of ['course']")
+
+    def test_platform_space_is_reserved_to_users(self):
+        reg = with_permissions()
+        reg["services"]["course-service"]["permissions"][0]["code"] = "platform.organization.write"
+        self.assertError(reg, "must start with one of ['course']")
+        reg = with_permissions()
+        reg["platform"]["users-service"]["permissions"].append(
+            {"code": "platform.organization.write", "label": "l", "description": "d", "scope": "platform"})
+        self.assertEqual(rr.validate(reg), [])
+
+    def test_no_service_may_register_the_platform_segment(self):
+        reg = sample()
+        reg["services"]["market-service"]["segment"] = "platform"
+        self.assertError(reg, "segment 'platform' is reserved")
+
+    def test_duplicate_permission(self):
+        reg = with_permissions()
+        reg["services"]["course-service"]["permissions"].append(
+            dict(reg["services"]["course-service"]["permissions"][0]))
+        self.assertError(reg, "permission 'course.cohort.read' is already declared by course-service")
+
+    def test_permission_may_not_equal_a_service_scope(self):
+        reg = with_permissions()
+        reg["services"]["course-service"]["permissions"][0]["code"] = "course.enrollment.read"
+        self.assertError(reg, "has the same text as a scope offered by course-service")
+
+    def test_permission_scope_is_closed(self):
+        reg = with_permissions()
+        reg["services"]["course-service"]["permissions"][0]["scope"] = "global"
+        self.assertError(reg, "scope must be one of ['organization', 'platform']")
+
+    def test_permission_needs_label_and_description(self):
+        for key in ("label", "description"):
+            reg = with_permissions()
+            reg["services"]["course-service"]["permissions"][0][key] = " "
+            self.assertError(reg, f"needs a non-empty {key}")
+
+    def test_permission_unknown_key(self):
+        reg = with_permissions()
+        reg["services"]["course-service"]["permissions"][0]["wildcard"] = True
+        self.assertError(reg, "has unknown keys ['wildcard']")
+
+    def test_permissions_must_be_a_list(self):
+        reg = with_permissions()
+        reg["services"]["course-service"]["permissions"] = {"code": "course.cohort.read"}
+        self.assertError(reg, "permissions must be a list")
+
 
 class RenderTest(unittest.TestCase):
     def setUp(self):
@@ -187,6 +266,29 @@ class RenderTest(unittest.TestCase):
         reg["services"] = {}
         micros = rr.render(reg, ROOT)["registry/generated/micros.yml"]
         self.assertEqual(yaml.safe_load(micros), {})
+
+    def test_permission_catalogue_is_empty_without_permissions(self):
+        catalogue = json.loads(self.out["registry/generated/permissions.json"])
+        self.assertEqual(catalogue["permissions"], [])
+        self.assertEqual(len(catalogue["revision"]), 64)
+
+    def test_permission_catalogue_is_sorted_and_apart_from_scopes(self):
+        out = rr.render(with_permissions(), ROOT)
+        catalogue = json.loads(out["registry/generated/permissions.json"])
+        self.assertEqual([p["code"] for p in catalogue["permissions"]],
+                         ["course.cohort.read", "course.cohort.write", "users.users.read"])
+        self.assertEqual(catalogue["permissions"][0]["service"], "course-service")
+        self.assertNotIn("cohort", out["registry/generated/platform.env"])
+
+    def test_permission_revision_changes_with_content_and_not_with_order(self):
+        base = json.loads(rr.render(with_permissions(), ROOT)["registry/generated/permissions.json"])
+        reg = with_permissions()
+        reg["services"]["course-service"]["permissions"].reverse()
+        same = json.loads(rr.render(reg, ROOT)["registry/generated/permissions.json"])
+        self.assertEqual(base["revision"], same["revision"])
+        reg["services"]["course-service"]["permissions"][0]["label"] = "otro"
+        changed = json.loads(rr.render(reg, ROOT)["registry/generated/permissions.json"])
+        self.assertNotEqual(base["revision"], changed["revision"])
 
     def test_apply_block_is_idempotent(self):
         block = self.out[".env.example#block"]

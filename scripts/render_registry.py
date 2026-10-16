@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Validate registry/services.yml and render the files derived from it.
 
-Outputs: registry/generated/{platform.env,micros.yml,clients.txt} and the generated block of
+Outputs: registry/generated/{platform.env,micros.yml,clients.txt,permissions.json} and the generated block of
 .env.example.
 
   scripts/render_registry.py           render and write
@@ -11,6 +11,8 @@ from __future__ import annotations
 
 import argparse
 import difflib
+import hashlib
+import json
 import re
 import sys
 from pathlib import Path
@@ -20,11 +22,17 @@ import yaml
 ROOT = Path(__file__).resolve().parent.parent
 NAME = re.compile(r"^[a-z][a-z0-9-]*$")
 SCOPE = re.compile(r"^[a-z][a-z0-9-]*(\.[a-z][a-z0-9-]*)+$")
+# A person permission: service.entity.action, never a wildcard (contract section 3).
+PERMISSION = re.compile(r"^[a-z][a-z0-9-]*\.[a-z][a-z0-9-]*\.[a-z][a-z0-9-]*$")
+PERMISSION_KEYS = {"code", "label", "description", "scope"}
+PERMISSION_SCOPES = {"organization", "platform"}
+# The first part of a permission is its service's segment; this extra one is reserved to users-service.
+RESERVED_SEGMENT = "platform"
 RESERVED_NAMES = {"api-gateway", "eureka", "eureka-server"}
 TOP_KEYS = {"platform", "services"}
-PLATFORM_KEYS = {"segment", "offers", "needs", "team", "account_exempt"}
+PLATFORM_KEYS = {"segment", "offers", "needs", "team", "account_exempt", "permissions"}
 SERVICE_KEYS = {"image", "segment", "port", "team", "database", "offers", "needs",
-                "account_exempt", "metrics"}
+                "account_exempt", "metrics", "permissions"}
 ENGINES = {
     "mysql": {
         "template": "team/db/mysql.yml",
@@ -63,7 +71,40 @@ def validate(reg) -> list[str]:
 
     segments: dict[str, str] = {}
     offered: dict[str, str] = {}
+    declared: dict[str, str] = {}
     ports: dict[int, str] = {}
+
+    def permissions(name, entry, seg):
+        items = entry.get("permissions") or []
+        if not isinstance(items, list):
+            errors.append(f"{name}: permissions must be a list")
+            return
+        # The platform namespace belongs to Users: no other service may declare it.
+        prefixes = {seg} if seg else set()
+        if name == "users-service":
+            prefixes.add(RESERVED_SEGMENT)
+        for item in items:
+            if not isinstance(item, dict):
+                errors.append(f"{name}: each permission must be a mapping")
+                continue
+            code = item.get("code")
+            if set(item) - PERMISSION_KEYS:
+                errors.append(f"{name}: permission '{code}' has unknown keys {sorted(set(item) - PERMISSION_KEYS)}")
+            if not isinstance(code, str) or not PERMISSION.match(code):
+                errors.append(f"{name}: invalid permission code '{code}': use service.entity.action, three "
+                              "lowercase parts, no wildcard")
+                continue
+            if code.split(".")[0] not in prefixes:
+                errors.append(f"{name}: permission '{code}' must start with one of {sorted(prefixes)}")
+            if code in declared:
+                errors.append(f"{name}: permission '{code}' is already declared by {declared[code]}")
+            else:
+                declared[code] = name
+            for key in ("label", "description"):
+                if not isinstance(item.get(key), str) or not item[key].strip():
+                    errors.append(f"{name}: permission '{code}' needs a non-empty {key}")
+            if item.get("scope") not in PERMISSION_SCOPES:
+                errors.append(f"{name}: permission '{code}' scope must be one of {sorted(PERMISSION_SCOPES)}")
 
     def common(name, entry, allowed, is_service):
         if not isinstance(entry, dict):
@@ -78,6 +119,9 @@ def validate(reg) -> list[str]:
         derived = name.lower().replace("-service", "")
         if not isinstance(seg, str) or not NAME.match(seg):
             errors.append(f"{name}: segment must match {NAME.pattern}")
+            seg = None
+        elif seg == RESERVED_SEGMENT:
+            errors.append(f"{name}: segment '{seg}' is reserved to Users permissions")
             seg = None
         else:
             # Two independent checks, so a wrong segment that also collides reports both.
@@ -98,6 +142,7 @@ def validate(reg) -> list[str]:
                 errors.append(f"{name}: scope '{scope}' is already offered by {offered[scope]}")
             else:
                 offered[scope] = name
+        permissions(name, entry, seg)
         exempt = entry.get("account_exempt")
         if exempt is not None:
             prefix = f"/api/{seg}/" if (is_service and seg) else "/api/"
@@ -145,6 +190,10 @@ def validate(reg) -> list[str]:
             for scope in entry["needs"]:
                 if scope not in offered:
                     errors.append(f"{name}: needs '{scope}', which nobody offers")
+    # The two catalogues stay apart: a person permission never reads as a service scope in logs or docs.
+    for code, owner in declared.items():
+        if code in offered:
+            errors.append(f"{owner}: permission '{code}' has the same text as a scope offered by {offered[code]}")
     return errors
 
 
@@ -152,6 +201,18 @@ ENV_BEGIN = "# >>> generated by scripts/render-registry.sh from registry/service
 ENV_END = "# <<< end of generated block"
 HEADER = "# Generated by scripts/render-registry.sh from registry/services.yml. Do not edit.\n"
 SHARED = ("api-gateway", "eureka", "prometheus", "event-bus")
+
+
+def permission_catalogue(entries) -> str:
+    """The people's permission catalogue, apart from USERS_SCOPE_CATALOG; revision = hash of its content."""
+    items = sorted(
+        ({"code": p["code"], "label": p["label"], "description": p["description"],
+          "scope": p["scope"], "service": name}
+         for name, e in entries for p in (e or {}).get("permissions") or []),
+        key=lambda p: p["code"])
+    canonical = json.dumps(items, sort_keys=True, separators=(",", ":"))
+    revision = hashlib.sha256(canonical.encode()).hexdigest()
+    return json.dumps({"revision": revision, "permissions": items}, indent=2) + "\n"
 
 
 def _db_fragment(root: Path, engine: str, seg: str) -> dict:
@@ -261,6 +322,7 @@ def render(reg: dict, root: Path = ROOT) -> dict[str, str]:
         "registry/generated/platform.env": HEADER + "\n".join(env_lines) + "\n",
         "registry/generated/micros.yml": micros,
         "registry/generated/clients.txt": HEADER + "".join(clients),
+        "registry/generated/permissions.json": permission_catalogue(entries),
         ".env.example#block": "\n".join([ENV_BEGIN, *secrets, ENV_END]) + "\n",
     }
 
@@ -289,7 +351,7 @@ def main(argv=None) -> int:
     parser.add_argument("--root", type=Path, default=ROOT)
     args = parser.parse_args(argv)
     root = args.root
-    reg = yaml.safe_load((root / "registry/services.yml").read_text())
+    reg = yaml.safe_load((root / "registry/services.yml").read_text(encoding="utf-8"))
     errors = validate(reg)
     if errors:
         print("registry/services.yml is invalid:", file=sys.stderr)
