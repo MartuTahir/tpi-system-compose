@@ -45,3 +45,11 @@ services:
 with their `service`. It is deterministic, so `scripts/render-registry.sh --check` keeps it in sync like the other
 generated files. Delivering it to Users, and what Users does with a missing, invalid or changed file, is a separate
 task (P2c); this file only defines the artifact.
+
+## The scope that reads permissions
+
+Users offers `users.authz.read`. A service that enforces person permissions lists it in `needs` in the same pull
+request that declares its `permissions`; the client grant is then seeded from `registry/generated/clients.txt` like any
+other scope. It lets a service ask Users for the effective permissions of a person
+(`/api/users/internal/authz/users/{id}/permissions`, through the gateway, with a service token whose audience is Users).
+Account sessions, cookies and assessment tokens are rejected there. Users itself does not list it: it reads its own data.
