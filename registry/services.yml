@@ -4,6 +4,98 @@ platform:
     segment: users
     offers: [users.profile.read, users.legajo.read, users.git-author.read, users.assets.write, users.roster.read, users.assessment.issue, users.notification-preferences.read, users.directory.search, users.identity.lookup, users.directory.by-ids, users.authz.read]
     account_exempt: /api/users/**
+    permissions:
+    - code: users.users.read
+      label: "Usuarios: ver"
+      description: "Ver el listado y los datos de las personas de la organización"
+      scope: organization
+    - code: users.users.write
+      label: "Usuarios: dar de baja"
+      description: "Desactivar cuentas de personas de la organización"
+      scope: organization
+    - code: users.users.create
+      label: "Usuarios: crear"
+      description: "Crear cuentas de personas desde la administración"
+      scope: organization
+      reason: "Only ADMIN could create people; GESTOR could only deactivate them"
+    - code: users.roles.write
+      label: "Roles: cambiar"
+      description: "Cambiar la etiqueta de rol de una persona"
+      scope: organization
+    - code: users.whitelist.read
+      label: "Lista blanca: ver"
+      description: "Ver las personas habilitadas para registrarse"
+      scope: organization
+    - code: users.whitelist.write
+      label: "Lista blanca: editar"
+      description: "Agregar y quitar personas de la lista blanca"
+      scope: organization
+    - code: users.whitelist-requests.write
+      label: "Solicitudes de alta: pedir"
+      description: "Pedir que una persona sea habilitada en la lista blanca"
+      scope: organization
+    - code: users.whitelist-requests.read
+      label: "Solicitudes de alta: ver"
+      description: "Ver las solicitudes de alta a la lista blanca"
+      scope: organization
+    - code: users.whitelist-requests.resolve
+      label: "Solicitudes de alta: resolver"
+      description: "Aprobar o rechazar solicitudes de alta a la lista blanca"
+      scope: organization
+      reason: "GESTOR and ADMIN resolve requests; PROFESSOR only creates them"
+    - code: users.staff-invitations.write
+      label: "Invitaciones de personal: administrar"
+      description: "Revocar y reenviar invitaciones de personal"
+      scope: organization
+    - code: users.invitations.write
+      label: "Invitaciones: revocar"
+      description: "Revocar invitaciones pendientes"
+      scope: organization
+    - code: users.access-history.read
+      label: "Historial de accesos: ver"
+      description: "Ver el historial de accesos de otra persona"
+      scope: organization
+    - code: users.audit.read
+      label: "Auditoría: ver"
+      description: "Consultar la auditoría de la organización"
+      scope: organization
+    - code: users.organization.read
+      label: "Organización: ver"
+      description: "Ver los datos y la configuración de la propia organización"
+      scope: organization
+    - code: users.organization.write
+      label: "Organización: editar"
+      description: "Editar los datos y la configuración de la propia organización"
+      scope: organization
+    - code: users.pack.read
+      label: "Packs: ver"
+      description: "Ver los packs de permisos y su contenido"
+      scope: organization
+    - code: users.pack.write
+      label: "Packs: crear y editar"
+      description: "Crear, copiar y editar los packs de la organización"
+      scope: organization
+    - code: users.access.read
+      label: "Accesos: ver"
+      description: "Ver los packs, permisos sueltos y denegados de una persona"
+      scope: organization
+    - code: users.access.write
+      label: "Accesos: asignar"
+      description: "Asignar packs y agregar o quitar permisos sueltos y denegados"
+      scope: organization
+    - code: platform.organization.write
+      label: "Plataforma: gestionar organizaciones"
+      description: "Dar de alta y editar organizaciones"
+      scope: platform
+    - code: platform.support.write
+      label: "Plataforma: administrar soporte"
+      description: "Crear y revocar concesiones de acceso de soporte"
+      scope: platform
+    - code: platform.support.access
+      label: "Plataforma: usar soporte"
+      description: "Usar el acceso de soporte temporal a una organización"
+      scope: platform
+      reason: "Using a granted support session is separate from managing grants"
   notifications-service:
     segment: notifications
     team: notifications
