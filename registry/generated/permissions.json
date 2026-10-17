@@ -1,6 +1,20 @@
 {
-  "revision": "0122ece8993a7f5b2b2a76c06922493957d16fd14dd5bb3df9c0e11c852401d0",
+  "revision": "50b59f9253e2d3afa5b9901f09f42aba241c8a2f37f0aaa213018959d3332cfc",
   "permissions": [
+    {
+      "code": "platform.access.read",
+      "label": "Plataforma: ver accesos",
+      "description": "Ver los packs, permisos sueltos y denegados de las cuentas de plataforma",
+      "scope": "platform",
+      "service": "users-service"
+    },
+    {
+      "code": "platform.access.write",
+      "label": "Plataforma: asignar accesos",
+      "description": "Asignar packs y agregar o quitar permisos sueltos y denegados de las cuentas de plataforma",
+      "scope": "platform",
+      "service": "users-service"
+    },
     {
       "code": "platform.organization.write",
       "label": "Plataforma: gestionar organizaciones",

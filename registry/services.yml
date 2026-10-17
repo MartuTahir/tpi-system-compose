@@ -87,6 +87,14 @@ platform:
       label: "Plataforma: gestionar organizaciones"
       description: "Dar de alta y editar organizaciones"
       scope: platform
+    - code: platform.access.read
+      label: "Plataforma: ver accesos"
+      description: "Ver los packs, permisos sueltos y denegados de las cuentas de plataforma"
+      scope: platform
+    - code: platform.access.write
+      label: "Plataforma: asignar accesos"
+      description: "Asignar packs y agregar o quitar permisos sueltos y denegados de las cuentas de plataforma"
+      scope: platform
     - code: platform.support.write
       label: "Plataforma: administrar soporte"
       description: "Crear y revocar concesiones de acceso de soporte"
