@@ -58,7 +58,16 @@ file.
 What Users does with a missing, invalid or changed file (it must not become ready with an invalid catalogue) is task P2c
 in `tpi-users`; compose only delivers the artifact.
 
-## The scope that reads permissions
+## Order of a rollout
+
+1. Catalogue: declare `permissions` in `registry/services.yml` and render (`scripts/render-registry.sh`).
+2. Users: redeploy `users-service`; it reads `permissions.json` at startup and does not become ready if the file is invalid.
+3. Credentials: the service that enforces permissions lists `users.authz.read` in `needs`; seed its client.
+4. Starter: the service adds it in mode `off`, then `shadow`, then `on`.
+5. Consumers and frontend last.
+
+`authz.mode=off` never disables the organization guard of the starter, and it does not turn on services that have not
+migrated for another organization.
 
 Users offers `users.authz.read`. A service that enforces person permissions lists it in `needs` in the same pull
 request that declares its `permissions`; the client grant is then seeded from `registry/generated/clients.txt` like any
