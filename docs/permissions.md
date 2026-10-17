@@ -55,8 +55,9 @@ storage layers all keep it. A new permission reaches Users with a redeploy (`doc
 Users reads the file at startup. `scripts/verify-onboarding.sh` fails if the running container does not see the current
 file.
 
-What Users does with a missing, invalid or changed file (it must not become ready with an invalid catalogue) is task P2c
-in `tpi-users`; compose only delivers the artifact.
+Users reads the file once at startup and verifies its revision; a missing or invalid file stops the application, so Users
+never becomes ready with a catalogue it cannot trust (`docs/runbooks/permission-catalogue.md` in `tpi-users`). Compose only
+delivers the artifact.
 
 ## Order of a rollout
 
@@ -69,8 +70,14 @@ in `tpi-users`; compose only delivers the artifact.
 `authz.mode=off` never disables the organization guard of the starter, and it does not turn on services that have not
 migrated for another organization.
 
+## The scope that reads permissions
+
 Users offers `users.authz.read`. A service that enforces person permissions lists it in `needs` in the same pull
 request that declares its `permissions`; the client grant is then seeded from `registry/generated/clients.txt` like any
 other scope. It lets a service ask Users for the effective permissions of a person
 (`/api/users/internal/authz/users/{id}/permissions`, through the gateway, with a service token whose audience is Users).
 Account sessions, cookies and assessment tokens are rejected there. Users itself does not list it: it reads its own data.
+
+A service that lists `users.authz.read` in `needs` also receives `USERS_AUTHZ_BASE_URL` in its generated environment: the
+gateway route of Users (`http://api-gateway:8080/api/users`). The authz starter appends `/internal/authz/users/{id}/permissions`
+to it, so the service sets `authz.users-base-url=${USERS_AUTHZ_BASE_URL}`.
