@@ -45,6 +45,31 @@ class ValidateTest(unittest.TestCase):
         reg["services"].pop("market-service")
         self.assertEqual(rr.validate(reg), [])
 
+    def test_organization_allowlist_rejects_unknown_services(self):
+        reg = sample()
+        reg["organizations"] = {
+            "tup": {"id": rr.TUP_ID, "services": "all"},
+            "campus": {"id": "00000000-0000-4000-8000-000000000002", "services": ["missing-service"]},
+        }
+        self.assertError(reg, "organization 'campus': unknown service 'missing-service'")
+
+    def test_tup_organization_id_is_fixed_and_services_are_all(self):
+        reg = sample()
+        reg["organizations"] = {
+            "tup": {"id": "00000000-0000-4000-8000-000000000009", "services": ["users-service"]},
+        }
+        errors = rr.validate(reg)
+        self.assertTrue(any("organization 'tup': id must be" in e for e in errors), errors)
+        self.assertTrue(any("organization 'tup': services must be 'all'" in e for e in errors), errors)
+
+    def test_organization_ids_must_be_unique(self):
+        reg = sample()
+        reg["organizations"] = {
+            "tup": {"id": rr.TUP_ID, "services": "all"},
+            "campus": {"id": rr.TUP_ID, "services": []},
+        }
+        self.assertError(reg, "organization 'campus': id is already used by tup")
+
     def test_platform_entry_may_declare_needs_with_team(self):
         reg = sample()
         reg["platform"]["users-service"]["team"] = "identity"
@@ -219,6 +244,7 @@ class RenderTest(unittest.TestCase):
             self.out["registry/generated/platform.env"].splitlines()[1:],
             [
                 "GATEWAY_ALLOWLIST=users-service,course-service,market-service",
+                "GATEWAY_ORGANIZATION_SERVICE_ALLOWLIST={}",
                 "GATEWAY_ACCOUNT_EXEMPT=/api/users/**",
                 "USERS_SCOPE_CATALOG=course.enrollment.read:course-service,"
                 "users.profile.read:users-service",
@@ -263,6 +289,22 @@ class RenderTest(unittest.TestCase):
         micros = yaml.safe_load(rr.render(reg, ROOT)["registry/generated/micros.yml"])
         env = micros["services"]["course-service"]["environment"]
         self.assertEqual(env["USERS_AUTHZ_BASE_URL"], "http://api-gateway:8080/api/users")
+        self.assertEqual(env["AUTHZ_MODE"], "${AUTHZ_MODE:-off}")
+        self.assertEqual(env["AUTHZ_CACHE_TTL"], "${AUTHZ_CACHE_TTL:-PT60S}")
+        self.assertEqual(env["AUTHZ_CACHE_STALE_GRACE"], "${AUTHZ_CACHE_STALE_GRACE:-PT5M}")
+        clients = rr.render(reg, ROOT)["registry/generated/clients.txt"]
+        self.assertIn("course-service cursos users.profile.read,users.authz.read", clients)
+
+    def test_organization_allowlist_is_rendered_as_deterministic_json(self):
+        reg = sample()
+        reg["organizations"] = {
+            "tup": {"id": rr.TUP_ID, "services": "all"},
+        }
+        env = rr.render(reg, ROOT)["registry/generated/platform.env"]
+        self.assertIn(
+            'GATEWAY_ORGANIZATION_SERVICE_ALLOWLIST={"00000000-0000-4000-8000-000000000001":["course-service","market-service","users-service"]}',
+            env,
+        )
 
     def test_a_service_without_the_authz_scope_gets_no_users_url(self):
         env = self.micros["services"]["course-service"]["environment"]

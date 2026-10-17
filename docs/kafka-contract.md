@@ -9,7 +9,7 @@ and `kafka-init` services in `docker-compose.yml`). The deliberate differences a
 - Same-host Docker clients use `event-bus:29092`.
 - Local host clients use `localhost:9094`.
 - Mesh clients use `tpi-plataforma.tail767776.ts.net:9092` through the existing platform Tailscale node.
-- The broker has no authentication, so the ACL is its only protection.
+- The broker has no authentication. For this delivery D-O5 accepts the existing network protection and does not add producer or consumer ACLs.
 - The server keeps `COMPOSE_PROFILES=kafka` until Group 2 runs a replacement broker.
 
 ## Startup
@@ -46,6 +46,16 @@ consumers were removed by hand; `course-events` (the users-service) and `notific
 After deploying a changed list, recreate `kafka-init`
 (`docker compose up -d --force-recreate --no-deps kafka-init`): it bind-mounts the script and a
 `git pull` replaces the inode, so the running loop keeps reading the old list otherwise.
+
+## Permission cache invalidation
+
+Users publishes `PERMISSIONS_CHANGED` in the existing `users.events` envelope. The compose reconciler creates both
+`users.events` and `users.events.DLT` with three partitions and replication factor one. Delivery is at least once, so
+consumers must be idempotent: `scope=user` drops one user entry, while `pack`, `organization` and `all` clear the
+service cache. Under D-O5, the event envelope carries `organization_id` and every consumer validates it; Kafka ACLs
+are not part of this delivery. The P4k authz consumer must configure retries and dead-letter routing; this repository
+only provisions the topic and DLT. No current micro declares `users.authz.read`, so no authz event consumer is enabled
+or verified here.
 
 ## Listeners
 

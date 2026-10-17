@@ -6,8 +6,8 @@ cd "$(dirname "$0")/../.."
 
 # The template trusts the production gateway; here that role is played by a fixed address on a throwaway network.
 GATEWAY_IN_TEMPLATE=172.25.0.1
-TRUSTED=172.29.77.10   # the peer standing in for the gateway
-OTHER=172.29.77.11     # same network and same /12, not the gateway
+TRUSTED=192.0.2.10     # the peer standing in for the gateway
+OTHER=192.0.2.11       # same network and subnet, not the gateway
 [ "$(grep -c "set_real_ip_from $GATEWAY_IN_TEMPLATE;" nginx/default.conf.template)" = 1 ] \
   || { echo "FAIL the template must trust exactly $GATEWAY_IN_TEMPLATE"; exit 1; }
 
@@ -18,7 +18,7 @@ cleanup() { docker rm -f "$NET-echo" "$NET-edge" >/dev/null 2>&1 || true; docker
 trap cleanup EXIT
 sed "s/set_real_ip_from $GATEWAY_IN_TEMPLATE;/set_real_ip_from $TRUSTED;/" nginx/default.conf.template > "$WORK/default.conf.template"
 
-docker network create --subnet 172.29.77.0/24 "$NET" >/dev/null
+docker network create --subnet 192.0.2.0/24 "$NET" >/dev/null
 docker network create --subnet 198.51.100.0/24 "$OUT" >/dev/null
 docker run -d --name "$NET-echo" --network "$NET" \
   --network-alias api-gateway --network-alias webapp --network-alias grafana --network-alias garage \

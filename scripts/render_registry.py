@@ -31,7 +31,10 @@ PERMISSION_SCOPES = {"organization", "platform"}
 # The first part of a permission is its service's segment; this extra one is reserved to users-service.
 RESERVED_SEGMENT = "platform"
 RESERVED_NAMES = {"api-gateway", "eureka", "eureka-server"}
-TOP_KEYS = {"platform", "services"}
+TOP_KEYS = {"platform", "services", "organizations"}
+ORGANIZATION_KEYS = {"id", "services"}
+ORGANIZATION_ID = re.compile(r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$")
+TUP_ID = "00000000-0000-4000-8000-000000000001"
 PLATFORM_KEYS = {"segment", "offers", "needs", "team", "account_exempt", "permissions"}
 SERVICE_KEYS = {"image", "segment", "port", "team", "database", "offers", "needs",
                 "account_exempt", "metrics", "permissions"}
@@ -68,8 +71,11 @@ def validate(reg) -> list[str]:
         errors.append(f"unknown top-level keys: {sorted(set(reg) - TOP_KEYS)}")
     platform = reg.get("platform") or {}
     services = reg.get("services") or {}
+    organizations = reg.get("organizations", {})
     if not isinstance(platform, dict) or not isinstance(services, dict):
         return errors + ["platform and services must be mappings"]
+    if not isinstance(organizations, dict):
+        errors.append("organizations must be a mapping")
 
     segments: dict[str, str] = {}
     offered: dict[str, str] = {}
@@ -192,6 +198,45 @@ def validate(reg) -> list[str]:
         if not isinstance(entry.get("needs") or [], list):
             errors.append(f"{name}: needs must be a list")
 
+    organization_ids: dict[str, str] = {}
+    known_services = set(platform) | set(services)
+    if isinstance(organizations, dict):
+        for slug, entry in organizations.items():
+            if not isinstance(slug, str) or not NAME.match(slug):
+                errors.append(f"organization '{slug}': invalid slug")
+            if not isinstance(entry, dict):
+                errors.append(f"organization '{slug}': entry must be a mapping")
+                continue
+            if set(entry) - ORGANIZATION_KEYS:
+                errors.append(f"organization '{slug}': unknown keys {sorted(set(entry) - ORGANIZATION_KEYS)}")
+            organization_id = entry.get("id")
+            if not isinstance(organization_id, str) or not ORGANIZATION_ID.match(organization_id):
+                errors.append(f"organization '{slug}': id must be a lowercase UUID")
+            elif organization_id in organization_ids:
+                errors.append(f"organization '{slug}': id is already used by {organization_ids[organization_id]}")
+            else:
+                organization_ids[organization_id] = slug
+            if slug == "tup" and organization_id != TUP_ID:
+                errors.append(f"organization 'tup': id must be {TUP_ID}")
+            allowed = entry.get("services")
+            if slug == "tup":
+                if allowed != "all":
+                    errors.append("organization 'tup': services must be 'all'")
+                continue
+            if not isinstance(allowed, list):
+                errors.append(f"organization '{slug}': services must be a list")
+                continue
+            seen_services = set()
+            for service in allowed:
+                if not isinstance(service, str):
+                    errors.append(f"organization '{slug}': service names must be strings")
+                    continue
+                if service not in known_services:
+                    errors.append(f"organization '{slug}': unknown service '{service}'")
+                elif service in seen_services:
+                    errors.append(f"organization '{slug}': duplicate service '{service}'")
+                seen_services.add(service)
+
     for name, entry in [*platform.items(), *services.items()]:
         if isinstance(entry, dict) and isinstance(entry.get("needs"), list):
             for scope in entry["needs"]:
@@ -266,6 +311,11 @@ def _micro_service(name: str, e: dict) -> dict:
     if "users.authz.read" in (e.get("needs") or []):
         # The authz starter asks Users through the gateway: its client appends /internal/authz/...
         svc["environment"]["USERS_AUTHZ_BASE_URL"] = "http://api-gateway:8080/api/users"
+        svc["environment"].update({
+            "AUTHZ_MODE": "${AUTHZ_MODE:-off}",
+            "AUTHZ_CACHE_TTL": "${AUTHZ_CACHE_TTL:-PT60S}",
+            "AUTHZ_CACHE_STALE_GRACE": "${AUTHZ_CACHE_STALE_GRACE:-PT5M}",
+        })
     if e.get("metrics", True):
         svc["labels"] = {"prometheus.scrape": "true", "prometheus.port": str(port + 1),
                          "prometheus.path": "/actuator/prometheus"}
@@ -298,6 +348,15 @@ def render(reg: dict, root: Path = ROOT) -> dict[str, str]:
     exempt = [e["account_exempt"] for _, e in entries if (e or {}).get("account_exempt")]
     catalog = sorted(f"{scope}:{name}" for name, e in entries for scope in (e or {}).get("offers") or [])
     env_lines = [f"GATEWAY_ALLOWLIST={','.join(name for name, _ in entries)}"]
+    known_services = sorted(name for name, _ in entries)
+    organization_services = {}
+    for slug, entry in sorted((reg.get("organizations") or {}).items()):
+        allowed = known_services if slug == "tup" and entry.get("services") == "all" else sorted(entry.get("services") or [])
+        organization_services[entry["id"]] = allowed
+    env_lines.append(
+        "GATEWAY_ORGANIZATION_SERVICE_ALLOWLIST="
+        + json.dumps(organization_services, sort_keys=True, separators=(",", ":"))
+    )
     if exempt:
         env_lines.append(f"GATEWAY_ACCOUNT_EXEMPT={','.join(exempt)}")
     env_lines.append(f"USERS_SCOPE_CATALOG={','.join(catalog)}")

@@ -208,6 +208,11 @@ services:
       REDIS_PORT: "6379"
       KAFKA_SERVERS: event-bus:29092
       EUREKA_URL: http://eureka:8761/eureka/
+      MULTI_ORG_MODE: ${MULTI_ORG_MODE:-off}
+      AUTHZ_MODE: ${AUTHZ_MODE:-off}
+      AUTHZ_CACHE_TTL: ${AUTHZ_CACHE_TTL:-PT60S}
+      AUTHZ_CACHE_STALE_GRACE: ${AUTHZ_CACHE_STALE_GRACE:-PT5M}
+      USERS_ORGANIZATIONS_COURSE_ORIGIN_ORGANIZATION_ID: 00000000-0000-4000-8000-000000000001
       JWT_PRIVATE_KEY_PATH: /run/secrets/jwt-private.pem
       JWT_PUBLIC_KEYS_DIR: /run/secrets/jwks
       JWT_ACTIVE_KID: ${JWT_ACTIVE_KID:-dev}
@@ -271,6 +276,7 @@ services:
       REDIS_HOST: redis
       REDIS_PORT: "6379"
       EUREKA_URL: http://eureka:8761/eureka/
+      MULTI_ORG_MODE: ${MULTI_ORG_MODE:-off}
     volumes: ["hc:/hc:ro"]
     depends_on:
       hc-tools: {condition: service_completed_successfully}

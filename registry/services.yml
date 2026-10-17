@@ -2,7 +2,7 @@
 platform:
   users-service:
     segment: users
-    offers: [users.profile.read, users.legajo.read, users.git-author.read, users.assets.write, users.roster.read, users.assessment.issue, users.notification-preferences.read, users.directory.search, users.identity.lookup, users.directory.by-ids, users.authz.read]
+    offers: [users.profile.read, users.legajo.read, users.git-author.read, users.assets.write, users.roster.read, users.assessment.issue, users.notification-preferences.read, users.directory.search, users.identity.lookup, users.directory.by-ids, users.authz.read, users.attendance-device.read]
     account_exempt: /api/users/**
     permissions:
     - code: users.users.read
@@ -130,6 +130,7 @@ services:
     needs:
     - users.profile.read
     - users.roster.read
+    - users.attendance-device.read
     - backoffice.parameters.read
   llm-service:
     segment: llm
@@ -262,3 +263,7 @@ services:
     needs:
     - accounting.account.read
     - course.enrollment.read
+organizations:
+  tup:
+    id: "00000000-0000-4000-8000-000000000001"
+    services: all

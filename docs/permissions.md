@@ -81,3 +81,15 @@ Account sessions, cookies and assessment tokens are rejected there. Users itself
 A service that lists `users.authz.read` in `needs` also receives `USERS_AUTHZ_BASE_URL` in its generated environment: the
 gateway route of Users (`http://api-gateway:8080/api/users`). The authz starter appends `/internal/authz/users/{id}/permissions`
 to it, so the service sets `authz.users-base-url=${USERS_AUTHZ_BASE_URL}`.
+
+The renderer also writes every service client and its granted scopes to `registry/generated/clients.txt`. When a
+consumer adds `users.authz.read` to `needs`, use that generated row to seed the corresponding Vault client and Users
+grant with `scripts/seed-service-client-v2.sh --team <team> <service-id> <scope-list>`. The script writes the generated
+client secret to Vault and the scope grant to Users; do not put the secret in this repository. There are currently no
+consumers with that scope, so the registry creates no authz-client grants in this worktree.
+
+The compose files and generated micro definitions keep the rollout closed by default with `AUTHZ_MODE=off`. Set it to
+`shadow` to compare permission decisions while preserving the existing role decision, then to `on` after the service
+has completed its migration. Authz consumers receive `AUTHZ_CACHE_TTL=PT60S` and
+`AUTHZ_CACHE_STALE_GRACE=PT5M`; when Users is unavailable, the starter may use a cached result for the grace period,
+then denies. `MULTI_ORG_MODE` is a separate gateway rollout switch and also defaults to `off`.
