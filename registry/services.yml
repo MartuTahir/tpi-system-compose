@@ -26,10 +26,12 @@ services:
     - course.groups.read
     - course.restrictions.read
     - course.teaching-membership.read
+    - course.parameters.read
     needs:
     - users.profile.read
     - users.roster.read
     - users.attendance-device.read
+    - backoffice.parameters.read
   llm-service:
     segment: llm
     port: 8084
