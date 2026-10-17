@@ -263,6 +263,9 @@ def _micro_service(name: str, e: dict) -> dict:
         "networks": {f"tpi-{seg}": {}},
         "deploy": {"resources": {"limits": {"memory": "768M"}}},
     }
+    if "users.authz.read" in (e.get("needs") or []):
+        # The authz starter asks Users through the gateway: its client appends /internal/authz/...
+        svc["environment"]["USERS_AUTHZ_BASE_URL"] = "http://api-gateway:8080/api/users"
     if e.get("metrics", True):
         svc["labels"] = {"prometheus.scrape": "true", "prometheus.port": str(port + 1),
                          "prometheus.path": "/actuator/prometheus"}

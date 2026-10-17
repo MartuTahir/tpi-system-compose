@@ -256,6 +256,18 @@ class RenderTest(unittest.TestCase):
         self.assertIn("${COURSE_DB_PASSWORD:?", db["environment"]["POSTGRES_PASSWORD"])
         self.assertIn("course-db-data", self.micros["volumes"])
 
+    def test_a_service_that_needs_the_authz_scope_gets_the_users_url_through_the_gateway(self):
+        reg = sample()
+        reg["platform"]["users-service"]["offers"].append("users.authz.read")
+        reg["services"]["course-service"]["needs"].append("users.authz.read")
+        micros = yaml.safe_load(rr.render(reg, ROOT)["registry/generated/micros.yml"])
+        env = micros["services"]["course-service"]["environment"]
+        self.assertEqual(env["USERS_AUTHZ_BASE_URL"], "http://api-gateway:8080/api/users")
+
+    def test_a_service_without_the_authz_scope_gets_no_users_url(self):
+        env = self.micros["services"]["course-service"]["environment"]
+        self.assertNotIn("USERS_AUTHZ_BASE_URL", env)
+
     def test_shared_services_join_every_micro_network(self):
         for shared in ("api-gateway", "eureka", "prometheus", "event-bus"):
             self.assertEqual(set(self.micros["services"][shared]["networks"]),
