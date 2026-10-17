@@ -1,5 +1,5 @@
 {
-  "revision": "50b59f9253e2d3afa5b9901f09f42aba241c8a2f37f0aaa213018959d3332cfc",
+  "revision": "342cb839f5f908ae4fbd7df37832689fd6884990bc5c57ed040463af138642ca",
   "permissions": [
     {
       "code": "platform.access.read",
@@ -14,6 +14,21 @@
       "description": "Asignar packs y agregar o quitar permisos sueltos y denegados de las cuentas de plataforma",
       "scope": "platform",
       "service": "users-service"
+    },
+    {
+      "code": "platform.organization.read",
+      "label": "Organizaciones: ver",
+      "description": "Consultar las organizaciones y el estado de cada una desde la plataforma",
+      "scope": "platform",
+      "service": "users-service"
+    },
+    {
+      "code": "platform.organization.suspend",
+      "label": "Organizaciones: suspender y reactivar",
+      "description": "Suspender y reactivar una organizaci\u00f3n desde la plataforma",
+      "scope": "platform",
+      "service": "users-service",
+      "reason": "Organization lifecycle actions require authority separate from creating or editing organizations"
     },
     {
       "code": "platform.organization.write",

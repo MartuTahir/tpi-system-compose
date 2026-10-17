@@ -87,6 +87,15 @@ platform:
       label: "Plataforma: gestionar organizaciones"
       description: "Dar de alta y editar organizaciones"
       scope: platform
+    - code: platform.organization.read
+      label: "Organizaciones: ver"
+      description: "Consultar las organizaciones y el estado de cada una desde la plataforma"
+      scope: platform
+    - code: platform.organization.suspend
+      label: "Organizaciones: suspender y reactivar"
+      description: "Suspender y reactivar una organización desde la plataforma"
+      scope: platform
+      reason: "Organization lifecycle actions require authority separate from creating or editing organizations"
     - code: platform.access.read
       label: "Plataforma: ver accesos"
       description: "Ver los packs, permisos sueltos y denegados de las cuentas de plataforma"
