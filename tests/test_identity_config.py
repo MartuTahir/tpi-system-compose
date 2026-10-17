@@ -51,16 +51,20 @@ class IdentityConfigTest(unittest.TestCase):
         self.assertEqual(users["AUTHZ_CACHE_TTL"], "${AUTHZ_CACHE_TTL:-PT60S}")
         self.assertEqual(users["AUTHZ_CACHE_STALE_GRACE"], "${AUTHZ_CACHE_STALE_GRACE:-PT5M}")
         self.assertEqual(
-            users["USERS_ORGANIZATIONS_COURSE_ORIGIN_ORGANIZATION_ID"],
+            users["COURSE_ORIGIN_ORGANIZATION_ID"],
             "00000000-0000-4000-8000-000000000001",
         )
+        self.assertEqual(users["TUP_ADMIN_BOOTSTRAP_EMAIL"], "${TUP_ADMIN_BOOTSTRAP_EMAIL:-}")
+        self.assertEqual(users["TUP_ADMIN_BOOTSTRAP_PASSWORD"], "${TUP_ADMIN_BOOTSTRAP_PASSWORD:-}")
+        self.assertIn("TUP_ADMIN_BOOTSTRAP_PASSWORD=", self.env_example)
+        self.assertIn("TUP_ADMIN_BOOTSTRAP_PASSWORD=", (ROOT / ".env.server.example").read_text())
 
-    def test_gateway_receives_the_organization_rollout_mode(self):
+    def test_gateway_uses_only_its_supported_organization_configuration(self):
         gateway = self.compose["services"]["api-gateway"]["environment"]
 
-        self.assertEqual(gateway["MULTI_ORG_MODE"], "${MULTI_ORG_MODE:-off}")
+        self.assertNotIn("MULTI_ORG_MODE", gateway)
 
-    def test_tup_allowlist_is_generated_for_every_registered_service(self):
+    def test_tup_organization_uses_gateway_wildcard_service_matrix(self):
         users = self.registry["platform"]["users-service"]
         self.assertIn("users.authz.read", users["offers"])
 
@@ -69,14 +73,12 @@ class IdentityConfigTest(unittest.TestCase):
             source.get("path") == "registry/generated/platform.env"
             for source in gateway["env_file"]
         ))
-        line = next(line for line in self.platform_env.splitlines()
-                    if line.startswith("GATEWAY_ORGANIZATION_SERVICE_ALLOWLIST="))
-        allowlist = json.loads(line.split("=", 1)[1])
         tup_id = "00000000-0000-4000-8000-000000000001"
-        self.assertEqual(
-            set(allowlist[tup_id]),
-            set(self.registry["platform"]) | set(self.registry["services"]),
-        )
+        self.assertIn(f"GATEWAY_TUP_ORGANIZATION_ID={tup_id}", self.platform_env)
+        line = next(line for line in self.platform_env.splitlines()
+                    if line.startswith("SPRING_APPLICATION_JSON="))
+        properties = json.loads(line.split("=", 1)[1])
+        self.assertEqual(properties["gateway"]["organizations"]["enabled-services"], {"tup": ["*"]})
 
     def test_redis_timeouts_are_explicit(self):
         self.assertIn("REDIS_CONNECT_TIMEOUT=PT2S", self.users_env)

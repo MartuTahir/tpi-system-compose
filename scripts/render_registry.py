@@ -348,15 +348,27 @@ def render(reg: dict, root: Path = ROOT) -> dict[str, str]:
     exempt = [e["account_exempt"] for _, e in entries if (e or {}).get("account_exempt")]
     catalog = sorted(f"{scope}:{name}" for name, e in entries for scope in (e or {}).get("offers") or [])
     env_lines = [f"GATEWAY_ALLOWLIST={','.join(name for name, _ in entries)}"]
-    known_services = sorted(name for name, _ in entries)
     organization_services = {}
     for slug, entry in sorted((reg.get("organizations") or {}).items()):
-        allowed = known_services if slug == "tup" and entry.get("services") == "all" else sorted(entry.get("services") or [])
-        organization_services[entry["id"]] = allowed
-    env_lines.append(
-        "GATEWAY_ORGANIZATION_SERVICE_ALLOWLIST="
-        + json.dumps(organization_services, sort_keys=True, separators=(",", ":"))
-    )
+        if slug == "tup" and entry.get("services") == "all":
+            organization_services[slug] = ["*"]
+        else:
+            organization_services[entry["id"]] = sorted(
+                services[service]["segment"] if service in services
+                else platform[service]["segment"]
+                for service in entry.get("services") or []
+            )
+    organizations = reg.get("organizations") or {}
+    if "tup" in organizations:
+        env_lines.append(f"GATEWAY_TUP_ORGANIZATION_ID={organizations['tup']['id']}")
+    if organization_services:
+        spring_application = {
+            "gateway": {"organizations": {"enabled-services": organization_services}}
+        }
+        env_lines.append(
+            "SPRING_APPLICATION_JSON="
+            + json.dumps(spring_application, sort_keys=True, separators=(",", ":"))
+        )
     if exempt:
         env_lines.append(f"GATEWAY_ACCOUNT_EXEMPT={','.join(exempt)}")
     env_lines.append(f"USERS_SCOPE_CATALOG={','.join(catalog)}")

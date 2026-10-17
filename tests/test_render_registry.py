@@ -244,7 +244,6 @@ class RenderTest(unittest.TestCase):
             self.out["registry/generated/platform.env"].splitlines()[1:],
             [
                 "GATEWAY_ALLOWLIST=users-service,course-service,market-service",
-                "GATEWAY_ORGANIZATION_SERVICE_ALLOWLIST={}",
                 "GATEWAY_ACCOUNT_EXEMPT=/api/users/**",
                 "USERS_SCOPE_CATALOG=course.enrollment.read:course-service,"
                 "users.profile.read:users-service",
@@ -295,16 +294,21 @@ class RenderTest(unittest.TestCase):
         clients = rr.render(reg, ROOT)["registry/generated/clients.txt"]
         self.assertIn("course-service cursos users.profile.read,users.authz.read", clients)
 
-    def test_organization_allowlist_is_rendered_as_deterministic_json(self):
+    def test_organization_service_matrix_uses_gateway_property_and_segments(self):
         reg = sample()
         reg["organizations"] = {
             "tup": {"id": rr.TUP_ID, "services": "all"},
+            "campus": {"id": "00000000-0000-4000-8000-000000000002", "services": ["course-service"]},
         }
         env = rr.render(reg, ROOT)["registry/generated/platform.env"]
-        self.assertIn(
-            'GATEWAY_ORGANIZATION_SERVICE_ALLOWLIST={"00000000-0000-4000-8000-000000000001":["course-service","market-service","users-service"]}',
-            env,
-        )
+        self.assertIn(f"GATEWAY_TUP_ORGANIZATION_ID={rr.TUP_ID}", env)
+        line = next(line for line in env.splitlines() if line.startswith("SPRING_APPLICATION_JSON="))
+        properties = json.loads(line.split("=", 1)[1])
+        self.assertEqual(properties["gateway"]["organizations"]["enabled-services"], {
+            "tup": ["*"],
+            "00000000-0000-4000-8000-000000000002": ["course"],
+        })
+        self.assertNotIn("GATEWAY_ORGANIZATION_SERVICE_ALLOWLIST", env)
 
     def test_a_service_without_the_authz_scope_gets_no_users_url(self):
         env = self.micros["services"]["course-service"]["environment"]
