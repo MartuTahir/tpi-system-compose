@@ -2,7 +2,7 @@
 platform:
   users-service:
     segment: users
-    offers: [users.profile.read, users.legajo.read, users.git-author.read, users.assets.write, users.roster.read, users.assessment.issue, users.notification-preferences.read, users.directory.search, users.identity.lookup, users.directory.by-ids]
+    offers: [users.profile.read, users.legajo.read, users.git-author.read, users.assets.write, users.roster.read, users.assessment.issue, users.notification-preferences.read, users.directory.search, users.identity.lookup, users.directory.by-ids, users.attendance-device.read]
     account_exempt: /api/users/**
   notifications-service:
     segment: notifications
@@ -30,6 +30,7 @@ services:
     needs:
     - users.profile.read
     - users.roster.read
+    - users.attendance-device.read
     - backoffice.parameters.read
   llm-service:
     segment: llm
