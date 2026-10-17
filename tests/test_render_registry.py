@@ -181,6 +181,23 @@ class ValidateTest(unittest.TestCase):
             reg["services"]["course-service"]["permissions"][0][key] = " "
             self.assertError(reg, f"needs a non-empty {key}")
 
+    def test_third_action_needs_a_reason(self):
+        reg = with_permissions()
+        reg["platform"]["users-service"]["permissions"].append(
+            {"code": "users.whitelist-requests.resolve", "label": "l", "description": "d", "scope": "organization"})
+        self.assertError(reg, "is a third action and needs a non-empty reason")
+        reg["platform"]["users-service"]["permissions"][-1]["reason"] = "  "
+        self.assertError(reg, "is a third action and needs a non-empty reason")
+        reg["platform"]["users-service"]["permissions"][-1]["reason"] = "GESTOR and ADMIN resolve, PROFESSOR only asks"
+        self.assertEqual(rr.validate(reg), [])
+
+    def test_reason_is_optional_on_read_and_write_but_never_empty(self):
+        reg = with_permissions()
+        reg["services"]["course-service"]["permissions"][0]["reason"] = "because"
+        self.assertEqual(rr.validate(reg), [])
+        reg["services"]["course-service"]["permissions"][0]["reason"] = ""
+        self.assertError(reg, "has an empty reason")
+
     def test_permission_unknown_key(self):
         reg = with_permissions()
         reg["services"]["course-service"]["permissions"][0]["wildcard"] = True
@@ -279,6 +296,16 @@ class RenderTest(unittest.TestCase):
                          ["course.cohort.read", "course.cohort.write", "users.users.read"])
         self.assertEqual(catalogue["permissions"][0]["service"], "course-service")
         self.assertNotIn("cohort", out["registry/generated/platform.env"])
+
+    def test_reason_is_in_the_catalogue_only_when_declared(self):
+        reg = with_permissions()
+        reg["platform"]["users-service"]["permissions"].append(
+            {"code": "users.whitelist-requests.resolve", "label": "l", "description": "d", "scope": "organization",
+             "reason": "roles differ"})
+        by_code = {p["code"]: p for p in
+                   json.loads(rr.render(reg, ROOT)["registry/generated/permissions.json"])["permissions"]}
+        self.assertEqual(by_code["users.whitelist-requests.resolve"]["reason"], "roles differ")
+        self.assertNotIn("reason", by_code["users.users.read"])
 
     def test_permission_revision_changes_with_content_and_not_with_order(self):
         base = json.loads(rr.render(with_permissions(), ROOT)["registry/generated/permissions.json"])

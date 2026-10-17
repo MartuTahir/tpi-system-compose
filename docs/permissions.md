@@ -28,6 +28,7 @@ services:
 | Field | Rule |
 |---|---|
 | `code` | `service.entity.action`: three lowercase parts, no wildcard. The first part is the service's `segment`. Actions are `read` and `write`; a third action only where two roles differ today |
+| `reason` | Mandatory for a third action (anything but `read` or `write`): why two roles differ today. Optional otherwise, never empty. The pull request review still decides whether it is justified |
 | `label`, `description` | Spanish, shown where an organization builds its packs |
 | `scope` | `organization` (valid on resources of the account's own organization) or `platform` (assignable only to accounts without organization) |
 
@@ -37,6 +38,7 @@ services:
 - A code whose first part is not the declaring service's segment.
 - The `platform` space for anyone but `users-service`; no service may register the segment `platform`.
 - A duplicated code, a missing label or description, a `scope` outside the two above.
+- A third action without a non-empty `reason`.
 - A code with the **same text as any scope in any `offers`**, so logs and docs never mix the two catalogues.
 
 ## Output
