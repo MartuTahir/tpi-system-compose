@@ -230,7 +230,12 @@ services:
       GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
       ASSETS_ENABLED: ${ASSETS_ENABLED:-true}
       S3_ASSETS_BUCKET: ${S3_ASSETS_BUCKET:-users-assets}
-    volumes: ["jwt-secrets:/run/secrets:ro", "hc:/hc:ro"]
+      # Person-permission catalogue generated from registry/services.yml; read at startup (docs/permissions.md).
+      USERS_PERMISSIONS_CATALOG_PATH: /etc/tpi/permissions.json
+    volumes:
+      - jwt-secrets:/run/secrets:ro
+      - hc:/hc:ro
+      - ./registry/generated/permissions.json:/etc/tpi/permissions.json:ro
     depends_on:
       hc-tools: {condition: service_completed_successfully}
       jwt-keys: {condition: service_completed_successfully}

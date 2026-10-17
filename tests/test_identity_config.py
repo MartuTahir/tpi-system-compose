@@ -32,6 +32,14 @@ class IdentityConfigTest(unittest.TestCase):
             "service_completed_successfully",
         )
 
+    def test_users_reads_the_permission_catalogue_from_a_read_only_mount(self):
+        users = self.compose["services"]["users-service"]
+        mount = "./registry/generated/permissions.json:/etc/tpi/permissions.json:ro"
+
+        self.assertIn(mount, users["volumes"])
+        self.assertEqual(users["environment"]["USERS_PERMISSIONS_CATALOG_PATH"], "/etc/tpi/permissions.json")
+        self.assertTrue((ROOT / "registry/generated/permissions.json").is_file())
+
     def test_redis_timeouts_are_explicit(self):
         self.assertIn("REDIS_CONNECT_TIMEOUT=PT2S", self.users_env)
         self.assertIn("REDIS_COMMAND_TIMEOUT=PT2S", self.users_env)

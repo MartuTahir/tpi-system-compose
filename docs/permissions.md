@@ -43,8 +43,18 @@ services:
 
 `registry/generated/permissions.json` holds `revision` (SHA-256 of the sorted content) and the sorted `permissions`
 with their `service`. It is deterministic, so `scripts/render-registry.sh --check` keeps it in sync like the other
-generated files. Delivering it to Users, and what Users does with a missing, invalid or changed file, is a separate
-task (P2c); this file only defines the artifact.
+generated files.
+
+## How Users receives it
+
+`docker-compose.yml` bind-mounts the generated file read-only into `users-service` at `/etc/tpi/permissions.json` and sets
+`USERS_PERMISSIONS_CATALOG_PATH` to that path. The mount is on the base file, so the mesh, Vault, notifications and
+storage layers all keep it. A new permission reaches Users with a redeploy (`docker compose up -d users-service`):
+Users reads the file at startup. `scripts/verify-onboarding.sh` fails if the running container does not see the current
+file.
+
+What Users does with a missing, invalid or changed file (it must not become ready with an invalid catalogue) is task P2c
+in `tpi-users`; compose only delivers the artifact.
 
 ## The scope that reads permissions
 
