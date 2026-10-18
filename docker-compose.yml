@@ -245,6 +245,7 @@ services:
       - jwt-secrets:/run/secrets:ro
       - hc:/hc:ro
       - ./registry/generated/permissions.json:/etc/tpi/permissions.json:ro
+      - ./registry/generated/permissions.i18n.json:/etc/tpi/permissions.i18n.json:ro
     depends_on:
       hc-tools: {condition: service_completed_successfully}
       jwt-keys: {condition: service_completed_successfully}
