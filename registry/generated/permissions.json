@@ -1,5 +1,5 @@
 {
-  "revision": "342cb839f5f908ae4fbd7df37832689fd6884990bc5c57ed040463af138642ca",
+  "revision": "a7c6dd4719079688e83fe62c22dbcd7bb47daf801899ec9931f561b5a9e7c65a",
   "permissions": [
     {
       "code": "platform.access.read",
@@ -12,6 +12,20 @@
       "code": "platform.access.write",
       "label": "Plataforma: asignar accesos",
       "description": "Asignar packs y agregar o quitar permisos sueltos y denegados de las cuentas de plataforma",
+      "scope": "platform",
+      "service": "users-service"
+    },
+    {
+      "code": "platform.account.read",
+      "label": "Cuentas de plataforma: ver",
+      "description": "Listar las cuentas de plataforma y consultar su estado",
+      "scope": "platform",
+      "service": "users-service"
+    },
+    {
+      "code": "platform.account.write",
+      "label": "Cuentas de plataforma: gestionar",
+      "description": "Crear, suspender y reactivar cuentas de plataforma",
       "scope": "platform",
       "service": "users-service"
     },

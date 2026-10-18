@@ -104,6 +104,14 @@ platform:
       label: "Plataforma: asignar accesos"
       description: "Asignar packs y agregar o quitar permisos sueltos y denegados de las cuentas de plataforma"
       scope: platform
+    - code: platform.account.read
+      label: "Cuentas de plataforma: ver"
+      description: "Listar las cuentas de plataforma y consultar su estado"
+      scope: platform
+    - code: platform.account.write
+      label: "Cuentas de plataforma: gestionar"
+      description: "Crear, suspender y reactivar cuentas de plataforma"
+      scope: platform
     - code: platform.support.write
       label: "Plataforma: administrar soporte"
       description: "Crear y revocar concesiones de acceso de soporte"
