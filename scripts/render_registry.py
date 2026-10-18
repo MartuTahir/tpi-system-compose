@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Validate registry/services.yml and render the files derived from it.
 
-Outputs: registry/generated/{platform.env,micros.yml,clients.txt,permissions.json} and the generated block of
-.env.example.
+Outputs: registry/generated/{platform.env,micros.yml,clients.txt,permissions.json,permissions.i18n.json} and the
+generated block of .env.example.
 
   scripts/render_registry.py           render and write
   scripts/render_registry.py --check   render in memory, diff against the repo, write nothing
@@ -24,7 +24,9 @@ NAME = re.compile(r"^[a-z][a-z0-9-]*$")
 SCOPE = re.compile(r"^[a-z][a-z0-9-]*(\.[a-z][a-z0-9-]*)+$")
 # A person permission: service.entity.action, never a wildcard (contract section 3).
 PERMISSION = re.compile(r"^[a-z][a-z0-9-]*\.[a-z][a-z0-9-]*\.[a-z][a-z0-9-]*$")
-PERMISSION_KEYS = {"code", "label", "description", "scope", "reason"}
+PERMISSION_KEYS = {"code", "label", "description", "scope", "reason", "label_en", "description_en"}
+# English texts are optional so a service can adopt them later; present, they must not be blank.
+PERMISSION_TEXTS_EN = ("label_en", "description_en")
 # Any other action is a third one and must say why two roles differ today.
 PERMISSION_ACTIONS = {"read", "write"}
 PERMISSION_SCOPES = {"organization", "platform"}
@@ -111,6 +113,9 @@ def validate(reg) -> list[str]:
             for key in ("label", "description"):
                 if not isinstance(item.get(key), str) or not item[key].strip():
                     errors.append(f"{name}: permission '{code}' needs a non-empty {key}")
+            for key in PERMISSION_TEXTS_EN:
+                if key in item and (not isinstance(item[key], str) or not item[key].strip()):
+                    errors.append(f"{name}: permission '{code}' has an empty {key}")
             if item.get("scope") not in PERMISSION_SCOPES:
                 errors.append(f"{name}: permission '{code}' scope must be one of {sorted(PERMISSION_SCOPES)}")
             reason = item.get("reason")
@@ -267,6 +272,17 @@ def permission_catalogue(entries) -> str:
     return json.dumps({"revision": revision, "permissions": items}, indent=2) + "\n"
 
 
+def permission_translations(entries) -> str:
+    """English texts of the catalogue, apart from permissions.json: Users rejects keys it does not know."""
+    items = sorted(
+        ({"code": p["code"], **{k: p[k] for k in PERMISSION_TEXTS_EN if k in p}}
+         for _, e in entries for p in (e or {}).get("permissions") or [] if any(k in p for k in PERMISSION_TEXTS_EN)),
+        key=lambda p: p["code"])
+    # The revision is the catalogue's, so a reader pairs each translation file with the catalogue it translates.
+    revision = json.loads(permission_catalogue(entries))["revision"]
+    return json.dumps({"revision": revision, "permissions": items}, indent=2, ensure_ascii=False) + "\n"
+
+
 def _db_fragment(root: Path, engine: str, seg: str) -> dict:
     text = (root / ENGINES[engine]["template"]).read_text()
     text = (text.replace("__SEGMENT__", seg)
@@ -404,6 +420,7 @@ def render(reg: dict, root: Path = ROOT) -> dict[str, str]:
         "registry/generated/micros.yml": micros,
         "registry/generated/clients.txt": HEADER + "".join(clients),
         "registry/generated/permissions.json": permission_catalogue(entries),
+        "registry/generated/permissions.i18n.json": permission_translations(entries),
         ".env.example#block": "\n".join([ENV_BEGIN, *secrets, ENV_END]) + "\n",
     }
 

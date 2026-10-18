@@ -223,6 +223,14 @@ class ValidateTest(unittest.TestCase):
         reg["services"]["course-service"]["permissions"][0]["reason"] = ""
         self.assertError(reg, "has an empty reason")
 
+    def test_english_texts_are_optional_but_not_blank(self):
+        self.assertEqual(json.loads(rr.render(with_permissions(), ROOT)["registry/generated/permissions.i18n.json"])
+                         ["permissions"], [])
+        for key in ("label_en", "description_en"):
+            reg = with_permissions()
+            reg["services"]["course-service"]["permissions"][0][key] = " "
+            self.assertError(reg, f"has an empty {key}")
+
     def test_permission_unknown_key(self):
         reg = with_permissions()
         reg["services"]["course-service"]["permissions"][0]["wildcard"] = True
@@ -354,6 +362,17 @@ class RenderTest(unittest.TestCase):
                          ["course.cohort.read", "course.cohort.write", "users.users.read"])
         self.assertEqual(catalogue["permissions"][0]["service"], "course-service")
         self.assertNotIn("cohort", out["registry/generated/platform.env"])
+
+    def test_english_texts_stay_out_of_the_catalogue_and_keep_its_revision(self):
+        reg = with_permissions()
+        base = json.loads(rr.render(reg, ROOT)["registry/generated/permissions.json"])
+        reg["services"]["course-service"]["permissions"][0].update(label_en="Course: view", description_en="View courses")
+        out = rr.render(reg, ROOT)
+        self.assertEqual(json.loads(out["registry/generated/permissions.json"]), base)
+        i18n = json.loads(out["registry/generated/permissions.i18n.json"])
+        self.assertEqual(i18n["revision"], base["revision"])
+        self.assertEqual(i18n["permissions"],
+                         [{"code": "course.cohort.read", "label_en": "Course: view", "description_en": "View courses"}])
 
     def test_reason_is_in_the_catalogue_only_when_declared(self):
         reg = with_permissions()

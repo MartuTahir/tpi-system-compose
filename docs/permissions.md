@@ -30,6 +30,7 @@ services:
 | `code` | `service.entity.action`: three lowercase parts, no wildcard. The first part is the service's `segment`. Actions are `read` and `write`; a third action only where two roles differ today |
 | `reason` | Mandatory for a third action (anything but `read` or `write`): why two roles differ today. Optional otherwise, never empty. The pull request review still decides whether it is justified |
 | `label`, `description` | Spanish, shown where an organization builds its packs |
+| `label_en`, `description_en` | Optional English texts; never blank when present. Rendered to `permissions.i18n.json`, not to `permissions.json` |
 | `scope` | `organization` (valid on resources of the account's own organization) or `platform` (assignable only to accounts without organization) |
 
 ## What the renderer rejects
@@ -46,6 +47,11 @@ services:
 `registry/generated/permissions.json` holds `revision` (SHA-256 of the sorted content) and the sorted `permissions`
 with their `service`. It is deterministic, so `scripts/render-registry.sh --check` keeps it in sync like the other
 generated files.
+
+`registry/generated/permissions.i18n.json` holds the `revision` of the catalogue it translates and, per code, the
+`label_en` and `description_en` that exist. It is apart on purpose: Users rejects any key outside its fixed set in
+`permissions.json` and recomputes the revision from those keys, so the English texts must not enter that file until Users
+accepts them.
 
 ## How Users receives it
 

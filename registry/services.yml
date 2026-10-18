@@ -7,118 +7,174 @@ platform:
     permissions:
     - code: users.users.read
       label: "Usuarios: ver"
+      label_en: "Users: view"
       description: "Ver el listado y los datos de las personas de la organización"
+      description_en: "View the list and details of the people in the organization"
       scope: organization
     - code: users.users.write
       label: "Usuarios: dar de baja"
+      label_en: "Users: deactivate"
       description: "Desactivar cuentas de personas de la organización"
+      description_en: "Deactivate the accounts of people in the organization"
       scope: organization
     - code: users.users.create
       label: "Usuarios: crear"
+      label_en: "Users: create"
       description: "Crear cuentas de personas desde la administración"
+      description_en: "Create people's accounts from the administration"
       scope: organization
       reason: "Only ADMIN could create people; GESTOR could only deactivate them"
     - code: users.roles.write
       label: "Roles: cambiar"
+      label_en: "Roles: change"
       description: "Cambiar la etiqueta de rol de una persona"
+      description_en: "Change a person's role label"
       scope: organization
     - code: users.whitelist.read
       label: "Lista blanca: ver"
+      label_en: "Allowlist: view"
       description: "Ver las personas habilitadas para registrarse"
+      description_en: "View the people enabled to register"
       scope: organization
     - code: users.whitelist.write
       label: "Lista blanca: editar"
+      label_en: "Allowlist: edit"
       description: "Agregar y quitar personas de la lista blanca"
+      description_en: "Add and remove people from the allowlist"
       scope: organization
     - code: users.whitelist-requests.write
       label: "Solicitudes de alta: pedir"
+      label_en: "Enrollment requests: submit"
       description: "Pedir que una persona sea habilitada en la lista blanca"
+      description_en: "Ask for a person to be enabled on the allowlist"
       scope: organization
     - code: users.whitelist-requests.read
       label: "Solicitudes de alta: ver"
+      label_en: "Enrollment requests: view"
       description: "Ver las solicitudes de alta a la lista blanca"
+      description_en: "View the requests to add people to the allowlist"
       scope: organization
     - code: users.whitelist-requests.resolve
       label: "Solicitudes de alta: resolver"
+      label_en: "Enrollment requests: resolve"
       description: "Aprobar o rechazar solicitudes de alta a la lista blanca"
+      description_en: "Approve or reject requests to add people to the allowlist"
       scope: organization
       reason: "GESTOR and ADMIN resolve requests; PROFESSOR only creates them"
     - code: users.staff-invitations.write
       label: "Invitaciones de personal: administrar"
+      label_en: "Staff invitations: manage"
       description: "Revocar y reenviar invitaciones de personal"
+      description_en: "Revoke and resend staff invitations"
       scope: organization
     - code: users.invitations.write
       label: "Invitaciones: revocar"
+      label_en: "Invitations: revoke"
       description: "Revocar invitaciones pendientes"
+      description_en: "Revoke pending invitations"
       scope: organization
     - code: users.access-history.read
       label: "Historial de accesos: ver"
+      label_en: "Access history: view"
       description: "Ver el historial de accesos de otra persona"
+      description_en: "View another person's access history"
       scope: organization
     - code: users.audit.read
       label: "Auditoría: ver"
+      label_en: "Audit: view"
       description: "Consultar la auditoría de la organización"
+      description_en: "View the organization's audit log"
       scope: organization
     - code: users.organization.read
       label: "Organización: ver"
+      label_en: "Organization: view"
       description: "Ver los datos y la configuración de la propia organización"
+      description_en: "View the data and settings of your own organization"
       scope: organization
     - code: users.organization.write
       label: "Organización: editar"
+      label_en: "Organization: edit"
       description: "Editar los datos y la configuración de la propia organización"
+      description_en: "Edit the data and settings of your own organization"
       scope: organization
     - code: users.pack.read
       label: "Packs: ver"
+      label_en: "Packs: view"
       description: "Ver los packs de permisos y su contenido"
+      description_en: "View the permission packs and their content"
       scope: organization
     - code: users.pack.write
       label: "Packs: crear y editar"
+      label_en: "Packs: create and edit"
       description: "Crear, copiar y editar los packs de la organización"
+      description_en: "Create, copy and edit the organization's packs"
       scope: organization
     - code: users.access.read
       label: "Accesos: ver"
+      label_en: "Access: view"
       description: "Ver los packs, permisos sueltos y denegados de una persona"
+      description_en: "View a person's packs, extra permissions and denials"
       scope: organization
     - code: users.access.write
       label: "Accesos: asignar"
+      label_en: "Access: assign"
       description: "Asignar packs y agregar o quitar permisos sueltos y denegados"
+      description_en: "Assign packs and add or remove extra permissions and denials"
       scope: organization
     - code: platform.organization.write
       label: "Plataforma: gestionar organizaciones"
+      label_en: "Platform: manage organizations"
       description: "Dar de alta y editar organizaciones"
+      description_en: "Create and edit organizations"
       scope: platform
     - code: platform.organization.read
       label: "Organizaciones: ver"
+      label_en: "Organizations: view"
       description: "Consultar las organizaciones y el estado de cada una desde la plataforma"
+      description_en: "View the organizations and the status of each one from the platform"
       scope: platform
     - code: platform.organization.suspend
       label: "Organizaciones: suspender y reactivar"
+      label_en: "Organizations: suspend and reactivate"
       description: "Suspender y reactivar una organización desde la plataforma"
+      description_en: "Suspend and reactivate an organization from the platform"
       scope: platform
       reason: "Organization lifecycle actions require authority separate from creating or editing organizations"
     - code: platform.access.read
       label: "Plataforma: ver accesos"
+      label_en: "Platform: view access"
       description: "Ver los packs, permisos sueltos y denegados de las cuentas de plataforma"
+      description_en: "View the packs, extra permissions and denials of platform accounts"
       scope: platform
     - code: platform.access.write
       label: "Plataforma: asignar accesos"
+      label_en: "Platform: assign access"
       description: "Asignar packs y agregar o quitar permisos sueltos y denegados de las cuentas de plataforma"
+      description_en: "Assign packs and add or remove extra permissions and denials of platform accounts"
       scope: platform
     - code: platform.account.read
       label: "Cuentas de plataforma: ver"
+      label_en: "Platform accounts: view"
       description: "Listar las cuentas de plataforma y consultar su estado"
+      description_en: "List platform accounts and check their status"
       scope: platform
     - code: platform.account.write
       label: "Cuentas de plataforma: gestionar"
+      label_en: "Platform accounts: manage"
       description: "Crear, suspender y reactivar cuentas de plataforma"
+      description_en: "Create, suspend and reactivate platform accounts"
       scope: platform
     - code: platform.support.write
       label: "Plataforma: administrar soporte"
+      label_en: "Platform: manage support"
       description: "Crear y revocar concesiones de acceso de soporte"
+      description_en: "Create and revoke support access grants"
       scope: platform
     - code: platform.support.access
       label: "Plataforma: usar soporte"
+      label_en: "Platform: use support"
       description: "Usar el acceso de soporte temporal a una organización"
+      description_en: "Use temporary support access to an organization"
       scope: platform
       reason: "Using a granted support session is separate from managing grants"
   notifications-service:

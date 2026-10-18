@@ -1,0 +1,145 @@
+{
+  "revision": "a7c6dd4719079688e83fe62c22dbcd7bb47daf801899ec9931f561b5a9e7c65a",
+  "permissions": [
+    {
+      "code": "platform.access.read",
+      "label_en": "Platform: view access",
+      "description_en": "View the packs, extra permissions and denials of platform accounts"
+    },
+    {
+      "code": "platform.access.write",
+      "label_en": "Platform: assign access",
+      "description_en": "Assign packs and add or remove extra permissions and denials of platform accounts"
+    },
+    {
+      "code": "platform.account.read",
+      "label_en": "Platform accounts: view",
+      "description_en": "List platform accounts and check their status"
+    },
+    {
+      "code": "platform.account.write",
+      "label_en": "Platform accounts: manage",
+      "description_en": "Create, suspend and reactivate platform accounts"
+    },
+    {
+      "code": "platform.organization.read",
+      "label_en": "Organizations: view",
+      "description_en": "View the organizations and the status of each one from the platform"
+    },
+    {
+      "code": "platform.organization.suspend",
+      "label_en": "Organizations: suspend and reactivate",
+      "description_en": "Suspend and reactivate an organization from the platform"
+    },
+    {
+      "code": "platform.organization.write",
+      "label_en": "Platform: manage organizations",
+      "description_en": "Create and edit organizations"
+    },
+    {
+      "code": "platform.support.access",
+      "label_en": "Platform: use support",
+      "description_en": "Use temporary support access to an organization"
+    },
+    {
+      "code": "platform.support.write",
+      "label_en": "Platform: manage support",
+      "description_en": "Create and revoke support access grants"
+    },
+    {
+      "code": "users.access-history.read",
+      "label_en": "Access history: view",
+      "description_en": "View another person's access history"
+    },
+    {
+      "code": "users.access.read",
+      "label_en": "Access: view",
+      "description_en": "View a person's packs, extra permissions and denials"
+    },
+    {
+      "code": "users.access.write",
+      "label_en": "Access: assign",
+      "description_en": "Assign packs and add or remove extra permissions and denials"
+    },
+    {
+      "code": "users.audit.read",
+      "label_en": "Audit: view",
+      "description_en": "View the organization's audit log"
+    },
+    {
+      "code": "users.invitations.write",
+      "label_en": "Invitations: revoke",
+      "description_en": "Revoke pending invitations"
+    },
+    {
+      "code": "users.organization.read",
+      "label_en": "Organization: view",
+      "description_en": "View the data and settings of your own organization"
+    },
+    {
+      "code": "users.organization.write",
+      "label_en": "Organization: edit",
+      "description_en": "Edit the data and settings of your own organization"
+    },
+    {
+      "code": "users.pack.read",
+      "label_en": "Packs: view",
+      "description_en": "View the permission packs and their content"
+    },
+    {
+      "code": "users.pack.write",
+      "label_en": "Packs: create and edit",
+      "description_en": "Create, copy and edit the organization's packs"
+    },
+    {
+      "code": "users.roles.write",
+      "label_en": "Roles: change",
+      "description_en": "Change a person's role label"
+    },
+    {
+      "code": "users.staff-invitations.write",
+      "label_en": "Staff invitations: manage",
+      "description_en": "Revoke and resend staff invitations"
+    },
+    {
+      "code": "users.users.create",
+      "label_en": "Users: create",
+      "description_en": "Create people's accounts from the administration"
+    },
+    {
+      "code": "users.users.read",
+      "label_en": "Users: view",
+      "description_en": "View the list and details of the people in the organization"
+    },
+    {
+      "code": "users.users.write",
+      "label_en": "Users: deactivate",
+      "description_en": "Deactivate the accounts of people in the organization"
+    },
+    {
+      "code": "users.whitelist-requests.read",
+      "label_en": "Enrollment requests: view",
+      "description_en": "View the requests to add people to the allowlist"
+    },
+    {
+      "code": "users.whitelist-requests.resolve",
+      "label_en": "Enrollment requests: resolve",
+      "description_en": "Approve or reject requests to add people to the allowlist"
+    },
+    {
+      "code": "users.whitelist-requests.write",
+      "label_en": "Enrollment requests: submit",
+      "description_en": "Ask for a person to be enabled on the allowlist"
+    },
+    {
+      "code": "users.whitelist.read",
+      "label_en": "Allowlist: view",
+      "description_en": "View the people enabled to register"
+    },
+    {
+      "code": "users.whitelist.write",
+      "label_en": "Allowlist: edit",
+      "description_en": "Add and remove people from the allowlist"
+    }
+  ]
+}
