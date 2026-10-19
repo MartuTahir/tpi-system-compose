@@ -1,5 +1,5 @@
 {
-  "revision": "a7c6dd4719079688e83fe62c22dbcd7bb47daf801899ec9931f561b5a9e7c65a",
+  "revision": "fd548bdba5ddbbcc79c7036dcda46b5c91f095cf1d2fdb18d9fa26d97783faf0",
   "permissions": [
     {
       "code": "platform.access.read",
@@ -35,6 +35,11 @@
       "code": "platform.organization.write",
       "label_en": "Platform: manage organizations",
       "description_en": "Create and edit organizations"
+    },
+    {
+      "code": "platform.pack.write",
+      "label_en": "Platform packs: manage",
+      "description_en": "Create and edit custom platform permission packs"
     },
     {
       "code": "platform.support.access",

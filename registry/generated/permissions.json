@@ -1,5 +1,5 @@
 {
-  "revision": "a7c6dd4719079688e83fe62c22dbcd7bb47daf801899ec9931f561b5a9e7c65a",
+  "revision": "fd548bdba5ddbbcc79c7036dcda46b5c91f095cf1d2fdb18d9fa26d97783faf0",
   "permissions": [
     {
       "code": "platform.access.read",
@@ -48,6 +48,13 @@
       "code": "platform.organization.write",
       "label": "Plataforma: gestionar organizaciones",
       "description": "Dar de alta y editar organizaciones",
+      "scope": "platform",
+      "service": "users-service"
+    },
+    {
+      "code": "platform.pack.write",
+      "label": "Packs de plataforma: administrar",
+      "description": "Crear y editar los packs de permisos propios de la plataforma",
       "scope": "platform",
       "service": "users-service"
     },

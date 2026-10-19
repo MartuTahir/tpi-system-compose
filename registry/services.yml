@@ -152,6 +152,12 @@ platform:
       description: "Asignar packs y agregar o quitar permisos sueltos y denegados de las cuentas de plataforma"
       description_en: "Assign packs and add or remove extra permissions and denials of platform accounts"
       scope: platform
+    - code: platform.pack.write
+      label: "Packs de plataforma: administrar"
+      label_en: "Platform packs: manage"
+      description: "Crear y editar los packs de permisos propios de la plataforma"
+      description_en: "Create and edit custom platform permission packs"
+      scope: platform
     - code: platform.account.read
       label: "Cuentas de plataforma: ver"
       label_en: "Platform accounts: view"
