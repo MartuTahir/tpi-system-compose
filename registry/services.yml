@@ -332,6 +332,80 @@ services:
     - llm.golden-set.manage
     - llm.institutional-calibration.manage
     - course.teaching-membership.read
+    - users.authz.read
+    permissions:
+    - code: backoffice.reports.read
+      label: "Reportes: ver"
+      label_en: "Reports: view"
+      description: "Ejecutar y consultar reportes, plantillas, panel docente y KPI"
+      description_en: "Run and view reports, templates, teacher panel and KPIs"
+      scope: organization
+    - code: backoffice.reports.write
+      label: "Reportes: gestionar"
+      label_en: "Reports: manage"
+      description: "Crear, editar y borrar plantillas y generar exportaciones"
+      description_en: "Create, edit and delete templates and generate exports"
+      scope: organization
+    - code: backoffice.alerts.read
+      label: "Alertas: ver"
+      label_en: "Alerts: view"
+      description: "Listar las alertas de rendimiento de la organización"
+      description_en: "List the organization's performance alerts"
+      scope: organization
+    - code: backoffice.alerts.write
+      label: "Alertas: gestionar"
+      label_en: "Alerts: manage"
+      description: "Resolver y notificar alertas y editar sus umbrales"
+      description_en: "Resolve and notify alerts and edit their thresholds"
+      scope: organization
+    - code: backoffice.csat.read
+      label: "CSAT: ver"
+      label_en: "CSAT: view"
+      description: "Consultar los indicadores de satisfacción"
+      description_en: "View satisfaction indicators"
+      scope: organization
+    - code: backoffice.ingestion.read
+      label: "Ingesta: ver estado"
+      label_en: "Ingestion: view status"
+      description: "Ver los reportes de frescura y las estadísticas de ingesta"
+      description_en: "View the freshness reports and ingestion statistics"
+      scope: organization
+    - code: backoffice.audit.read
+      label: "Auditoría: ver"
+      label_en: "Audit log: view"
+      description: "Consultar la auditoría administrativa de la plataforma"
+      description_en: "View the platform administrative audit log"
+      scope: platform
+    - code: backoffice.global-parameters.read
+      label: "Parámetros globales: ver"
+      label_en: "Global parameters: view"
+      description: "Leer los parámetros globales del sistema y sus definiciones"
+      description_en: "Read the global system parameters and their definitions"
+      scope: platform
+    - code: backoffice.parameters.write
+      label: "Parámetros: gestionar"
+      label_en: "Parameters: manage"
+      description: "Editar parámetros, definiciones y valores por defecto"
+      description_en: "Edit parameters, definitions and defaults"
+      scope: platform
+    - code: backoffice.settings.write
+      label: "Ajustes del sistema: gestionar"
+      label_en: "System settings: manage"
+      description: "Editar los ajustes SYS del sistema"
+      description_en: "Edit the SYS system settings"
+      scope: platform
+    - code: backoffice.llm.write
+      label: "Gobernanza LLM: gestionar"
+      label_en: "LLM governance: manage"
+      description: "Gestionar proveedores, credenciales, modelos y calibración"
+      description_en: "Manage providers, credentials, models and calibration"
+      scope: platform
+    - code: backoffice.git.write
+      label: "Integración Git: gestionar"
+      label_en: "Git integration: manage"
+      description: "Gestionar la instalación y el repositorio Git global"
+      description_en: "Manage the global Git installation and repository"
+      scope: platform
   market-service:
     segment: market
     port: 8100

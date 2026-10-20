@@ -1,6 +1,66 @@
 {
-  "revision": "fd548bdba5ddbbcc79c7036dcda46b5c91f095cf1d2fdb18d9fa26d97783faf0",
+  "revision": "048371e240b3559341644aea5c58c8329d7207c89d1f9b69b412828ed7f8ca9b",
   "permissions": [
+    {
+      "code": "backoffice.alerts.read",
+      "label_en": "Alerts: view",
+      "description_en": "List the organization's performance alerts"
+    },
+    {
+      "code": "backoffice.alerts.write",
+      "label_en": "Alerts: manage",
+      "description_en": "Resolve and notify alerts and edit their thresholds"
+    },
+    {
+      "code": "backoffice.audit.read",
+      "label_en": "Audit log: view",
+      "description_en": "View the platform administrative audit log"
+    },
+    {
+      "code": "backoffice.csat.read",
+      "label_en": "CSAT: view",
+      "description_en": "View satisfaction indicators"
+    },
+    {
+      "code": "backoffice.git.write",
+      "label_en": "Git integration: manage",
+      "description_en": "Manage the global Git installation and repository"
+    },
+    {
+      "code": "backoffice.global-parameters.read",
+      "label_en": "Global parameters: view",
+      "description_en": "Read the global system parameters and their definitions"
+    },
+    {
+      "code": "backoffice.ingestion.read",
+      "label_en": "Ingestion: view status",
+      "description_en": "View the freshness reports and ingestion statistics"
+    },
+    {
+      "code": "backoffice.llm.write",
+      "label_en": "LLM governance: manage",
+      "description_en": "Manage providers, credentials, models and calibration"
+    },
+    {
+      "code": "backoffice.parameters.write",
+      "label_en": "Parameters: manage",
+      "description_en": "Edit parameters, definitions and defaults"
+    },
+    {
+      "code": "backoffice.reports.read",
+      "label_en": "Reports: view",
+      "description_en": "Run and view reports, templates, teacher panel and KPIs"
+    },
+    {
+      "code": "backoffice.reports.write",
+      "label_en": "Reports: manage",
+      "description_en": "Create, edit and delete templates and generate exports"
+    },
+    {
+      "code": "backoffice.settings.write",
+      "label_en": "System settings: manage",
+      "description_en": "Edit the SYS system settings"
+    },
     {
       "code": "platform.access.read",
       "label_en": "Platform: view access",
