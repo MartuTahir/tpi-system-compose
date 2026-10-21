@@ -9,3 +9,4 @@ engine-challenge-service g09 course.enrollment.read,course.teaching-membership.r
 roadmap-service roadmap course.enrollment.read,course.teaching-membership.read,accounting.account.read,challenges.catalog.read,backoffice.parameters.read,course.sections.read,course.activities.read,course.groups.read,course.restrictions.read,users.profile.read,users.legajo.read
 backoffice-service grupo-06 llm.golden-set.manage,llm.institutional-calibration.manage,course.teaching-membership.read
 market-service market accounting.account.read,course.enrollment.read
+community-service g08 course.enrollment.read,users.directory.by-ids,users.profile.read,challenges.catalog.read,attempts.open.read

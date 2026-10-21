@@ -2,7 +2,7 @@
 platform:
   users-service:
     segment: users
-    offers: [users.profile.read, users.legajo.read, users.git-author.read, users.assets.write, users.roster.read, users.assessment.issue, users.notification-preferences.read, users.directory.search, users.identity.lookup, users.directory.by-ids, users.authz.read, users.directory.active-ids, users.attendance-device.read]
+    offers: [users.profile.read, users.legajo.read, users.git-author.read, users.assets.write, users.roster.read, users.assessment.issue, users.notification-preferences.read, users.directory.search, users.identity.lookup, users.directory.by-ids, users.authz.read, users.directory.active-ids, users.attendance-device.read, users.profile.mini.read]
     account_exempt: /api/users/**
     permissions:
     - code: users.users.read
@@ -345,6 +345,17 @@ services:
     needs:
     - accounting.account.read
     - course.enrollment.read
+  community-service:
+    segment: community
+    port: 8102
+    team: g08
+    database: postgres
+    needs:
+    - course.enrollment.read
+    - users.directory.by-ids
+    - users.profile.read
+    - challenges.catalog.read
+    - attempts.open.read
 organizations:
   tup:
     id: "00000000-0000-4000-8000-000000000001"
