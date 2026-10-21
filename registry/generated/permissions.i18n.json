@@ -1,6 +1,296 @@
 {
-  "revision": "fd548bdba5ddbbcc79c7036dcda46b5c91f095cf1d2fdb18d9fa26d97783faf0",
+  "revision": "80fab8365b558fca5bfd6e20f59720f1b5eb99fd46b8a657be57495b58d78aa4",
   "permissions": [
+    {
+      "code": "accounting.accounts.read",
+      "label_en": "Accounts: view",
+      "description_en": "View account status and balances within permitted courses"
+    },
+    {
+      "code": "accounting.audit.read",
+      "label_en": "Audit: view",
+      "description_en": "View the audit history of an organization account"
+    },
+    {
+      "code": "accounting.coins.read",
+      "label_en": "Coins: view movements",
+      "description_en": "View coin movements and holds of the caller's account or an authorized account"
+    },
+    {
+      "code": "accounting.coins.reverse",
+      "label_en": "Coins: reverse movement",
+      "description_en": "Reverse a movement as an attributed, audited administrative action"
+    },
+    {
+      "code": "accounting.inventory.read",
+      "label_en": "Inventory: view",
+      "description_en": "View the caller's inventory or an authorized account's inventory"
+    },
+    {
+      "code": "accounting.inventory.write",
+      "label_en": "Inventory: equip",
+      "description_en": "Change the equipment of the caller's own account"
+    },
+    {
+      "code": "accounting.lives.read",
+      "label_en": "Lives: view movements",
+      "description_en": "View life availability, movements and reservations"
+    },
+    {
+      "code": "accounting.reconciliation.read",
+      "label_en": "Reconciliation: view",
+      "description_en": "View reconciliation results for a course of the organization"
+    },
+    {
+      "code": "community.answer.write",
+      "label_en": "Answers: reply and edit",
+      "description_en": "Reply and edit answers in the organization."
+    },
+    {
+      "code": "community.author.read",
+      "label_en": "Author cards: view",
+      "description_en": "View author cards in the organization."
+    },
+    {
+      "code": "community.cohort.read",
+      "label_en": "Community: view",
+      "description_en": "View community in the organization."
+    },
+    {
+      "code": "community.comment.write",
+      "label_en": "Comments: write",
+      "description_en": "Write comments in the organization."
+    },
+    {
+      "code": "community.content.hide",
+      "label_en": "Content: hide and restore",
+      "description_en": "Hide and restore content in the organization."
+    },
+    {
+      "code": "community.content.moderate",
+      "label_en": "Content: moderate",
+      "description_en": "Moderate content in the organization."
+    },
+    {
+      "code": "community.forum.write",
+      "label_en": "Forums: manage",
+      "description_en": "Manage forums in the organization."
+    },
+    {
+      "code": "community.moderator.read",
+      "label_en": "Moderators: view",
+      "description_en": "View moderators in the organization."
+    },
+    {
+      "code": "community.moderator.write",
+      "label_en": "Moderators: assign",
+      "description_en": "Assign moderators in the organization."
+    },
+    {
+      "code": "community.post.read",
+      "label_en": "Posts: view",
+      "description_en": "View posts in the organization."
+    },
+    {
+      "code": "community.post.write",
+      "label_en": "Posts: publish and edit",
+      "description_en": "Publish and edit posts in the organization."
+    },
+    {
+      "code": "community.report.read",
+      "label_en": "Reports: view",
+      "description_en": "View reports in the organization."
+    },
+    {
+      "code": "community.report.resolve",
+      "label_en": "Reports: resolve",
+      "description_en": "Resolve reports in the organization."
+    },
+    {
+      "code": "community.report.write",
+      "label_en": "Reports: submit",
+      "description_en": "Submit reports in the organization."
+    },
+    {
+      "code": "community.vote.write",
+      "label_en": "Votes: vote",
+      "description_en": "Vote votes in the organization."
+    },
+    {
+      "code": "llm.budget.read",
+      "label_en": "AI budget: view",
+      "description_en": "View the AI budget in the organization."
+    },
+    {
+      "code": "llm.budget.write",
+      "label_en": "AI budget: manage",
+      "description_en": "Manage the AI budget in the organization."
+    },
+    {
+      "code": "llm.calibration.read",
+      "label_en": "Calibrations: view",
+      "description_en": "View calibrations in the organization."
+    },
+    {
+      "code": "llm.calibration.write",
+      "label_en": "Calibrations: manage",
+      "description_en": "Manage calibrations in the organization."
+    },
+    {
+      "code": "llm.conversation.read",
+      "label_en": "Conversations: view",
+      "description_en": "View conversations in the organization."
+    },
+    {
+      "code": "llm.conversation.write",
+      "label_en": "Tutor: interact",
+      "description_en": "Interact with the tutor in the organization."
+    },
+    {
+      "code": "llm.evaluation.appeal",
+      "label_en": "Evaluations: appeal",
+      "description_en": "Appeal evaluations in the organization."
+    },
+    {
+      "code": "llm.evaluation.read",
+      "label_en": "Evaluations: view",
+      "description_en": "View evaluations in the organization."
+    },
+    {
+      "code": "llm.evaluation.write",
+      "label_en": "Evaluations: correct",
+      "description_en": "Correct evaluations in the organization."
+    },
+    {
+      "code": "llm.generation.read",
+      "label_en": "Generation: view",
+      "description_en": "View generation in the organization."
+    },
+    {
+      "code": "llm.generation.write",
+      "label_en": "Generation: manage",
+      "description_en": "Manage generation in the organization."
+    },
+    {
+      "code": "llm.golden-set.read",
+      "label_en": "Golden sets: view",
+      "description_en": "View golden sets in the organization."
+    },
+    {
+      "code": "llm.golden-set.write",
+      "label_en": "Golden sets: edit",
+      "description_en": "Edit golden sets in the organization."
+    },
+    {
+      "code": "llm.moderation.read",
+      "label_en": "AI moderation: view",
+      "description_en": "View AI moderation in the organization."
+    },
+    {
+      "code": "llm.moderation.write",
+      "label_en": "AI moderation: resolve",
+      "description_en": "Resolve AI moderation cases in the organization."
+    },
+    {
+      "code": "llm.provider-credential.read",
+      "label_en": "Provider credentials: view",
+      "description_en": "View provider credentials in the organization."
+    },
+    {
+      "code": "llm.provider-credential.write",
+      "label_en": "Provider credentials: manage",
+      "description_en": "Manage provider credentials in the organization."
+    },
+    {
+      "code": "llm.rag.read",
+      "label_en": "AI materials: query",
+      "description_en": "Query AI materials in the organization."
+    },
+    {
+      "code": "llm.rag.write",
+      "label_en": "AI materials: manage",
+      "description_en": "Manage AI materials in the organization."
+    },
+    {
+      "code": "llm.rubric.read",
+      "label_en": "Rubrics: view",
+      "description_en": "View rubrics in the organization."
+    },
+    {
+      "code": "llm.rubric.write",
+      "label_en": "Rubrics: edit",
+      "description_en": "Edit rubrics in the organization."
+    },
+    {
+      "code": "llm.skill.read",
+      "label_en": "Evaluator skills: view",
+      "description_en": "View evaluator skills in the organization."
+    },
+    {
+      "code": "llm.skill.write",
+      "label_en": "Evaluator skills: manage",
+      "description_en": "Manage evaluator skills in the organization."
+    },
+    {
+      "code": "notifications.appeals.resolve",
+      "label_en": "Resolve chat appeals",
+      "description_en": "Resolve chat appeals in the organization."
+    },
+    {
+      "code": "notifications.broadcast.write",
+      "label_en": "Send manual notices",
+      "description_en": "Send manual notices in the organization."
+    },
+    {
+      "code": "notifications.categories.write",
+      "label_en": "Manage categories",
+      "description_en": "Manage categories on the platform."
+    },
+    {
+      "code": "notifications.directory.read",
+      "label_en": "Search users (support)",
+      "description_en": "Search users (support) in the organization."
+    },
+    {
+      "code": "notifications.ia-governance.acknowledge",
+      "label_en": "AI governance alerts: acknowledge",
+      "description_en": "Acknowledge AI governance alerts in the organization."
+    },
+    {
+      "code": "notifications.ia-governance.read",
+      "label_en": "View AI governance alerts",
+      "description_en": "View AI governance alerts in the organization."
+    },
+    {
+      "code": "notifications.incident.write",
+      "label_en": "Moderation incidents: resolve",
+      "description_en": "Resolve chat moderation incidents while preserving course and organization checks."
+    },
+    {
+      "code": "notifications.moderation.read",
+      "label_en": "View moderation incidents",
+      "description_en": "View moderation incidents in the organization."
+    },
+    {
+      "code": "notifications.retention.write",
+      "label_en": "Retention: manage decisions",
+      "description_en": "Extend or anonymize retention batches."
+    },
+    {
+      "code": "notifications.support.manage",
+      "label_en": "Manage support rooms",
+      "description_en": "Manage support rooms in the organization."
+    },
+    {
+      "code": "notifications.templates.write",
+      "label_en": "Notification templates: manage",
+      "description_en": "Manage notification templates on the platform."
+    },
+    {
+      "code": "notifications.triggers.write",
+      "label_en": "Notification triggers: manage",
+      "description_en": "Manage notification triggers on the platform."
+    },
     {
       "code": "platform.access.read",
       "label_en": "Platform: view access",
@@ -50,6 +340,161 @@
       "code": "platform.support.write",
       "label_en": "Platform: manage support",
       "description_en": "Create and revoke support access grants"
+    },
+    {
+      "code": "practical-challenge.assessment-evidence.erase",
+      "label_en": "Erase assessment evidence",
+      "description_en": "Erase assessment evidence in the organization."
+    },
+    {
+      "code": "practical-challenge.assessment-evidence.read",
+      "label_en": "Read assessment evidence",
+      "description_en": "Read assessment evidence in the organization."
+    },
+    {
+      "code": "practical-challenge.attempt.read",
+      "label_en": "Read attempts",
+      "description_en": "Read attempts in the organization."
+    },
+    {
+      "code": "practical-challenge.attempt.write",
+      "label_en": "Save and submit attempts",
+      "description_en": "Save and submit attempts in the organization."
+    },
+    {
+      "code": "practical-challenge.challenge.read",
+      "label_en": "Read challenges",
+      "description_en": "Read challenges in the organization."
+    },
+    {
+      "code": "practical-challenge.challenge.write",
+      "label_en": "Edit challenges",
+      "description_en": "Edit challenges in the organization."
+    },
+    {
+      "code": "practical-challenge.correction.read",
+      "label_en": "Read corrections",
+      "description_en": "Read corrections in the organization."
+    },
+    {
+      "code": "practical-challenge.reference-solution.read",
+      "label_en": "Read reference solutions",
+      "description_en": "Read reference solutions in the organization."
+    },
+    {
+      "code": "practical-challenge.reference-solution.write",
+      "label_en": "Publish reference solutions",
+      "description_en": "Publish reference solutions in the organization."
+    },
+    {
+      "code": "practical-challenge.review-mark.write",
+      "label_en": "Review marks: edit",
+      "description_en": "Create and update attempt review marks."
+    },
+    {
+      "code": "practical-challenge.rubric.read",
+      "label_en": "Read rubrics",
+      "description_en": "Read rubrics in the organization."
+    },
+    {
+      "code": "practical-challenge.rubric.write",
+      "label_en": "Assign rubrics",
+      "description_en": "Assign rubrics in the organization."
+    },
+    {
+      "code": "practical-challenge.sokoban-level.write",
+      "label_en": "Sokoban: edit levels",
+      "description_en": "Edit levels for Sokoban in the organization."
+    },
+    {
+      "code": "practical-challenge.sokoban-move.write",
+      "label_en": "Sokoban: record moves",
+      "description_en": "Record moves for Sokoban in the organization."
+    },
+    {
+      "code": "practical-challenge.sokoban.read",
+      "label_en": "Read Sokoban",
+      "description_en": "Read Sokoban in the organization."
+    },
+    {
+      "code": "practical-challenge.tutor.read",
+      "label_en": "Read tutoring",
+      "description_en": "Read tutoring in the organization."
+    },
+    {
+      "code": "practical-challenge.tutor.write",
+      "label_en": "Use tutoring",
+      "description_en": "Use tutoring in the organization."
+    },
+    {
+      "code": "practical-challenge.workspace.read",
+      "label_en": "Read workspaces",
+      "description_en": "Read workspaces in the organization."
+    },
+    {
+      "code": "practical-challenge.workspace.write",
+      "label_en": "Sync workspaces",
+      "description_en": "Sync workspaces in the organization."
+    },
+    {
+      "code": "roadmap.badge.read",
+      "label_en": "Badges: view catalogue",
+      "description_en": "View catalogue badges in the organization."
+    },
+    {
+      "code": "roadmap.badge.write",
+      "label_en": "Badges: edit",
+      "description_en": "Edit badges in the organization."
+    },
+    {
+      "code": "roadmap.challenge.read",
+      "label_en": "Roadmap challenges: view",
+      "description_en": "View roadmap challenges in the organization."
+    },
+    {
+      "code": "roadmap.graph.read",
+      "label_en": "Roadmap: view",
+      "description_en": "View roadmap in the organization."
+    },
+    {
+      "code": "roadmap.graph.write",
+      "label_en": "Roadmap: edit",
+      "description_en": "Edit roadmap in the organization."
+    },
+    {
+      "code": "roadmap.progress.read",
+      "label_en": "Progress: view",
+      "description_en": "View progress in the organization."
+    },
+    {
+      "code": "roadmap.ranking.read",
+      "label_en": "Ranking: view",
+      "description_en": "View ranking in the organization."
+    },
+    {
+      "code": "sandbox.dry-run.read",
+      "label_en": "Sandbox: view dry runs",
+      "description_en": "View dry runs sandbox in the organization."
+    },
+    {
+      "code": "sandbox.dry-run.write",
+      "label_en": "Sandbox: run dry runs",
+      "description_en": "Run dry runs sandbox in the organization."
+    },
+    {
+      "code": "sandbox.grading-config.read",
+      "label_en": "Sandbox: validate configuration",
+      "description_en": "Validate configuration sandbox in the organization."
+    },
+    {
+      "code": "sandbox.grading-profile.read",
+      "label_en": "Sandbox: view grading profiles",
+      "description_en": "View grading profiles sandbox in the organization."
+    },
+    {
+      "code": "sandbox.grading-profile.write",
+      "label_en": "Sandbox: manage grading profiles",
+      "description_en": "Manage grading profiles sandbox on the platform."
     },
     {
       "code": "users.access-history.read",
