@@ -22,3 +22,4 @@ __pycache__/
 # crash or a Ctrl-C).
 .ci-tmp.*
 .agent-stage2-backups/
+docker-compose.override.yml
