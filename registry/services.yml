@@ -33,6 +33,7 @@ services:
     - users.roster.read
     - users.attendance-device.read
     - backoffice.parameters.read
+    - practical-challenge.github.installation.verify
   llm-service:
     segment: llm
     port: 8084
@@ -83,6 +84,7 @@ services:
     database: postgres
     offers:
     - practical-challenge.ping.read
+    - practical-challenge.github.installation.verify
     - assessment.ingest
     - assessment.git
     - assessment.ai
