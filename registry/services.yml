@@ -166,3 +166,14 @@ services:
     needs:
     - accounting.account.read
     - course.enrollment.read
+  community-service:
+    segment: community
+    port: 8102
+    team: g08
+    database: postgres
+    needs:
+    - course.enrollment.read
+    - users.directory.by-ids
+    - users.profile.read
+    - challenges.catalog.read
+    - attempts.open.read
