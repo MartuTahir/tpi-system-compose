@@ -45,6 +45,7 @@ services:
     - llm.tutor.interact
     - llm.rag.query
     - llm.moderation.decide
+    - llm.open-answer.grade
     needs:
     - course.enrollment.read
     - course.activities.read
@@ -58,6 +59,7 @@ services:
     - theoretical-challenge.content.copy
     needs:
     - course.enrollment.read
+    - llm.open-answer.grade
   accounting-service:
     segment: accounting
     port: 8090
