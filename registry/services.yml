@@ -111,6 +111,7 @@ services:
     - assessment.ai
     - assessment.submit
     - course.teaching-membership.read
+    - course.cohorts.read
     - challenges.catalog.read
     - practical-challenge.ai-evaluation.write
     - backoffice.git.global-repository.read
