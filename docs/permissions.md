@@ -9,6 +9,8 @@ The registry declares two different catalogues. Keep them apart:
 
 A scope is requested by a service client. A permission is held by a person through packs, extras and denials, and is
 checked by each service with the authz starter. No service can request a permission as a scope or the other way round.
+Codes must be distinct across catalogues, too. If both catalogues describe the same concept, name them separately;
+for example, `llm.calibrations.read` is a person permission and `llm.calibration.read` is a service scope.
 
 ## Declaring permissions
 

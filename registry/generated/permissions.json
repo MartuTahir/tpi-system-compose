@@ -1,5 +1,5 @@
 {
-  "revision": "3c66ed5162b379f816f7c09019f84a24c0118b4a353e9cd14c937b9bef5d9026",
+  "revision": "5f80954b30ef7b7a50751375cace395b3f88687bd94bb266971386bcde25e053",
   "permissions": [
     {
       "code": "accounting.accounts.read",
@@ -411,16 +411,16 @@
       "service": "llm-service"
     },
     {
-      "code": "llm.calibration.read",
-      "label": "Calibraciones: ver",
-      "description": "Ver calibraciones dentro de la organizaci\u00f3n.",
+      "code": "llm.calibration.write",
+      "label": "Calibraciones: administrar",
+      "description": "Administrar calibraciones dentro de la organizaci\u00f3n.",
       "scope": "organization",
       "service": "llm-service"
     },
     {
-      "code": "llm.calibration.write",
-      "label": "Calibraciones: administrar",
-      "description": "Administrar calibraciones dentro de la organizaci\u00f3n.",
+      "code": "llm.calibrations.read",
+      "label": "Calibraciones: ver",
+      "description": "Ver calibraciones dentro de la organizaci\u00f3n.",
       "scope": "organization",
       "service": "llm-service"
     },

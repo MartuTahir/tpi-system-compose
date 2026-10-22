@@ -1,5 +1,5 @@
 {
-  "revision": "3c66ed5162b379f816f7c09019f84a24c0118b4a353e9cd14c937b9bef5d9026",
+  "revision": "5f80954b30ef7b7a50751375cace395b3f88687bd94bb266971386bcde25e053",
   "permissions": [
     {
       "code": "accounting.accounts.read",
@@ -287,14 +287,14 @@
       "description_en": "Manage the AI budget in the organization."
     },
     {
-      "code": "llm.calibration.read",
-      "label_en": "Calibrations: view",
-      "description_en": "View calibrations in the organization."
-    },
-    {
       "code": "llm.calibration.write",
       "label_en": "Calibrations: manage",
       "description_en": "Manage calibrations in the organization."
+    },
+    {
+      "code": "llm.calibrations.read",
+      "label_en": "Calibrations: view",
+      "description_en": "View calibrations in the organization."
     },
     {
       "code": "llm.conversation.read",
