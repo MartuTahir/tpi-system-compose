@@ -52,7 +52,7 @@ services:
 
 `registry/generated/permissions.json` holds `revision` (SHA-256 of the sorted content) and the sorted `permissions`
 with their `service`. It is deterministic, so `scripts/render-registry.sh --check` keeps it in sync like the other
-generated files. The current generated catalogue contains 150 person permissions.
+generated files. The current generated catalogue contains 157 person permissions.
 
 `registry/generated/permissions.i18n.json` holds the `revision` of the catalogue it translates and, per code, the
 `label_en` and `description_en` that exist. It is apart on purpose: Users rejects any key outside its fixed set in

@@ -1,5 +1,5 @@
 {
-  "revision": "5f80954b30ef7b7a50751375cace395b3f88687bd94bb266971386bcde25e053",
+  "revision": "bd58ea7a4671198149e614f3e86b0de293ca6c1fd2f925c8c2347170c2661ee5",
   "permissions": [
     {
       "code": "accounting.accounts.read",
@@ -256,6 +256,28 @@
       "description": "Votar votos dentro de la organizaci\u00f3n.",
       "scope": "organization",
       "service": "community-service"
+    },
+    {
+      "code": "course.attendance.read",
+      "label": "Ver asistencia",
+      "description": "Consultar las clases y los registros de asistencia de la organizaci\u00f3n.",
+      "scope": "organization",
+      "service": "course-service"
+    },
+    {
+      "code": "course.attendance.self",
+      "label": "Registrar mi asistencia",
+      "description": "Registrar la asistencia de la propia cuenta.",
+      "scope": "organization",
+      "service": "course-service",
+      "reason": "Students check in for themselves while instructors manage attendance."
+    },
+    {
+      "code": "course.attendance.write",
+      "label": "Tomar/modificar asistencia",
+      "description": "Crear y administrar clases, estados y registros de asistencia.",
+      "scope": "organization",
+      "service": "course-service"
     },
     {
       "code": "engine-challenge.attempt-queue.read",
@@ -933,6 +955,34 @@
       "label": "Sandbox: administrar perfiles",
       "description": "Administrar perfiles sandbox en la plataforma.",
       "scope": "platform",
+      "service": "sandbox-service"
+    },
+    {
+      "code": "sandbox.pipeline-target.read",
+      "label": "Sandbox: ver destinos de ejecuci\u00f3n",
+      "description": "Ver los destinos de ejecuci\u00f3n disponibles en la plataforma.",
+      "scope": "platform",
+      "service": "sandbox-service"
+    },
+    {
+      "code": "sandbox.pipeline-target.write",
+      "label": "Sandbox: administrar destinos",
+      "description": "Administrar los destinos de ejecuci\u00f3n de la plataforma.",
+      "scope": "platform",
+      "service": "sandbox-service"
+    },
+    {
+      "code": "sandbox.target-assignment.read",
+      "label": "Sandbox: ver asignaci\u00f3n de destino",
+      "description": "Ver el destino de ejecuci\u00f3n asignado en la organizaci\u00f3n.",
+      "scope": "organization",
+      "service": "sandbox-service"
+    },
+    {
+      "code": "sandbox.target-assignment.write",
+      "label": "Sandbox: asignar destino",
+      "description": "Asignar un destino de ejecuci\u00f3n a la organizaci\u00f3n.",
+      "scope": "organization",
       "service": "sandbox-service"
     },
     {

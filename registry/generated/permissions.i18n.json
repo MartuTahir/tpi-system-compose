@@ -1,5 +1,5 @@
 {
-  "revision": "5f80954b30ef7b7a50751375cace395b3f88687bd94bb266971386bcde25e053",
+  "revision": "bd58ea7a4671198149e614f3e86b0de293ca6c1fd2f925c8c2347170c2661ee5",
   "permissions": [
     {
       "code": "accounting.accounts.read",
@@ -180,6 +180,21 @@
       "code": "community.vote.write",
       "label_en": "Votes: vote",
       "description_en": "Vote votes in the organization."
+    },
+    {
+      "code": "course.attendance.read",
+      "label_en": "View attendance",
+      "description_en": "View the organization's attendance classes and records."
+    },
+    {
+      "code": "course.attendance.self",
+      "label_en": "Check in",
+      "description_en": "Record attendance for the caller's own account."
+    },
+    {
+      "code": "course.attendance.write",
+      "label_en": "Record attendance",
+      "description_en": "Create and manage attendance classes, statuses, and records."
     },
     {
       "code": "engine-challenge.attempt-queue.read",
@@ -655,6 +670,26 @@
       "code": "sandbox.grading-profile.write",
       "label_en": "Sandbox: manage grading profiles",
       "description_en": "Manage grading profiles sandbox on the platform."
+    },
+    {
+      "code": "sandbox.pipeline-target.read",
+      "label_en": "Sandbox: view execution targets",
+      "description_en": "View the execution targets available on the platform."
+    },
+    {
+      "code": "sandbox.pipeline-target.write",
+      "label_en": "Sandbox: manage execution targets",
+      "description_en": "Manage the platform execution targets."
+    },
+    {
+      "code": "sandbox.target-assignment.read",
+      "label_en": "Sandbox: view target assignment",
+      "description_en": "View the execution target assigned in the organization."
+    },
+    {
+      "code": "sandbox.target-assignment.write",
+      "label_en": "Sandbox: assign target",
+      "description_en": "Assign an execution target to the organization."
     },
     {
       "code": "users.access-history.read",
