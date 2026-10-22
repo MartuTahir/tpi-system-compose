@@ -113,6 +113,7 @@ services:
     - course.teaching-membership.read
     - challenges.catalog.read
     - practical-challenge.ai-evaluation.write
+    - practical-challenge.rectification.read
     - backoffice.git.global-repository.read
   engine-challenge-service:
     segment: engine-challenge
@@ -124,6 +125,7 @@ services:
     - challenges.catalog.read
     - attempts.open.read
     - practical-challenge.ai-evaluation.write
+    - practical-challenge.rectification.read
     needs:
     - course.enrollment.read
     - course.teaching-membership.read
