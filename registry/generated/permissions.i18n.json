@@ -1,5 +1,5 @@
 {
-  "revision": "80fab8365b558fca5bfd6e20f59720f1b5eb99fd46b8a657be57495b58d78aa4",
+  "revision": "26ad9ec9bf61332dd998037441e90262fad173c9719c37298e34a56f83676464",
   "permissions": [
     {
       "code": "accounting.accounts.read",
@@ -115,6 +115,101 @@
       "code": "community.vote.write",
       "label_en": "Votes: vote",
       "description_en": "Vote votes in the organization."
+    },
+    {
+      "code": "engine-challenge.attempt-queue.read",
+      "label_en": "Read attempt queue",
+      "description_en": "Read the attempt queue for an authorized course."
+    },
+    {
+      "code": "engine-challenge.attempt.annul",
+      "label_en": "Annul attempts",
+      "description_en": "Close an open attempt with a reason and preserve reward compensation."
+    },
+    {
+      "code": "engine-challenge.attempt.grade",
+      "label_en": "Grade attempts",
+      "description_en": "Record an allowed manual grade for the course."
+    },
+    {
+      "code": "engine-challenge.attempt.read",
+      "label_en": "Read attempts",
+      "description_en": "Read own attempts or attempts for an authorized course/challenge."
+    },
+    {
+      "code": "engine-challenge.attempt.reverse",
+      "label_en": "Reverse settlements",
+      "description_en": "Request Accounting to reverse an applied settlement."
+    },
+    {
+      "code": "engine-challenge.attempt.write",
+      "label_en": "Open and submit attempts",
+      "description_en": "Open or submit own attempts; the service checks ownership and eligibility."
+    },
+    {
+      "code": "engine-challenge.challenge.copy",
+      "label_en": "Copy published challenge",
+      "description_en": "Create an independent copy from a visible publication."
+    },
+    {
+      "code": "engine-challenge.challenge.read",
+      "label_en": "Read challenges",
+      "description_en": "Read challenge catalog, versions and resource-scoped parameters."
+    },
+    {
+      "code": "engine-challenge.challenge.write",
+      "label_en": "Manage challenges",
+      "description_en": "Create, edit, publish and archive owned challenges."
+    },
+    {
+      "code": "engine-challenge.course-attempt.read",
+      "label_en": "Read course attempts",
+      "description_en": "Read challenge attempts for an authorized course."
+    },
+    {
+      "code": "engine-challenge.grade-roster.read",
+      "label_en": "Read course grades",
+      "description_en": "Read grades for a course roster or its matrix."
+    },
+    {
+      "code": "engine-challenge.grade.read",
+      "label_en": "Read grade",
+      "description_en": "Read an individual or own grade within the authorized course."
+    },
+    {
+      "code": "engine-challenge.marketplace.read",
+      "label_en": "Read marketplace",
+      "description_en": "Browse and preview shared publications."
+    },
+    {
+      "code": "engine-challenge.marketplace.share",
+      "label_en": "Share challenges",
+      "description_en": "Publish or withdraw an owned challenge publication."
+    },
+    {
+      "code": "engine-challenge.my-attempt.read",
+      "label_en": "Read my attempts",
+      "description_en": "Read the authenticated account's attempt history."
+    },
+    {
+      "code": "engine-challenge.node-attempt.read",
+      "label_en": "Read node attempt",
+      "description_en": "Read the attempt representing a node for an authorized student."
+    },
+    {
+      "code": "engine-challenge.outbox.purge",
+      "label_en": "Purge terminal events",
+      "description_en": "Delete terminal events for the caller's organization; sensitive operation."
+    },
+    {
+      "code": "engine-challenge.outbox.read",
+      "label_en": "Read publication failures",
+      "description_en": "Read outbox failures for the caller's organization."
+    },
+    {
+      "code": "engine-challenge.progress.read",
+      "label_en": "Read progress",
+      "description_en": "Read own progress or that of students in authorized courses."
     },
     {
       "code": "llm.budget.read",

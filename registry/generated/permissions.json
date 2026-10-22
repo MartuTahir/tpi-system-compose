@@ -1,5 +1,5 @@
 {
-  "revision": "80fab8365b558fca5bfd6e20f59720f1b5eb99fd46b8a657be57495b58d78aa4",
+  "revision": "26ad9ec9bf61332dd998037441e90262fad173c9719c37298e34a56f83676464",
   "permissions": [
     {
       "code": "accounting.accounts.read",
@@ -165,6 +165,145 @@
       "description": "Votar votos dentro de la organizaci\u00f3n.",
       "scope": "organization",
       "service": "community-service"
+    },
+    {
+      "code": "engine-challenge.attempt-queue.read",
+      "label": "Consultar cola de intentos",
+      "description": "Consultar la cola docente de intentos del curso autorizado.",
+      "scope": "organization",
+      "service": "engine-challenge-service"
+    },
+    {
+      "code": "engine-challenge.attempt.annul",
+      "label": "Anular intentos",
+      "description": "Cerrar un intento abierto con motivo y conservar la compensaci\u00f3n de recompensas.",
+      "scope": "organization",
+      "service": "engine-challenge-service",
+      "reason": "Staff-only closure distinct from the student's write"
+    },
+    {
+      "code": "engine-challenge.attempt.grade",
+      "label": "Calificar intentos",
+      "description": "Registrar una calificaci\u00f3n manual permitida para el curso.",
+      "scope": "organization",
+      "service": "engine-challenge-service",
+      "reason": "Only professors and admins grade; students write attempts"
+    },
+    {
+      "code": "engine-challenge.attempt.read",
+      "label": "Consultar intentos",
+      "description": "Consultar intentos propios o de un curso/desaf\u00edo autorizado.",
+      "scope": "organization",
+      "service": "engine-challenge-service"
+    },
+    {
+      "code": "engine-challenge.attempt.reverse",
+      "label": "Revertir liquidaciones",
+      "description": "Solicitar a Accounting la reversi\u00f3n de una liquidaci\u00f3n ya aplicada.",
+      "scope": "organization",
+      "service": "engine-challenge-service",
+      "reason": "Sensitive settlement reversal, staff-only"
+    },
+    {
+      "code": "engine-challenge.attempt.write",
+      "label": "Abrir y entregar intentos",
+      "description": "Abrir o entregar intentos propios; el servicio valida titularidad y elegibilidad.",
+      "scope": "organization",
+      "service": "engine-challenge-service"
+    },
+    {
+      "code": "engine-challenge.challenge.copy",
+      "label": "Copiar desaf\u00edo publicado",
+      "description": "Crear una copia independiente desde una publicaci\u00f3n visible.",
+      "scope": "organization",
+      "service": "engine-challenge-service",
+      "reason": "GESTOR can author but not copy from the marketplace"
+    },
+    {
+      "code": "engine-challenge.challenge.read",
+      "label": "Consultar desaf\u00edos",
+      "description": "Consultar cat\u00e1logo, versiones y par\u00e1metros permitidos por el recurso.",
+      "scope": "organization",
+      "service": "engine-challenge-service"
+    },
+    {
+      "code": "engine-challenge.challenge.write",
+      "label": "Administrar desaf\u00edos",
+      "description": "Crear, editar, publicar y archivar desaf\u00edos propios.",
+      "scope": "organization",
+      "service": "engine-challenge-service"
+    },
+    {
+      "code": "engine-challenge.course-attempt.read",
+      "label": "Consultar intentos del curso",
+      "description": "Consultar intentos del desaf\u00edo en un curso autorizado.",
+      "scope": "organization",
+      "service": "engine-challenge-service"
+    },
+    {
+      "code": "engine-challenge.grade-roster.read",
+      "label": "Consultar notas del curso",
+      "description": "Consultar las notas de la comisi\u00f3n o su matriz.",
+      "scope": "organization",
+      "service": "engine-challenge-service"
+    },
+    {
+      "code": "engine-challenge.grade.read",
+      "label": "Consultar nota",
+      "description": "Consultar una nota individual o propia dentro del curso autorizado.",
+      "scope": "organization",
+      "service": "engine-challenge-service"
+    },
+    {
+      "code": "engine-challenge.marketplace.read",
+      "label": "Consultar marketplace",
+      "description": "Buscar y previsualizar publicaciones compartidas.",
+      "scope": "organization",
+      "service": "engine-challenge-service"
+    },
+    {
+      "code": "engine-challenge.marketplace.share",
+      "label": "Compartir desaf\u00edos",
+      "description": "Publicar o retirar la publicaci\u00f3n de un desaf\u00edo propio.",
+      "scope": "organization",
+      "service": "engine-challenge-service",
+      "reason": "GESTOR can edit challenges but not share them"
+    },
+    {
+      "code": "engine-challenge.my-attempt.read",
+      "label": "Consultar mis intentos",
+      "description": "Consultar el historial de intentos de la cuenta autenticada.",
+      "scope": "organization",
+      "service": "engine-challenge-service"
+    },
+    {
+      "code": "engine-challenge.node-attempt.read",
+      "label": "Consultar intento del nodo",
+      "description": "Consultar el intento que representa un nodo para un alumno autorizado.",
+      "scope": "organization",
+      "service": "engine-challenge-service"
+    },
+    {
+      "code": "engine-challenge.outbox.purge",
+      "label": "Purgar eventos terminales",
+      "description": "Eliminar eventos terminales de la propia organizaci\u00f3n; operaci\u00f3n sensible.",
+      "scope": "organization",
+      "service": "engine-challenge-service",
+      "reason": "Destructive admin-only operation, separate from read"
+    },
+    {
+      "code": "engine-challenge.outbox.read",
+      "label": "Consultar fallos de publicaci\u00f3n",
+      "description": "Consultar fallos del outbox de la propia organizaci\u00f3n.",
+      "scope": "organization",
+      "service": "engine-challenge-service"
+    },
+    {
+      "code": "engine-challenge.progress.read",
+      "label": "Consultar progreso",
+      "description": "Consultar progreso propio o de estudiantes de cursos autorizados.",
+      "scope": "organization",
+      "service": "engine-challenge-service"
     },
     {
       "code": "llm.budget.read",

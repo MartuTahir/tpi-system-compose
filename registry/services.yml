@@ -726,6 +726,128 @@ services:
     - backoffice.parameters.read
     - accounting.account.read
     - accounting.reservation.write
+    - users.authz.read
+    permissions:
+    - code: engine-challenge.challenge.read
+      label: "Consultar desafíos"
+      label_en: "Read challenges"
+      description: "Consultar catálogo, versiones y parámetros permitidos por el recurso."
+      description_en: "Read challenge catalog, versions and resource-scoped parameters."
+      scope: organization
+    - code: engine-challenge.challenge.write
+      label: "Administrar desafíos"
+      label_en: "Manage challenges"
+      description: "Crear, editar, publicar y archivar desafíos propios."
+      description_en: "Create, edit, publish and archive owned challenges."
+      scope: organization
+    - code: engine-challenge.challenge.copy
+      label: "Copiar desafío publicado"
+      label_en: "Copy published challenge"
+      description: "Crear una copia independiente desde una publicación visible."
+      description_en: "Create an independent copy from a visible publication."
+      scope: organization
+      reason: "GESTOR can author but not copy from the marketplace"
+    - code: engine-challenge.marketplace.read
+      label: "Consultar marketplace"
+      label_en: "Read marketplace"
+      description: "Buscar y previsualizar publicaciones compartidas."
+      description_en: "Browse and preview shared publications."
+      scope: organization
+    - code: engine-challenge.marketplace.share
+      label: "Compartir desafíos"
+      label_en: "Share challenges"
+      description: "Publicar o retirar la publicación de un desafío propio."
+      description_en: "Publish or withdraw an owned challenge publication."
+      scope: organization
+      reason: "GESTOR can edit challenges but not share them"
+    - code: engine-challenge.attempt.read
+      label: "Consultar intentos"
+      label_en: "Read attempts"
+      description: "Consultar intentos propios o de un curso/desafío autorizado."
+      description_en: "Read own attempts or attempts for an authorized course/challenge."
+      scope: organization
+    - code: engine-challenge.attempt.write
+      label: "Abrir y entregar intentos"
+      label_en: "Open and submit attempts"
+      description: "Abrir o entregar intentos propios; el servicio valida titularidad y elegibilidad."
+      description_en: "Open or submit own attempts; the service checks ownership and eligibility."
+      scope: organization
+    - code: engine-challenge.attempt.grade
+      label: "Calificar intentos"
+      label_en: "Grade attempts"
+      description: "Registrar una calificación manual permitida para el curso."
+      description_en: "Record an allowed manual grade for the course."
+      scope: organization
+      reason: "Only professors and admins grade; students write attempts"
+    - code: engine-challenge.attempt.annul
+      label: "Anular intentos"
+      label_en: "Annul attempts"
+      description: "Cerrar un intento abierto con motivo y conservar la compensación de recompensas."
+      description_en: "Close an open attempt with a reason and preserve reward compensation."
+      scope: organization
+      reason: "Staff-only closure distinct from the student's write"
+    - code: engine-challenge.attempt.reverse
+      label: "Revertir liquidaciones"
+      label_en: "Reverse settlements"
+      description: "Solicitar a Accounting la reversión de una liquidación ya aplicada."
+      description_en: "Request Accounting to reverse an applied settlement."
+      scope: organization
+      reason: "Sensitive settlement reversal, staff-only"
+    - code: engine-challenge.my-attempt.read
+      label: "Consultar mis intentos"
+      label_en: "Read my attempts"
+      description: "Consultar el historial de intentos de la cuenta autenticada."
+      description_en: "Read the authenticated account's attempt history."
+      scope: organization
+    - code: engine-challenge.course-attempt.read
+      label: "Consultar intentos del curso"
+      label_en: "Read course attempts"
+      description: "Consultar intentos del desafío en un curso autorizado."
+      description_en: "Read challenge attempts for an authorized course."
+      scope: organization
+    - code: engine-challenge.attempt-queue.read
+      label: "Consultar cola de intentos"
+      label_en: "Read attempt queue"
+      description: "Consultar la cola docente de intentos del curso autorizado."
+      description_en: "Read the attempt queue for an authorized course."
+      scope: organization
+    - code: engine-challenge.node-attempt.read
+      label: "Consultar intento del nodo"
+      label_en: "Read node attempt"
+      description: "Consultar el intento que representa un nodo para un alumno autorizado."
+      description_en: "Read the attempt representing a node for an authorized student."
+      scope: organization
+    - code: engine-challenge.progress.read
+      label: "Consultar progreso"
+      label_en: "Read progress"
+      description: "Consultar progreso propio o de estudiantes de cursos autorizados."
+      description_en: "Read own progress or that of students in authorized courses."
+      scope: organization
+    - code: engine-challenge.grade-roster.read
+      label: "Consultar notas del curso"
+      label_en: "Read course grades"
+      description: "Consultar las notas de la comisión o su matriz."
+      description_en: "Read grades for a course roster or its matrix."
+      scope: organization
+    - code: engine-challenge.grade.read
+      label: "Consultar nota"
+      label_en: "Read grade"
+      description: "Consultar una nota individual o propia dentro del curso autorizado."
+      description_en: "Read an individual or own grade within the authorized course."
+      scope: organization
+    - code: engine-challenge.outbox.read
+      label: "Consultar fallos de publicación"
+      label_en: "Read publication failures"
+      description: "Consultar fallos del outbox de la propia organización."
+      description_en: "Read outbox failures for the caller's organization."
+      scope: organization
+    - code: engine-challenge.outbox.purge
+      label: "Purgar eventos terminales"
+      label_en: "Purge terminal events"
+      description: "Eliminar eventos terminales de la propia organización; operación sensible."
+      description_en: "Delete terminal events for the caller's organization; sensitive operation."
+      scope: organization
+      reason: "Destructive admin-only operation, separate from read"
   roadmap-service:
     segment: roadmap
     port: 8010
