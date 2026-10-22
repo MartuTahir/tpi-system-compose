@@ -21,6 +21,7 @@ services:
     team: grupo-01
     database: postgres
     offers:
+    - course.cohorts.read
     - course.enrollment.read
     - course.sections.read
     - course.activities.read
@@ -32,7 +33,11 @@ services:
     - users.profile.read
     - users.roster.read
     - users.attendance-device.read
+    - attempts.open.read
+    - llm.evaluation.pending.read
+    - llm.calibration.read
     - backoffice.parameters.read
+    - practical-challenge.github.installation.verify
   llm-service:
     segment: llm
     port: 8084
@@ -45,6 +50,9 @@ services:
     - llm.tutor.interact
     - llm.rag.query
     - llm.moderation.decide
+    - llm.open-answer.grade
+    - llm.evaluation.pending.read
+    - llm.calibration.read
     needs:
     - course.enrollment.read
     - course.activities.read
@@ -58,6 +66,7 @@ services:
     - theoretical-challenge.content.copy
     needs:
     - course.enrollment.read
+    - llm.open-answer.grade
   accounting-service:
     segment: accounting
     port: 8090
@@ -83,6 +92,7 @@ services:
     database: postgres
     offers:
     - practical-challenge.ping.read
+    - practical-challenge.github.installation.verify
     - assessment.ingest
     - assessment.git
     - assessment.ai
