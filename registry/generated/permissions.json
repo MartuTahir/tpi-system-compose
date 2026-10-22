@@ -1,5 +1,5 @@
 {
-  "revision": "bd58ea7a4671198149e614f3e86b0de293ca6c1fd2f925c8c2347170c2661ee5",
+  "revision": "345e0b3ef9ee600c2d2a4f696e085baf2e31d9d9952f642d2eace7777ba1ca07",
   "permissions": [
     {
       "code": "accounting.accounts.read",
@@ -278,6 +278,100 @@
       "description": "Crear y administrar clases, estados y registros de asistencia.",
       "scope": "organization",
       "service": "course-service"
+    },
+    {
+      "code": "course.cohort.configure",
+      "label": "Configurar par\u00e1metros de cohorte",
+      "description": "Configurar los par\u00e1metros de las cohortes de la organizaci\u00f3n.",
+      "scope": "organization",
+      "service": "course-service",
+      "reason": "Cohort parameter configuration is distinct from cohort lifecycle management."
+    },
+    {
+      "code": "course.cohort.read",
+      "label": "Ver cursos (cohortes)",
+      "description": "Consultar las cohortes disponibles en la organizaci\u00f3n.",
+      "scope": "organization",
+      "service": "course-service"
+    },
+    {
+      "code": "course.cohort.write",
+      "label": "Gestionar cohortes",
+      "description": "Crear, editar, activar y archivar cohortes de la organizaci\u00f3n.",
+      "scope": "organization",
+      "service": "course-service"
+    },
+    {
+      "code": "course.content.read",
+      "label": "Ver contenido",
+      "description": "Consultar contenidos de cursos de la organizaci\u00f3n.",
+      "scope": "organization",
+      "service": "course-service"
+    },
+    {
+      "code": "course.content.write",
+      "label": "Editar contenido",
+      "description": "Crear, modificar y administrar contenidos de cursos.",
+      "scope": "organization",
+      "service": "course-service"
+    },
+    {
+      "code": "course.course-base.read",
+      "label": "Ver materias",
+      "description": "Consultar las materias de la organizaci\u00f3n.",
+      "scope": "organization",
+      "service": "course-service"
+    },
+    {
+      "code": "course.course-base.write",
+      "label": "Gestionar materias",
+      "description": "Crear y administrar las materias de la organizaci\u00f3n.",
+      "scope": "organization",
+      "service": "course-service"
+    },
+    {
+      "code": "course.enrollment.self",
+      "label": "Inscribirse con c\u00f3digo",
+      "description": "Inscribirse en un curso con un c\u00f3digo propio.",
+      "scope": "organization",
+      "service": "course-service",
+      "reason": "A learner may enroll themself with a code, separate from staff enrollment management."
+    },
+    {
+      "code": "course.enrollment.write",
+      "label": "Gestionar matr\u00edculas y padr\u00f3n",
+      "description": "Administrar matr\u00edculas y padrones de la organizaci\u00f3n.",
+      "scope": "organization",
+      "service": "course-service"
+    },
+    {
+      "code": "course.enrollments.read",
+      "label": "Ver matr\u00edculas",
+      "description": "Consultar las matr\u00edculas de los cursos de la organizaci\u00f3n.",
+      "scope": "organization",
+      "service": "course-service"
+    },
+    {
+      "code": "course.groups.write",
+      "label": "Gestionar grupos",
+      "description": "Crear y administrar grupos de participantes en cursos.",
+      "scope": "organization",
+      "service": "course-service"
+    },
+    {
+      "code": "course.institution.write",
+      "label": "Gestionar instituciones",
+      "description": "Crear y administrar las instituciones de la organizaci\u00f3n.",
+      "scope": "organization",
+      "service": "course-service"
+    },
+    {
+      "code": "course.progress.self",
+      "label": "Ver/registrar mi avance",
+      "description": "Consultar y registrar el avance de la propia cuenta.",
+      "scope": "organization",
+      "service": "course-service",
+      "reason": "People may view and record their own progress separately from staff-managed course progress."
     },
     {
       "code": "engine-challenge.attempt-queue.read",

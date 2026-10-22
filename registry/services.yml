@@ -318,6 +318,87 @@ services:
       description: "Crear y administrar clases, estados y registros de asistencia."
       description_en: "Create and manage attendance classes, statuses, and records."
       scope: organization
+    - code: course.cohort.configure
+      label: "Configurar parámetros de cohorte"
+      label_en: "Configure cohort parameters"
+      description: "Configurar los parámetros de las cohortes de la organización."
+      description_en: "Configure the organization's cohort parameters."
+      reason: "Cohort parameter configuration is distinct from cohort lifecycle management."
+      scope: organization
+    - code: course.cohort.read
+      label: "Ver cursos (cohortes)"
+      label_en: "View cohorts"
+      description: "Consultar las cohortes disponibles en la organización."
+      description_en: "View the cohorts available in the organization."
+      scope: organization
+    - code: course.cohort.write
+      label: "Gestionar cohortes"
+      label_en: "Manage cohorts"
+      description: "Crear, editar, activar y archivar cohortes de la organización."
+      description_en: "Create, edit, activate, and archive the organization's cohorts."
+      scope: organization
+    - code: course.content.read
+      label: "Ver contenido"
+      label_en: "View content"
+      description: "Consultar contenidos de cursos de la organización."
+      description_en: "View course content in the organization."
+      scope: organization
+    - code: course.content.write
+      label: "Editar contenido"
+      label_en: "Edit content"
+      description: "Crear, modificar y administrar contenidos de cursos."
+      description_en: "Create, update, and manage course content."
+      scope: organization
+    - code: course.course-base.read
+      label: "Ver materias"
+      label_en: "View subjects"
+      description: "Consultar las materias de la organización."
+      description_en: "View the organization's subjects."
+      scope: organization
+    - code: course.course-base.write
+      label: "Gestionar materias"
+      label_en: "Manage subjects"
+      description: "Crear y administrar las materias de la organización."
+      description_en: "Create and manage the organization's subjects."
+      scope: organization
+    - code: course.enrollment.self
+      label: "Inscribirse con código"
+      label_en: "Self-enroll with code"
+      description: "Inscribirse en un curso con un código propio."
+      description_en: "Enroll in a course using a code."
+      reason: "A learner may enroll themself with a code, separate from staff enrollment management."
+      scope: organization
+    - code: course.enrollment.write
+      label: "Gestionar matrículas y padrón"
+      label_en: "Manage enrollments and roster"
+      description: "Administrar matrículas y padrones de la organización."
+      description_en: "Manage the organization's enrollments and rosters."
+      scope: organization
+    - code: course.enrollments.read
+      label: "Ver matrículas"
+      label_en: "View enrollments"
+      description: "Consultar las matrículas de los cursos de la organización."
+      description_en: "View course enrollments in the organization."
+      scope: organization
+    - code: course.groups.write
+      label: "Gestionar grupos"
+      label_en: "Manage groups"
+      description: "Crear y administrar grupos de participantes en cursos."
+      description_en: "Create and manage participant groups in courses."
+      scope: organization
+    - code: course.institution.write
+      label: "Gestionar instituciones"
+      label_en: "Manage institutions"
+      description: "Crear y administrar las instituciones de la organización."
+      description_en: "Create and manage the organization's institutions."
+      scope: organization
+    - code: course.progress.self
+      label: "Ver/registrar mi avance"
+      label_en: "Own progress"
+      description: "Consultar y registrar el avance de la propia cuenta."
+      description_en: "View and record the caller's own progress."
+      reason: "People may view and record their own progress separately from staff-managed course progress."
+      scope: organization
   llm-service:
     segment: llm
     port: 8084

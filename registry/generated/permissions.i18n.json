@@ -1,5 +1,5 @@
 {
-  "revision": "bd58ea7a4671198149e614f3e86b0de293ca6c1fd2f925c8c2347170c2661ee5",
+  "revision": "345e0b3ef9ee600c2d2a4f696e085baf2e31d9d9952f642d2eace7777ba1ca07",
   "permissions": [
     {
       "code": "accounting.accounts.read",
@@ -195,6 +195,71 @@
       "code": "course.attendance.write",
       "label_en": "Record attendance",
       "description_en": "Create and manage attendance classes, statuses, and records."
+    },
+    {
+      "code": "course.cohort.configure",
+      "label_en": "Configure cohort parameters",
+      "description_en": "Configure the organization's cohort parameters."
+    },
+    {
+      "code": "course.cohort.read",
+      "label_en": "View cohorts",
+      "description_en": "View the cohorts available in the organization."
+    },
+    {
+      "code": "course.cohort.write",
+      "label_en": "Manage cohorts",
+      "description_en": "Create, edit, activate, and archive the organization's cohorts."
+    },
+    {
+      "code": "course.content.read",
+      "label_en": "View content",
+      "description_en": "View course content in the organization."
+    },
+    {
+      "code": "course.content.write",
+      "label_en": "Edit content",
+      "description_en": "Create, update, and manage course content."
+    },
+    {
+      "code": "course.course-base.read",
+      "label_en": "View subjects",
+      "description_en": "View the organization's subjects."
+    },
+    {
+      "code": "course.course-base.write",
+      "label_en": "Manage subjects",
+      "description_en": "Create and manage the organization's subjects."
+    },
+    {
+      "code": "course.enrollment.self",
+      "label_en": "Self-enroll with code",
+      "description_en": "Enroll in a course using a code."
+    },
+    {
+      "code": "course.enrollment.write",
+      "label_en": "Manage enrollments and roster",
+      "description_en": "Manage the organization's enrollments and rosters."
+    },
+    {
+      "code": "course.enrollments.read",
+      "label_en": "View enrollments",
+      "description_en": "View course enrollments in the organization."
+    },
+    {
+      "code": "course.groups.write",
+      "label_en": "Manage groups",
+      "description_en": "Create and manage participant groups in courses."
+    },
+    {
+      "code": "course.institution.write",
+      "label_en": "Manage institutions",
+      "description_en": "Create and manage the organization's institutions."
+    },
+    {
+      "code": "course.progress.self",
+      "label_en": "Own progress",
+      "description_en": "View and record the caller's own progress."
     },
     {
       "code": "engine-challenge.attempt-queue.read",

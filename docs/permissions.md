@@ -10,11 +10,13 @@ The registry declares two different catalogues. Keep them apart:
 A scope is requested by a service client. A permission is held by a person through packs, extras and denials, and is
 checked by each service with the authz starter. No service can request a permission as a scope or the other way round.
 Codes must be distinct across catalogues, too. If both catalogues describe the same concept, name them separately;
-for example, `llm.calibrations.read` is a person permission and `llm.calibration.read` is a service scope.
+for example, `llm.calibrations.read` is a person permission and `llm.calibration.read` is a service scope, while
+`course.enrollments.read` is a person permission and `course.enrollment.read` remains a service scope.
 
-Two person codes intentionally keep a different name from their service scopes: `backoffice.parameter.read` is the
-person permission while `backoffice.parameters.read` remains the service scope, and `llm.calibrations.read` is the
-person permission while `llm.calibration.read` remains the service scope.
+Three person codes intentionally keep a different name from their service scopes: `backoffice.parameter.read` is the
+person permission while `backoffice.parameters.read` remains the service scope; `llm.calibrations.read` is the person
+permission while `llm.calibration.read` remains the service scope; and `course.enrollments.read` is the person
+permission while `course.enrollment.read` remains the service scope.
 
 ## Declaring permissions
 
@@ -52,7 +54,7 @@ services:
 
 `registry/generated/permissions.json` holds `revision` (SHA-256 of the sorted content) and the sorted `permissions`
 with their `service`. It is deterministic, so `scripts/render-registry.sh --check` keeps it in sync like the other
-generated files. The current generated catalogue contains 157 person permissions.
+generated files. The current generated catalogue contains 170 person permissions.
 
 `registry/generated/permissions.i18n.json` holds the `revision` of the catalogue it translates and, per code, the
 `label_en` and `description_en` that exist. It is apart on purpose: Users rejects any key outside its fixed set in
