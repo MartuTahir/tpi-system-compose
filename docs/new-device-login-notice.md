@@ -39,7 +39,7 @@ All of them must hold, or the test fails for a reason unrelated to the feature.
 |---|---|---|---|
 | 1 | users-service is **2.1.0 or later**. The feature is not in `2.0.0`, which is the tag pinned in `.env.server.example` | `docker inspect users-service --format '{{.Config.Image}}'` | Deploy a newer users image |
 | 2 | The flag is on | `docker exec users-service env \| grep USERS_LOGIN_HISTORY_ALERTS_ENABLED` prints `=true` | Set it in `config/users-service.env` (it is `false` by default) and recreate users-service |
-| 3 | The notifications layer runs and its image has the `EMAIL_NEW_DEVICE_LOGIN` template | `docker ps --filter name=notifications-service`; the image must be built after the template was merged in tpi-notifications | Deploy notifications first: without the template the event ends in `mail.events.dlt` as `UNKNOWN_TEMPLATE` and no mail is sent |
+| 3 | The notifications layer runs and its image has the `EMAIL_NEW_DEVICE_LOGIN` template | `docker ps --filter name=notifications-service`; the template is in tpi-notifications `develop` since PR #274 (merge `18592d66`). The image pinned in `.env.server.example` (`tpi-notifications:c1d020b-platform`) predates it, so rebuild it from `18592d66` or later | Deploy notifications first: without the template the event ends in `mail.events.dlt` as `UNKNOWN_TEMPLATE` and no mail is sent |
 | 4 | Mail goes where you can read it | SMTP is Brevo by default (real inbox, `MAIL_USERNAME` and `MAIL_PASSWORD` in the server `.env`). Mailpit only receives mail if `MAIL_HOST: mailpit` and `MAIL_PORT: "1025"` are enabled in `docker-compose.notifications.yml` | Use a test address you control, or switch to Mailpit |
 | 5 | A test account that is ACTIVE, whose address you can read | | Do not use a real student |
 
