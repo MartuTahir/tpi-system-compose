@@ -328,10 +328,12 @@ def _micro_service(name: str, e: dict) -> dict:
         # The authz starter asks Users through the gateway: its client appends /internal/authz/...
         svc["environment"]["USERS_AUTHZ_BASE_URL"] = "http://api-gateway:8080/api/users"
         svc["environment"].update({
+            "AUTHZ_CATALOG_PATH": "/etc/tpi/permissions.json",
             "AUTHZ_MODE": "${AUTHZ_MODE:-off}",
             "AUTHZ_CACHE_TTL": "${AUTHZ_CACHE_TTL:-PT60S}",
             "AUTHZ_CACHE_STALE_GRACE": "${AUTHZ_CACHE_STALE_GRACE:-PT5M}",
         })
+        svc["volumes"].append("./registry/generated/permissions.json:/etc/tpi/permissions.json:ro")
     if e.get("metrics", True):
         svc["labels"] = {"prometheus.scrape": "true", "prometheus.port": str(port + 1),
                          "prometheus.path": "/actuator/prometheus"}

@@ -296,9 +296,14 @@ class RenderTest(unittest.TestCase):
         micros = yaml.safe_load(rr.render(reg, ROOT)["registry/generated/micros.yml"])
         env = micros["services"]["course-service"]["environment"]
         self.assertEqual(env["USERS_AUTHZ_BASE_URL"], "http://api-gateway:8080/api/users")
+        self.assertEqual(env["AUTHZ_CATALOG_PATH"], "/etc/tpi/permissions.json")
         self.assertEqual(env["AUTHZ_MODE"], "${AUTHZ_MODE:-off}")
         self.assertEqual(env["AUTHZ_CACHE_TTL"], "${AUTHZ_CACHE_TTL:-PT60S}")
         self.assertEqual(env["AUTHZ_CACHE_STALE_GRACE"], "${AUTHZ_CACHE_STALE_GRACE:-PT5M}")
+        self.assertIn(
+            "./registry/generated/permissions.json:/etc/tpi/permissions.json:ro",
+            micros["services"]["course-service"]["volumes"],
+        )
         clients = rr.render(reg, ROOT)["registry/generated/clients.txt"]
         self.assertIn("course-service cursos users.profile.read,users.authz.read", clients)
 
@@ -321,6 +326,11 @@ class RenderTest(unittest.TestCase):
     def test_a_service_without_the_authz_scope_gets_no_users_url(self):
         env = self.micros["services"]["course-service"]["environment"]
         self.assertNotIn("USERS_AUTHZ_BASE_URL", env)
+        self.assertNotIn("AUTHZ_CATALOG_PATH", env)
+        self.assertNotIn(
+            "./registry/generated/permissions.json:/etc/tpi/permissions.json:ro",
+            self.micros["services"]["course-service"]["volumes"],
+        )
 
     def test_shared_services_join_every_micro_network(self):
         for shared in ("api-gateway", "eureka", "prometheus", "event-bus"):

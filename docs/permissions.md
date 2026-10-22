@@ -86,13 +86,15 @@ Account sessions, cookies and assessment tokens are rejected there. Users itself
 
 A service that lists `users.authz.read` in `needs` also receives `USERS_AUTHZ_BASE_URL` in its generated environment: the
 gateway route of Users (`http://api-gateway:8080/api/users`). The authz starter appends `/internal/authz/users/{id}/permissions`
-to it, so the service sets `authz.users-base-url=${USERS_AUTHZ_BASE_URL}`.
+to it, so the service sets `authz.users-base-url=${USERS_AUTHZ_BASE_URL}`. The renderer also sets
+`AUTHZ_CATALOG_PATH=/etc/tpi/permissions.json` and mounts `registry/generated/permissions.json` read-only at that path
+for each running consumer. This is separate from `USERS_PERMISSIONS_CATALOG_PATH`, which configures Users itself.
 
 The renderer also writes every service client and its granted scopes to `registry/generated/clients.txt`. When a
 consumer adds `users.authz.read` to `needs`, use that generated row to seed the corresponding Vault client and Users
 grant with `scripts/seed-service-client-v2.sh --team <team> <service-id> <scope-list>`. The script writes the generated
-client secret to Vault and the scope grant to Users; do not put the secret in this repository. There are currently no
-consumers with that scope, so the registry creates no authz-client grants in this worktree.
+client secret to Vault and the scope grant to Users; do not put the secret in this repository. A registry declaration
+does not provision runtime credentials or grants.
 
 The compose files and generated micro definitions keep the rollout closed by default with `AUTHZ_MODE=off`. Set it to
 `shadow` to compare permission decisions while preserving the existing role decision, then to `on` after the service

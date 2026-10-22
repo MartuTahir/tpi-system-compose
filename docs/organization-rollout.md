@@ -19,7 +19,9 @@ service gates always use the generated matrix, with TUP explicitly open to the g
 separate from `AUTHZ_MODE`, which defaults to `off` for Users and every micro that declares `users.authz.read`.
 Permission consumers also receive
 `USERS_AUTHZ_BASE_URL` through the gateway, `AUTHZ_CACHE_TTL=PT60S`, and `AUTHZ_CACHE_STALE_GRACE=PT5M`. The stale
-cache grace ends in denial. Move each service through `off`, `shadow`, then `on` only after its own migration is ready.
+cache grace ends in denial. The renderer mounts `registry/generated/permissions.json` read-only at
+`/etc/tpi/permissions.json` and sets `AUTHZ_CATALOG_PATH` to that path for each consumer. Move each service through
+`off`, `shadow`, then `on` only after its own migration is ready.
 
 Compose stores only the route matrix, not organization records or user assignments. Users' Flyway migration
 `V106__organizations_and_user_scope.sql` idempotently seeds the TUP organization with the fixed UUID. Set
