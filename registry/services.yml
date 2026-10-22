@@ -77,6 +77,7 @@ services:
     - accounting.reservation.write
     needs:
     - course.enrollment.read
+    - course.parameters.read
     - backoffice.parameters.read
   sandbox-service:
     segment: sandbox
