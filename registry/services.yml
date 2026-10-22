@@ -21,6 +21,7 @@ services:
     team: grupo-01
     database: postgres
     offers:
+    - course.cohorts.read
     - course.enrollment.read
     - course.sections.read
     - course.activities.read
@@ -32,6 +33,9 @@ services:
     - users.profile.read
     - users.roster.read
     - users.attendance-device.read
+    - attempts.open.read
+    - llm.evaluation.pending.read
+    - llm.calibration.read
     - backoffice.parameters.read
   llm-service:
     segment: llm
@@ -46,6 +50,8 @@ services:
     - llm.rag.query
     - llm.moderation.decide
     - llm.open-answer.grade
+    - llm.evaluation.pending.read
+    - llm.calibration.read
     needs:
     - course.enrollment.read
     - course.activities.read
