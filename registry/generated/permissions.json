@@ -1,5 +1,5 @@
 {
-  "revision": "26ad9ec9bf61332dd998037441e90262fad173c9719c37298e34a56f83676464",
+  "revision": "3c66ed5162b379f816f7c09019f84a24c0118b4a353e9cd14c937b9bef5d9026",
   "permissions": [
     {
       "code": "accounting.accounts.read",
@@ -57,6 +57,97 @@
       "description": "Consultar los resultados de conciliaci\u00f3n de un curso de la organizaci\u00f3n",
       "scope": "organization",
       "service": "accounting-service"
+    },
+    {
+      "code": "backoffice.alerts.read",
+      "label": "Alertas: ver",
+      "description": "Listar las alertas de rendimiento de la organizaci\u00f3n",
+      "scope": "organization",
+      "service": "backoffice-service"
+    },
+    {
+      "code": "backoffice.alerts.write",
+      "label": "Alertas: gestionar",
+      "description": "Resolver y notificar alertas y editar sus umbrales",
+      "scope": "organization",
+      "service": "backoffice-service"
+    },
+    {
+      "code": "backoffice.audit.read",
+      "label": "Auditor\u00eda: ver",
+      "description": "Consultar la auditor\u00eda administrativa de la plataforma",
+      "scope": "platform",
+      "service": "backoffice-service"
+    },
+    {
+      "code": "backoffice.csat.read",
+      "label": "CSAT: ver",
+      "description": "Consultar los indicadores de satisfacci\u00f3n",
+      "scope": "organization",
+      "service": "backoffice-service"
+    },
+    {
+      "code": "backoffice.git.write",
+      "label": "Integraci\u00f3n Git: gestionar",
+      "description": "Gestionar la instalaci\u00f3n y el repositorio Git global",
+      "scope": "platform",
+      "service": "backoffice-service"
+    },
+    {
+      "code": "backoffice.global-parameters.read",
+      "label": "Par\u00e1metros globales: ver",
+      "description": "Leer los par\u00e1metros globales del sistema y sus definiciones",
+      "scope": "platform",
+      "service": "backoffice-service"
+    },
+    {
+      "code": "backoffice.ingestion.read",
+      "label": "Ingesta: ver estado",
+      "description": "Ver los reportes de frescura y las estad\u00edsticas de ingesta",
+      "scope": "organization",
+      "service": "backoffice-service"
+    },
+    {
+      "code": "backoffice.llm.write",
+      "label": "Gobernanza LLM: gestionar",
+      "description": "Gestionar proveedores, credenciales, modelos y calibraci\u00f3n",
+      "scope": "organization",
+      "service": "backoffice-service"
+    },
+    {
+      "code": "backoffice.parameter.read",
+      "label": "Par\u00e1metros: ver (organizaci\u00f3n y curso)",
+      "description": "Ver los par\u00e1metros efectivos de la organizaci\u00f3n y del curso.",
+      "scope": "organization",
+      "service": "backoffice-service"
+    },
+    {
+      "code": "backoffice.parameters.write",
+      "label": "Par\u00e1metros: gestionar",
+      "description": "Editar par\u00e1metros, definiciones y valores por defecto",
+      "scope": "organization",
+      "service": "backoffice-service"
+    },
+    {
+      "code": "backoffice.reports.read",
+      "label": "Reportes: ver",
+      "description": "Ejecutar y consultar reportes, plantillas, panel docente y KPI",
+      "scope": "organization",
+      "service": "backoffice-service"
+    },
+    {
+      "code": "backoffice.reports.write",
+      "label": "Reportes: gestionar",
+      "description": "Crear, editar y borrar plantillas y generar exportaciones",
+      "scope": "organization",
+      "service": "backoffice-service"
+    },
+    {
+      "code": "backoffice.settings.write",
+      "label": "Ajustes del sistema: gestionar",
+      "description": "Editar los ajustes SYS del sistema",
+      "scope": "organization",
+      "service": "backoffice-service"
     },
     {
       "code": "community.answer.write",

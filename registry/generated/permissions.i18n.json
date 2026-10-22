@@ -1,5 +1,5 @@
 {
-  "revision": "26ad9ec9bf61332dd998037441e90262fad173c9719c37298e34a56f83676464",
+  "revision": "3c66ed5162b379f816f7c09019f84a24c0118b4a353e9cd14c937b9bef5d9026",
   "permissions": [
     {
       "code": "accounting.accounts.read",
@@ -40,6 +40,71 @@
       "code": "accounting.reconciliation.read",
       "label_en": "Reconciliation: view",
       "description_en": "View reconciliation results for a course of the organization"
+    },
+    {
+      "code": "backoffice.alerts.read",
+      "label_en": "Alerts: view",
+      "description_en": "List the organization's performance alerts"
+    },
+    {
+      "code": "backoffice.alerts.write",
+      "label_en": "Alerts: manage",
+      "description_en": "Resolve and notify alerts and edit their thresholds"
+    },
+    {
+      "code": "backoffice.audit.read",
+      "label_en": "Audit log: view",
+      "description_en": "View the platform administrative audit log"
+    },
+    {
+      "code": "backoffice.csat.read",
+      "label_en": "CSAT: view",
+      "description_en": "View satisfaction indicators"
+    },
+    {
+      "code": "backoffice.git.write",
+      "label_en": "Git integration: manage",
+      "description_en": "Manage the global Git installation and repository"
+    },
+    {
+      "code": "backoffice.global-parameters.read",
+      "label_en": "Global parameters: view",
+      "description_en": "Read the global system parameters and their definitions"
+    },
+    {
+      "code": "backoffice.ingestion.read",
+      "label_en": "Ingestion: view status",
+      "description_en": "View the freshness reports and statistics"
+    },
+    {
+      "code": "backoffice.llm.write",
+      "label_en": "LLM governance: manage",
+      "description_en": "Manage providers, credentials, models and calibration"
+    },
+    {
+      "code": "backoffice.parameter.read",
+      "label_en": "Parameters: view (organization and course)",
+      "description_en": "View the effective organization and course parameters."
+    },
+    {
+      "code": "backoffice.parameters.write",
+      "label_en": "Parameters: manage",
+      "description_en": "Edit parameters, definitions and defaults"
+    },
+    {
+      "code": "backoffice.reports.read",
+      "label_en": "Reports: view",
+      "description_en": "Run and view reports, templates, teacher panel and KPIs"
+    },
+    {
+      "code": "backoffice.reports.write",
+      "label_en": "Reports: manage",
+      "description_en": "Create, edit and delete templates and generate exports"
+    },
+    {
+      "code": "backoffice.settings.write",
+      "label_en": "System settings: manage",
+      "description_en": "Edit the SYS system settings"
     },
     {
       "code": "community.answer.write",
