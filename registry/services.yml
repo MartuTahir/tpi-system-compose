@@ -126,12 +126,12 @@ services:
     needs:
     - course.enrollment.read
     - course.teaching-membership.read
+    - course.parameters.read
     - practical-challenge.ping.read
     - theoretical-challenge.correction.request
     - theoretical-challenge.content.copy
     - users.profile.read
     - roadmap.gate.read
-    - backoffice.parameters.read
     - accounting.account.read
     - accounting.reservation.write
   roadmap-service:
