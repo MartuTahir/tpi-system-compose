@@ -970,7 +970,7 @@ services:
       label: "Ingesta: ver estado"
       label_en: "Ingestion: view status"
       description: "Ver los reportes de frescura y las estadísticas de ingesta"
-      description_en: "View the freshness reports and statistics"
+      description_en: "View the freshness reports and ingestion statistics"
       scope: organization
     - code: backoffice.audit.read
       label: "Auditoría: ver"
@@ -1034,6 +1034,7 @@ services:
     - users.directory.by-ids
     - users.profile.read
     - challenges.catalog.read
+    - attempts.open.read
     - users.profile.mini.read
     - users.authz.read
     permissions:

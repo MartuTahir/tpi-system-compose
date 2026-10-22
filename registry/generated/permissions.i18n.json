@@ -74,7 +74,7 @@
     {
       "code": "backoffice.ingestion.read",
       "label_en": "Ingestion: view status",
-      "description_en": "View the freshness reports and statistics"
+      "description_en": "View the freshness reports and ingestion statistics"
     },
     {
       "code": "backoffice.llm.write",

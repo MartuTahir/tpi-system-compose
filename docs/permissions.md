@@ -12,6 +12,10 @@ checked by each service with the authz starter. No service can request a permiss
 Codes must be distinct across catalogues, too. If both catalogues describe the same concept, name them separately;
 for example, `llm.calibrations.read` is a person permission and `llm.calibration.read` is a service scope.
 
+Two person codes intentionally keep a different name from their service scopes: `backoffice.parameter.read` is the
+person permission while `backoffice.parameters.read` remains the service scope, and `llm.calibrations.read` is the
+person permission while `llm.calibration.read` remains the service scope.
+
 ## Declaring permissions
 
 Under the service that owns them, in the same pull request flow as the scopes (one PR per team, rebased before merge):
@@ -48,7 +52,7 @@ services:
 
 `registry/generated/permissions.json` holds `revision` (SHA-256 of the sorted content) and the sorted `permissions`
 with their `service`. It is deterministic, so `scripts/render-registry.sh --check` keeps it in sync like the other
-generated files.
+generated files. The current generated catalogue contains 150 person permissions.
 
 `registry/generated/permissions.i18n.json` holds the `revision` of the catalogue it translates and, per code, the
 `label_en` and `description_en` that exist. It is apart on purpose: Users rejects any key outside its fixed set in
