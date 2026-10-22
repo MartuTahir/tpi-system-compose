@@ -3,9 +3,9 @@ notifications-service notifications llm.moderation.decide,users.directory.search
 course-service grupo-01 users.profile.read,users.roster.read,users.attendance-device.read,attempts.open.read,llm.evaluation.pending.read,llm.calibration.read,backoffice.parameters.read,practical-challenge.github.installation.verify
 llm-service g03 course.enrollment.read,course.activities.read
 theoretical-challenge-service g04 course.enrollment.read,llm.open-answer.grade
-accounting-service accounting course.enrollment.read,backoffice.parameters.read
+accounting-service accounting course.enrollment.read,backoffice.parameters.read,course.parameters.read
 practical-challenge-service g05 users.profile.read,users.legajo.read,users.git-author.read,sandbox.executions.use,llm.tutor.interact,practical-challenge.ping.read,users.assessment.issue,assessment.ingest,assessment.git,assessment.ai,assessment.submit,course.teaching-membership.read,challenges.catalog.read,practical-challenge.ai-evaluation.write,backoffice.git.global-repository.read
-engine-challenge-service g09 course.enrollment.read,course.teaching-membership.read,practical-challenge.ping.read,theoretical-challenge.correction.request,theoretical-challenge.content.copy,users.profile.read,roadmap.gate.read,backoffice.parameters.read,accounting.account.read,accounting.reservation.write
+engine-challenge-service g09 course.enrollment.read,course.teaching-membership.read,course.parameters.read,practical-challenge.ping.read,theoretical-challenge.correction.request,theoretical-challenge.content.copy,users.profile.read,roadmap.gate.read,accounting.account.read,accounting.reservation.write
 roadmap-service roadmap course.enrollment.read,course.teaching-membership.read,accounting.account.read,challenges.catalog.read,backoffice.parameters.read,course.sections.read,course.activities.read,course.groups.read,course.restrictions.read,users.profile.read,users.legajo.read
 backoffice-service grupo-06 llm.golden-set.manage,llm.institutional-calibration.manage,course.teaching-membership.read
 market-service market accounting.account.read,course.enrollment.read
