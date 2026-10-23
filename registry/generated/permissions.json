@@ -1,5 +1,5 @@
 {
-  "revision": "e4ad29ed015a18b86904f43dadd9bfa437c0cd480b04c8f15025741a3ac7c667",
+  "revision": "b97ace779ed7fb973bbde28181546e4b26d9648307a5ab98cf259eabd214a5c9",
   "permissions": [
     {
       "code": "accounting.accounts.read",
@@ -745,6 +745,22 @@
       "service": "market-service"
     },
     {
+      "code": "market.auction-management.read",
+      "label": "Subastas de gesti\u00f3n: ver",
+      "description": "Consultar borradores, programadas y el detalle de cualquier subasta de la organizaci\u00f3n.",
+      "scope": "organization",
+      "service": "market-service",
+      "reason": "Staff reads of auctions in every state, distinct from the student-facing market.auction.read."
+    },
+    {
+      "code": "market.auction.bid",
+      "label": "Pujar en subastas",
+      "description": "Registrar pujas en las subastas de la organizaci\u00f3n.",
+      "scope": "organization",
+      "service": "market-service",
+      "reason": "Bidding is the student action; launching auctions (write) is a staff action."
+    },
+    {
       "code": "market.auction.read",
       "label": "Ver subastas",
       "description": "Consultar subastas de la organizaci\u00f3n.",
@@ -762,6 +778,20 @@
       "code": "market.catalog-management.read",
       "label": "Consultar cat\u00e1logo de gesti\u00f3n",
       "description": "Consultar el cat\u00e1logo de gesti\u00f3n de la organizaci\u00f3n.",
+      "scope": "organization",
+      "service": "market-service"
+    },
+    {
+      "code": "market.chest.read",
+      "label": "Cofres: ver",
+      "description": "Consultar los cofres de los cursos de la organizaci\u00f3n.",
+      "scope": "organization",
+      "service": "market-service"
+    },
+    {
+      "code": "market.chest.write",
+      "label": "Cofres: gestionar",
+      "description": "Crear, editar, publicar y descartar cofres de los cursos de la organizaci\u00f3n.",
       "scope": "organization",
       "service": "market-service"
     },
@@ -1072,6 +1102,34 @@
       "service": "practical-challenge-service"
     },
     {
+      "code": "practical-challenge.authoring-copilot.read",
+      "label": "Copiloto de autor\u00eda: ver",
+      "description": "Consultar operaciones y propuestas del copiloto de autor\u00eda.",
+      "scope": "organization",
+      "service": "practical-challenge-service"
+    },
+    {
+      "code": "practical-challenge.authoring-copilot.write",
+      "label": "Copiloto de autor\u00eda: usar",
+      "description": "Iniciar operaciones y decidir propuestas del copiloto de autor\u00eda.",
+      "scope": "organization",
+      "service": "practical-challenge-service"
+    },
+    {
+      "code": "practical-challenge.bugfix-baseline.read",
+      "label": "L\u00ednea base de bugfix: ver",
+      "description": "Consultar la l\u00ednea base y las vistas previas de un desaf\u00edo de correcci\u00f3n de errores.",
+      "scope": "organization",
+      "service": "practical-challenge-service"
+    },
+    {
+      "code": "practical-challenge.bugfix-baseline.write",
+      "label": "L\u00ednea base de bugfix: gestionar",
+      "description": "Relanzar la l\u00ednea base y generar vistas previas de un desaf\u00edo de correcci\u00f3n de errores.",
+      "scope": "organization",
+      "service": "practical-challenge-service"
+    },
+    {
       "code": "practical-challenge.challenge.read",
       "label": "Leer desaf\u00edos",
       "description": "Leer desaf\u00edos dentro de la organizaci\u00f3n.",
@@ -1086,9 +1144,59 @@
       "service": "practical-challenge-service"
     },
     {
+      "code": "practical-challenge.code-review.read",
+      "label": "Revisiones de c\u00f3digo: ver",
+      "description": "Consultar las rondas de revisi\u00f3n de c\u00f3digo de un intento.",
+      "scope": "organization",
+      "service": "practical-challenge-service"
+    },
+    {
+      "code": "practical-challenge.code-review.write",
+      "label": "Revisiones de c\u00f3digo: editar",
+      "description": "Redactar, editar y publicar revisiones de c\u00f3digo de un intento.",
+      "scope": "organization",
+      "service": "practical-challenge-service"
+    },
+    {
       "code": "practical-challenge.correction.read",
       "label": "Leer correcciones",
       "description": "Leer correcciones dentro de la organizaci\u00f3n.",
+      "scope": "organization",
+      "service": "practical-challenge-service"
+    },
+    {
+      "code": "practical-challenge.correction.requeue",
+      "label": "Correcciones: reencolar",
+      "description": "Reencolar una correcci\u00f3n de un intento.",
+      "scope": "organization",
+      "service": "practical-challenge-service",
+      "reason": "Requeueing reruns grading, distinct from reading corrections."
+    },
+    {
+      "code": "practical-challenge.git-authorization.read",
+      "label": "Autorizaciones Git docentes: ver",
+      "description": "Listar las autorizaciones Git del docente.",
+      "scope": "organization",
+      "service": "practical-challenge-service"
+    },
+    {
+      "code": "practical-challenge.git-authorization.write",
+      "label": "Autorizaciones Git docentes: gestionar",
+      "description": "Crear y revocar autorizaciones Git del docente.",
+      "scope": "organization",
+      "service": "practical-challenge-service"
+    },
+    {
+      "code": "practical-challenge.grade-adjustment.read",
+      "label": "Ajustes de nota: ver",
+      "description": "Consultar la nota y los ajustes de un intento.",
+      "scope": "organization",
+      "service": "practical-challenge-service"
+    },
+    {
+      "code": "practical-challenge.grade-adjustment.write",
+      "label": "Ajustes de nota: registrar",
+      "description": "Registrar ajustes de nota de un intento.",
       "scope": "organization",
       "service": "practical-challenge-service"
     },
@@ -1103,6 +1211,20 @@
       "code": "practical-challenge.reference-solution.write",
       "label": "Publicar soluciones de referencia",
       "description": "Publicar soluciones de referencia dentro de la organizaci\u00f3n.",
+      "scope": "organization",
+      "service": "practical-challenge-service"
+    },
+    {
+      "code": "practical-challenge.regrade.read",
+      "label": "Recorrecciones: ver",
+      "description": "Consultar las solicitudes de recorrecci\u00f3n de un intento.",
+      "scope": "organization",
+      "service": "practical-challenge-service"
+    },
+    {
+      "code": "practical-challenge.regrade.write",
+      "label": "Recorrecciones: solicitar",
+      "description": "Solicitar la recorrecci\u00f3n de un intento.",
       "scope": "organization",
       "service": "practical-challenge-service"
     },
@@ -1353,6 +1475,28 @@
       "service": "theoretical-challenge-service"
     },
     {
+      "code": "theoretical-challenge.integrity.read",
+      "label": "Integridad: ver alertas",
+      "description": "Consultar las alertas de integridad de las evaluaciones de la organizaci\u00f3n.",
+      "scope": "organization",
+      "service": "theoretical-challenge-service"
+    },
+    {
+      "code": "theoretical-challenge.integrity.write",
+      "label": "Integridad: gestionar alertas",
+      "description": "Contactar al estudiante y resolver alertas de integridad de la organizaci\u00f3n.",
+      "scope": "organization",
+      "service": "theoretical-challenge-service"
+    },
+    {
+      "code": "theoretical-challenge.item.export",
+      "label": "\u00cdtems: exportar",
+      "description": "Exportar \u00edtems del banco de la organizaci\u00f3n a archivo.",
+      "scope": "organization",
+      "service": "theoretical-challenge-service",
+      "reason": "Exporting moves the whole bank out of the platform, a different risk than reading or editing items."
+    },
+    {
       "code": "theoretical-challenge.item.read",
       "label": "Banco de preguntas: ver",
       "description": "Consultar preguntas del banco de la organizaci\u00f3n.",
@@ -1377,6 +1521,13 @@
       "code": "theoretical-challenge.marketplace.write",
       "label": "Cat\u00e1logo de preguntas: publicar y copiar",
       "description": "Publicar y copiar preguntas en el cat\u00e1logo de la organizaci\u00f3n.",
+      "scope": "organization",
+      "service": "theoretical-challenge-service"
+    },
+    {
+      "code": "theoretical-challenge.telemetry.write",
+      "label": "Telemetr\u00eda de intento: enviar",
+      "description": "Enviar la telemetr\u00eda de integridad de un intento propio.",
       "scope": "organization",
       "service": "theoretical-challenge-service"
     },

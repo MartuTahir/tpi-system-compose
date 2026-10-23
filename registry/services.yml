@@ -695,6 +695,25 @@ services:
       description: "Corregir manualmente intentos de la organización."
       description_en: "Manually grade the organization's attempts."
       scope: organization
+    - code: theoretical-challenge.integrity.read
+      label: "Integridad: ver alertas"
+      label_en: "Integrity: view flags"
+      description: "Consultar las alertas de integridad de las evaluaciones de la organización."
+      description_en: "View the integrity flags of the organization's evaluations."
+      scope: organization
+    - code: theoretical-challenge.integrity.write
+      label: "Integridad: gestionar alertas"
+      label_en: "Integrity: manage flags"
+      description: "Contactar al estudiante y resolver alertas de integridad de la organización."
+      description_en: "Contact the student and resolve integrity flags in the organization."
+      scope: organization
+    - code: theoretical-challenge.item.export
+      label: "Ítems: exportar"
+      label_en: "Items: export"
+      description: "Exportar ítems del banco de la organización a archivo."
+      description_en: "Export items of the organization's bank to a file."
+      scope: organization
+      reason: "Exporting moves the whole bank out of the platform, a different risk than reading or editing items."
     - code: theoretical-challenge.item.read
       label: "Banco de preguntas: ver"
       label_en: "Question bank: view"
@@ -718,6 +737,12 @@ services:
       label_en: "Question catalogue: share and copy"
       description: "Publicar y copiar preguntas en el catálogo de la organización."
       description_en: "Share and copy questions in the organization's catalogue."
+      scope: organization
+    - code: theoretical-challenge.telemetry.write
+      label: "Telemetría de intento: enviar"
+      label_en: "Attempt telemetry: send"
+      description: "Enviar la telemetría de integridad de un intento propio."
+      description_en: "Send the integrity telemetry of one's own attempt."
       scope: organization
   accounting-service:
     segment: accounting
@@ -897,6 +922,30 @@ services:
       description: "Guardar y enviar intentos dentro de la organización."
       description_en: "Save and submit attempts in the organization."
       scope: organization
+    - code: practical-challenge.authoring-copilot.read
+      label: "Copiloto de autoría: ver"
+      label_en: "Authoring copilot: view"
+      description: "Consultar operaciones y propuestas del copiloto de autoría."
+      description_en: "View authoring copilot operations and proposals."
+      scope: organization
+    - code: practical-challenge.authoring-copilot.write
+      label: "Copiloto de autoría: usar"
+      label_en: "Authoring copilot: use"
+      description: "Iniciar operaciones y decidir propuestas del copiloto de autoría."
+      description_en: "Start operations and decide proposals of the authoring copilot."
+      scope: organization
+    - code: practical-challenge.bugfix-baseline.read
+      label: "Línea base de bugfix: ver"
+      label_en: "Bugfix baseline: view"
+      description: "Consultar la línea base y las vistas previas de un desafío de corrección de errores."
+      description_en: "View the baseline and previews of a bug-fix challenge."
+      scope: organization
+    - code: practical-challenge.bugfix-baseline.write
+      label: "Línea base de bugfix: gestionar"
+      label_en: "Bugfix baseline: manage"
+      description: "Relanzar la línea base y generar vistas previas de un desafío de corrección de errores."
+      description_en: "Rerun the baseline and generate previews of a bug-fix challenge."
+      scope: organization
     - code: practical-challenge.challenge.read
       label: "Leer desafíos"
       label_en: "Read challenges"
@@ -909,11 +958,54 @@ services:
       description: "Editar desafíos dentro de la organización."
       description_en: "Edit challenges in the organization."
       scope: organization
+    - code: practical-challenge.code-review.read
+      label: "Revisiones de código: ver"
+      label_en: "Code reviews: view"
+      description: "Consultar las rondas de revisión de código de un intento."
+      description_en: "View the code review rounds of an attempt."
+      scope: organization
+    - code: practical-challenge.code-review.write
+      label: "Revisiones de código: editar"
+      label_en: "Code reviews: edit"
+      description: "Redactar, editar y publicar revisiones de código de un intento."
+      description_en: "Draft, edit and publish code reviews of an attempt."
+      scope: organization
     - code: practical-challenge.correction.read
       label: "Leer correcciones"
       label_en: "Read corrections"
       description: "Leer correcciones dentro de la organización."
       description_en: "Read corrections in the organization."
+      scope: organization
+    - code: practical-challenge.correction.requeue
+      label: "Correcciones: reencolar"
+      label_en: "Corrections: requeue"
+      description: "Reencolar una corrección de un intento."
+      description_en: "Requeue an attempt correction."
+      scope: organization
+      reason: "Requeueing reruns grading, distinct from reading corrections."
+    - code: practical-challenge.git-authorization.read
+      label: "Autorizaciones Git docentes: ver"
+      label_en: "Teacher Git authorizations: view"
+      description: "Listar las autorizaciones Git del docente."
+      description_en: "List the teacher's Git authorizations."
+      scope: organization
+    - code: practical-challenge.git-authorization.write
+      label: "Autorizaciones Git docentes: gestionar"
+      label_en: "Teacher Git authorizations: manage"
+      description: "Crear y revocar autorizaciones Git del docente."
+      description_en: "Create and revoke the teacher's Git authorizations."
+      scope: organization
+    - code: practical-challenge.grade-adjustment.read
+      label: "Ajustes de nota: ver"
+      label_en: "Grade adjustments: view"
+      description: "Consultar la nota y los ajustes de un intento."
+      description_en: "View the grade and adjustments of an attempt."
+      scope: organization
+    - code: practical-challenge.grade-adjustment.write
+      label: "Ajustes de nota: registrar"
+      label_en: "Grade adjustments: record"
+      description: "Registrar ajustes de nota de un intento."
+      description_en: "Record grade adjustments of an attempt."
       scope: organization
     - code: practical-challenge.reference-solution.read
       label: "Leer soluciones de referencia"
@@ -926,6 +1018,18 @@ services:
       label_en: "Publish reference solutions"
       description: "Publicar soluciones de referencia dentro de la organización."
       description_en: "Publish reference solutions in the organization."
+      scope: organization
+    - code: practical-challenge.regrade.read
+      label: "Recorrecciones: ver"
+      label_en: "Regrades: view"
+      description: "Consultar las solicitudes de recorrección de un intento."
+      description_en: "View the regrade requests of an attempt."
+      scope: organization
+    - code: practical-challenge.regrade.write
+      label: "Recorrecciones: solicitar"
+      label_en: "Regrades: request"
+      description: "Solicitar la recorrección de un intento."
+      description_en: "Request the regrade of an attempt."
       scope: organization
     - code: practical-challenge.review-mark.write
       label: "Marcas de revisión: editar"
@@ -1305,6 +1409,20 @@ services:
       description: "Consultar los mercados asignados dentro de la organización."
       description_en: "View assigned markets in the organization."
       scope: organization
+    - code: market.auction-management.read
+      label: "Subastas de gestión: ver"
+      label_en: "Auction management: view"
+      description: "Consultar borradores, programadas y el detalle de cualquier subasta de la organización."
+      description_en: "View drafts, scheduled auctions and the detail of any auction in the organization."
+      scope: organization
+      reason: "Staff reads of auctions in every state, distinct from the student-facing market.auction.read."
+    - code: market.auction.bid
+      label: "Pujar en subastas"
+      label_en: "Bid in auctions"
+      description: "Registrar pujas en las subastas de la organización."
+      description_en: "Place bids in the organization's auctions."
+      scope: organization
+      reason: "Bidding is the student action; launching auctions (write) is a staff action."
     - code: market.auction.read
       label: "Ver subastas"
       label_en: "View auctions"
@@ -1322,6 +1440,18 @@ services:
       label_en: "View management catalog"
       description: "Consultar el catálogo de gestión de la organización."
       description_en: "View the organization's management catalog."
+      scope: organization
+    - code: market.chest.read
+      label: "Cofres: ver"
+      label_en: "Chests: view"
+      description: "Consultar los cofres de los cursos de la organización."
+      description_en: "View the chests of the organization's courses."
+      scope: organization
+    - code: market.chest.write
+      label: "Cofres: gestionar"
+      label_en: "Chests: manage"
+      description: "Crear, editar, publicar y descartar cofres de los cursos de la organización."
+      description_en: "Create, edit, publish and discard chests of the organization's courses."
       scope: organization
     - code: market.goal-contributors.read
       label: "Aportantes de metas: ver"

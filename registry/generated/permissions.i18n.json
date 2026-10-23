@@ -1,5 +1,5 @@
 {
-  "revision": "e4ad29ed015a18b86904f43dadd9bfa437c0cd480b04c8f15025741a3ac7c667",
+  "revision": "b97ace779ed7fb973bbde28181546e4b26d9648307a5ab98cf259eabd214a5c9",
   "permissions": [
     {
       "code": "accounting.accounts.read",
@@ -522,6 +522,16 @@
       "description_en": "View assigned markets in the organization."
     },
     {
+      "code": "market.auction-management.read",
+      "label_en": "Auction management: view",
+      "description_en": "View drafts, scheduled auctions and the detail of any auction in the organization."
+    },
+    {
+      "code": "market.auction.bid",
+      "label_en": "Bid in auctions",
+      "description_en": "Place bids in the organization's auctions."
+    },
+    {
       "code": "market.auction.read",
       "label_en": "View auctions",
       "description_en": "View the organization's auctions."
@@ -535,6 +545,16 @@
       "code": "market.catalog-management.read",
       "label_en": "View management catalog",
       "description_en": "View the organization's management catalog."
+    },
+    {
+      "code": "market.chest.read",
+      "label_en": "Chests: view",
+      "description_en": "View the chests of the organization's courses."
+    },
+    {
+      "code": "market.chest.write",
+      "label_en": "Chests: manage",
+      "description_en": "Create, edit, publish and discard chests of the organization's courses."
     },
     {
       "code": "market.goal-contributors.read",
@@ -747,6 +767,26 @@
       "description_en": "Save and submit attempts in the organization."
     },
     {
+      "code": "practical-challenge.authoring-copilot.read",
+      "label_en": "Authoring copilot: view",
+      "description_en": "View authoring copilot operations and proposals."
+    },
+    {
+      "code": "practical-challenge.authoring-copilot.write",
+      "label_en": "Authoring copilot: use",
+      "description_en": "Start operations and decide proposals of the authoring copilot."
+    },
+    {
+      "code": "practical-challenge.bugfix-baseline.read",
+      "label_en": "Bugfix baseline: view",
+      "description_en": "View the baseline and previews of a bug-fix challenge."
+    },
+    {
+      "code": "practical-challenge.bugfix-baseline.write",
+      "label_en": "Bugfix baseline: manage",
+      "description_en": "Rerun the baseline and generate previews of a bug-fix challenge."
+    },
+    {
       "code": "practical-challenge.challenge.read",
       "label_en": "Read challenges",
       "description_en": "Read challenges in the organization."
@@ -757,9 +797,44 @@
       "description_en": "Edit challenges in the organization."
     },
     {
+      "code": "practical-challenge.code-review.read",
+      "label_en": "Code reviews: view",
+      "description_en": "View the code review rounds of an attempt."
+    },
+    {
+      "code": "practical-challenge.code-review.write",
+      "label_en": "Code reviews: edit",
+      "description_en": "Draft, edit and publish code reviews of an attempt."
+    },
+    {
       "code": "practical-challenge.correction.read",
       "label_en": "Read corrections",
       "description_en": "Read corrections in the organization."
+    },
+    {
+      "code": "practical-challenge.correction.requeue",
+      "label_en": "Corrections: requeue",
+      "description_en": "Requeue an attempt correction."
+    },
+    {
+      "code": "practical-challenge.git-authorization.read",
+      "label_en": "Teacher Git authorizations: view",
+      "description_en": "List the teacher's Git authorizations."
+    },
+    {
+      "code": "practical-challenge.git-authorization.write",
+      "label_en": "Teacher Git authorizations: manage",
+      "description_en": "Create and revoke the teacher's Git authorizations."
+    },
+    {
+      "code": "practical-challenge.grade-adjustment.read",
+      "label_en": "Grade adjustments: view",
+      "description_en": "View the grade and adjustments of an attempt."
+    },
+    {
+      "code": "practical-challenge.grade-adjustment.write",
+      "label_en": "Grade adjustments: record",
+      "description_en": "Record grade adjustments of an attempt."
     },
     {
       "code": "practical-challenge.reference-solution.read",
@@ -770,6 +845,16 @@
       "code": "practical-challenge.reference-solution.write",
       "label_en": "Publish reference solutions",
       "description_en": "Publish reference solutions in the organization."
+    },
+    {
+      "code": "practical-challenge.regrade.read",
+      "label_en": "Regrades: view",
+      "description_en": "View the regrade requests of an attempt."
+    },
+    {
+      "code": "practical-challenge.regrade.write",
+      "label_en": "Regrades: request",
+      "description_en": "Request the regrade of an attempt."
     },
     {
       "code": "practical-challenge.review-mark.write",
@@ -947,6 +1032,21 @@
       "description_en": "Manually grade the organization's attempts."
     },
     {
+      "code": "theoretical-challenge.integrity.read",
+      "label_en": "Integrity: view flags",
+      "description_en": "View the integrity flags of the organization's evaluations."
+    },
+    {
+      "code": "theoretical-challenge.integrity.write",
+      "label_en": "Integrity: manage flags",
+      "description_en": "Contact the student and resolve integrity flags in the organization."
+    },
+    {
+      "code": "theoretical-challenge.item.export",
+      "label_en": "Items: export",
+      "description_en": "Export items of the organization's bank to a file."
+    },
+    {
       "code": "theoretical-challenge.item.read",
       "label_en": "Question bank: view",
       "description_en": "View the organization's question bank."
@@ -965,6 +1065,11 @@
       "code": "theoretical-challenge.marketplace.write",
       "label_en": "Question catalogue: share and copy",
       "description_en": "Share and copy questions in the organization's catalogue."
+    },
+    {
+      "code": "theoretical-challenge.telemetry.write",
+      "label_en": "Attempt telemetry: send",
+      "description_en": "Send the integrity telemetry of one's own attempt."
     },
     {
       "code": "users.access-history.read",
