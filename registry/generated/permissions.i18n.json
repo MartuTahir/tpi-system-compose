@@ -1,5 +1,5 @@
 {
-  "revision": "f6f5e77074b482e45eb70f0bfb3cd3256dcce6d0898097a2d944199443050c73",
+  "revision": "9ba6c8aeaece886bf4fdaad6b03eed6a9f9b8111e05f75f1dfc9ecafcd92a5ce",
   "permissions": [
     {
       "code": "accounting.accounts.read",
@@ -987,6 +987,11 @@
       "description_en": "View the organization's audit log"
     },
     {
+      "code": "users.directory.read",
+      "label_en": "Staff directory: view",
+      "description_en": "Look up the organization's professors and managers and view public profiles, without access to account administration"
+    },
+    {
       "code": "users.invitations.write",
       "label_en": "Invitations: revoke",
       "description_en": "Revoke pending invitations"
@@ -1029,7 +1034,7 @@
     {
       "code": "users.users.read",
       "label_en": "Users: view",
-      "description_en": "View the list and details of the people in the organization"
+      "description_en": "View the full list of the organization's accounts, for account administration"
     },
     {
       "code": "users.users.write",

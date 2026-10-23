@@ -1,5 +1,5 @@
 {
-  "revision": "f6f5e77074b482e45eb70f0bfb3cd3256dcce6d0898097a2d944199443050c73",
+  "revision": "9ba6c8aeaece886bf4fdaad6b03eed6a9f9b8111e05f75f1dfc9ecafcd92a5ce",
   "permissions": [
     {
       "code": "accounting.accounts.read",
@@ -1409,6 +1409,13 @@
       "service": "users-service"
     },
     {
+      "code": "users.directory.read",
+      "label": "Directorio de personal: ver",
+      "description": "Buscar profesores y gestores de la organizaci\u00f3n y ver perfiles p\u00fablicos, sin acceso a la administraci\u00f3n de cuentas",
+      "scope": "organization",
+      "service": "users-service"
+    },
+    {
       "code": "users.invitations.write",
       "label": "Invitaciones: revocar",
       "description": "Revocar invitaciones pendientes",
@@ -1468,7 +1475,7 @@
     {
       "code": "users.users.read",
       "label": "Usuarios: ver",
-      "description": "Ver el listado y los datos de las personas de la organizaci\u00f3n",
+      "description": "Ver el listado completo de cuentas de la organizaci\u00f3n, para administrarlas",
       "scope": "organization",
       "service": "users-service"
     },

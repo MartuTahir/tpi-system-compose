@@ -8,8 +8,14 @@ platform:
     - code: users.users.read
       label: "Usuarios: ver"
       label_en: "Users: view"
-      description: "Ver el listado y los datos de las personas de la organización"
-      description_en: "View the list and details of the people in the organization"
+      description: "Ver el listado completo de cuentas de la organización, para administrarlas"
+      description_en: "View the full list of the organization's accounts, for account administration"
+      scope: organization
+    - code: users.directory.read
+      label: "Directorio de personal: ver"
+      label_en: "Staff directory: view"
+      description: "Buscar profesores y gestores de la organización y ver perfiles públicos, sin acceso a la administración de cuentas"
+      description_en: "Look up the organization's professors and managers and view public profiles, without access to account administration"
       scope: organization
     - code: users.users.write
       label: "Usuarios: dar de baja"
