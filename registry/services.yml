@@ -45,9 +45,11 @@ services:
     database: postgres
     offers:
     - llm.golden-set.manage
+    - llm.generator.manage
     - llm.rubric-template.manage
     - llm.institutional-calibration.manage
     - llm.tutor.interact
+    - llm.inference.invoke
     - llm.rag.query
     - llm.moderation.decide
     - llm.open-answer.grade
@@ -104,6 +106,7 @@ services:
     - users.git-author.read
     - sandbox.executions.use
     - llm.tutor.interact
+    - llm.inference.invoke
     - practical-challenge.ping.read
     - users.assessment.issue
     - assessment.ingest
@@ -112,6 +115,7 @@ services:
     - assessment.submit
     - course.teaching-membership.read
     - course.cohorts.read
+    - llm.generator.manage
     - challenges.catalog.read
     - practical-challenge.ai-evaluation.write
     - backoffice.git.global-repository.read
