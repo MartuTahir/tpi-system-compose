@@ -431,6 +431,7 @@ services:
     - llm.institutional-calibration.manage
     - llm.model-assignment.manage
     - llm.tutor.interact
+    - llm.inference.invoke
     - llm.rag.query
     - llm.moderation.decide
     - llm.open-answer.grade
@@ -890,6 +891,7 @@ services:
     - users.profile.read
     - sandbox.executions.use
     - llm.tutor.interact
+    - llm.inference.invoke
     - course.cohorts.read
     - llm.generator.manage
     - practical-challenge.ai-evaluation.write
