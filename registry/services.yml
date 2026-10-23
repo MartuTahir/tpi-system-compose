@@ -850,6 +850,7 @@ services:
     - users.profile.read
     - sandbox.executions.use
     - llm.tutor.interact
+    - course.cohorts.read
     - practical-challenge.ai-evaluation.write
     - course.teaching-membership.read
     - users.assessment.issue
