@@ -49,6 +49,7 @@ services:
     - llm.rubric-template.manage
     - llm.institutional-calibration.manage
     - llm.tutor.interact
+    - llm.inference.invoke
     - llm.rag.query
     - llm.moderation.decide
     - llm.open-answer.grade
@@ -105,6 +106,7 @@ services:
     - users.git-author.read
     - sandbox.executions.use
     - llm.tutor.interact
+    - llm.inference.invoke
     - practical-challenge.ping.read
     - users.assessment.issue
     - assessment.ingest
