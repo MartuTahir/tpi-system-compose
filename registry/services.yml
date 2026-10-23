@@ -426,6 +426,7 @@ services:
     database: postgres
     offers:
     - llm.golden-set.manage
+    - llm.generator.manage
     - llm.rubric-template.manage
     - llm.institutional-calibration.manage
     - llm.model-assignment.manage
@@ -890,6 +891,7 @@ services:
     - sandbox.executions.use
     - llm.tutor.interact
     - course.cohorts.read
+    - llm.generator.manage
     - practical-challenge.ai-evaluation.write
     - course.teaching-membership.read
     - users.assessment.issue

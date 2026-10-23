@@ -5,7 +5,7 @@ llm-service g03 course.enrollment.read,course.activities.read,backoffice.paramet
 theoretical-challenge-service g04 course.enrollment.read,llm.open-answer.grade
 accounting-service accounting course.enrollment.read,backoffice.parameters.read,course.parameters.read,users.authz.read
 sandbox-service g08 users.authz.read
-practical-challenge-service g05 challenges.catalog.read,users.profile.read,sandbox.executions.use,llm.tutor.interact,course.cohorts.read,practical-challenge.ai-evaluation.write,course.teaching-membership.read,users.assessment.issue,users.git-author.read,users.legajo.read,users.authz.read
+practical-challenge-service g05 challenges.catalog.read,users.profile.read,sandbox.executions.use,llm.tutor.interact,course.cohorts.read,llm.generator.manage,practical-challenge.ai-evaluation.write,course.teaching-membership.read,users.assessment.issue,users.git-author.read,users.legajo.read,users.authz.read
 engine-challenge-service g09 course.enrollment.read,course.teaching-membership.read,practical-challenge.ping.read,theoretical-challenge.correction.request,theoretical-challenge.content.copy,users.profile.read,roadmap.gate.read,course.parameters.read,accounting.account.read,accounting.reservation.write,users.authz.read
 roadmap-service roadmap course.enrollment.read,course.teaching-membership.read,accounting.account.read,challenges.catalog.read,backoffice.parameters.read,course.sections.read,course.activities.read,course.groups.read,course.restrictions.read,users.profile.read,users.legajo.read,users.authz.read
 backoffice-service grupo-06 llm.golden-set.manage,llm.institutional-calibration.manage,course.teaching-membership.read,users.authz.read,llm.model-assignment.manage,llm.rubric-template.manage
