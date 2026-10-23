@@ -242,6 +242,12 @@ platform:
       description: "Resolver incidentes de moderación de chat, conservando las validaciones de curso y organización."
       description_en: "Resolve chat moderation incidents while preserving course and organization checks."
       scope: organization
+    - code: notifications.mail-log.read
+      label: "Ver bitácora de mail"
+      label_en: "View mail log"
+      description: "Consultar el registro de correos enviados dentro de la organización."
+      description_en: "View the mail log in the organization."
+      scope: organization
     - code: notifications.moderation.read
       label: "Ver incidentes de moderación"
       label_en: "View moderation incidents"
@@ -445,6 +451,30 @@ services:
       description: "Administrar calibraciones dentro de la organización."
       description_en: "Manage calibrations in the organization."
       scope: organization
+    - code: llm.catalog.read
+      label: "Catálogos IA: ver"
+      label_en: "AI catalogs: view"
+      description: "Consultar los catálogos de IA de la plataforma."
+      description_en: "View the platform's AI catalogs."
+      scope: platform
+    - code: llm.catalog.write
+      label: "Catálogos IA: administrar"
+      label_en: "AI catalogs: manage"
+      description: "Administrar los catálogos de IA de la plataforma."
+      description_en: "Manage the platform's AI catalogs."
+      scope: platform
+    - code: llm.consumption.read
+      label: "Consumo global: ver"
+      label_en: "Global usage: view"
+      description: "Consultar el consumo global de IA en la plataforma."
+      description_en: "View global AI usage on the platform."
+      scope: platform
+    - code: llm.consumption.write
+      label: "Consumo global: administrar"
+      label_en: "Global usage: manage"
+      description: "Administrar los límites de consumo global de IA."
+      description_en: "Manage global AI usage limits."
+      scope: platform
     - code: llm.conversation.read
       label: "Conversaciones: ver"
       label_en: "Conversations: view"
@@ -512,6 +542,18 @@ services:
       description: "Resolver casos de moderación IA dentro de la organización."
       description_en: "Resolve AI moderation cases in the organization."
       scope: organization
+    - code: llm.policy.read
+      label: "Políticas IA: ver"
+      label_en: "AI policies: view"
+      description: "Consultar las políticas de IA de la plataforma."
+      description_en: "View the platform's AI policies."
+      scope: platform
+    - code: llm.policy.write
+      label: "Políticas IA: administrar"
+      label_en: "AI policies: manage"
+      description: "Administrar las políticas de IA de la plataforma."
+      description_en: "Manage the platform's AI policies."
+      scope: platform
     - code: llm.provider-credential.read
       label: "Credenciales de proveedor: ver"
       label_en: "Provider credentials: view"
@@ -524,6 +566,18 @@ services:
       description: "Administrar credenciales de proveedor dentro de la organización."
       description_en: "Manage provider credentials in the organization."
       scope: organization
+    - code: llm.provider.read
+      label: "Proveedores globales: ver"
+      label_en: "Global providers: view"
+      description: "Consultar los proveedores de IA configurados en la plataforma."
+      description_en: "View the AI providers configured on the platform."
+      scope: platform
+    - code: llm.provider.write
+      label: "Proveedores globales: administrar"
+      label_en: "Global providers: manage"
+      description: "Administrar los proveedores de IA de la plataforma."
+      description_en: "Manage the platform's AI providers."
+      scope: platform
     - code: llm.rag.read
       label: "Material IA: consultar"
       label_en: "AI materials: query"
@@ -571,6 +625,86 @@ services:
     needs:
     - course.enrollment.read
     - llm.open-answer.grade
+    permissions:
+    - code: theoretical-challenge.anonymization.read
+      label: "Anonimización: ver historial"
+      label_en: "Anonymization: view history"
+      description: "Consultar el historial de anonimización de intentos de la organización."
+      description_en: "View the organization's attempt anonymization history."
+      scope: organization
+    - code: theoretical-challenge.anonymization.write
+      label: "Anonimización: ejecutar"
+      label_en: "Anonymization: run"
+      description: "Ejecutar procesos de anonimización de intentos de la organización."
+      description_en: "Run anonymization processes for the organization's attempts."
+      scope: organization
+    - code: theoretical-challenge.attempt.read
+      label: "Intentos: ver"
+      label_en: "Attempts: view"
+      description: "Consultar intentos de cuestionarios de la organización."
+      description_en: "View the organization's quiz attempts."
+      scope: organization
+    - code: theoretical-challenge.attempt.write
+      label: "Intentos: responder y entregar"
+      label_en: "Attempts: answer and submit"
+      description: "Responder y entregar intentos propios de cuestionarios."
+      description_en: "Answer and submit the caller's quiz attempts."
+      scope: organization
+    - code: theoretical-challenge.content.read
+      label: "Cuestionarios: ver"
+      label_en: "Quizzes: view"
+      description: "Consultar cuestionarios disponibles en la organización."
+      description_en: "View quizzes available in the organization."
+      scope: organization
+    - code: theoretical-challenge.content.write
+      label: "Cuestionarios: componer y editar"
+      label_en: "Quizzes: compose and edit"
+      description: "Crear y editar cuestionarios de la organización."
+      description_en: "Create and edit the organization's quizzes."
+      scope: organization
+    - code: theoretical-challenge.correction.audit
+      label: "Corrección manual: auditar"
+      label_en: "Manual grading: audit"
+      description: "Consultar la auditoría de correcciones manuales de la organización."
+      description_en: "View the organization's manual grading audit."
+      scope: organization
+      reason: "Auditing manual grading is distinct from viewing or submitting grades."
+    - code: theoretical-challenge.correction.read
+      label: "Corrección manual: ver"
+      label_en: "Manual grading: view"
+      description: "Consultar correcciones manuales de la organización."
+      description_en: "View the organization's manual grading records."
+      scope: organization
+    - code: theoretical-challenge.correction.write
+      label: "Corrección manual: corregir"
+      label_en: "Manual grading: grade"
+      description: "Corregir manualmente intentos de la organización."
+      description_en: "Manually grade the organization's attempts."
+      scope: organization
+    - code: theoretical-challenge.item.read
+      label: "Banco de preguntas: ver"
+      label_en: "Question bank: view"
+      description: "Consultar preguntas del banco de la organización."
+      description_en: "View the organization's question bank."
+      scope: organization
+    - code: theoretical-challenge.item.write
+      label: "Banco de preguntas: crear y editar"
+      label_en: "Question bank: create and edit"
+      description: "Crear y editar preguntas del banco de la organización."
+      description_en: "Create and edit questions in the organization's bank."
+      scope: organization
+    - code: theoretical-challenge.marketplace.read
+      label: "Catálogo de preguntas: ver"
+      label_en: "Question catalogue: view"
+      description: "Consultar el catálogo de preguntas de la organización."
+      description_en: "View the organization's question catalogue."
+      scope: organization
+    - code: theoretical-challenge.marketplace.write
+      label: "Catálogo de preguntas: publicar y copiar"
+      label_en: "Question catalogue: share and copy"
+      description: "Publicar y copiar preguntas en el catálogo de la organización."
+      description_en: "Share and copy questions in the organization's catalogue."
+      scope: organization
   accounting-service:
     segment: accounting
     port: 8090
@@ -1149,6 +1283,119 @@ services:
     needs:
     - accounting.account.read
     - course.enrollment.read
+    permissions:
+    - code: market.assigned-market.read
+      label: "Mercados asignados: ver"
+      label_en: "Assigned markets: view"
+      description: "Consultar los mercados asignados dentro de la organización."
+      description_en: "View assigned markets in the organization."
+      scope: organization
+    - code: market.auction.read
+      label: "Ver subastas"
+      label_en: "View auctions"
+      description: "Consultar subastas de la organización."
+      description_en: "View the organization's auctions."
+      scope: organization
+    - code: market.auction.write
+      label: "Lanzar subastas"
+      label_en: "Launch auctions"
+      description: "Lanzar subastas dentro de la organización."
+      description_en: "Launch auctions in the organization."
+      scope: organization
+    - code: market.catalog-management.read
+      label: "Consultar catálogo de gestión"
+      label_en: "View management catalog"
+      description: "Consultar el catálogo de gestión de la organización."
+      description_en: "View the organization's management catalog."
+      scope: organization
+    - code: market.goal-contributors.read
+      label: "Aportantes de metas: ver"
+      label_en: "Goal contributors: view"
+      description: "Consultar los aportes registrados para las metas de la organización."
+      description_en: "View contributions recorded for the organization's goals."
+      scope: organization
+    - code: market.goal.contribute
+      label: "Aportar a una meta"
+      label_en: "Contribute to a goal"
+      description: "Aportar a una meta disponible en la organización."
+      description_en: "Contribute to a goal available in the organization."
+      scope: organization
+      reason: "Contributing to a goal is distinct from managing it."
+    - code: market.goal.read
+      label: "Consultar metas"
+      label_en: "View goals"
+      description: "Consultar metas disponibles en la organización."
+      description_en: "View goals available in the organization."
+      scope: organization
+    - code: market.goal.write
+      label: "Gestionar metas"
+      label_en: "Manage goals"
+      description: "Crear y administrar metas dentro de la organización."
+      description_en: "Create and manage goals in the organization."
+      scope: organization
+    - code: market.offer-status.write
+      label: "Cambiar estado de oferta"
+      label_en: "Change offer status"
+      description: "Cambiar el estado de ofertas de la organización."
+      description_en: "Change the status of the organization's offers."
+      scope: organization
+    - code: market.offer.read
+      label: "Ver detalle de oferta"
+      label_en: "View offer details"
+      description: "Consultar el detalle de ofertas de la organización."
+      description_en: "View offer details in the organization."
+      scope: organization
+    - code: market.offer.write
+      label: "Publicar y editar ofertas"
+      label_en: "Publish and edit offers"
+      description: "Publicar y editar ofertas dentro de la organización."
+      description_en: "Publish and edit offers in the organization."
+      scope: organization
+    - code: market.order.cancel
+      label: "Cancelar mi orden"
+      label_en: "Cancel my order"
+      description: "Cancelar una orden propia dentro de la organización."
+      description_en: "Cancel the caller's own order in the organization."
+      scope: organization
+      reason: "Canceling an order is distinct from purchasing or viewing orders."
+    - code: market.order.purchase
+      label: "Comprar una oferta"
+      label_en: "Purchase an offer"
+      description: "Comprar ofertas disponibles en la organización."
+      description_en: "Purchase offers available in the organization."
+      scope: organization
+      reason: "Purchasing an offer is distinct from viewing order history."
+    - code: market.order.read
+      label: "Ver mis órdenes"
+      label_en: "View my orders"
+      description: "Consultar las órdenes propias dentro de la organización."
+      description_en: "View the caller's own orders in the organization."
+      scope: organization
+    - code: market.order.stream
+      label: "Seguir estado de orden"
+      label_en: "Stream order status"
+      description: "Seguir las actualizaciones de estado de una orden propia."
+      description_en: "Follow status updates for the caller's own order."
+      scope: organization
+      reason: "Subscribing to order status updates is distinct from reading the order."
+    - code: market.sales.read
+      label: "Ver resumen de ventas"
+      label_en: "View sales summary"
+      description: "Consultar el resumen de ventas de la organización."
+      description_en: "View the organization's sales summary."
+      scope: organization
+    - code: market.store.read
+      label: "Ver catálogo de la tienda"
+      label_en: "View store catalog"
+      description: "Consultar el catálogo de la tienda de la organización."
+      description_en: "View the organization's store catalog."
+      scope: organization
+    - code: market.template.read
+      label: "Consultar plantillas base"
+      label_en: "View base templates"
+      description: "Consultar las plantillas base disponibles para la organización."
+      description_en: "View base templates available to the organization."
+      scope: organization
   community-service:
     segment: community
     port: 8102
@@ -1168,6 +1415,12 @@ services:
       label_en: "Answers: reply and edit"
       description: "Responder y editar respuestas dentro de la organización."
       description_en: "Reply and edit answers in the organization."
+      scope: organization
+    - code: community.audit.read
+      label: "Auditoría: ver"
+      label_en: "Audit: view"
+      description: "Consultar el registro de auditoría de acciones de comunidad dentro de la organización."
+      description_en: "View the audit log of community actions in the organization."
       scope: organization
     - code: community.author.read
       label: "Tarjetas de autor: ver"

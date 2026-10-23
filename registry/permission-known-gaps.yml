@@ -1,4 +1,1 @@
-out_of_stack_services:
-  - llm-service
-  - market-service
-  - theoretical-challenge-service
+out_of_stack_services: []

@@ -1,5 +1,5 @@
 {
-  "revision": "345e0b3ef9ee600c2d2a4f696e085baf2e31d9d9952f642d2eace7777ba1ca07",
+  "revision": "1d4a78297423997fd0049f26e2d29a5033bdc8790561d35b4bdb26a9b364984d",
   "permissions": [
     {
       "code": "accounting.accounts.read",
@@ -153,6 +153,13 @@
       "code": "community.answer.write",
       "label": "Respuestas: responder y editar",
       "description": "Responder y editar respuestas dentro de la organizaci\u00f3n.",
+      "scope": "organization",
+      "service": "community-service"
+    },
+    {
+      "code": "community.audit.read",
+      "label": "Auditor\u00eda: ver",
+      "description": "Consultar el registro de auditor\u00eda de acciones de comunidad dentro de la organizaci\u00f3n.",
       "scope": "organization",
       "service": "community-service"
     },
@@ -541,6 +548,34 @@
       "service": "llm-service"
     },
     {
+      "code": "llm.catalog.read",
+      "label": "Cat\u00e1logos IA: ver",
+      "description": "Consultar los cat\u00e1logos de IA de la plataforma.",
+      "scope": "platform",
+      "service": "llm-service"
+    },
+    {
+      "code": "llm.catalog.write",
+      "label": "Cat\u00e1logos IA: administrar",
+      "description": "Administrar los cat\u00e1logos de IA de la plataforma.",
+      "scope": "platform",
+      "service": "llm-service"
+    },
+    {
+      "code": "llm.consumption.read",
+      "label": "Consumo global: ver",
+      "description": "Consultar el consumo global de IA en la plataforma.",
+      "scope": "platform",
+      "service": "llm-service"
+    },
+    {
+      "code": "llm.consumption.write",
+      "label": "Consumo global: administrar",
+      "description": "Administrar los l\u00edmites de consumo global de IA.",
+      "scope": "platform",
+      "service": "llm-service"
+    },
+    {
       "code": "llm.conversation.read",
       "label": "Conversaciones: ver",
       "description": "Ver conversaciones dentro de la organizaci\u00f3n.",
@@ -619,6 +654,20 @@
       "service": "llm-service"
     },
     {
+      "code": "llm.policy.read",
+      "label": "Pol\u00edticas IA: ver",
+      "description": "Consultar las pol\u00edticas de IA de la plataforma.",
+      "scope": "platform",
+      "service": "llm-service"
+    },
+    {
+      "code": "llm.policy.write",
+      "label": "Pol\u00edticas IA: administrar",
+      "description": "Administrar las pol\u00edticas de IA de la plataforma.",
+      "scope": "platform",
+      "service": "llm-service"
+    },
+    {
       "code": "llm.provider-credential.read",
       "label": "Credenciales de proveedor: ver",
       "description": "Ver credenciales de proveedor dentro de la organizaci\u00f3n.",
@@ -630,6 +679,20 @@
       "label": "Credenciales de proveedor: administrar",
       "description": "Administrar credenciales de proveedor dentro de la organizaci\u00f3n.",
       "scope": "organization",
+      "service": "llm-service"
+    },
+    {
+      "code": "llm.provider.read",
+      "label": "Proveedores globales: ver",
+      "description": "Consultar los proveedores de IA configurados en la plataforma.",
+      "scope": "platform",
+      "service": "llm-service"
+    },
+    {
+      "code": "llm.provider.write",
+      "label": "Proveedores globales: administrar",
+      "description": "Administrar los proveedores de IA de la plataforma.",
+      "scope": "platform",
       "service": "llm-service"
     },
     {
@@ -673,6 +736,136 @@
       "description": "Administrar habilidades evaluadoras dentro de la organizaci\u00f3n.",
       "scope": "organization",
       "service": "llm-service"
+    },
+    {
+      "code": "market.assigned-market.read",
+      "label": "Mercados asignados: ver",
+      "description": "Consultar los mercados asignados dentro de la organizaci\u00f3n.",
+      "scope": "organization",
+      "service": "market-service"
+    },
+    {
+      "code": "market.auction.read",
+      "label": "Ver subastas",
+      "description": "Consultar subastas de la organizaci\u00f3n.",
+      "scope": "organization",
+      "service": "market-service"
+    },
+    {
+      "code": "market.auction.write",
+      "label": "Lanzar subastas",
+      "description": "Lanzar subastas dentro de la organizaci\u00f3n.",
+      "scope": "organization",
+      "service": "market-service"
+    },
+    {
+      "code": "market.catalog-management.read",
+      "label": "Consultar cat\u00e1logo de gesti\u00f3n",
+      "description": "Consultar el cat\u00e1logo de gesti\u00f3n de la organizaci\u00f3n.",
+      "scope": "organization",
+      "service": "market-service"
+    },
+    {
+      "code": "market.goal-contributors.read",
+      "label": "Aportantes de metas: ver",
+      "description": "Consultar los aportes registrados para las metas de la organizaci\u00f3n.",
+      "scope": "organization",
+      "service": "market-service"
+    },
+    {
+      "code": "market.goal.contribute",
+      "label": "Aportar a una meta",
+      "description": "Aportar a una meta disponible en la organizaci\u00f3n.",
+      "scope": "organization",
+      "service": "market-service",
+      "reason": "Contributing to a goal is distinct from managing it."
+    },
+    {
+      "code": "market.goal.read",
+      "label": "Consultar metas",
+      "description": "Consultar metas disponibles en la organizaci\u00f3n.",
+      "scope": "organization",
+      "service": "market-service"
+    },
+    {
+      "code": "market.goal.write",
+      "label": "Gestionar metas",
+      "description": "Crear y administrar metas dentro de la organizaci\u00f3n.",
+      "scope": "organization",
+      "service": "market-service"
+    },
+    {
+      "code": "market.offer-status.write",
+      "label": "Cambiar estado de oferta",
+      "description": "Cambiar el estado de ofertas de la organizaci\u00f3n.",
+      "scope": "organization",
+      "service": "market-service"
+    },
+    {
+      "code": "market.offer.read",
+      "label": "Ver detalle de oferta",
+      "description": "Consultar el detalle de ofertas de la organizaci\u00f3n.",
+      "scope": "organization",
+      "service": "market-service"
+    },
+    {
+      "code": "market.offer.write",
+      "label": "Publicar y editar ofertas",
+      "description": "Publicar y editar ofertas dentro de la organizaci\u00f3n.",
+      "scope": "organization",
+      "service": "market-service"
+    },
+    {
+      "code": "market.order.cancel",
+      "label": "Cancelar mi orden",
+      "description": "Cancelar una orden propia dentro de la organizaci\u00f3n.",
+      "scope": "organization",
+      "service": "market-service",
+      "reason": "Canceling an order is distinct from purchasing or viewing orders."
+    },
+    {
+      "code": "market.order.purchase",
+      "label": "Comprar una oferta",
+      "description": "Comprar ofertas disponibles en la organizaci\u00f3n.",
+      "scope": "organization",
+      "service": "market-service",
+      "reason": "Purchasing an offer is distinct from viewing order history."
+    },
+    {
+      "code": "market.order.read",
+      "label": "Ver mis \u00f3rdenes",
+      "description": "Consultar las \u00f3rdenes propias dentro de la organizaci\u00f3n.",
+      "scope": "organization",
+      "service": "market-service"
+    },
+    {
+      "code": "market.order.stream",
+      "label": "Seguir estado de orden",
+      "description": "Seguir las actualizaciones de estado de una orden propia.",
+      "scope": "organization",
+      "service": "market-service",
+      "reason": "Subscribing to order status updates is distinct from reading the order."
+    },
+    {
+      "code": "market.sales.read",
+      "label": "Ver resumen de ventas",
+      "description": "Consultar el resumen de ventas de la organizaci\u00f3n.",
+      "scope": "organization",
+      "service": "market-service"
+    },
+    {
+      "code": "market.store.read",
+      "label": "Ver cat\u00e1logo de la tienda",
+      "description": "Consultar el cat\u00e1logo de la tienda de la organizaci\u00f3n.",
+      "scope": "organization",
+      "service": "market-service"
+    },
+    {
+      "code": "market.template.read",
+      "label": "Consultar plantillas base",
+      "description": "Consultar las plantillas base disponibles para la organizaci\u00f3n.",
+      "scope": "organization",
+      "service": "market-service"
     },
     {
       "code": "notifications.appeals.resolve",
@@ -722,6 +915,13 @@
       "code": "notifications.incident.write",
       "label": "Incidentes de moderaci\u00f3n: resolver",
       "description": "Resolver incidentes de moderaci\u00f3n de chat, conservando las validaciones de curso y organizaci\u00f3n.",
+      "scope": "organization",
+      "service": "notifications-service"
+    },
+    {
+      "code": "notifications.mail-log.read",
+      "label": "Ver bit\u00e1cora de mail",
+      "description": "Consultar el registro de correos enviados dentro de la organizaci\u00f3n.",
       "scope": "organization",
       "service": "notifications-service"
     },
@@ -1078,6 +1278,98 @@
       "description": "Asignar un destino de ejecuci\u00f3n a la organizaci\u00f3n.",
       "scope": "organization",
       "service": "sandbox-service"
+    },
+    {
+      "code": "theoretical-challenge.anonymization.read",
+      "label": "Anonimizaci\u00f3n: ver historial",
+      "description": "Consultar el historial de anonimizaci\u00f3n de intentos de la organizaci\u00f3n.",
+      "scope": "organization",
+      "service": "theoretical-challenge-service"
+    },
+    {
+      "code": "theoretical-challenge.anonymization.write",
+      "label": "Anonimizaci\u00f3n: ejecutar",
+      "description": "Ejecutar procesos de anonimizaci\u00f3n de intentos de la organizaci\u00f3n.",
+      "scope": "organization",
+      "service": "theoretical-challenge-service"
+    },
+    {
+      "code": "theoretical-challenge.attempt.read",
+      "label": "Intentos: ver",
+      "description": "Consultar intentos de cuestionarios de la organizaci\u00f3n.",
+      "scope": "organization",
+      "service": "theoretical-challenge-service"
+    },
+    {
+      "code": "theoretical-challenge.attempt.write",
+      "label": "Intentos: responder y entregar",
+      "description": "Responder y entregar intentos propios de cuestionarios.",
+      "scope": "organization",
+      "service": "theoretical-challenge-service"
+    },
+    {
+      "code": "theoretical-challenge.content.read",
+      "label": "Cuestionarios: ver",
+      "description": "Consultar cuestionarios disponibles en la organizaci\u00f3n.",
+      "scope": "organization",
+      "service": "theoretical-challenge-service"
+    },
+    {
+      "code": "theoretical-challenge.content.write",
+      "label": "Cuestionarios: componer y editar",
+      "description": "Crear y editar cuestionarios de la organizaci\u00f3n.",
+      "scope": "organization",
+      "service": "theoretical-challenge-service"
+    },
+    {
+      "code": "theoretical-challenge.correction.audit",
+      "label": "Correcci\u00f3n manual: auditar",
+      "description": "Consultar la auditor\u00eda de correcciones manuales de la organizaci\u00f3n.",
+      "scope": "organization",
+      "service": "theoretical-challenge-service",
+      "reason": "Auditing manual grading is distinct from viewing or submitting grades."
+    },
+    {
+      "code": "theoretical-challenge.correction.read",
+      "label": "Correcci\u00f3n manual: ver",
+      "description": "Consultar correcciones manuales de la organizaci\u00f3n.",
+      "scope": "organization",
+      "service": "theoretical-challenge-service"
+    },
+    {
+      "code": "theoretical-challenge.correction.write",
+      "label": "Correcci\u00f3n manual: corregir",
+      "description": "Corregir manualmente intentos de la organizaci\u00f3n.",
+      "scope": "organization",
+      "service": "theoretical-challenge-service"
+    },
+    {
+      "code": "theoretical-challenge.item.read",
+      "label": "Banco de preguntas: ver",
+      "description": "Consultar preguntas del banco de la organizaci\u00f3n.",
+      "scope": "organization",
+      "service": "theoretical-challenge-service"
+    },
+    {
+      "code": "theoretical-challenge.item.write",
+      "label": "Banco de preguntas: crear y editar",
+      "description": "Crear y editar preguntas del banco de la organizaci\u00f3n.",
+      "scope": "organization",
+      "service": "theoretical-challenge-service"
+    },
+    {
+      "code": "theoretical-challenge.marketplace.read",
+      "label": "Cat\u00e1logo de preguntas: ver",
+      "description": "Consultar el cat\u00e1logo de preguntas de la organizaci\u00f3n.",
+      "scope": "organization",
+      "service": "theoretical-challenge-service"
+    },
+    {
+      "code": "theoretical-challenge.marketplace.write",
+      "label": "Cat\u00e1logo de preguntas: publicar y copiar",
+      "description": "Publicar y copiar preguntas en el cat\u00e1logo de la organizaci\u00f3n.",
+      "scope": "organization",
+      "service": "theoretical-challenge-service"
     },
     {
       "code": "users.access-history.read",

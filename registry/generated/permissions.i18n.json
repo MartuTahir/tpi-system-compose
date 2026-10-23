@@ -1,5 +1,5 @@
 {
-  "revision": "345e0b3ef9ee600c2d2a4f696e085baf2e31d9d9952f642d2eace7777ba1ca07",
+  "revision": "1d4a78297423997fd0049f26e2d29a5033bdc8790561d35b4bdb26a9b364984d",
   "permissions": [
     {
       "code": "accounting.accounts.read",
@@ -110,6 +110,11 @@
       "code": "community.answer.write",
       "label_en": "Answers: reply and edit",
       "description_en": "Reply and edit answers in the organization."
+    },
+    {
+      "code": "community.audit.read",
+      "label_en": "Audit: view",
+      "description_en": "View the audit log of community actions in the organization."
     },
     {
       "code": "community.author.read",
@@ -377,6 +382,26 @@
       "description_en": "View calibrations in the organization."
     },
     {
+      "code": "llm.catalog.read",
+      "label_en": "AI catalogs: view",
+      "description_en": "View the platform's AI catalogs."
+    },
+    {
+      "code": "llm.catalog.write",
+      "label_en": "AI catalogs: manage",
+      "description_en": "Manage the platform's AI catalogs."
+    },
+    {
+      "code": "llm.consumption.read",
+      "label_en": "Global usage: view",
+      "description_en": "View global AI usage on the platform."
+    },
+    {
+      "code": "llm.consumption.write",
+      "label_en": "Global usage: manage",
+      "description_en": "Manage global AI usage limits."
+    },
+    {
       "code": "llm.conversation.read",
       "label_en": "Conversations: view",
       "description_en": "View conversations in the organization."
@@ -432,6 +457,16 @@
       "description_en": "Resolve AI moderation cases in the organization."
     },
     {
+      "code": "llm.policy.read",
+      "label_en": "AI policies: view",
+      "description_en": "View the platform's AI policies."
+    },
+    {
+      "code": "llm.policy.write",
+      "label_en": "AI policies: manage",
+      "description_en": "Manage the platform's AI policies."
+    },
+    {
       "code": "llm.provider-credential.read",
       "label_en": "Provider credentials: view",
       "description_en": "View provider credentials in the organization."
@@ -440,6 +475,16 @@
       "code": "llm.provider-credential.write",
       "label_en": "Provider credentials: manage",
       "description_en": "Manage provider credentials in the organization."
+    },
+    {
+      "code": "llm.provider.read",
+      "label_en": "Global providers: view",
+      "description_en": "View the AI providers configured on the platform."
+    },
+    {
+      "code": "llm.provider.write",
+      "label_en": "Global providers: manage",
+      "description_en": "Manage the platform's AI providers."
     },
     {
       "code": "llm.rag.read",
@@ -470,6 +515,96 @@
       "code": "llm.skill.write",
       "label_en": "Evaluator skills: manage",
       "description_en": "Manage evaluator skills in the organization."
+    },
+    {
+      "code": "market.assigned-market.read",
+      "label_en": "Assigned markets: view",
+      "description_en": "View assigned markets in the organization."
+    },
+    {
+      "code": "market.auction.read",
+      "label_en": "View auctions",
+      "description_en": "View the organization's auctions."
+    },
+    {
+      "code": "market.auction.write",
+      "label_en": "Launch auctions",
+      "description_en": "Launch auctions in the organization."
+    },
+    {
+      "code": "market.catalog-management.read",
+      "label_en": "View management catalog",
+      "description_en": "View the organization's management catalog."
+    },
+    {
+      "code": "market.goal-contributors.read",
+      "label_en": "Goal contributors: view",
+      "description_en": "View contributions recorded for the organization's goals."
+    },
+    {
+      "code": "market.goal.contribute",
+      "label_en": "Contribute to a goal",
+      "description_en": "Contribute to a goal available in the organization."
+    },
+    {
+      "code": "market.goal.read",
+      "label_en": "View goals",
+      "description_en": "View goals available in the organization."
+    },
+    {
+      "code": "market.goal.write",
+      "label_en": "Manage goals",
+      "description_en": "Create and manage goals in the organization."
+    },
+    {
+      "code": "market.offer-status.write",
+      "label_en": "Change offer status",
+      "description_en": "Change the status of the organization's offers."
+    },
+    {
+      "code": "market.offer.read",
+      "label_en": "View offer details",
+      "description_en": "View offer details in the organization."
+    },
+    {
+      "code": "market.offer.write",
+      "label_en": "Publish and edit offers",
+      "description_en": "Publish and edit offers in the organization."
+    },
+    {
+      "code": "market.order.cancel",
+      "label_en": "Cancel my order",
+      "description_en": "Cancel the caller's own order in the organization."
+    },
+    {
+      "code": "market.order.purchase",
+      "label_en": "Purchase an offer",
+      "description_en": "Purchase offers available in the organization."
+    },
+    {
+      "code": "market.order.read",
+      "label_en": "View my orders",
+      "description_en": "View the caller's own orders in the organization."
+    },
+    {
+      "code": "market.order.stream",
+      "label_en": "Stream order status",
+      "description_en": "Follow status updates for the caller's own order."
+    },
+    {
+      "code": "market.sales.read",
+      "label_en": "View sales summary",
+      "description_en": "View the organization's sales summary."
+    },
+    {
+      "code": "market.store.read",
+      "label_en": "View store catalog",
+      "description_en": "View the organization's store catalog."
+    },
+    {
+      "code": "market.template.read",
+      "label_en": "View base templates",
+      "description_en": "View base templates available to the organization."
     },
     {
       "code": "notifications.appeals.resolve",
@@ -505,6 +640,11 @@
       "code": "notifications.incident.write",
       "label_en": "Moderation incidents: resolve",
       "description_en": "Resolve chat moderation incidents while preserving course and organization checks."
+    },
+    {
+      "code": "notifications.mail-log.read",
+      "label_en": "View mail log",
+      "description_en": "View the mail log in the organization."
     },
     {
       "code": "notifications.moderation.read",
@@ -755,6 +895,71 @@
       "code": "sandbox.target-assignment.write",
       "label_en": "Sandbox: assign target",
       "description_en": "Assign an execution target to the organization."
+    },
+    {
+      "code": "theoretical-challenge.anonymization.read",
+      "label_en": "Anonymization: view history",
+      "description_en": "View the organization's attempt anonymization history."
+    },
+    {
+      "code": "theoretical-challenge.anonymization.write",
+      "label_en": "Anonymization: run",
+      "description_en": "Run anonymization processes for the organization's attempts."
+    },
+    {
+      "code": "theoretical-challenge.attempt.read",
+      "label_en": "Attempts: view",
+      "description_en": "View the organization's quiz attempts."
+    },
+    {
+      "code": "theoretical-challenge.attempt.write",
+      "label_en": "Attempts: answer and submit",
+      "description_en": "Answer and submit the caller's quiz attempts."
+    },
+    {
+      "code": "theoretical-challenge.content.read",
+      "label_en": "Quizzes: view",
+      "description_en": "View quizzes available in the organization."
+    },
+    {
+      "code": "theoretical-challenge.content.write",
+      "label_en": "Quizzes: compose and edit",
+      "description_en": "Create and edit the organization's quizzes."
+    },
+    {
+      "code": "theoretical-challenge.correction.audit",
+      "label_en": "Manual grading: audit",
+      "description_en": "View the organization's manual grading audit."
+    },
+    {
+      "code": "theoretical-challenge.correction.read",
+      "label_en": "Manual grading: view",
+      "description_en": "View the organization's manual grading records."
+    },
+    {
+      "code": "theoretical-challenge.correction.write",
+      "label_en": "Manual grading: grade",
+      "description_en": "Manually grade the organization's attempts."
+    },
+    {
+      "code": "theoretical-challenge.item.read",
+      "label_en": "Question bank: view",
+      "description_en": "View the organization's question bank."
+    },
+    {
+      "code": "theoretical-challenge.item.write",
+      "label_en": "Question bank: create and edit",
+      "description_en": "Create and edit questions in the organization's bank."
+    },
+    {
+      "code": "theoretical-challenge.marketplace.read",
+      "label_en": "Question catalogue: view",
+      "description_en": "View the organization's question catalogue."
+    },
+    {
+      "code": "theoretical-challenge.marketplace.write",
+      "label_en": "Question catalogue: share and copy",
+      "description_en": "Share and copy questions in the organization's catalogue."
     },
     {
       "code": "users.access-history.read",
