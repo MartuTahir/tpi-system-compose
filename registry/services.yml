@@ -470,7 +470,7 @@ services:
       label_en: "AI catalogs: view"
       description: "Consultar los catálogos de IA de la plataforma."
       description_en: "View the platform's AI catalogs."
-      scope: platform
+      scope: organization
     - code: llm.catalog.write
       label: "Catálogos IA: administrar"
       label_en: "AI catalogs: manage"
@@ -482,7 +482,7 @@ services:
       label_en: "Global usage: view"
       description: "Consultar el consumo global de IA en la plataforma."
       description_en: "View global AI usage on the platform."
-      scope: platform
+      scope: organization
     - code: llm.consumption.write
       label: "Consumo global: administrar"
       label_en: "Global usage: manage"
@@ -561,7 +561,7 @@ services:
       label_en: "AI policies: view"
       description: "Consultar las políticas de IA de la plataforma."
       description_en: "View the platform's AI policies."
-      scope: platform
+      scope: organization
     - code: llm.policy.write
       label: "Políticas IA: administrar"
       label_en: "AI policies: manage"
@@ -585,7 +585,7 @@ services:
       label_en: "Global providers: view"
       description: "Consultar los proveedores de IA configurados en la plataforma."
       description_en: "View the AI providers configured on the platform."
-      scope: platform
+      scope: organization
     - code: llm.provider.write
       label: "Proveedores globales: administrar"
       label_en: "Global providers: manage"

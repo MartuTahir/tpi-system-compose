@@ -1,5 +1,5 @@
 {
-  "revision": "9ba6c8aeaece886bf4fdaad6b03eed6a9f9b8111e05f75f1dfc9ecafcd92a5ce",
+  "revision": "e4ad29ed015a18b86904f43dadd9bfa437c0cd480b04c8f15025741a3ac7c667",
   "permissions": [
     {
       "code": "accounting.accounts.read",
@@ -551,7 +551,7 @@
       "code": "llm.catalog.read",
       "label": "Cat\u00e1logos IA: ver",
       "description": "Consultar los cat\u00e1logos de IA de la plataforma.",
-      "scope": "platform",
+      "scope": "organization",
       "service": "llm-service"
     },
     {
@@ -565,7 +565,7 @@
       "code": "llm.consumption.read",
       "label": "Consumo global: ver",
       "description": "Consultar el consumo global de IA en la plataforma.",
-      "scope": "platform",
+      "scope": "organization",
       "service": "llm-service"
     },
     {
@@ -657,7 +657,7 @@
       "code": "llm.policy.read",
       "label": "Pol\u00edticas IA: ver",
       "description": "Consultar las pol\u00edticas de IA de la plataforma.",
-      "scope": "platform",
+      "scope": "organization",
       "service": "llm-service"
     },
     {
@@ -685,7 +685,7 @@
       "code": "llm.provider.read",
       "label": "Proveedores globales: ver",
       "description": "Consultar los proveedores de IA configurados en la plataforma.",
-      "scope": "platform",
+      "scope": "organization",
       "service": "llm-service"
     },
     {
