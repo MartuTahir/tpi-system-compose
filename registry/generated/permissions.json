@@ -1,5 +1,5 @@
 {
-  "revision": "1d4a78297423997fd0049f26e2d29a5033bdc8790561d35b4bdb26a9b364984d",
+  "revision": "f6f5e77074b482e45eb70f0bfb3cd3256dcce6d0898097a2d944199443050c73",
   "permissions": [
     {
       "code": "accounting.accounts.read",
@@ -868,14 +868,6 @@
       "service": "market-service"
     },
     {
-      "code": "notifications.appeals.resolve",
-      "label": "Resolver apelaciones de chat",
-      "description": "Resolver apelaciones de chat dentro de la organizaci\u00f3n.",
-      "scope": "organization",
-      "service": "notifications-service",
-      "reason": "Resolving an appeal is distinct from reading appeals and keeps the existing course-reviewer checks."
-    },
-    {
       "code": "notifications.broadcast.write",
       "label": "Enviar avisos manuales",
       "description": "Enviar avisos manuales dentro de la organizaci\u00f3n.",
@@ -888,6 +880,22 @@
       "description": "Administrar categor\u00edas en la plataforma.",
       "scope": "platform",
       "service": "notifications-service"
+    },
+    {
+      "code": "notifications.chat-directory.read",
+      "label": "Buscar personas para chatear",
+      "description": "Buscar personas de la organizaci\u00f3n para iniciar una conversaci\u00f3n de chat.",
+      "scope": "organization",
+      "service": "notifications-service",
+      "reason": "Chat people search is distinct from the support directory search and is open to every chat participant."
+    },
+    {
+      "code": "notifications.chat.clear",
+      "label": "Vaciar mi vista de una conversaci\u00f3n",
+      "description": "Vaciar la propia vista de una conversaci\u00f3n de chat a partir de este momento.",
+      "scope": "organization",
+      "service": "notifications-service",
+      "reason": "Clearing only hides history for the caller; it is distinct from moderation and retention."
     },
     {
       "code": "notifications.directory.read",
@@ -912,18 +920,19 @@
       "service": "notifications-service"
     },
     {
-      "code": "notifications.incident.write",
-      "label": "Incidentes de moderaci\u00f3n: resolver",
-      "description": "Resolver incidentes de moderaci\u00f3n de chat, conservando las validaciones de curso y organizaci\u00f3n.",
-      "scope": "organization",
-      "service": "notifications-service"
-    },
-    {
       "code": "notifications.mail-log.read",
       "label": "Ver bit\u00e1cora de mail",
       "description": "Consultar el registro de correos enviados dentro de la organizaci\u00f3n.",
       "scope": "organization",
       "service": "notifications-service"
+    },
+    {
+      "code": "notifications.moderation-history.read",
+      "label": "Ver historial de moderaci\u00f3n",
+      "description": "Consultar el historial de moderaci\u00f3n de chat de la organizaci\u00f3n.",
+      "scope": "organization",
+      "service": "notifications-service",
+      "reason": "The history spans past incidents, blocked messages and appeals, and every read is audited."
     },
     {
       "code": "notifications.moderation.read",

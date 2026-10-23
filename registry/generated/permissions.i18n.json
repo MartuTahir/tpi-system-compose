@@ -1,5 +1,5 @@
 {
-  "revision": "1d4a78297423997fd0049f26e2d29a5033bdc8790561d35b4bdb26a9b364984d",
+  "revision": "f6f5e77074b482e45eb70f0bfb3cd3256dcce6d0898097a2d944199443050c73",
   "permissions": [
     {
       "code": "accounting.accounts.read",
@@ -607,11 +607,6 @@
       "description_en": "View base templates available to the organization."
     },
     {
-      "code": "notifications.appeals.resolve",
-      "label_en": "Resolve chat appeals",
-      "description_en": "Resolve chat appeals in the organization."
-    },
-    {
       "code": "notifications.broadcast.write",
       "label_en": "Send manual notices",
       "description_en": "Send manual notices in the organization."
@@ -620,6 +615,16 @@
       "code": "notifications.categories.write",
       "label_en": "Manage categories",
       "description_en": "Manage categories on the platform."
+    },
+    {
+      "code": "notifications.chat-directory.read",
+      "label_en": "Search people to chat with",
+      "description_en": "Search people in the organization to start a chat conversation."
+    },
+    {
+      "code": "notifications.chat.clear",
+      "label_en": "Clear my view of a conversation",
+      "description_en": "Clear one's own view of a chat conversation from now on."
     },
     {
       "code": "notifications.directory.read",
@@ -637,14 +642,14 @@
       "description_en": "View AI governance alerts in the organization."
     },
     {
-      "code": "notifications.incident.write",
-      "label_en": "Moderation incidents: resolve",
-      "description_en": "Resolve chat moderation incidents while preserving course and organization checks."
-    },
-    {
       "code": "notifications.mail-log.read",
       "label_en": "View mail log",
       "description_en": "View the mail log in the organization."
+    },
+    {
+      "code": "notifications.moderation-history.read",
+      "label_en": "View moderation history",
+      "description_en": "View the chat moderation history of the organization."
     },
     {
       "code": "notifications.moderation.read",

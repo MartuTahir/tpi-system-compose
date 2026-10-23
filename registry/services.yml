@@ -198,13 +198,6 @@ platform:
     - users.directory.active-ids
     - users.authz.read
     permissions:
-    - code: notifications.appeals.resolve
-      label: "Resolver apelaciones de chat"
-      label_en: "Resolve chat appeals"
-      description: "Resolver apelaciones de chat dentro de la organización."
-      description_en: "Resolve chat appeals in the organization."
-      scope: organization
-      reason: "Resolving an appeal is distinct from reading appeals and keeps the existing course-reviewer checks."
     - code: notifications.broadcast.write
       label: "Enviar avisos manuales"
       label_en: "Send manual notices"
@@ -217,6 +210,20 @@ platform:
       description: "Administrar categorías en la plataforma."
       description_en: "Manage categories on the platform."
       scope: platform
+    - code: notifications.chat-directory.read
+      label: "Buscar personas para chatear"
+      label_en: "Search people to chat with"
+      description: "Buscar personas de la organización para iniciar una conversación de chat."
+      description_en: "Search people in the organization to start a chat conversation."
+      scope: organization
+      reason: "Chat people search is distinct from the support directory search and is open to every chat participant."
+    - code: notifications.chat.clear
+      label: "Vaciar mi vista de una conversación"
+      label_en: "Clear my view of a conversation"
+      description: "Vaciar la propia vista de una conversación de chat a partir de este momento."
+      description_en: "Clear one's own view of a chat conversation from now on."
+      scope: organization
+      reason: "Clearing only hides history for the caller; it is distinct from moderation and retention."
     - code: notifications.directory.read
       label: "Buscar usuarios (soporte)"
       label_en: "Search users (support)"
@@ -236,18 +243,19 @@ platform:
       description: "Ver alertas de gobernanza IA dentro de la organización."
       description_en: "View AI governance alerts in the organization."
       scope: organization
-    - code: notifications.incident.write
-      label: "Incidentes de moderación: resolver"
-      label_en: "Moderation incidents: resolve"
-      description: "Resolver incidentes de moderación de chat, conservando las validaciones de curso y organización."
-      description_en: "Resolve chat moderation incidents while preserving course and organization checks."
-      scope: organization
     - code: notifications.mail-log.read
       label: "Ver bitácora de mail"
       label_en: "View mail log"
       description: "Consultar el registro de correos enviados dentro de la organización."
       description_en: "View the mail log in the organization."
       scope: organization
+    - code: notifications.moderation-history.read
+      label: "Ver historial de moderación"
+      label_en: "View moderation history"
+      description: "Consultar el historial de moderación de chat de la organización."
+      description_en: "View the chat moderation history of the organization."
+      scope: organization
+      reason: "The history spans past incidents, blocked messages and appeals, and every read is audited."
     - code: notifications.moderation.read
       label: "Ver incidentes de moderación"
       label_en: "View moderation incidents"
