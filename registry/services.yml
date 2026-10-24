@@ -159,6 +159,7 @@ services:
     - course.activities.read
     - course.groups.read
     - course.restrictions.read
+    - course.parameters.read
     - users.profile.read
     - users.legajo.read
   backoffice-service:
