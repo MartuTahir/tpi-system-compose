@@ -645,6 +645,7 @@ services:
     - course.enrollment.read
     - llm.open-answer.grade
     - users.authz.read
+    - users.profile.read
     permissions:
     - code: theoretical-challenge.anonymization.read
       label: "Anonimización: ver historial"
