@@ -440,6 +440,8 @@ services:
     needs:
     - course.enrollment.read
     - course.activities.read
+    - course.sections.read
+    - course.restrictions.read
     - backoffice.parameters.read
     - users.authz.read
     permissions:
@@ -1317,6 +1319,7 @@ services:
     - users.authz.read
     - llm.model-assignment.manage
     - llm.rubric-template.manage
+    - course.parameters.read
     permissions:
     - code: backoffice.reports.read
       label: "Reportes: ver"
