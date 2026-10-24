@@ -33,6 +33,17 @@ services:
       # its secret is in Vault, secret/tpi/shared/clients/notifications, and mirrored in .env.
       GATEWAY_URL: http://nginx:3000
       LLM_MODERATION_ENDPOINT: http://nginx:3000/api/llm/moderation/v1/decisions
+      # Chat messages are stored AES-256-GCM encrypted; the service does not start without a key (docs/notifications.md).
+      CHAT_ENCRYPTION_KEYS: ${CHAT_ENCRYPTION_KEYS:?missing CHAT_ENCRYPTION_KEYS in .env}
+      CHAT_ENCRYPTION_ACTIVE_KEY: ${CHAT_ENCRYPTION_ACTIVE_KEY:?missing CHAT_ENCRYPTION_ACTIVE_KEY in .env}
+      CHAT_ENCRYPTION_BACKFILL_ENABLED: ${CHAT_ENCRYPTION_BACKFILL_ENABLED:-true}
+      CHAT_ENCRYPTION_BACKFILL_BATCH_SIZE: ${CHAT_ENCRYPTION_BACKFILL_BATCH_SIZE:-500}
+      # Discord bot and OAuth stay inactive while these are empty.
+      DISCORD_BOT_TOKEN: ${DISCORD_BOT_TOKEN:-}
+      DISCORD_CLIENT_ID: ${DISCORD_CLIENT_ID:-}
+      DISCORD_CLIENT_SECRET: ${DISCORD_CLIENT_SECRET:-}
+      DISCORD_REDIRECT_URI: ${DISCORD_REDIRECT_URI:-}
+      DISCORD_USER_REDIRECT_URI: ${DISCORD_USER_REDIRECT_URI:-}
       APP_CLIENT_ID: notifications-service
       APP_CLIENT_SECRET: ${NOTIFICATIONS_CLIENT_SECRET:-}
       EUREKA_URL: http://eureka:8761/eureka/

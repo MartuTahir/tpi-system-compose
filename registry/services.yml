@@ -13,6 +13,10 @@ platform:
     - users.identity.lookup
     - users.directory.by-ids
     - users.directory.active-ids
+    - accounting.account.read
+    - roadmap.health.read
+    - backoffice.parameters.read
+    - course.cohorts.read
 
 services:
   course-service:
@@ -45,9 +49,11 @@ services:
     database: postgres
     offers:
     - llm.golden-set.manage
+    - llm.generator.manage
     - llm.rubric-template.manage
     - llm.institutional-calibration.manage
     - llm.tutor.interact
+    - llm.inference.invoke
     - llm.rag.query
     - llm.moderation.decide
     - llm.open-answer.grade
@@ -67,6 +73,7 @@ services:
     needs:
     - course.enrollment.read
     - llm.open-answer.grade
+    - users.profile.read
   accounting-service:
     segment: accounting
     port: 8090
@@ -104,6 +111,7 @@ services:
     - users.git-author.read
     - sandbox.executions.use
     - llm.tutor.interact
+    - llm.inference.invoke
     - practical-challenge.ping.read
     - users.assessment.issue
     - assessment.ingest
@@ -112,6 +120,7 @@ services:
     - assessment.submit
     - course.teaching-membership.read
     - course.cohorts.read
+    - llm.generator.manage
     - challenges.catalog.read
     - practical-challenge.ai-evaluation.write
     - backoffice.git.global-repository.read
@@ -144,6 +153,7 @@ services:
     offers:
     - roadmap.gate.read
     - roadmap.progress.read
+    - roadmap.health.read
     needs:
     - course.enrollment.read
     - course.teaching-membership.read
@@ -154,6 +164,7 @@ services:
     - course.activities.read
     - course.groups.read
     - course.restrictions.read
+    - course.parameters.read
     - users.profile.read
     - users.legajo.read
   backoffice-service:
@@ -179,6 +190,7 @@ services:
     needs:
     - accounting.account.read
     - course.enrollment.read
+    - course.parameters.read
   community-service:
     segment: community
     port: 8102
