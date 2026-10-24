@@ -139,6 +139,17 @@ server {
         proxy_send_timeout 360s;
     }
 
+    # Teacher Git transport needs streaming uploads and deadlines above the gateway's 300 s idle limit.
+    location ~ "^/api/practical-challenge/challenges/[0-9a-f-]{36}/git-local/repository\.git/" {
+        proxy_pass http://api_gateway;
+        include /etc/nginx/conf.d/proxy-common.inc;
+        client_max_body_size 50m;
+        proxy_request_buffering off;
+        proxy_buffering off;
+        proxy_read_timeout 360s;
+        proxy_send_timeout 360s;
+    }
+
     # Server-sent events (the notification stream, the order status stream) are long-lived and idle
     # between events: the 30 s read timeout of /api/ cuts them, so give them an hour. Regex
     # locations win over the prefix above.
