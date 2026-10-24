@@ -13,6 +13,10 @@ platform:
     - users.identity.lookup
     - users.directory.by-ids
     - users.directory.active-ids
+    - accounting.account.read
+    - roadmap.health.read
+    - backoffice.parameters.read
+    - course.cohorts.read
 
 services:
   course-service:
@@ -149,6 +153,7 @@ services:
     offers:
     - roadmap.gate.read
     - roadmap.progress.read
+    - roadmap.health.read
     needs:
     - course.enrollment.read
     - course.teaching-membership.read
