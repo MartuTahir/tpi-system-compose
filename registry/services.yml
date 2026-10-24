@@ -1261,6 +1261,7 @@ services:
     - course.activities.read
     - course.groups.read
     - course.restrictions.read
+    - course.parameters.read
     - users.profile.read
     - users.legajo.read
     - users.authz.read
@@ -1413,6 +1414,7 @@ services:
     - accounting.account.read
     - course.enrollment.read
     - users.authz.read
+    - course.parameters.read
     permissions:
     - code: market.assigned-market.read
       label: "Mercados asignados: ver"
