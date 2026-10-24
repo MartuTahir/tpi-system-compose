@@ -11,7 +11,7 @@
 #
 # Not dev mode: Raft storage on a named volume, TLS, sealed after every restart. vault-init unseals it
 # with the single key it wrote to ./secrets/vault/init (mode 600, host user) when it initialized it.
-# Memory: every container has a limit; the three of them stay under 300 MiB.
+# Memory: every container has a limit (272 MiB together; about 70 MiB in use when idle).
 name: tpi-local-secrets
 
 services:
@@ -24,7 +24,7 @@ services:
       VAULT_API_ADDR: https://vault:8200
       VAULT_CLUSTER_ADDR: https://vault:8201
       # Go's runtime sizes itself to the host, not the container: cap it below mem_limit.
-      GOMEMLIMIT: 160MiB
+      GOMEMLIMIT: 100MiB
     ports: ["${VAULT_BIND_ADDR:-127.0.0.1}:8200:8200"]
     volumes:
       - ${TPI_COMPOSE_REPO:?set TPI_COMPOSE_REPO to the tpi-system-compose checkout}/vault/server/vault.hcl:/vault/config/vault.hcl:ro
@@ -38,7 +38,7 @@ services:
       retries: 30
       start_period: 20s
     networks: {stack: {aliases: [vault]}}
-    mem_limit: 192m
+    mem_limit: 128m
     restart: unless-stopped
 
   # Same loop as the server (vault/server/init.sh), but as the host user and on a bind mount: the
@@ -81,7 +81,7 @@ services:
       timeout: 5s
       retries: 10
     networks: {stack: {aliases: [garage]}}
-    mem_limit: 128m
+    mem_limit: 96m
     restart: unless-stopped
 
 networks:

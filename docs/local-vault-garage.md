@@ -10,10 +10,10 @@ only covers what is different locally.
 
 | Piece | Where | Notes |
 |---|---|---|
-| `tpi-local-vault` | project `tpi-local-secrets`, `local/vault-garage/compose.yml` | Raft on volume `vault-data`, TLS, **not** dev mode. `127.0.0.1:8200`. 192 MiB limit |
+| `tpi-local-vault` | project `tpi-local-secrets`, `local/vault-garage/compose.yml` | Raft on volume `vault-data`, TLS, **not** dev mode. `127.0.0.1:8200`. 128 MiB limit |
 | `tpi-local-vault-init` | same | `vault/server/init.sh` as the host user: initializes once, unseals after every restart. 48 MiB |
-| `tpi-local-garage` | same | `garage/garage.toml`, volumes `garage-meta`/`garage-data`, S3 on `127.0.0.1:3900`, admin 3903 not published. 128 MiB |
-| `vault-agent-<svc>` | the stack's own compose file | renders `secret/tpi/<service>/env` into `/run/secrets/app.env` on a tmpfs volume. 48 MiB each |
+| `tpi-local-garage` | same | `garage/garage.toml`, volumes `garage-meta`/`garage-data`, S3 on `127.0.0.1:3900`, admin 3903 not published. 96 MiB |
+| `vault-agent-<svc>` | the stack's own compose file | renders `secret/tpi/<service>/env` into `/run/secrets/app.env` on a tmpfs volume. 40 MiB each |
 
 The project joins the stack network (`STACK_NETWORK`, default `tpi-onbranch_default`) with the
 aliases `vault` and `garage`, the same names the server uses, so service config does not change
@@ -101,7 +101,7 @@ Then, in the stack's compose file (with a backup first):
       - ./secrets/vault/tls/ca.pem:/vault/tls/ca.pem:ro
       - courses-secrets:/run/secrets
     healthcheck: {test: ["CMD-SHELL", "test -s /run/secrets/app.env"], interval: 5s, timeout: 3s, retries: 40}
-    mem_limit: 48m
+    mem_limit: 40m
     restart: unless-stopped
 
   courses:
