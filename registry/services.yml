@@ -178,6 +178,7 @@ services:
     needs:
     - accounting.account.read
     - course.enrollment.read
+    - course.parameters.read
   community-service:
     segment: community
     port: 8102
