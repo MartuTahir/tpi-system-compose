@@ -1016,6 +1016,18 @@ services:
       description: "Registrar ajustes de nota de un intento."
       description_en: "Record grade adjustments of an attempt."
       scope: organization
+    - code: practical-challenge.refactoring-baseline.read
+      label: "Línea base de refactorización: ver"
+      label_en: "Refactoring baseline: view"
+      description: "Consultar la línea base y las vistas previas de un desafío de refactorización."
+      description_en: "View the baseline and previews of a refactoring challenge."
+      scope: organization
+    - code: practical-challenge.refactoring-baseline.write
+      label: "Línea base de refactorización: gestionar"
+      label_en: "Refactoring baseline: manage"
+      description: "Relanzar la línea base y generar vistas previas de un desafío de refactorización."
+      description_en: "Rerun the baseline and generate previews of a refactoring challenge."
+      scope: organization
     - code: practical-challenge.reference-solution.read
       label: "Leer soluciones de referencia"
       label_en: "Read reference solutions"

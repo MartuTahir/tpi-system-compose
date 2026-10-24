@@ -1,5 +1,5 @@
 {
-  "revision": "b97ace779ed7fb973bbde28181546e4b26d9648307a5ab98cf259eabd214a5c9",
+  "revision": "43f0cf46dafedd62018a62aaf3f23ef0cf07900187c1c13f9d9a17a79db66ca2",
   "permissions": [
     {
       "code": "accounting.accounts.read",
@@ -835,6 +835,16 @@
       "code": "practical-challenge.grade-adjustment.write",
       "label_en": "Grade adjustments: record",
       "description_en": "Record grade adjustments of an attempt."
+    },
+    {
+      "code": "practical-challenge.refactoring-baseline.read",
+      "label_en": "Refactoring baseline: view",
+      "description_en": "View the baseline and previews of a refactoring challenge."
+    },
+    {
+      "code": "practical-challenge.refactoring-baseline.write",
+      "label_en": "Refactoring baseline: manage",
+      "description_en": "Rerun the baseline and generate previews of a refactoring challenge."
     },
     {
       "code": "practical-challenge.reference-solution.read",

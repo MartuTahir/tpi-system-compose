@@ -1,5 +1,5 @@
 {
-  "revision": "b97ace779ed7fb973bbde28181546e4b26d9648307a5ab98cf259eabd214a5c9",
+  "revision": "43f0cf46dafedd62018a62aaf3f23ef0cf07900187c1c13f9d9a17a79db66ca2",
   "permissions": [
     {
       "code": "accounting.accounts.read",
@@ -1197,6 +1197,20 @@
       "code": "practical-challenge.grade-adjustment.write",
       "label": "Ajustes de nota: registrar",
       "description": "Registrar ajustes de nota de un intento.",
+      "scope": "organization",
+      "service": "practical-challenge-service"
+    },
+    {
+      "code": "practical-challenge.refactoring-baseline.read",
+      "label": "L\u00ednea base de refactorizaci\u00f3n: ver",
+      "description": "Consultar la l\u00ednea base y las vistas previas de un desaf\u00edo de refactorizaci\u00f3n.",
+      "scope": "organization",
+      "service": "practical-challenge-service"
+    },
+    {
+      "code": "practical-challenge.refactoring-baseline.write",
+      "label": "L\u00ednea base de refactorizaci\u00f3n: gestionar",
+      "description": "Relanzar la l\u00ednea base y generar vistas previas de un desaf\u00edo de refactorizaci\u00f3n.",
       "scope": "organization",
       "service": "practical-challenge-service"
     },
