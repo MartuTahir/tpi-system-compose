@@ -170,7 +170,8 @@ garage status                     # the node now shows its capacity
 This creates one credential per bucket owner (and grantee) plus `tpi-admin`, and every bucket
 declared in `registry/storage.yml` with its quota, granting read and write to its owner and owner
 to `tpi-admin`. Today that is `users-avatars` (3 GiB, `users-service`), `users-assets`
-(5 GiB, `users-service`) and `course-materials` (7 GiB, `course-service`) — all test-mode
+(5 GiB, `users-service`), `course-materials` (7 GiB, `course-service`) and
+`community-attachments` (1 GiB, `community-service`) — all test-mode
 allocations, raised on request. It is safe to re-run.
 It never prints a secret, and it only adds: to revoke a permission removed from
 `registry/storage.yml`, run `garage bucket deny ...` by hand.

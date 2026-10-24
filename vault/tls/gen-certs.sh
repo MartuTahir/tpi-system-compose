@@ -8,15 +8,16 @@
 # Tailscale hostname or IP of the server). The defaults cover the container
 # network (vault), the local host and Docker Desktop (host.docker.internal).
 #
-# Output goes to secrets/vault/tls (gitignored). ca.pem is public: it is what
-# every Vault Agent needs to trust the server. ca-key.pem never leaves here.
+# Output goes to secrets/vault/tls (gitignored), or to VAULT_TLS_DIR when set (a local stack
+# keeps its own, docs/local-vault-garage.md). ca.pem is public: it is what every Vault Agent
+# needs to trust the server. ca-key.pem never leaves here.
 set -euo pipefail
 export MSYS_NO_PATHCONV=1   # Git Bash rewrites "/CN=..." into a Windows path otherwise
 # Some Windows installers (PostgreSQL ODBC, for one) leave OPENSSL_CONF pointing at a file that does not exist.
 if [ -n "${OPENSSL_CONF:-}" ] && [ ! -f "$OPENSSL_CONF" ]; then unset OPENSSL_CONF; fi
 
 cd "$(dirname "$0")/../.."
-OUT=secrets/vault/tls
+OUT="${VAULT_TLS_DIR:-secrets/vault/tls}"
 
 FORCE=0
 EXTRA="${VAULT_TLS_EXTRA_SANS:-}"
@@ -60,7 +61,7 @@ rm -f "$OUT/server.csr" "$OUT/server.ext" "$OUT/ca.srl"
 # runs as the host user, not through a container). The host user keeps ownership.
 chmod 0755 "$OUT"
 chmod 0644 "$OUT/server.pem" "$OUT/ca.pem"
-docker run --rm -v "$(pwd)/$OUT:/out" alpine:3.20 sh -c 'chgrp 1000 /out/server-key.pem && chmod 0640 /out/server-key.pem'
+docker run --rm -v "$(cd "$OUT" && pwd):/out" alpine:3.20 sh -c 'chgrp 1000 /out/server-key.pem && chmod 0640 /out/server-key.pem'
 chmod 0600 "$OUT/ca-key.pem"
 
 echo "Generated $OUT"
