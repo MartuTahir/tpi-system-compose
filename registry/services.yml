@@ -69,6 +69,7 @@ services:
     needs:
     - course.enrollment.read
     - llm.open-answer.grade
+    - users.profile.read
   accounting-service:
     segment: accounting
     port: 8090
