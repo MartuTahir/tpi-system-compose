@@ -318,6 +318,7 @@ services:
     - llm.calibration.read
     - backoffice.parameters.read
     - practical-challenge.github.installation.verify
+    - users.authz.read
     permissions:
     - code: course.attendance.read
       label: "Ver asistencia"
@@ -643,6 +644,7 @@ services:
     needs:
     - course.enrollment.read
     - llm.open-answer.grade
+    - users.authz.read
     permissions:
     - code: theoretical-challenge.anonymization.read
       label: "Anonimización: ver historial"
@@ -1409,6 +1411,7 @@ services:
     needs:
     - accounting.account.read
     - course.enrollment.read
+    - users.authz.read
     permissions:
     - code: market.assigned-market.read
       label: "Mercados asignados: ver"
