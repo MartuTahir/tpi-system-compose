@@ -14,3 +14,7 @@ buckets:
   course-materials:
     owner: course-service
     quota: 7GiB
+  # Post attachments: uploads land under pending/ and are promoted to attachments/ on confirm.
+  community-attachments:
+    owner: community-service
+    quota: 2GiB

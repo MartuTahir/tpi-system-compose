@@ -170,7 +170,8 @@ garage status                     # the node now shows its capacity
 This creates one credential per bucket owner (and grantee) plus `tpi-admin`, and every bucket
 declared in `registry/storage.yml` with its quota, granting read and write to its owner and owner
 to `tpi-admin`. Today that is `users-avatars` (3 GiB, `users-service`), `users-assets`
-(5 GiB, `users-service`) and `course-materials` (7 GiB, `course-service`) — all test-mode
+(5 GiB, `users-service`), `course-materials` (7 GiB, `course-service`) and
+`community-attachments` (2 GiB, `community-service`) — all test-mode
 allocations, raised on request. It is safe to re-run.
 It never prints a secret, and it only adds: to revoke a permission removed from
 `registry/storage.yml`, run `garage bucket deny ...` by hand.
@@ -210,8 +211,8 @@ docker compose exec vault-agent-users ls /run/secrets/config   # s3-access-key, 
 The web is served on `:80` and Garage on `:3900`. A different port is a different origin, so the
 platform front's browser needs CORS. A local front is exempt: its edge serves `/api/` and `/_s3/`
 from the page's own origin ([above](#files-from-a-local-front)), so it needs no origin here. Uploads
-also land under a `pending/` prefix (`docs/storage.md`'s flow, below) before users-service promotes
-a confirmed one to `avatars/`: a lifecycle rule expires whatever is left under `pending/` after a
+also land under a `pending/` prefix (`docs/storage.md`'s flow, below) before the owner promotes
+a confirmed one (users-service to `avatars/`, community-service to `attachments/`): a lifecycle rule expires whatever is left under `pending/` after a
 day, so an upload nobody ever confirms does not sit there forever.
 
 ```bash
@@ -234,16 +235,18 @@ cat > /tmp/lifecycle.json <<'EOF'
 EOF
 export AWS_ACCESS_KEY_ID="$(vault_cli kv get -mount=secret -field=access_key tpi/identity/garage-admin)"
 export AWS_SECRET_ACCESS_KEY="$(vault_cli kv get -mount=secret -field=secret_key tpi/identity/garage-admin)"
-docker run --rm --network tpi-plataforma_tpi-users \
-  -e AWS_ACCESS_KEY_ID -e AWS_SECRET_ACCESS_KEY -e AWS_DEFAULT_REGION=garage \
-  -v /tmp/cors.json:/cors.json:ro -v /tmp/lifecycle.json:/lifecycle.json:ro amazon/aws-cli:2.27.0 \
-  --endpoint-url http://garage:3900 \
-  s3api put-bucket-cors --bucket users-avatars --cors-configuration file:///cors.json
-docker run --rm --network tpi-plataforma_tpi-users \
-  -e AWS_ACCESS_KEY_ID -e AWS_SECRET_ACCESS_KEY -e AWS_DEFAULT_REGION=garage \
-  -v /tmp/lifecycle.json:/lifecycle.json:ro amazon/aws-cli:2.27.0 \
-  --endpoint-url http://garage:3900 \
-  s3api put-bucket-lifecycle-configuration --bucket users-avatars --lifecycle-configuration file:///lifecycle.json
+for bucket in users-avatars community-attachments; do
+  docker run --rm --network tpi-plataforma_tpi-users \
+    -e AWS_ACCESS_KEY_ID -e AWS_SECRET_ACCESS_KEY -e AWS_DEFAULT_REGION=garage \
+    -v /tmp/cors.json:/cors.json:ro amazon/aws-cli:2.27.0 \
+    --endpoint-url http://garage:3900 \
+    s3api put-bucket-cors --bucket "$bucket" --cors-configuration file:///cors.json
+  docker run --rm --network tpi-plataforma_tpi-users \
+    -e AWS_ACCESS_KEY_ID -e AWS_SECRET_ACCESS_KEY -e AWS_DEFAULT_REGION=garage \
+    -v /tmp/lifecycle.json:/lifecycle.json:ro amazon/aws-cli:2.27.0 \
+    --endpoint-url http://garage:3900 \
+    s3api put-bucket-lifecycle-configuration --bucket "$bucket" --lifecycle-configuration file:///lifecycle.json
+done
 unset AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY; rm /tmp/cors.json /tmp/lifecycle.json
 ```
 
@@ -303,6 +306,7 @@ docker compose exec tailscale tailscale --socket=/var/run/tailscale/tailscaled.s
 garage bucket info users-avatars                            # quota 3 GiB, RW users-service, RWO tpi-admin
 garage bucket info users-assets                             # quota 5 GiB, RW users-service, RWO tpi-admin
 garage bucket info course-materials                         # quota 7 GiB, RW course-service, RWO tpi-admin
+garage bucket info community-attachments                    # quota 2 GiB, RW community-service, RWO tpi-admin
 docker run --rm --network tpi-plataforma_tpi-users -e AWS_ACCESS_KEY_ID -e AWS_SECRET_ACCESS_KEY \
   -e AWS_DEFAULT_REGION=garage amazon/aws-cli:2.27.0 --endpoint-url http://garage:3900 \
   s3api get-bucket-lifecycle-configuration --bucket users-avatars   # expire-pending-uploads, 1 day
@@ -366,7 +370,7 @@ Without those two keys users-service still starts, and its avatar endpoints answ
 Identity provisions each team's bucket and key from `registry/storage.yml`
 (`scripts/garage-provision.sh`) and patches `S3_ACCESS_KEY` and `S3_SECRET_KEY` into
 `secret/tpi/<team>/env`. The bucket belongs to the micro (`course-materials` for Courses,
-`users-avatars` for users-service).
+`community-attachments` for Community, `users-avatars` for users-service).
 
 - With `--vault`: nothing to copy. The Agent renders both fields into `app.env`, and
   `team/docker-compose.vault.yml` resets the same environment variables so an empty `.env` cannot
