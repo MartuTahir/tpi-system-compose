@@ -143,6 +143,7 @@ services:
     - theoretical-challenge.content.copy
     - users.profile.read
     - roadmap.gate.read
+    - roadmap.restrictions.read
     - accounting.account.read
     - accounting.reservation.write
   roadmap-service:
@@ -154,6 +155,7 @@ services:
     - roadmap.gate.read
     - roadmap.progress.read
     - roadmap.health.read
+    - roadmap.restrictions.read
     needs:
     - course.enrollment.read
     - course.teaching-membership.read
