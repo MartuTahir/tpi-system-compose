@@ -215,6 +215,10 @@ platform:
     - users.directory.by-ids
     - users.directory.active-ids
     - users.authz.read
+    - accounting.account.read
+    - roadmap.health.read
+    - backoffice.parameters.read
+    - course.cohorts.read
     permissions:
     - code: notifications.broadcast.write
       label: "Enviar avisos manuales"
@@ -1162,6 +1166,7 @@ services:
     - users.profile.read
     - roadmap.gate.read
     - course.parameters.read
+    - roadmap.restrictions.read
     - accounting.account.read
     - accounting.reservation.write
     - users.authz.read
@@ -1293,6 +1298,7 @@ services:
     database: postgres
     offers:
     - roadmap.gate.read
+    - roadmap.health.read
     - roadmap.restrictions.read
     needs:
     - course.enrollment.read
@@ -1364,6 +1370,7 @@ services:
     - llm.institutional-calibration.manage
     - course.teaching-membership.read
     - users.authz.read
+    - accounting.account.read
     - llm.model-assignment.manage
     - llm.rubric-template.manage
     - course.parameters.read

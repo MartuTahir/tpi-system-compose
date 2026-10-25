@@ -36,6 +36,7 @@ source-of-truth list:
 - `administration.events`, `administration.events.DLT`
 - `accounting.events`, `accounting.events.DLT`
 - `roadmap.events`, `roadmap.events.DLT`
+- `community.events`, `community.events.DLT`
 - `mail.events.retry.short`, `mail.events.retry.standard`, `mail.events.retry.quota`
 - `mail.events.dlt`
 
@@ -56,6 +57,26 @@ service cache. Under D-O5, the event envelope carries `organization_id` and ever
 are not part of this delivery. The P4k authz consumer must configure retries and dead-letter routing; this repository
 only provisions the topic and DLT. No current micro declares `users.authz.read`, so no authz event consumer is enabled
 or verified here.
+
+## Event index
+
+The broker owns topics, not schemas or keys: Kafka cannot validate a key, so the key of each event
+is a producer decision. This table records the events that already have an agreed contract; the
+producing team's contract stays the source of truth.
+
+| Topic | Event | Version | Key | Producer |
+|---|---|---|---|---|
+| `challenges.events` | `CHALLENGE_GRADE_RECTIFIED` | v1 | `attempt_id` | Theoretical (G04) and practical (G05) challenge services |
+| `challenges.events` | `CHALLENGE_RESULT_RECTIFIED` | v1 | `id_user` | `tema-03-challenges-service` (Motor) |
+
+- Both events use the existing `challenges.events` topic; `kafka-init` already creates it with its
+  DLT, so no new topic is needed.
+- The two events use different keys, so there is no ordering guarantee between a rectification and
+  its result. Each stream is ordered by its own key; results for one student share `id_user`.
+- Schemas: `Contrato-Accounting-Motor-rectificacion` v0.4, section 5.2, and Motor's
+  `docs/reference/grade-rectification.md`.
+- Accounting's optional answers (`LIQUIDATION_ADJUSTED`, `LIQUIDATION_ADJUSTMENT_REJECTED`) travel
+  on `accounting.events` and are not indexed here until both sides publish a key and a schema.
 
 ## Listeners
 
