@@ -36,6 +36,7 @@ source-of-truth list:
 - `administration.events`, `administration.events.DLT`
 - `accounting.events`, `accounting.events.DLT`
 - `roadmap.events`, `roadmap.events.DLT`
+- `community.events`, `community.events.DLT`
 - `mail.events.retry.short`, `mail.events.retry.standard`, `mail.events.retry.quota`
 - `mail.events.dlt`
 
