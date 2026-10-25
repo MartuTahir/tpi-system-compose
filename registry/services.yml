@@ -17,6 +17,7 @@ platform:
     - roadmap.health.read
     - backoffice.parameters.read
     - course.cohorts.read
+    - course.attendance.read
 
 services:
   course-service:
@@ -33,6 +34,7 @@ services:
     - course.restrictions.read
     - course.teaching-membership.read
     - course.parameters.read
+    - course.attendance.read
     needs:
     - users.profile.read
     - users.roster.read
@@ -62,6 +64,8 @@ services:
     needs:
     - course.enrollment.read
     - course.activities.read
+    - course.sections.read
+    - course.restrictions.read
   theoretical-challenge-service:
     segment: theoretical-challenge
     port: 8088
