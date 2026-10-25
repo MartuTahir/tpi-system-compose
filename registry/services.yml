@@ -432,6 +432,13 @@ services:
       description_en: "View and record the caller's own progress."
       reason: "People may view and record their own progress separately from staff-managed course progress."
       scope: organization
+    - code: course.stats.read
+      label: "Estadísticas de cursos: ver"
+      label_en: "Course statistics: view"
+      description: "Ver totales agregados de las cohortes de la organización (por estado, matrículas, docentes), sin datos de personas"
+      description_en: "View aggregate totals of the organization's cohorts (by status, enrollments, professors), without personal data"
+      reason: "Organization-wide dashboard totals for administrators and managers, narrower than the staff course.enrollments.read."
+      scope: organization
   llm-service:
     segment: llm
     port: 8084

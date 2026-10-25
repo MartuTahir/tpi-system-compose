@@ -1,5 +1,5 @@
 {
-  "revision": "9f7449d524a651628b830158c95d39d8d8417eb125078ca1667a0035bb454363",
+  "revision": "26f92bec332f467649cca1e5221d02c8fd1299300aa22418f634ed9581a533e3",
   "permissions": [
     {
       "code": "accounting.accounts.read",
@@ -393,6 +393,14 @@
       "scope": "organization",
       "service": "course-service",
       "reason": "People may view and record their own progress separately from staff-managed course progress."
+    },
+    {
+      "code": "course.stats.read",
+      "label": "Estad\u00edsticas de cursos: ver",
+      "description": "Ver totales agregados de las cohortes de la organizaci\u00f3n (por estado, matr\u00edculas, docentes), sin datos de personas",
+      "scope": "organization",
+      "service": "course-service",
+      "reason": "Organization-wide dashboard totals for administrators and managers, narrower than the staff course.enrollments.read."
     },
     {
       "code": "engine-challenge.attempt-queue.read",

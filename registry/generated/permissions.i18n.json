@@ -1,5 +1,5 @@
 {
-  "revision": "9f7449d524a651628b830158c95d39d8d8417eb125078ca1667a0035bb454363",
+  "revision": "26f92bec332f467649cca1e5221d02c8fd1299300aa22418f634ed9581a533e3",
   "permissions": [
     {
       "code": "accounting.accounts.read",
@@ -275,6 +275,11 @@
       "code": "course.progress.self",
       "label_en": "Own progress",
       "description_en": "View and record the caller's own progress."
+    },
+    {
+      "code": "course.stats.read",
+      "label_en": "Course statistics: view",
+      "description_en": "View aggregate totals of the organization's cohorts (by status, enrollments, professors), without personal data"
     },
     {
       "code": "engine-challenge.attempt-queue.read",
