@@ -65,10 +65,20 @@ services:
       mailpit: {condition: service_healthy}
       event-bus: {condition: service_healthy}
       eureka: {condition: service_healthy}
+      notifications-audio-init: {condition: service_completed_successfully}
     networks: [tpi-users, tpi-notifications]
     volumes: ["notifications-chat-audio:/var/lib/notifications/chat-audio"]
     restart: unless-stopped
     deploy: {resources: {limits: {memory: 768M}}}
+
+  # A fresh named volume is root-owned and the micro runs as app (uid 100): Docker does not copy
+  # the image's ownership into it. This one-shot fixes the audio directory before the service starts.
+  notifications-audio-init:
+    image: busybox:1.37-musl
+    command: ["sh", "-c", "mkdir -p /audio && chown -R 100:101 /audio"]
+    volumes: ["notifications-chat-audio:/audio"]
+    networks: [tpi-notifications]
+    restart: "no"
 
   notifications-db:
     image: postgres:16-alpine
