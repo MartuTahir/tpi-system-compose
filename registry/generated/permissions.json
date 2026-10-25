@@ -1,5 +1,5 @@
 {
-  "revision": "43f0cf46dafedd62018a62aaf3f23ef0cf07900187c1c13f9d9a17a79db66ca2",
+  "revision": "6c21686e7c32018f20d66a7c79af23b617950611806404fb7c55acaef8d1f794",
   "permissions": [
     {
       "code": "accounting.accounts.read",
@@ -12,6 +12,13 @@
       "code": "accounting.audit.read",
       "label": "Auditor\u00eda: ver",
       "description": "Consultar el historial de auditor\u00eda de una cuenta de la organizaci\u00f3n",
+      "scope": "organization",
+      "service": "accounting-service"
+    },
+    {
+      "code": "accounting.cohort-economy.read",
+      "label": "Econom\u00eda de la cohorte: ver",
+      "description": "Ver el resumen y la serie de monedas y vidas de una cohorte de la organizaci\u00f3n, sin datos de estudiantes",
       "scope": "organization",
       "service": "accounting-service"
     },
@@ -29,6 +36,13 @@
       "scope": "organization",
       "service": "accounting-service",
       "reason": "Only ADMIN reverses movements; viewing and reversing are distinct ledger actions"
+    },
+    {
+      "code": "accounting.economy.read",
+      "label": "Econom\u00eda de la organizaci\u00f3n: ver",
+      "description": "Ver totales agregados de monedas y vidas de todas las cohortes de la organizaci\u00f3n, sin datos de estudiantes",
+      "scope": "organization",
+      "service": "accounting-service"
     },
     {
       "code": "accounting.inventory.read",
@@ -1073,6 +1087,13 @@
       "service": "users-service"
     },
     {
+      "code": "platform.user-stats.read",
+      "label": "Plataforma: ver estad\u00edsticas de usuarios",
+      "description": "Ver totales agregados de las cuentas de todas las organizaciones, sin datos de personas",
+      "scope": "platform",
+      "service": "users-service"
+    },
+    {
       "code": "practical-challenge.assessment-evidence.erase",
       "label": "Borrar evidencia",
       "description": "Borrar evidencia dentro de la organizaci\u00f3n.",
@@ -1626,6 +1647,13 @@
       "code": "users.staff-invitations.write",
       "label": "Invitaciones de personal: administrar",
       "description": "Revocar y reenviar invitaciones de personal",
+      "scope": "organization",
+      "service": "users-service"
+    },
+    {
+      "code": "users.stats.read",
+      "label": "Estad\u00edsticas de usuarios: ver",
+      "description": "Ver totales agregados de las cuentas de la organizaci\u00f3n (por estado y rol, altas, actividad), sin datos de personas",
       "scope": "organization",
       "service": "users-service"
     },

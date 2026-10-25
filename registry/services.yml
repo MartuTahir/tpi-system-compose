@@ -91,6 +91,12 @@ platform:
       description: "Consultar la auditoría de la organización"
       description_en: "View the organization's audit log"
       scope: organization
+    - code: users.stats.read
+      label: "Estadísticas de usuarios: ver"
+      label_en: "User statistics: view"
+      description: "Ver totales agregados de las cuentas de la organización (por estado y rol, altas, actividad), sin datos de personas"
+      description_en: "View aggregate totals of the organization's accounts (by status and role, signups, activity), without personal data"
+      scope: organization
     - code: users.organization.read
       label: "Organización: ver"
       label_en: "Organization: view"
@@ -189,6 +195,12 @@ platform:
       description_en: "Use temporary support access to an organization"
       scope: platform
       reason: "Using a granted support session is separate from managing grants"
+    - code: platform.user-stats.read
+      label: "Plataforma: ver estadísticas de usuarios"
+      label_en: "Platform: view user statistics"
+      description: "Ver totales agregados de las cuentas de todas las organizaciones, sin datos de personas"
+      description_en: "View aggregate totals of the accounts of every organization, without personal data"
+      scope: platform
   notifications-service:
     segment: notifications
     team: notifications
@@ -813,6 +825,18 @@ services:
       label_en: "Reconciliation: view"
       description: "Consultar los resultados de conciliación de un curso de la organización"
       description_en: "View reconciliation results for a course of the organization"
+      scope: organization
+    - code: accounting.economy.read
+      label: "Economía de la organización: ver"
+      label_en: "Organization economy: view"
+      description: "Ver totales agregados de monedas y vidas de todas las cohortes de la organización, sin datos de estudiantes"
+      description_en: "View aggregate coin and life totals of every cohort of the organization, without student data"
+      scope: organization
+    - code: accounting.cohort-economy.read
+      label: "Economía de la cohorte: ver"
+      label_en: "Cohort economy: view"
+      description: "Ver el resumen y la serie de monedas y vidas de una cohorte de la organización, sin datos de estudiantes"
+      description_en: "View the coin and life summary and timeline of a cohort of the organization, without student data"
       scope: organization
   sandbox-service:
     segment: sandbox

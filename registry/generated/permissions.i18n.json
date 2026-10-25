@@ -1,5 +1,5 @@
 {
-  "revision": "43f0cf46dafedd62018a62aaf3f23ef0cf07900187c1c13f9d9a17a79db66ca2",
+  "revision": "6c21686e7c32018f20d66a7c79af23b617950611806404fb7c55acaef8d1f794",
   "permissions": [
     {
       "code": "accounting.accounts.read",
@@ -12,6 +12,11 @@
       "description_en": "View the audit history of an organization account"
     },
     {
+      "code": "accounting.cohort-economy.read",
+      "label_en": "Cohort economy: view",
+      "description_en": "View the coin and life summary and timeline of a cohort of the organization, without student data"
+    },
+    {
       "code": "accounting.coins.read",
       "label_en": "Coins: view movements",
       "description_en": "View coin movements and holds of the caller's account or an authorized account"
@@ -20,6 +25,11 @@
       "code": "accounting.coins.reverse",
       "label_en": "Coins: reverse movement",
       "description_en": "Reverse a movement as an attributed, audited administrative action"
+    },
+    {
+      "code": "accounting.economy.read",
+      "label_en": "Organization economy: view",
+      "description_en": "View aggregate coin and life totals of every cohort of the organization, without student data"
     },
     {
       "code": "accounting.inventory.read",
@@ -747,6 +757,11 @@
       "description_en": "Create and revoke support access grants"
     },
     {
+      "code": "platform.user-stats.read",
+      "label_en": "Platform: view user statistics",
+      "description_en": "View aggregate totals of the accounts of every organization, without personal data"
+    },
+    {
       "code": "practical-challenge.assessment-evidence.erase",
       "label_en": "Erase assessment evidence",
       "description_en": "Erase assessment evidence in the organization."
@@ -1140,6 +1155,11 @@
       "code": "users.staff-invitations.write",
       "label_en": "Staff invitations: manage",
       "description_en": "Revoke and resend staff invitations"
+    },
+    {
+      "code": "users.stats.read",
+      "label_en": "User statistics: view",
+      "description_en": "View aggregate totals of the organization's accounts (by status and role, signups, activity), without personal data"
     },
     {
       "code": "users.users.create",
