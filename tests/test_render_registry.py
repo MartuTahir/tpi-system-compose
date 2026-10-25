@@ -231,6 +231,39 @@ class ValidateTest(unittest.TestCase):
             reg["services"]["course-service"]["permissions"][0][key] = " "
             self.assertError(reg, f"has an empty {key}")
 
+    def test_default_packs_are_optional_and_valid_ones_pass(self):
+        reg = with_permissions()
+        reg["services"]["course-service"]["permissions"][0]["default_packs"] = ["PROFESSOR", "GESTOR", "ADMIN"]
+        self.assertEqual(rr.validate(reg), [])
+
+    def test_default_packs_must_be_a_non_empty_list_of_keys(self):
+        for value in ([], "PROFESSOR", [1], None):
+            reg = with_permissions()
+            reg["services"]["course-service"]["permissions"][0]["default_packs"] = value
+            self.assertError(reg, "default_packs must be a non-empty list of pack keys")
+
+    def test_default_packs_may_not_repeat_a_pack(self):
+        reg = with_permissions()
+        reg["services"]["course-service"]["permissions"][0]["default_packs"] = ["GESTOR", "GESTOR"]
+        self.assertError(reg, "repeats a pack in default_packs")
+
+    def test_default_packs_follow_the_scope_of_the_code(self):
+        reg = with_permissions()
+        reg["services"]["course-service"]["permissions"][0]["default_packs"] = ["PLATFORM_SUPER_ADMIN"]
+        self.assertError(reg, "default_packs ['PLATFORM_SUPER_ADMIN'] cannot hold its scope")
+        reg = with_permissions()
+        reg["platform"]["users-service"]["permissions"].append(
+            {"code": "platform.base-packs.write", "label": "l", "description": "d", "scope": "platform",
+             "default_packs": ["ADMIN"]})
+        self.assertError(reg, "default_packs ['ADMIN'] cannot hold its scope")
+        reg["platform"]["users-service"]["permissions"][-1]["default_packs"] = ["PLATFORM_SUPER_ADMIN"]
+        self.assertEqual(rr.validate(reg), [])
+
+    def test_org_admin_is_not_a_default_pack(self):
+        reg = with_permissions()
+        reg["services"]["course-service"]["permissions"][0]["default_packs"] = ["ORG_ADMIN"]
+        self.assertError(reg, "default_packs ['ORG_ADMIN'] cannot hold its scope")
+
     def test_permission_unknown_key(self):
         reg = with_permissions()
         reg["services"]["course-service"]["permissions"][0]["wildcard"] = True
@@ -393,6 +426,16 @@ class RenderTest(unittest.TestCase):
                    json.loads(rr.render(reg, ROOT)["registry/generated/permissions.json"])["permissions"]}
         self.assertEqual(by_code["users.whitelist-requests.resolve"]["reason"], "roles differ")
         self.assertNotIn("reason", by_code["users.users.read"])
+
+    def test_default_packs_reach_the_catalogue_sorted_and_change_its_revision(self):
+        reg = with_permissions()
+        base = json.loads(rr.render(reg, ROOT)["registry/generated/permissions.json"])
+        reg["services"]["course-service"]["permissions"][0]["default_packs"] = ["PROFESSOR", "ADMIN"]
+        catalogue = json.loads(rr.render(reg, ROOT)["registry/generated/permissions.json"])
+        by_code = {p["code"]: p for p in catalogue["permissions"]}
+        self.assertEqual(by_code["course.cohort.read"]["default_packs"], ["ADMIN", "PROFESSOR"])
+        self.assertNotIn("default_packs", by_code["course.cohort.write"])
+        self.assertNotEqual(catalogue["revision"], base["revision"])
 
     def test_permission_revision_changes_with_content_and_not_with_order(self):
         base = json.loads(rr.render(with_permissions(), ROOT)["registry/generated/permissions.json"])

@@ -97,6 +97,7 @@ platform:
       description: "Ver totales agregados de las cuentas de la organización (por estado y rol, altas, actividad), sin datos de personas"
       description_en: "View aggregate totals of the organization's accounts (by status and role, signups, activity), without personal data"
       scope: organization
+      default_packs: [GESTOR, ADMIN]
     - code: users.organization.read
       label: "Organización: ver"
       label_en: "Organization: view"
@@ -170,6 +171,13 @@ platform:
       description: "Crear y editar los packs de permisos propios de la plataforma"
       description_en: "Create and edit custom platform permission packs"
       scope: platform
+    - code: platform.base-packs.write
+      label: "Paquetes base: editar"
+      label_en: "Base packs: edit"
+      description: "Agregar y quitar permisos de los paquetes base de toda la plataforma"
+      description_en: "Add and remove permissions on the platform-wide base packs"
+      scope: platform
+      default_packs: [PLATFORM_SUPER_ADMIN]
     - code: platform.account.read
       label: "Cuentas de plataforma: ver"
       label_en: "Platform accounts: view"
@@ -201,6 +209,7 @@ platform:
       description: "Ver totales agregados de las cuentas de todas las organizaciones, sin datos de personas"
       description_en: "View aggregate totals of the accounts of every organization, without personal data"
       scope: platform
+      default_packs: [PLATFORM_SUPER_ADMIN]
   notifications-service:
     segment: notifications
     team: notifications
@@ -254,6 +263,7 @@ platform:
       description_en: "Use the chat: block people, manage friend groups and handle message requests."
       reason: "Chat actions of people with chat access (students and professors), separate from the staff directory and moderation codes."
       scope: organization
+      default_packs: [STUDENT, PROFESSOR]
     - code: notifications.dead-letter.manage
       label: "Cola de errores: gestionar"
       label_en: "Dead letters: manage"
@@ -261,6 +271,7 @@ platform:
       description_en: "View and reprocess the failed messages in the notifications dead-letter queue."
       reason: "Operating the dead-letter queue is an administrator task, separate from reading notifications."
       scope: organization
+      default_packs: [ADMIN]
     - code: notifications.directory.read
       label: "Buscar usuarios (soporte)"
       label_en: "Search users (support)"
@@ -274,6 +285,7 @@ platform:
       description_en: "View the courses from which external chat groups can be invited."
       reason: "Inviting external chat groups is limited to staff, separate from the chat directory."
       scope: organization
+      default_packs: [PROFESSOR, ADMIN]
     - code: notifications.ia-governance.acknowledge
       label: "Alertas de gobernanza IA: marcar atendidas"
       label_en: "AI governance alerts: acknowledge"
@@ -325,6 +337,7 @@ platform:
       description: "Ver el panel docente de notificaciones de los cursos de la organización."
       description_en: "View the notifications teacher panel of the organization's courses."
       scope: organization
+      default_packs: [PROFESSOR, ADMIN]
     - code: notifications.templates.write
       label: "Plantillas de avisos: administrar"
       label_en: "Notification templates: manage"
@@ -371,6 +384,7 @@ services:
       description: "Consultar las clases y los registros de asistencia de la organización."
       description_en: "View the organization's attendance classes and records."
       scope: organization
+      default_packs: [PROFESSOR, GESTOR]
     - code: course.attendance.self
       label: "Registrar mi asistencia"
       label_en: "Check in"
@@ -452,6 +466,7 @@ services:
       description: "Iniciar la instalación de la integración con GitHub de una cohorte."
       description_en: "Start the GitHub integration installation of a cohort."
       scope: organization
+      default_packs: [PROFESSOR, GESTOR]
     - code: course.groups.write
       label: "Gestionar grupos"
       label_en: "Manage groups"
@@ -464,6 +479,7 @@ services:
       description: "Buscar instituciones de la organización por nombre."
       description_en: "Look up the organization's institutions by name."
       scope: organization
+      default_packs: [PROFESSOR, GESTOR, ADMIN]
     - code: course.institution.write
       label: "Gestionar instituciones"
       label_en: "Manage institutions"
@@ -476,18 +492,21 @@ services:
       description: "Consultar el resumen, el informe y la descarga de invitaciones de una cohorte."
       description_en: "View the summary, report and download of a cohort's invitations."
       scope: organization
+      default_packs: [PROFESSOR, GESTOR, ADMIN]
     - code: course.invitations.write
       label: "Gestionar invitaciones"
       label_en: "Manage invitations"
       description: "Enviar y reenviar las invitaciones pendientes de una cohorte."
       description_en: "Send and resend the pending invitations of a cohort."
       scope: organization
+      default_packs: [PROFESSOR, GESTOR]
     - code: course.professor-invitation.write
       label: "Invitar docentes a una cohorte"
       label_en: "Invite professors to a cohort"
       description: "Invitar a un docente a una cohorte de la organización."
       description_en: "Invite a professor to a cohort of the organization."
       scope: organization
+      default_packs: [GESTOR]
     - code: course.progress.self
       label: "Ver/registrar mi avance"
       label_en: "Own progress"
@@ -502,12 +521,14 @@ services:
       description_en: "View aggregate totals of the organization's cohorts (by status, enrollments, professors), without personal data"
       reason: "Organization-wide dashboard totals for administrators and managers, narrower than the staff course.enrollments.read."
       scope: organization
+      default_packs: [GESTOR, ADMIN]
     - code: course.surveys.read
       label: "Encuestas: ver"
       label_en: "Surveys: view"
       description: "Ver los resultados, comentarios y plantillas de las encuestas de las cohortes."
       description_en: "View the results, comments and templates of the cohort surveys."
       scope: organization
+      default_packs: [PROFESSOR, GESTOR, ADMIN]
     - code: course.surveys.respond
       label: "Encuestas: responder"
       label_en: "Surveys: respond"
@@ -515,12 +536,14 @@ services:
       description_en: "View and answer the caller's own pending surveys."
       reason: "A learner answers their own surveys, separate from the staff that reads the results."
       scope: organization
+      default_packs: [STUDENT]
     - code: course.surveys.write
       label: "Encuestas: gestionar"
       label_en: "Surveys: manage"
       description: "Administrar plantillas de encuestas, asignarlas a cohortes y cerrar encuestas."
       description_en: "Manage survey templates, assign them to cohorts and close surveys."
       scope: organization
+      default_packs: [GESTOR, ADMIN]
   llm-service:
     segment: llm
     port: 8084
@@ -559,6 +582,7 @@ services:
       description: "Administrar el presupuesto de IA dentro de la organización."
       description_en: "Manage the AI budget in the organization."
       scope: organization
+      default_packs: [PROFESSOR, GESTOR, ADMIN]
     - code: llm.calibrations.read
       label: "Calibraciones: ver"
       label_en: "Calibrations: view"
@@ -571,6 +595,7 @@ services:
       description: "Administrar calibraciones dentro de la organización."
       description_en: "Manage calibrations in the organization."
       scope: organization
+      default_packs: [PROFESSOR, GESTOR, ADMIN]
     - code: llm.catalog.read
       label: "Catálogos IA: ver"
       label_en: "AI catalogs: view"
@@ -650,6 +675,7 @@ services:
       description: "Editar casos de referencia dentro de la organización."
       description_en: "Edit golden sets in the organization."
       scope: organization
+      default_packs: [PROFESSOR, GESTOR, ADMIN]
     - code: llm.moderation.read
       label: "Moderación IA: ver"
       label_en: "AI moderation: view"
@@ -686,6 +712,7 @@ services:
       description: "Administrar credenciales de proveedor dentro de la organización."
       description_en: "Manage provider credentials in the organization."
       scope: organization
+      default_packs: [PROFESSOR, GESTOR, ADMIN]
     - code: llm.provider.read
       label: "Proveedores globales: ver"
       label_en: "Global providers: view"
@@ -710,6 +737,7 @@ services:
       description: "Administrar materiales de IA dentro de la organización."
       description_en: "Manage AI materials in the organization."
       scope: organization
+      default_packs: [PROFESSOR, GESTOR, ADMIN]
     - code: llm.rubric.read
       label: "Rúbricas: ver"
       label_en: "Rubrics: view"
@@ -722,6 +750,7 @@ services:
       description: "Editar rúbricas dentro de la organización."
       description_en: "Edit rubrics in the organization."
       scope: organization
+      default_packs: [PROFESSOR, GESTOR, ADMIN]
     - code: llm.skill.read
       label: "Habilidades evaluadoras: ver"
       label_en: "Evaluator skills: view"
@@ -734,6 +763,7 @@ services:
       description: "Administrar habilidades evaluadoras dentro de la organización."
       description_en: "Manage evaluator skills in the organization."
       scope: organization
+      default_packs: [PROFESSOR, GESTOR, ADMIN]
   theoretical-challenge-service:
     segment: theoretical-challenge
     port: 8088
@@ -921,12 +951,14 @@ services:
       description: "Ver totales agregados de monedas y vidas de todas las cohortes de la organización, sin datos de estudiantes"
       description_en: "View aggregate coin and life totals of every cohort of the organization, without student data"
       scope: organization
+      default_packs: [ADMIN]
     - code: accounting.cohort-economy.read
       label: "Economía de la cohorte: ver"
       label_en: "Cohort economy: view"
       description: "Ver el resumen y la serie de monedas y vidas de una cohorte de la organización, sin datos de estudiantes"
       description_en: "View the coin and life summary and timeline of a cohort of the organization, without student data"
       scope: organization
+      default_packs: [PROFESSOR, GESTOR, ADMIN]
   sandbox-service:
     segment: sandbox
     port: 8092
@@ -955,6 +987,7 @@ services:
       description: "Ver las ejecuciones y su evidencia dentro de la organización."
       description_en: "View executions and their evidence in the organization."
       scope: organization
+      default_packs: [PROFESSOR, ADMIN]
     - code: sandbox.execution.regrade
       label: "Sandbox: recorregir ejecuciones"
       label_en: "Sandbox: regrade executions"
@@ -962,6 +995,7 @@ services:
       description_en: "Regrade executions in the organization."
       reason: "Regrading re-runs an execution and changes its result, so it is separate from viewing executions."
       scope: organization
+      default_packs: [PROFESSOR, ADMIN]
     - code: sandbox.grading-config.read
       label: "Sandbox: validar configuración"
       label_en: "Sandbox: validate configuration"
@@ -998,6 +1032,7 @@ services:
       description: "Ver las estadísticas de ejecución de los desafíos de la organización."
       description_en: "View the execution statistics of the organization's challenges."
       scope: organization
+      default_packs: [PROFESSOR]
     - code: sandbox.target-assignment.read
       label: "Sandbox: ver asignación de destino"
       label_en: "Sandbox: view target assignment"
@@ -1382,6 +1417,7 @@ services:
       description_en: "View grade revisions by status and their conflicts across the organization."
       reason: "Organization-wide listing of grade revisions by status and conflicts, for administrators only; the own-attempt history keeps attempt.read."
       scope: organization
+      default_packs: [ADMIN]
     - code: engine-challenge.outbox.read
       label: "Consultar fallos de publicación"
       label_en: "Read publication failures"
@@ -1450,6 +1486,7 @@ services:
       description_en: "Rebuild and reconcile the roadmap graph and its boundary nodes."
       reason: "Rebuilding the graph is an administrator operation, separate from editing the roadmap content."
       scope: organization
+      default_packs: [ADMIN]
     - code: roadmap.graph.write
       label: "Hoja de ruta: editar"
       label_en: "Roadmap: edit"
@@ -1469,6 +1506,7 @@ services:
       description_en: "View and record your own progress, level, inventory and avatar on the roadmap."
       reason: "Students acting on their own progress, level, inventory and avatar, separate from the staff roadmap.progress.read."
       scope: organization
+      default_packs: [STUDENT]
     - code: roadmap.ranking.read
       label: "Ranking: ver"
       label_en: "Ranking: view"
@@ -1505,6 +1543,7 @@ services:
       description: "Crear, editar y borrar plantillas y generar exportaciones"
       description_en: "Create, edit and delete templates and generate exports"
       scope: organization
+      default_packs: [PROFESSOR, GESTOR, ADMIN]
     - code: backoffice.alerts.read
       label: "Alertas: ver"
       label_en: "Alerts: view"
@@ -1547,6 +1586,7 @@ services:
       description: "Ver el panorama general de la organización en el backoffice."
       description_en: "View the organization overview in the backoffice."
       scope: organization
+      default_packs: [ADMIN]
     - code: backoffice.parameter.read
       label: "Parámetros: ver (organización y curso)"
       label_en: "Parameters: view (organization and course)"
@@ -1609,6 +1649,7 @@ services:
       description: "Reintentar o cancelar la liquidación fallida de una subasta de la organización."
       description_en: "Retry or cancel the failed settlement of an auction in the organization."
       scope: organization
+      default_packs: [ADMIN]
       reason: "Administrator recovery of a failed settlement, narrower than the staff market.auction.write."
     - code: market.auction.bid
       label: "Pujar en subastas"

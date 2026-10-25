@@ -24,12 +24,14 @@ NAME = re.compile(r"^[a-z][a-z0-9-]*$")
 SCOPE = re.compile(r"^[a-z][a-z0-9-]*(\.[a-z][a-z0-9-]*)+$")
 # A person permission: service.entity.action, never a wildcard (contract section 3).
 PERMISSION = re.compile(r"^[a-z][a-z0-9-]*\.[a-z][a-z0-9-]*\.[a-z][a-z0-9-]*$")
-PERMISSION_KEYS = {"code", "label", "description", "scope", "reason", "label_en", "description_en"}
+PERMISSION_KEYS = {"code", "label", "description", "scope", "reason", "label_en", "description_en", "default_packs"}
 # English texts are optional so a service can adopt them later; present, they must not be blank.
 PERMISSION_TEXTS_EN = ("label_en", "description_en")
 # Any other action is a third one and must say why two roles differ today.
 PERMISSION_ACTIONS = {"read", "write"}
 PERMISSION_SCOPES = {"organization", "platform"}
+# The Users system packs a new code is seeded into; ADMIN also covers ORG_ADMIN, which shares its set.
+DEFAULT_PACKS = {"organization": {"STUDENT", "PROFESSOR", "GESTOR", "ADMIN"}, "platform": {"PLATFORM_SUPER_ADMIN"}}
 # The first part of a permission is its service's segment; this extra one is reserved to users-service.
 RESERVED_SEGMENT = "platform"
 RESERVED_NAMES = {"api-gateway", "eureka", "eureka-server"}
@@ -123,6 +125,20 @@ def validate(reg) -> list[str]:
                 errors.append(f"{name}: permission '{code}' is a third action and needs a non-empty reason")
             elif "reason" in item and (not isinstance(reason, str) or not reason.strip()):
                 errors.append(f"{name}: permission '{code}' has an empty reason")
+            if "default_packs" in item:
+                default_packs(name, code, item)
+
+    def default_packs(name, code, item):
+        packs = item["default_packs"]
+        if not isinstance(packs, list) or not packs or not all(isinstance(p, str) for p in packs):
+            errors.append(f"{name}: permission '{code}' default_packs must be a non-empty list of pack keys")
+            return
+        if len(set(packs)) != len(packs):
+            errors.append(f"{name}: permission '{code}' repeats a pack in default_packs")
+        allowed = DEFAULT_PACKS.get(item.get("scope"), set())
+        if set(packs) - allowed:
+            errors.append(f"{name}: permission '{code}' default_packs {sorted(set(packs) - allowed)} cannot hold "
+                          f"its scope; use {sorted(allowed)}")
 
     def common(name, entry, allowed, is_service):
         if not isinstance(entry, dict):
@@ -264,7 +280,8 @@ def permission_catalogue(entries) -> str:
     """The people's permission catalogue, apart from USERS_SCOPE_CATALOG; revision = hash of its content."""
     items = sorted(
         ({"code": p["code"], "label": p["label"], "description": p["description"],
-          "scope": p["scope"], "service": name, **({"reason": p["reason"]} if "reason" in p else {})}
+          "scope": p["scope"], "service": name, **({"reason": p["reason"]} if "reason" in p else {}),
+          **({"default_packs": sorted(p["default_packs"])} if "default_packs" in p else {})}
          for name, e in entries for p in (e or {}).get("permissions") or []),
         key=lambda p: p["code"])
     canonical = json.dumps(items, sort_keys=True, separators=(",", ":"))

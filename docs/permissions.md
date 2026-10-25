@@ -40,6 +40,7 @@ services:
 | `label`, `description` | Spanish, shown where an organization builds its packs |
 | `label_en`, `description_en` | Optional English texts; never blank when present. Rendered to `permissions.i18n.json`, not to `permissions.json` |
 | `scope` | `organization` (valid on resources of the account's own organization) or `platform` (assignable only to accounts without organization) |
+| `default_packs` | Optional list of the Users system packs a **new** code is seeded into: `STUDENT`, `PROFESSOR`, `GESTOR`, `ADMIN` for `organization` codes (`ADMIN` also covers `ORG_ADMIN`), `PLATFORM_SUPER_ADMIN` for `platform` codes. Rendered sorted into `permissions.json` |
 
 ## What the renderer rejects
 
@@ -48,6 +49,7 @@ services:
 - The `platform` space for anyone but `users-service`; no service may register the segment `platform`.
 - A duplicated code, a missing label or description, a `scope` outside the two above.
 - A third action without a non-empty `reason`.
+- A `default_packs` that is empty, not a list, repeats a pack, or names a pack that cannot hold the code's scope.
 - A code with the **same text as any scope in any `offers`**, so logs and docs never mix the two catalogues.
 
 ## Output
@@ -72,6 +74,14 @@ file.
 Users reads the file once at startup and verifies its revision; a missing or invalid file stops the application, so Users
 never becomes ready with a catalogue it cannot trust (`docs/runbooks/permission-catalogue.md` in `tpi-users`). Compose only
 delivers the artifact.
+
+## Default packs
+
+At startup Users adds each `(pack, code)` pair of `default_packs` to the system pack **once**: it records the pair in
+`permission_catalog_seen_codes` and never adds it again, so a code a platform administrator removed from a base pack
+stays removed. Adding a section therefore needs no Users migration: declare the codes with their `default_packs`,
+render, and redeploy Compose and Users. Users must run a version that accepts `default_packs` before it reads a
+catalogue that carries them; an older Users rejects the key and does not start.
 
 ## Order of a rollout
 

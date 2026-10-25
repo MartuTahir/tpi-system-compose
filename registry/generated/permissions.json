@@ -1,5 +1,5 @@
 {
-  "revision": "8c8fd0c9620b4eeb8b0ba9f94c88107379a6eddbce9b74cf761d670f39786279",
+  "revision": "68ed030323f87b8321cfe271e5fa16646aeed70df6f49e7d321bd4f0b29a78c9",
   "permissions": [
     {
       "code": "accounting.accounts.read",
@@ -20,7 +20,12 @@
       "label": "Econom\u00eda de la cohorte: ver",
       "description": "Ver el resumen y la serie de monedas y vidas de una cohorte de la organizaci\u00f3n, sin datos de estudiantes",
       "scope": "organization",
-      "service": "accounting-service"
+      "service": "accounting-service",
+      "default_packs": [
+        "ADMIN",
+        "GESTOR",
+        "PROFESSOR"
+      ]
     },
     {
       "code": "accounting.coins.read",
@@ -42,7 +47,10 @@
       "label": "Econom\u00eda de la organizaci\u00f3n: ver",
       "description": "Ver totales agregados de monedas y vidas de todas las cohortes de la organizaci\u00f3n, sin datos de estudiantes",
       "scope": "organization",
-      "service": "accounting-service"
+      "service": "accounting-service",
+      "default_packs": [
+        "ADMIN"
+      ]
     },
     {
       "code": "accounting.inventory.read",
@@ -133,7 +141,10 @@
       "label": "Panorama de plataforma: ver",
       "description": "Ver el panorama general de la organizaci\u00f3n en el backoffice.",
       "scope": "organization",
-      "service": "backoffice-service"
+      "service": "backoffice-service",
+      "default_packs": [
+        "ADMIN"
+      ]
     },
     {
       "code": "backoffice.parameter.read",
@@ -161,7 +172,12 @@
       "label": "Reportes: gestionar",
       "description": "Crear, editar y borrar plantillas y generar exportaciones",
       "scope": "organization",
-      "service": "backoffice-service"
+      "service": "backoffice-service",
+      "default_packs": [
+        "ADMIN",
+        "GESTOR",
+        "PROFESSOR"
+      ]
     },
     {
       "code": "backoffice.settings.write",
@@ -305,7 +321,11 @@
       "label": "Ver asistencia",
       "description": "Consultar las clases y los registros de asistencia de la organizaci\u00f3n.",
       "scope": "organization",
-      "service": "course-service"
+      "service": "course-service",
+      "default_packs": [
+        "GESTOR",
+        "PROFESSOR"
+      ]
     },
     {
       "code": "course.cohort.configure",
@@ -384,7 +404,11 @@
       "label": "Instalar GitHub en una cohorte",
       "description": "Iniciar la instalaci\u00f3n de la integraci\u00f3n con GitHub de una cohorte.",
       "scope": "organization",
-      "service": "course-service"
+      "service": "course-service",
+      "default_packs": [
+        "GESTOR",
+        "PROFESSOR"
+      ]
     },
     {
       "code": "course.groups.write",
@@ -398,7 +422,12 @@
       "label": "Consultar instituciones",
       "description": "Buscar instituciones de la organizaci\u00f3n por nombre.",
       "scope": "organization",
-      "service": "course-service"
+      "service": "course-service",
+      "default_packs": [
+        "ADMIN",
+        "GESTOR",
+        "PROFESSOR"
+      ]
     },
     {
       "code": "course.institution.write",
@@ -412,21 +441,33 @@
       "label": "Ver invitaciones",
       "description": "Consultar el resumen, el informe y la descarga de invitaciones de una cohorte.",
       "scope": "organization",
-      "service": "course-service"
+      "service": "course-service",
+      "default_packs": [
+        "ADMIN",
+        "GESTOR",
+        "PROFESSOR"
+      ]
     },
     {
       "code": "course.invitations.write",
       "label": "Gestionar invitaciones",
       "description": "Enviar y reenviar las invitaciones pendientes de una cohorte.",
       "scope": "organization",
-      "service": "course-service"
+      "service": "course-service",
+      "default_packs": [
+        "GESTOR",
+        "PROFESSOR"
+      ]
     },
     {
       "code": "course.professor-invitation.write",
       "label": "Invitar docentes a una cohorte",
       "description": "Invitar a un docente a una cohorte de la organizaci\u00f3n.",
       "scope": "organization",
-      "service": "course-service"
+      "service": "course-service",
+      "default_packs": [
+        "GESTOR"
+      ]
     },
     {
       "code": "course.progress.self",
@@ -442,14 +483,23 @@
       "description": "Ver totales agregados de las cohortes de la organizaci\u00f3n (por estado, matr\u00edculas, docentes), sin datos de personas",
       "scope": "organization",
       "service": "course-service",
-      "reason": "Organization-wide dashboard totals for administrators and managers, narrower than the staff course.enrollments.read."
+      "reason": "Organization-wide dashboard totals for administrators and managers, narrower than the staff course.enrollments.read.",
+      "default_packs": [
+        "ADMIN",
+        "GESTOR"
+      ]
     },
     {
       "code": "course.surveys.read",
       "label": "Encuestas: ver",
       "description": "Ver los resultados, comentarios y plantillas de las encuestas de las cohortes.",
       "scope": "organization",
-      "service": "course-service"
+      "service": "course-service",
+      "default_packs": [
+        "ADMIN",
+        "GESTOR",
+        "PROFESSOR"
+      ]
     },
     {
       "code": "course.surveys.respond",
@@ -457,14 +507,21 @@
       "description": "Ver y responder las encuestas pendientes de la propia cuenta.",
       "scope": "organization",
       "service": "course-service",
-      "reason": "A learner answers their own surveys, separate from the staff that reads the results."
+      "reason": "A learner answers their own surveys, separate from the staff that reads the results.",
+      "default_packs": [
+        "STUDENT"
+      ]
     },
     {
       "code": "course.surveys.write",
       "label": "Encuestas: gestionar",
       "description": "Administrar plantillas de encuestas, asignarlas a cohortes y cerrar encuestas.",
       "scope": "organization",
-      "service": "course-service"
+      "service": "course-service",
+      "default_packs": [
+        "ADMIN",
+        "GESTOR"
+      ]
     },
     {
       "code": "engine-challenge.attempt-queue.read",
@@ -546,7 +603,10 @@
       "description": "Consultar las rectificaciones de nota por estado y sus conflictos en toda la organizaci\u00f3n.",
       "scope": "organization",
       "service": "engine-challenge-service",
-      "reason": "Organization-wide listing of grade revisions by status and conflicts, for administrators only; the own-attempt history keeps attempt.read."
+      "reason": "Organization-wide listing of grade revisions by status and conflicts, for administrators only; the own-attempt history keeps attempt.read.",
+      "default_packs": [
+        "ADMIN"
+      ]
     },
     {
       "code": "engine-challenge.grade-roster.read",
@@ -625,14 +685,24 @@
       "label": "Presupuesto de IA: administrar",
       "description": "Administrar el presupuesto de IA dentro de la organizaci\u00f3n.",
       "scope": "organization",
-      "service": "llm-service"
+      "service": "llm-service",
+      "default_packs": [
+        "ADMIN",
+        "GESTOR",
+        "PROFESSOR"
+      ]
     },
     {
       "code": "llm.calibration.write",
       "label": "Calibraciones: administrar",
       "description": "Administrar calibraciones dentro de la organizaci\u00f3n.",
       "scope": "organization",
-      "service": "llm-service"
+      "service": "llm-service",
+      "default_packs": [
+        "ADMIN",
+        "GESTOR",
+        "PROFESSOR"
+      ]
     },
     {
       "code": "llm.calibrations.read",
@@ -731,7 +801,12 @@
       "label": "Casos de referencia: editar",
       "description": "Editar casos de referencia dentro de la organizaci\u00f3n.",
       "scope": "organization",
-      "service": "llm-service"
+      "service": "llm-service",
+      "default_packs": [
+        "ADMIN",
+        "GESTOR",
+        "PROFESSOR"
+      ]
     },
     {
       "code": "llm.moderation.read",
@@ -773,7 +848,12 @@
       "label": "Credenciales de proveedor: administrar",
       "description": "Administrar credenciales de proveedor dentro de la organizaci\u00f3n.",
       "scope": "organization",
-      "service": "llm-service"
+      "service": "llm-service",
+      "default_packs": [
+        "ADMIN",
+        "GESTOR",
+        "PROFESSOR"
+      ]
     },
     {
       "code": "llm.provider.read",
@@ -801,7 +881,12 @@
       "label": "Material IA: administrar",
       "description": "Administrar materiales de IA dentro de la organizaci\u00f3n.",
       "scope": "organization",
-      "service": "llm-service"
+      "service": "llm-service",
+      "default_packs": [
+        "ADMIN",
+        "GESTOR",
+        "PROFESSOR"
+      ]
     },
     {
       "code": "llm.rubric.read",
@@ -815,7 +900,12 @@
       "label": "R\u00fabricas: editar",
       "description": "Editar r\u00fabricas dentro de la organizaci\u00f3n.",
       "scope": "organization",
-      "service": "llm-service"
+      "service": "llm-service",
+      "default_packs": [
+        "ADMIN",
+        "GESTOR",
+        "PROFESSOR"
+      ]
     },
     {
       "code": "llm.skill.read",
@@ -829,7 +919,12 @@
       "label": "Habilidades evaluadoras: administrar",
       "description": "Administrar habilidades evaluadoras dentro de la organizaci\u00f3n.",
       "scope": "organization",
-      "service": "llm-service"
+      "service": "llm-service",
+      "default_packs": [
+        "ADMIN",
+        "GESTOR",
+        "PROFESSOR"
+      ]
     },
     {
       "code": "market.assigned-market.read",
@@ -852,7 +947,10 @@
       "description": "Reintentar o cancelar la liquidaci\u00f3n fallida de una subasta de la organizaci\u00f3n.",
       "scope": "organization",
       "service": "market-service",
-      "reason": "Administrator recovery of a failed settlement, narrower than the staff market.auction.write."
+      "reason": "Administrator recovery of a failed settlement, narrower than the staff market.auction.write.",
+      "default_packs": [
+        "ADMIN"
+      ]
     },
     {
       "code": "market.auction.bid",
@@ -1035,7 +1133,11 @@
       "description": "Usar el chat: bloquear personas, armar grupos de amistad y gestionar solicitudes de mensaje.",
       "scope": "organization",
       "service": "notifications-service",
-      "reason": "Chat actions of people with chat access (students and professors), separate from the staff directory and moderation codes."
+      "reason": "Chat actions of people with chat access (students and professors), separate from the staff directory and moderation codes.",
+      "default_packs": [
+        "PROFESSOR",
+        "STUDENT"
+      ]
     },
     {
       "code": "notifications.dead-letter.manage",
@@ -1043,7 +1145,10 @@
       "description": "Consultar y reprocesar los mensajes fallidos de la cola de errores de notificaciones.",
       "scope": "organization",
       "service": "notifications-service",
-      "reason": "Operating the dead-letter queue is an administrator task, separate from reading notifications."
+      "reason": "Operating the dead-letter queue is an administrator task, separate from reading notifications.",
+      "default_packs": [
+        "ADMIN"
+      ]
     },
     {
       "code": "notifications.directory.read",
@@ -1058,7 +1163,11 @@
       "description": "Consultar los cursos desde los que se puede invitar a grupos externos de chat.",
       "scope": "organization",
       "service": "notifications-service",
-      "reason": "Inviting external chat groups is limited to staff, separate from the chat directory."
+      "reason": "Inviting external chat groups is limited to staff, separate from the chat directory.",
+      "default_packs": [
+        "ADMIN",
+        "PROFESSOR"
+      ]
     },
     {
       "code": "notifications.ia-governance.acknowledge",
@@ -1117,7 +1226,11 @@
       "label": "Panel docente de notificaciones: ver",
       "description": "Ver el panel docente de notificaciones de los cursos de la organizaci\u00f3n.",
       "scope": "organization",
-      "service": "notifications-service"
+      "service": "notifications-service",
+      "default_packs": [
+        "ADMIN",
+        "PROFESSOR"
+      ]
     },
     {
       "code": "notifications.templates.write",
@@ -1160,6 +1273,16 @@
       "description": "Crear, suspender y reactivar cuentas de plataforma",
       "scope": "platform",
       "service": "users-service"
+    },
+    {
+      "code": "platform.base-packs.write",
+      "label": "Paquetes base: editar",
+      "description": "Agregar y quitar permisos de los paquetes base de toda la plataforma",
+      "scope": "platform",
+      "service": "users-service",
+      "default_packs": [
+        "PLATFORM_SUPER_ADMIN"
+      ]
     },
     {
       "code": "platform.organization.read",
@@ -1210,7 +1333,10 @@
       "label": "Plataforma: ver estad\u00edsticas de usuarios",
       "description": "Ver totales agregados de las cuentas de todas las organizaciones, sin datos de personas",
       "scope": "platform",
-      "service": "users-service"
+      "service": "users-service",
+      "default_packs": [
+        "PLATFORM_SUPER_ADMIN"
+      ]
     },
     {
       "code": "practical-challenge.assessment-evidence.erase",
@@ -1486,7 +1612,10 @@
       "description": "Reconstruir y reconciliar el grafo de la hoja de ruta y sus nodos de borde.",
       "scope": "organization",
       "service": "roadmap-service",
-      "reason": "Rebuilding the graph is an administrator operation, separate from editing the roadmap content."
+      "reason": "Rebuilding the graph is an administrator operation, separate from editing the roadmap content.",
+      "default_packs": [
+        "ADMIN"
+      ]
     },
     {
       "code": "roadmap.graph.write",
@@ -1508,7 +1637,10 @@
       "description": "Ver y registrar el propio avance, nivel, inventario y avatar en la hoja de ruta.",
       "scope": "organization",
       "service": "roadmap-service",
-      "reason": "Students acting on their own progress, level, inventory and avatar, separate from the staff roadmap.progress.read."
+      "reason": "Students acting on their own progress, level, inventory and avatar, separate from the staff roadmap.progress.read.",
+      "default_packs": [
+        "STUDENT"
+      ]
     },
     {
       "code": "roadmap.ranking.read",
@@ -1536,7 +1668,11 @@
       "label": "Sandbox: ver ejecuciones",
       "description": "Ver las ejecuciones y su evidencia dentro de la organizaci\u00f3n.",
       "scope": "organization",
-      "service": "sandbox-service"
+      "service": "sandbox-service",
+      "default_packs": [
+        "ADMIN",
+        "PROFESSOR"
+      ]
     },
     {
       "code": "sandbox.execution.regrade",
@@ -1544,7 +1680,11 @@
       "description": "Volver a corregir ejecuciones dentro de la organizaci\u00f3n.",
       "scope": "organization",
       "service": "sandbox-service",
-      "reason": "Regrading re-runs an execution and changes its result, so it is separate from viewing executions."
+      "reason": "Regrading re-runs an execution and changes its result, so it is separate from viewing executions.",
+      "default_packs": [
+        "ADMIN",
+        "PROFESSOR"
+      ]
     },
     {
       "code": "sandbox.grading-config.read",
@@ -1586,7 +1726,10 @@
       "label": "Sandbox: ver estad\u00edsticas",
       "description": "Ver las estad\u00edsticas de ejecuci\u00f3n de los desaf\u00edos de la organizaci\u00f3n.",
       "scope": "organization",
-      "service": "sandbox-service"
+      "service": "sandbox-service",
+      "default_packs": [
+        "PROFESSOR"
+      ]
     },
     {
       "code": "sandbox.target-assignment.read",
@@ -1812,7 +1955,11 @@
       "label": "Estad\u00edsticas de usuarios: ver",
       "description": "Ver totales agregados de las cuentas de la organizaci\u00f3n (por estado y rol, altas, actividad), sin datos de personas",
       "scope": "organization",
-      "service": "users-service"
+      "service": "users-service",
+      "default_packs": [
+        "ADMIN",
+        "GESTOR"
+      ]
     },
     {
       "code": "users.users.create",

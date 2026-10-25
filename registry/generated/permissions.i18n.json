@@ -1,5 +1,5 @@
 {
-  "revision": "8c8fd0c9620b4eeb8b0ba9f94c88107379a6eddbce9b74cf761d670f39786279",
+  "revision": "68ed030323f87b8321cfe271e5fa16646aeed70df6f49e7d321bd4f0b29a78c9",
   "permissions": [
     {
       "code": "accounting.accounts.read",
@@ -805,6 +805,11 @@
       "code": "platform.account.write",
       "label_en": "Platform accounts: manage",
       "description_en": "Create, suspend and reactivate platform accounts"
+    },
+    {
+      "code": "platform.base-packs.write",
+      "label_en": "Base packs: edit",
+      "description_en": "Add and remove permissions on the platform-wide base packs"
     },
     {
       "code": "platform.organization.read",
