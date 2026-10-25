@@ -64,6 +64,8 @@ services:
     needs:
     - course.enrollment.read
     - course.activities.read
+    - course.sections.read
+    - course.restrictions.read
   theoretical-challenge-service:
     segment: theoretical-challenge
     port: 8088
