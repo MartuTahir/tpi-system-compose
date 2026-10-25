@@ -219,6 +219,7 @@ platform:
     - roadmap.health.read
     - backoffice.parameters.read
     - course.cohorts.read
+    - course.attendance.read
     permissions:
     - code: notifications.broadcast.write
       label: "Enviar avisos manuales"
@@ -325,6 +326,7 @@ services:
     - course.restrictions.read
     - course.teaching-membership.read
     - course.parameters.read
+    - course.attendance.read
     needs:
     - users.profile.read
     - users.roster.read
