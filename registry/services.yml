@@ -417,17 +417,47 @@ services:
       description: "Consultar las matrículas de los cursos de la organización."
       description_en: "View course enrollments in the organization."
       scope: organization
+    - code: course.git-installation.write
+      label: "Instalar GitHub en una cohorte"
+      label_en: "Install GitHub on a cohort"
+      description: "Iniciar la instalación de la integración con GitHub de una cohorte."
+      description_en: "Start the GitHub integration installation of a cohort."
+      scope: organization
     - code: course.groups.write
       label: "Gestionar grupos"
       label_en: "Manage groups"
       description: "Crear y administrar grupos de participantes en cursos."
       description_en: "Create and manage participant groups in courses."
       scope: organization
+    - code: course.institution.read
+      label: "Consultar instituciones"
+      label_en: "Look up institutions"
+      description: "Buscar instituciones de la organización por nombre."
+      description_en: "Look up the organization's institutions by name."
+      scope: organization
     - code: course.institution.write
       label: "Gestionar instituciones"
       label_en: "Manage institutions"
       description: "Crear y administrar las instituciones de la organización."
       description_en: "Create and manage the organization's institutions."
+      scope: organization
+    - code: course.invitations.read
+      label: "Ver invitaciones"
+      label_en: "View invitations"
+      description: "Consultar el resumen, el informe y la descarga de invitaciones de una cohorte."
+      description_en: "View the summary, report and download of a cohort's invitations."
+      scope: organization
+    - code: course.invitations.write
+      label: "Gestionar invitaciones"
+      label_en: "Manage invitations"
+      description: "Enviar y reenviar las invitaciones pendientes de una cohorte."
+      description_en: "Send and resend the pending invitations of a cohort."
+      scope: organization
+    - code: course.professor-invitation.write
+      label: "Invitar docentes a una cohorte"
+      label_en: "Invite professors to a cohort"
+      description: "Invitar a un docente a una cohorte de la organización."
+      description_en: "Invite a professor to a cohort of the organization."
       scope: organization
     - code: course.progress.self
       label: "Ver/registrar mi avance"
@@ -442,6 +472,25 @@ services:
       description: "Ver totales agregados de las cohortes de la organización (por estado, matrículas, docentes), sin datos de personas"
       description_en: "View aggregate totals of the organization's cohorts (by status, enrollments, professors), without personal data"
       reason: "Organization-wide dashboard totals for administrators and managers, narrower than the staff course.enrollments.read."
+      scope: organization
+    - code: course.surveys.read
+      label: "Encuestas: ver"
+      label_en: "Surveys: view"
+      description: "Ver los resultados, comentarios y plantillas de las encuestas de las cohortes."
+      description_en: "View the results, comments and templates of the cohort surveys."
+      scope: organization
+    - code: course.surveys.respond
+      label: "Encuestas: responder"
+      label_en: "Surveys: respond"
+      description: "Ver y responder las encuestas pendientes de la propia cuenta."
+      description_en: "View and answer the caller's own pending surveys."
+      reason: "A learner answers their own surveys, separate from the staff that reads the results."
+      scope: organization
+    - code: course.surveys.write
+      label: "Encuestas: gestionar"
+      label_en: "Surveys: manage"
+      description: "Administrar plantillas de encuestas, asignarlas a cohortes y cerrar encuestas."
+      description_en: "Manage survey templates, assign them to cohorts and close surveys."
       scope: organization
   llm-service:
     segment: llm

@@ -1,5 +1,5 @@
 {
-  "revision": "26f92bec332f467649cca1e5221d02c8fd1299300aa22418f634ed9581a533e3",
+  "revision": "27f0b9454024c5fcb2371aef2afb5822f82123adc4ae403371478c6e50a14f77",
   "permissions": [
     {
       "code": "accounting.accounts.read",
@@ -262,14 +262,39 @@
       "description_en": "View course enrollments in the organization."
     },
     {
+      "code": "course.git-installation.write",
+      "label_en": "Install GitHub on a cohort",
+      "description_en": "Start the GitHub integration installation of a cohort."
+    },
+    {
       "code": "course.groups.write",
       "label_en": "Manage groups",
       "description_en": "Create and manage participant groups in courses."
     },
     {
+      "code": "course.institution.read",
+      "label_en": "Look up institutions",
+      "description_en": "Look up the organization's institutions by name."
+    },
+    {
       "code": "course.institution.write",
       "label_en": "Manage institutions",
       "description_en": "Create and manage the organization's institutions."
+    },
+    {
+      "code": "course.invitations.read",
+      "label_en": "View invitations",
+      "description_en": "View the summary, report and download of a cohort's invitations."
+    },
+    {
+      "code": "course.invitations.write",
+      "label_en": "Manage invitations",
+      "description_en": "Send and resend the pending invitations of a cohort."
+    },
+    {
+      "code": "course.professor-invitation.write",
+      "label_en": "Invite professors to a cohort",
+      "description_en": "Invite a professor to a cohort of the organization."
     },
     {
       "code": "course.progress.self",
@@ -280,6 +305,21 @@
       "code": "course.stats.read",
       "label_en": "Course statistics: view",
       "description_en": "View aggregate totals of the organization's cohorts (by status, enrollments, professors), without personal data"
+    },
+    {
+      "code": "course.surveys.read",
+      "label_en": "Surveys: view",
+      "description_en": "View the results, comments and templates of the cohort surveys."
+    },
+    {
+      "code": "course.surveys.respond",
+      "label_en": "Surveys: respond",
+      "description_en": "View and answer the caller's own pending surveys."
+    },
+    {
+      "code": "course.surveys.write",
+      "label_en": "Surveys: manage",
+      "description_en": "Manage survey templates, assign them to cohorts and close surveys."
     },
     {
       "code": "engine-challenge.attempt-queue.read",

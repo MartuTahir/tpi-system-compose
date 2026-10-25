@@ -1,5 +1,5 @@
 {
-  "revision": "26f92bec332f467649cca1e5221d02c8fd1299300aa22418f634ed9581a533e3",
+  "revision": "27f0b9454024c5fcb2371aef2afb5822f82123adc4ae403371478c6e50a14f77",
   "permissions": [
     {
       "code": "accounting.accounts.read",
@@ -373,6 +373,13 @@
       "service": "course-service"
     },
     {
+      "code": "course.git-installation.write",
+      "label": "Instalar GitHub en una cohorte",
+      "description": "Iniciar la instalaci\u00f3n de la integraci\u00f3n con GitHub de una cohorte.",
+      "scope": "organization",
+      "service": "course-service"
+    },
+    {
       "code": "course.groups.write",
       "label": "Gestionar grupos",
       "description": "Crear y administrar grupos de participantes en cursos.",
@@ -380,9 +387,37 @@
       "service": "course-service"
     },
     {
+      "code": "course.institution.read",
+      "label": "Consultar instituciones",
+      "description": "Buscar instituciones de la organizaci\u00f3n por nombre.",
+      "scope": "organization",
+      "service": "course-service"
+    },
+    {
       "code": "course.institution.write",
       "label": "Gestionar instituciones",
       "description": "Crear y administrar las instituciones de la organizaci\u00f3n.",
+      "scope": "organization",
+      "service": "course-service"
+    },
+    {
+      "code": "course.invitations.read",
+      "label": "Ver invitaciones",
+      "description": "Consultar el resumen, el informe y la descarga de invitaciones de una cohorte.",
+      "scope": "organization",
+      "service": "course-service"
+    },
+    {
+      "code": "course.invitations.write",
+      "label": "Gestionar invitaciones",
+      "description": "Enviar y reenviar las invitaciones pendientes de una cohorte.",
+      "scope": "organization",
+      "service": "course-service"
+    },
+    {
+      "code": "course.professor-invitation.write",
+      "label": "Invitar docentes a una cohorte",
+      "description": "Invitar a un docente a una cohorte de la organizaci\u00f3n.",
       "scope": "organization",
       "service": "course-service"
     },
@@ -401,6 +436,28 @@
       "scope": "organization",
       "service": "course-service",
       "reason": "Organization-wide dashboard totals for administrators and managers, narrower than the staff course.enrollments.read."
+    },
+    {
+      "code": "course.surveys.read",
+      "label": "Encuestas: ver",
+      "description": "Ver los resultados, comentarios y plantillas de las encuestas de las cohortes.",
+      "scope": "organization",
+      "service": "course-service"
+    },
+    {
+      "code": "course.surveys.respond",
+      "label": "Encuestas: responder",
+      "description": "Ver y responder las encuestas pendientes de la propia cuenta.",
+      "scope": "organization",
+      "service": "course-service",
+      "reason": "A learner answers their own surveys, separate from the staff that reads the results."
+    },
+    {
+      "code": "course.surveys.write",
+      "label": "Encuestas: gestionar",
+      "description": "Administrar plantillas de encuestas, asignarlas a cohortes y cerrar encuestas.",
+      "scope": "organization",
+      "service": "course-service"
     },
     {
       "code": "engine-challenge.attempt-queue.read",
