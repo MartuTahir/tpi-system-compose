@@ -14,3 +14,12 @@ buckets:
   course-materials:
     owner: course-service
     quota: 7GiB
+  # Attachments of community posts. Uploads land under pending/ and are promoted to attachments/
+  # after the service confirms them; a lifecycle rule expires whatever stays under pending/.
+  community-attachments:
+    owner: community-service
+    quota: 2GiB
+  # Post attachments: uploads land under pending/ and are promoted to attachments/ on confirm.
+  community-attachments:
+    owner: community-service
+    quota: 2GiB
