@@ -338,7 +338,7 @@ services:
     - practical-challenge.github.installation.verify
     - users.authz.read
     permissions:
-    - code: course.attendance.read
+    - code: course.attendances.read
       label: "Ver asistencia"
       label_en: "View attendance"
       description: "Consultar las clases y los registros de asistencia de la organización."

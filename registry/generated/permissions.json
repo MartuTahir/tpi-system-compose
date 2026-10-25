@@ -1,5 +1,5 @@
 {
-  "revision": "27f0b9454024c5fcb2371aef2afb5822f82123adc4ae403371478c6e50a14f77",
+  "revision": "e3f1099fb3ae8fee7a2c55a3f5849ab8200cf3e650149faa5f9bab22b8ad72be",
   "permissions": [
     {
       "code": "accounting.accounts.read",
@@ -279,13 +279,6 @@
       "service": "community-service"
     },
     {
-      "code": "course.attendance.read",
-      "label": "Ver asistencia",
-      "description": "Consultar las clases y los registros de asistencia de la organizaci\u00f3n.",
-      "scope": "organization",
-      "service": "course-service"
-    },
-    {
       "code": "course.attendance.self",
       "label": "Registrar mi asistencia",
       "description": "Registrar la asistencia de la propia cuenta.",
@@ -297,6 +290,13 @@
       "code": "course.attendance.write",
       "label": "Tomar/modificar asistencia",
       "description": "Crear y administrar clases, estados y registros de asistencia.",
+      "scope": "organization",
+      "service": "course-service"
+    },
+    {
+      "code": "course.attendances.read",
+      "label": "Ver asistencia",
+      "description": "Consultar las clases y los registros de asistencia de la organizaci\u00f3n.",
       "scope": "organization",
       "service": "course-service"
     },
