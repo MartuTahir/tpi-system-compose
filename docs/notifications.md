@@ -73,3 +73,12 @@ Going back to an older image needs the messages decrypted first.
 Discord (bot and OAuth) stays inactive while `DISCORD_BOT_TOKEN`, `DISCORD_CLIENT_ID`, `DISCORD_CLIENT_SECRET`,
 `DISCORD_REDIRECT_URI` and `DISCORD_USER_REDIRECT_URI` are empty. When set, the bot token and client secret
 belong in Vault, not in this repo.
+
+## Chat audio
+
+Campaign chat accepts audio attachments (`V112`): the database stores their metadata, the bytes live on
+disk at `CHAT_AUDIO_STORAGE_PATH`. The compose mounts the named volume `notifications-chat-audio` at
+`/var/lib/notifications/chat-audio`; without it the audio would be lost when the container is recreated.
+The API caps a file at 16 MB (`CHAT_AUDIO_MAX_SIZE_BYTES`, default `16777216`) and the request at 17 MB;
+both are Spring properties, so a different limit is an env override, not a compose change. The volume is
+not part of the database backup: back it up separately if the audios matter.
