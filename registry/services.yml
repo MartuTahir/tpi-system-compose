@@ -1465,6 +1465,13 @@ services:
       description_en: "View drafts, scheduled auctions and the detail of any auction in the organization."
       scope: organization
       reason: "Staff reads of auctions in every state, distinct from the student-facing market.auction.read."
+    - code: market.auction-settlement.write
+      label: "Liquidación de subastas: gestionar"
+      label_en: "Auction settlement: manage"
+      description: "Reintentar o cancelar la liquidación fallida de una subasta de la organización."
+      description_en: "Retry or cancel the failed settlement of an auction in the organization."
+      scope: organization
+      reason: "Administrator recovery of a failed settlement, narrower than the staff market.auction.write."
     - code: market.auction.bid
       label: "Pujar en subastas"
       label_en: "Bid in auctions"

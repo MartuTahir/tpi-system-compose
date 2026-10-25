@@ -1,5 +1,5 @@
 {
-  "revision": "6c21686e7c32018f20d66a7c79af23b617950611806404fb7c55acaef8d1f794",
+  "revision": "9f7449d524a651628b830158c95d39d8d8417eb125078ca1667a0035bb454363",
   "permissions": [
     {
       "code": "accounting.accounts.read",
@@ -535,6 +535,11 @@
       "code": "market.auction-management.read",
       "label_en": "Auction management: view",
       "description_en": "View drafts, scheduled auctions and the detail of any auction in the organization."
+    },
+    {
+      "code": "market.auction-settlement.write",
+      "label_en": "Auction settlement: manage",
+      "description_en": "Retry or cancel the failed settlement of an auction in the organization."
     },
     {
       "code": "market.auction.bid",

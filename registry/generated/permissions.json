@@ -1,5 +1,5 @@
 {
-  "revision": "6c21686e7c32018f20d66a7c79af23b617950611806404fb7c55acaef8d1f794",
+  "revision": "9f7449d524a651628b830158c95d39d8d8417eb125078ca1667a0035bb454363",
   "permissions": [
     {
       "code": "accounting.accounts.read",
@@ -765,6 +765,14 @@
       "scope": "organization",
       "service": "market-service",
       "reason": "Staff reads of auctions in every state, distinct from the student-facing market.auction.read."
+    },
+    {
+      "code": "market.auction-settlement.write",
+      "label": "Liquidaci\u00f3n de subastas: gestionar",
+      "description": "Reintentar o cancelar la liquidaci\u00f3n fallida de una subasta de la organizaci\u00f3n.",
+      "scope": "organization",
+      "service": "market-service",
+      "reason": "Administrator recovery of a failed settlement, narrower than the staff market.auction.write."
     },
     {
       "code": "market.auction.bid",
