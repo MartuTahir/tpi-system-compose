@@ -1,5 +1,5 @@
 {
-  "revision": "e3f1099fb3ae8fee7a2c55a3f5849ab8200cf3e650149faa5f9bab22b8ad72be",
+  "revision": "8c8fd0c9620b4eeb8b0ba9f94c88107379a6eddbce9b74cf761d670f39786279",
   "permissions": [
     {
       "code": "accounting.accounts.read",
@@ -125,6 +125,13 @@
       "code": "backoffice.llm.write",
       "label": "Gobernanza LLM: gestionar",
       "description": "Gestionar proveedores, credenciales, modelos y calibraci\u00f3n",
+      "scope": "organization",
+      "service": "backoffice-service"
+    },
+    {
+      "code": "backoffice.overview.read",
+      "label": "Panorama de plataforma: ver",
+      "description": "Ver el panorama general de la organizaci\u00f3n en el backoffice.",
       "scope": "organization",
       "service": "backoffice-service"
     },
@@ -532,6 +539,14 @@
       "description": "Consultar intentos del desaf\u00edo en un curso autorizado.",
       "scope": "organization",
       "service": "engine-challenge-service"
+    },
+    {
+      "code": "engine-challenge.grade-revision.admin",
+      "label": "Rectificaciones: administrar",
+      "description": "Consultar las rectificaciones de nota por estado y sus conflictos en toda la organizaci\u00f3n.",
+      "scope": "organization",
+      "service": "engine-challenge-service",
+      "reason": "Organization-wide listing of grade revisions by status and conflicts, for administrators only; the own-attempt history keeps attempt.read."
     },
     {
       "code": "engine-challenge.grade-roster.read",
@@ -1015,11 +1030,35 @@
       "reason": "Clearing only hides history for the caller; it is distinct from moderation and retention."
     },
     {
+      "code": "notifications.chat.use",
+      "label": "Chat: usar",
+      "description": "Usar el chat: bloquear personas, armar grupos de amistad y gestionar solicitudes de mensaje.",
+      "scope": "organization",
+      "service": "notifications-service",
+      "reason": "Chat actions of people with chat access (students and professors), separate from the staff directory and moderation codes."
+    },
+    {
+      "code": "notifications.dead-letter.manage",
+      "label": "Cola de errores: gestionar",
+      "description": "Consultar y reprocesar los mensajes fallidos de la cola de errores de notificaciones.",
+      "scope": "organization",
+      "service": "notifications-service",
+      "reason": "Operating the dead-letter queue is an administrator task, separate from reading notifications."
+    },
+    {
       "code": "notifications.directory.read",
       "label": "Buscar usuarios (soporte)",
       "description": "Buscar usuarios (soporte) dentro de la organizaci\u00f3n.",
       "scope": "organization",
       "service": "notifications-service"
+    },
+    {
+      "code": "notifications.external-group.manage",
+      "label": "Grupos externos: gestionar",
+      "description": "Consultar los cursos desde los que se puede invitar a grupos externos de chat.",
+      "scope": "organization",
+      "service": "notifications-service",
+      "reason": "Inviting external chat groups is limited to staff, separate from the chat directory."
     },
     {
       "code": "notifications.ia-governance.acknowledge",
@@ -1072,6 +1111,13 @@
       "scope": "organization",
       "service": "notifications-service",
       "reason": "Opening an administrative support room is distinct from ordinary student conversations."
+    },
+    {
+      "code": "notifications.teacher-panel.read",
+      "label": "Panel docente de notificaciones: ver",
+      "description": "Ver el panel docente de notificaciones de los cursos de la organizaci\u00f3n.",
+      "scope": "organization",
+      "service": "notifications-service"
     },
     {
       "code": "notifications.templates.write",
@@ -1435,6 +1481,14 @@
       "service": "roadmap-service"
     },
     {
+      "code": "roadmap.graph.rebuild",
+      "label": "Hoja de ruta: reconstruir",
+      "description": "Reconstruir y reconciliar el grafo de la hoja de ruta y sus nodos de borde.",
+      "scope": "organization",
+      "service": "roadmap-service",
+      "reason": "Rebuilding the graph is an administrator operation, separate from editing the roadmap content."
+    },
+    {
       "code": "roadmap.graph.write",
       "label": "Hoja de ruta: editar",
       "description": "Editar hoja de ruta dentro de la organizaci\u00f3n.",
@@ -1447,6 +1501,14 @@
       "description": "Ver progreso dentro de la organizaci\u00f3n.",
       "scope": "organization",
       "service": "roadmap-service"
+    },
+    {
+      "code": "roadmap.progress.self",
+      "label": "Mi progreso en la hoja de ruta",
+      "description": "Ver y registrar el propio avance, nivel, inventario y avatar en la hoja de ruta.",
+      "scope": "organization",
+      "service": "roadmap-service",
+      "reason": "Students acting on their own progress, level, inventory and avatar, separate from the staff roadmap.progress.read."
     },
     {
       "code": "roadmap.ranking.read",
@@ -1468,6 +1530,21 @@
       "description": "Ejecutar pruebas de configuraci\u00f3n sandbox dentro de la organizaci\u00f3n.",
       "scope": "organization",
       "service": "sandbox-service"
+    },
+    {
+      "code": "sandbox.execution.read",
+      "label": "Sandbox: ver ejecuciones",
+      "description": "Ver las ejecuciones y su evidencia dentro de la organizaci\u00f3n.",
+      "scope": "organization",
+      "service": "sandbox-service"
+    },
+    {
+      "code": "sandbox.execution.regrade",
+      "label": "Sandbox: recorregir ejecuciones",
+      "description": "Volver a corregir ejecuciones dentro de la organizaci\u00f3n.",
+      "scope": "organization",
+      "service": "sandbox-service",
+      "reason": "Regrading re-runs an execution and changes its result, so it is separate from viewing executions."
     },
     {
       "code": "sandbox.grading-config.read",
@@ -1502,6 +1579,13 @@
       "label": "Sandbox: administrar destinos",
       "description": "Administrar los destinos de ejecuci\u00f3n de la plataforma.",
       "scope": "platform",
+      "service": "sandbox-service"
+    },
+    {
+      "code": "sandbox.statistics.read",
+      "label": "Sandbox: ver estad\u00edsticas",
+      "description": "Ver las estad\u00edsticas de ejecuci\u00f3n de los desaf\u00edos de la organizaci\u00f3n.",
+      "scope": "organization",
       "service": "sandbox-service"
     },
     {

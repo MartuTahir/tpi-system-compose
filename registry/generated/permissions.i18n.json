@@ -1,5 +1,5 @@
 {
-  "revision": "e3f1099fb3ae8fee7a2c55a3f5849ab8200cf3e650149faa5f9bab22b8ad72be",
+  "revision": "8c8fd0c9620b4eeb8b0ba9f94c88107379a6eddbce9b74cf761d670f39786279",
   "permissions": [
     {
       "code": "accounting.accounts.read",
@@ -90,6 +90,11 @@
       "code": "backoffice.llm.write",
       "label_en": "LLM governance: manage",
       "description_en": "Manage providers, credentials, models and calibration"
+    },
+    {
+      "code": "backoffice.overview.read",
+      "label_en": "Platform overview: view",
+      "description_en": "View the organization overview in the backoffice."
     },
     {
       "code": "backoffice.parameter.read",
@@ -370,6 +375,11 @@
       "code": "engine-challenge.course-attempt.read",
       "label_en": "Read course attempts",
       "description_en": "Read challenge attempts for an authorized course."
+    },
+    {
+      "code": "engine-challenge.grade-revision.admin",
+      "label_en": "Grade revisions: administer",
+      "description_en": "View grade revisions by status and their conflicts across the organization."
     },
     {
       "code": "engine-challenge.grade-roster.read",
@@ -707,9 +717,24 @@
       "description_en": "Clear one's own view of a chat conversation from now on."
     },
     {
+      "code": "notifications.chat.use",
+      "label_en": "Chat: use",
+      "description_en": "Use the chat: block people, manage friend groups and handle message requests."
+    },
+    {
+      "code": "notifications.dead-letter.manage",
+      "label_en": "Dead letters: manage",
+      "description_en": "View and reprocess the failed messages in the notifications dead-letter queue."
+    },
+    {
       "code": "notifications.directory.read",
       "label_en": "Search users (support)",
       "description_en": "Search users (support) in the organization."
+    },
+    {
+      "code": "notifications.external-group.manage",
+      "label_en": "External groups: manage",
+      "description_en": "View the courses from which external chat groups can be invited."
     },
     {
       "code": "notifications.ia-governance.acknowledge",
@@ -745,6 +770,11 @@
       "code": "notifications.support.manage",
       "label_en": "Manage support rooms",
       "description_en": "Manage support rooms in the organization."
+    },
+    {
+      "code": "notifications.teacher-panel.read",
+      "label_en": "Notifications teacher panel: view",
+      "description_en": "View the notifications teacher panel of the organization's courses."
     },
     {
       "code": "notifications.templates.write",
@@ -1002,6 +1032,11 @@
       "description_en": "View roadmap in the organization."
     },
     {
+      "code": "roadmap.graph.rebuild",
+      "label_en": "Roadmap: rebuild",
+      "description_en": "Rebuild and reconcile the roadmap graph and its boundary nodes."
+    },
+    {
       "code": "roadmap.graph.write",
       "label_en": "Roadmap: edit",
       "description_en": "Edit roadmap in the organization."
@@ -1010,6 +1045,11 @@
       "code": "roadmap.progress.read",
       "label_en": "Progress: view",
       "description_en": "View progress in the organization."
+    },
+    {
+      "code": "roadmap.progress.self",
+      "label_en": "My roadmap progress",
+      "description_en": "View and record your own progress, level, inventory and avatar on the roadmap."
     },
     {
       "code": "roadmap.ranking.read",
@@ -1025,6 +1065,16 @@
       "code": "sandbox.dry-run.write",
       "label_en": "Sandbox: run dry runs",
       "description_en": "Run dry runs sandbox in the organization."
+    },
+    {
+      "code": "sandbox.execution.read",
+      "label_en": "Sandbox: view executions",
+      "description_en": "View executions and their evidence in the organization."
+    },
+    {
+      "code": "sandbox.execution.regrade",
+      "label_en": "Sandbox: regrade executions",
+      "description_en": "Regrade executions in the organization."
     },
     {
       "code": "sandbox.grading-config.read",
@@ -1050,6 +1100,11 @@
       "code": "sandbox.pipeline-target.write",
       "label_en": "Sandbox: manage execution targets",
       "description_en": "Manage the platform execution targets."
+    },
+    {
+      "code": "sandbox.statistics.read",
+      "label_en": "Sandbox: view statistics",
+      "description_en": "View the execution statistics of the organization's challenges."
     },
     {
       "code": "sandbox.target-assignment.read",

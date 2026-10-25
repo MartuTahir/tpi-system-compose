@@ -247,11 +247,32 @@ platform:
       description_en: "Clear one's own view of a chat conversation from now on."
       scope: organization
       reason: "Clearing only hides history for the caller; it is distinct from moderation and retention."
+    - code: notifications.chat.use
+      label: "Chat: usar"
+      label_en: "Chat: use"
+      description: "Usar el chat: bloquear personas, armar grupos de amistad y gestionar solicitudes de mensaje."
+      description_en: "Use the chat: block people, manage friend groups and handle message requests."
+      reason: "Chat actions of people with chat access (students and professors), separate from the staff directory and moderation codes."
+      scope: organization
+    - code: notifications.dead-letter.manage
+      label: "Cola de errores: gestionar"
+      label_en: "Dead letters: manage"
+      description: "Consultar y reprocesar los mensajes fallidos de la cola de errores de notificaciones."
+      description_en: "View and reprocess the failed messages in the notifications dead-letter queue."
+      reason: "Operating the dead-letter queue is an administrator task, separate from reading notifications."
+      scope: organization
     - code: notifications.directory.read
       label: "Buscar usuarios (soporte)"
       label_en: "Search users (support)"
       description: "Buscar usuarios (soporte) dentro de la organización."
       description_en: "Search users (support) in the organization."
+      scope: organization
+    - code: notifications.external-group.manage
+      label: "Grupos externos: gestionar"
+      label_en: "External groups: manage"
+      description: "Consultar los cursos desde los que se puede invitar a grupos externos de chat."
+      description_en: "View the courses from which external chat groups can be invited."
+      reason: "Inviting external chat groups is limited to staff, separate from the chat directory."
       scope: organization
     - code: notifications.ia-governance.acknowledge
       label: "Alertas de gobernanza IA: marcar atendidas"
@@ -298,6 +319,12 @@ platform:
       description_en: "Manage support rooms in the organization."
       scope: organization
       reason: "Opening an administrative support room is distinct from ordinary student conversations."
+    - code: notifications.teacher-panel.read
+      label: "Panel docente de notificaciones: ver"
+      label_en: "Notifications teacher panel: view"
+      description: "Ver el panel docente de notificaciones de los cursos de la organización."
+      description_en: "View the notifications teacher panel of the organization's courses."
+      scope: organization
     - code: notifications.templates.write
       label: "Plantillas de avisos: administrar"
       label_en: "Notification templates: manage"
@@ -922,6 +949,19 @@ services:
       description: "Ejecutar pruebas de configuración sandbox dentro de la organización."
       description_en: "Run dry runs sandbox in the organization."
       scope: organization
+    - code: sandbox.execution.read
+      label: "Sandbox: ver ejecuciones"
+      label_en: "Sandbox: view executions"
+      description: "Ver las ejecuciones y su evidencia dentro de la organización."
+      description_en: "View executions and their evidence in the organization."
+      scope: organization
+    - code: sandbox.execution.regrade
+      label: "Sandbox: recorregir ejecuciones"
+      label_en: "Sandbox: regrade executions"
+      description: "Volver a corregir ejecuciones dentro de la organización."
+      description_en: "Regrade executions in the organization."
+      reason: "Regrading re-runs an execution and changes its result, so it is separate from viewing executions."
+      scope: organization
     - code: sandbox.grading-config.read
       label: "Sandbox: validar configuración"
       label_en: "Sandbox: validate configuration"
@@ -952,6 +992,12 @@ services:
       description: "Administrar los destinos de ejecución de la plataforma."
       description_en: "Manage the platform execution targets."
       scope: platform
+    - code: sandbox.statistics.read
+      label: "Sandbox: ver estadísticas"
+      label_en: "Sandbox: view statistics"
+      description: "Ver las estadísticas de ejecución de los desafíos de la organización."
+      description_en: "View the execution statistics of the organization's challenges."
+      scope: organization
     - code: sandbox.target-assignment.read
       label: "Sandbox: ver asignación de destino"
       label_en: "Sandbox: view target assignment"
@@ -1329,6 +1375,13 @@ services:
       description: "Consultar una nota individual o propia dentro del curso autorizado."
       description_en: "Read an individual or own grade within the authorized course."
       scope: organization
+    - code: engine-challenge.grade-revision.admin
+      label: "Rectificaciones: administrar"
+      label_en: "Grade revisions: administer"
+      description: "Consultar las rectificaciones de nota por estado y sus conflictos en toda la organización."
+      description_en: "View grade revisions by status and their conflicts across the organization."
+      reason: "Organization-wide listing of grade revisions by status and conflicts, for administrators only; the own-attempt history keeps attempt.read."
+      scope: organization
     - code: engine-challenge.outbox.read
       label: "Consultar fallos de publicación"
       label_en: "Read publication failures"
@@ -1390,6 +1443,13 @@ services:
       description: "Ver hoja de ruta dentro de la organización."
       description_en: "View roadmap in the organization."
       scope: organization
+    - code: roadmap.graph.rebuild
+      label: "Hoja de ruta: reconstruir"
+      label_en: "Roadmap: rebuild"
+      description: "Reconstruir y reconciliar el grafo de la hoja de ruta y sus nodos de borde."
+      description_en: "Rebuild and reconcile the roadmap graph and its boundary nodes."
+      reason: "Rebuilding the graph is an administrator operation, separate from editing the roadmap content."
+      scope: organization
     - code: roadmap.graph.write
       label: "Hoja de ruta: editar"
       label_en: "Roadmap: edit"
@@ -1401,6 +1461,13 @@ services:
       label_en: "Progress: view"
       description: "Ver progreso dentro de la organización."
       description_en: "View progress in the organization."
+      scope: organization
+    - code: roadmap.progress.self
+      label: "Mi progreso en la hoja de ruta"
+      label_en: "My roadmap progress"
+      description: "Ver y registrar el propio avance, nivel, inventario y avatar en la hoja de ruta."
+      description_en: "View and record your own progress, level, inventory and avatar on the roadmap."
+      reason: "Students acting on their own progress, level, inventory and avatar, separate from the staff roadmap.progress.read."
       scope: organization
     - code: roadmap.ranking.read
       label: "Ranking: ver"
@@ -1474,6 +1541,12 @@ services:
       description: "Leer los parámetros globales del sistema y sus definiciones"
       description_en: "Read the global system parameters and their definitions"
       scope: platform
+    - code: backoffice.overview.read
+      label: "Panorama de plataforma: ver"
+      label_en: "Platform overview: view"
+      description: "Ver el panorama general de la organización en el backoffice."
+      description_en: "View the organization overview in the backoffice."
+      scope: organization
     - code: backoffice.parameter.read
       label: "Parámetros: ver (organización y curso)"
       label_en: "Parameters: view (organization and course)"
