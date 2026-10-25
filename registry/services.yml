@@ -13,6 +13,10 @@ platform:
     - users.identity.lookup
     - users.directory.by-ids
     - users.directory.active-ids
+    - accounting.account.read
+    - roadmap.health.read
+    - backoffice.parameters.read
+    - course.cohorts.read
 
 services:
   course-service:
@@ -149,6 +153,7 @@ services:
     offers:
     - roadmap.gate.read
     - roadmap.progress.read
+    - roadmap.health.read
     needs:
     - course.enrollment.read
     - course.teaching-membership.read
@@ -174,6 +179,7 @@ services:
     - llm.golden-set.manage
     - llm.institutional-calibration.manage
     - course.teaching-membership.read
+    - accounting.account.read
   market-service:
     segment: market
     port: 8100
@@ -184,6 +190,7 @@ services:
     needs:
     - accounting.account.read
     - course.enrollment.read
+    - course.parameters.read
   community-service:
     segment: community
     port: 8102

@@ -49,3 +49,27 @@ ghcr tag exists, it replaces the local one and the clone can go.
 2. `docker compose up -d` — `platform.env` changed, so it also recreates api-gateway and users-service.
 3. `docker compose up -d --force-recreate --no-deps tailscale-serve` to publish the Mailpit UI.
 4. `./scripts/verify-onboarding.sh notifications-service notifications`.
+
+## Chat encryption and Discord
+
+Chat messages are stored encrypted (AES-256-GCM). The compose file requires two variables in the server `.env`
+(never committed, one key per environment, never the development key from the repo):
+
+```
+CHAT_ENCRYPTION_KEYS=prod1:<openssl rand -base64 32>
+CHAT_ENCRYPTION_ACTIVE_KEY=prod1
+```
+
+`CHAT_ENCRYPTION_BACKFILL_ENABLED` (default `true`) and `CHAT_ENCRYPTION_BACKFILL_BATCH_SIZE` (default `500`)
+are optional. Keep a copy of every key outside the server: a lost key makes its messages unrecoverable, and
+database backups are useless without it.
+
+On the first start with the new image Flyway applies every migration after the one the database is on, among
+them the one that widens `chat_message.content` and the one that drops `discord_webhook_url` (irreversible: teachers
+lose any configured webhook). Wait for `Chat encryption backfill rewrote N messages` in the log before relying
+on it. Rotation: add the new key, make it active, restart, wait for that line, and only then remove the old key.
+Going back to an older image needs the messages decrypted first.
+
+Discord (bot and OAuth) stays inactive while `DISCORD_BOT_TOKEN`, `DISCORD_CLIENT_ID`, `DISCORD_CLIENT_SECRET`,
+`DISCORD_REDIRECT_URI` and `DISCORD_USER_REDIRECT_URI` are empty. When set, the bot token and client secret
+belong in Vault, not in this repo.

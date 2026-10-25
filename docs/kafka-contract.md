@@ -36,6 +36,7 @@ source-of-truth list:
 - `administration.events`, `administration.events.DLT`
 - `accounting.events`, `accounting.events.DLT`
 - `roadmap.events`, `roadmap.events.DLT`
+- `community.events`, `community.events.DLT`
 - `mail.events.retry.short`, `mail.events.retry.standard`, `mail.events.retry.quota`
 - `mail.events.dlt`
 
@@ -46,6 +47,26 @@ consumers were removed by hand; `course-events` (the users-service) and `notific
 After deploying a changed list, recreate `kafka-init`
 (`docker compose up -d --force-recreate --no-deps kafka-init`): it bind-mounts the script and a
 `git pull` replaces the inode, so the running loop keeps reading the old list otherwise.
+
+## Event index
+
+The broker owns topics, not schemas or keys: Kafka cannot validate a key, so the key of each event
+is a producer decision. This table records the events that already have an agreed contract; the
+producing team's contract stays the source of truth.
+
+| Topic | Event | Version | Key | Producer |
+|---|---|---|---|---|
+| `challenges.events` | `CHALLENGE_GRADE_RECTIFIED` | v1 | `attempt_id` | Theoretical (G04) and practical (G05) challenge services |
+| `challenges.events` | `CHALLENGE_RESULT_RECTIFIED` | v1 | `id_user` | `tema-03-challenges-service` (Motor) |
+
+- Both events use the existing `challenges.events` topic; `kafka-init` already creates it with its
+  DLT, so no new topic is needed.
+- The two events use different keys, so there is no ordering guarantee between a rectification and
+  its result. Each stream is ordered by its own key; results for one student share `id_user`.
+- Schemas: `Contrato-Accounting-Motor-rectificacion` v0.4, section 5.2, and Motor's
+  `docs/reference/grade-rectification.md`.
+- Accounting's optional answers (`LIQUIDATION_ADJUSTED`, `LIQUIDATION_ADJUSTMENT_REJECTED`) travel
+  on `accounting.events` and are not indexed here until both sides publish a key and a schema.
 
 ## Listeners
 
