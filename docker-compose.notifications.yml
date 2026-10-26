@@ -38,6 +38,9 @@ services:
       CHAT_ENCRYPTION_ACTIVE_KEY: ${CHAT_ENCRYPTION_ACTIVE_KEY:?missing CHAT_ENCRYPTION_ACTIVE_KEY in .env}
       CHAT_ENCRYPTION_BACKFILL_ENABLED: ${CHAT_ENCRYPTION_BACKFILL_ENABLED:-true}
       CHAT_ENCRYPTION_BACKFILL_BATCH_SIZE: ${CHAT_ENCRYPTION_BACKFILL_BATCH_SIZE:-500}
+      # Chat audio attachments: the bytes live on disk, so the path is a persistent volume
+      # (chat/docs/migration-registry.md, V112). The API caps a file at 16 MB by default.
+      CHAT_AUDIO_STORAGE_PATH: /var/lib/notifications/chat-audio
       # Discord bot and OAuth stay inactive while these are empty.
       DISCORD_BOT_TOKEN: ${DISCORD_BOT_TOKEN:-}
       DISCORD_CLIENT_ID: ${DISCORD_CLIENT_ID:-}
@@ -62,9 +65,20 @@ services:
       mailpit: {condition: service_healthy}
       event-bus: {condition: service_healthy}
       eureka: {condition: service_healthy}
+      notifications-audio-init: {condition: service_completed_successfully}
     networks: [tpi-users, tpi-notifications]
+    volumes: ["notifications-chat-audio:/var/lib/notifications/chat-audio"]
     restart: unless-stopped
     deploy: {resources: {limits: {memory: 768M}}}
+
+  # A fresh named volume is root-owned and the micro runs as app (uid 100): Docker does not copy
+  # the image's ownership into it. This one-shot fixes the audio directory before the service starts.
+  notifications-audio-init:
+    image: busybox:1.37-musl
+    command: ["sh", "-c", "mkdir -p /audio && chown -R 100:101 /audio"]
+    volumes: ["notifications-chat-audio:/audio"]
+    networks: [tpi-notifications]
+    restart: "no"
 
   notifications-db:
     image: postgres:16-alpine
@@ -135,3 +149,4 @@ networks:
 volumes:
   notifications-db-data: {}
   mailpit-data: {}
+  notifications-chat-audio: {}

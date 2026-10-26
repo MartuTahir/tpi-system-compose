@@ -1530,6 +1530,7 @@ services:
     - llm.model-assignment.manage
     - llm.rubric-template.manage
     - course.parameters.read
+    - practical-challenge.github.installation.verify
     permissions:
     - code: backoffice.reports.read
       label: "Reportes: ver"

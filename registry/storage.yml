@@ -14,7 +14,8 @@ buckets:
   course-materials:
     owner: course-service
     quota: 7GiB
-  # Forum attachments of community-service (its S3_BUCKET default). Test-mode quota.
+  # Attachments of community posts. Uploads land under pending/ and are promoted to attachments/
+  # after the service confirms them; a lifecycle rule expires whatever stays under pending/.
   community-attachments:
     owner: community-service
-    quota: 1GiB
+    quota: 2GiB
