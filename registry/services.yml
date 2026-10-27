@@ -1072,6 +1072,7 @@ services:
     - users.git-author.read
     - users.legajo.read
     - users.authz.read
+    - backoffice.git.global-repository.read
     permissions:
     - code: practical-challenge.assessment-evidence.erase
       label: "Borrar evidencia"
