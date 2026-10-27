@@ -65,6 +65,7 @@ producing team's contract stays the source of truth.
   its result. Each stream is ordered by its own key; results for one student share `id_user`.
 - Schemas: `Contrato-Accounting-Motor-rectificacion` v0.4, section 5.2, and Motor's
   `docs/reference/grade-rectification.md`.
+- `PARAMETER_CATALOG_DECLARED` (key = owner, e.g. `T02_COURSES`) travels on each micro's domain topic. The Backoffice only reads it if its deployment sets `PARAMETERS_CATALOG_CONSUMER_ENABLED=true` (default `false`, so no `tema-12-backoffice-catalog-group` exists otherwise): set it in the Backoffice `.env`, and check that group exists after deploying.
 - Accounting's optional answers (`LIQUIDATION_ADJUSTED`, `LIQUIDATION_ADJUSTMENT_REJECTED`) travel
   on `accounting.events` and are not indexed here until both sides publish a key and a schema.
 
