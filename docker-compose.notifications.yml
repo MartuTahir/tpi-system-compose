@@ -47,6 +47,9 @@ services:
       DISCORD_CLIENT_SECRET: ${DISCORD_CLIENT_SECRET:-}
       DISCORD_REDIRECT_URI: ${DISCORD_REDIRECT_URI:-}
       DISCORD_USER_REDIRECT_URI: ${DISCORD_USER_REDIRECT_URI:-}
+      # Telegram bot stays inactive while these are empty.
+      TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:-}
+      TELEGRAM_BOT_USERNAME: ${TELEGRAM_BOT_USERNAME:-}
       APP_CLIENT_ID: notifications-service
       APP_CLIENT_SECRET: ${NOTIFICATIONS_CLIENT_SECRET:-}
       EUREKA_URL: http://eureka:8761/eureka/
