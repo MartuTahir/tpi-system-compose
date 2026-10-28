@@ -1,5 +1,5 @@
 {
-  "revision": "0a58e94b1f738715e5ebbd993ff85e1b122950b1c83cd53233c596808cac1ff2",
+  "revision": "77870c0a494bbda4db851d1d2064616f176e3eb699ef05e84a9da6cbb6fbbd09",
   "permissions": [
     {
       "code": "accounting.account-self.read",
@@ -585,6 +585,21 @@
       "code": "llm.moderation.write",
       "label_en": "AI moderation: resolve",
       "description_en": "Resolve AI moderation cases in the organization."
+    },
+    {
+      "code": "llm.my-budget.read",
+      "label_en": "My budget: view",
+      "description_en": "View the caller's own AI budget in the organization."
+    },
+    {
+      "code": "llm.my-evaluation.read",
+      "label_en": "My evaluations: view",
+      "description_en": "View the caller's own evaluations in the organization."
+    },
+    {
+      "code": "llm.my-rag.read",
+      "label_en": "My study materials: view",
+      "description_en": "View AI study materials available to the student."
     },
     {
       "code": "llm.policy.read",

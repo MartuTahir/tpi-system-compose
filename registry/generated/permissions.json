@@ -1,5 +1,5 @@
 {
-  "revision": "0a58e94b1f738715e5ebbd993ff85e1b122950b1c83cd53233c596808cac1ff2",
+  "revision": "77870c0a494bbda4db851d1d2064616f176e3eb699ef05e84a9da6cbb6fbbd09",
   "permissions": [
     {
       "code": "accounting.account-self.read",
@@ -1087,8 +1087,7 @@
       "default_packs": [
         "ADMIN",
         "GESTOR",
-        "PROFESSOR",
-        "STUDENT"
+        "PROFESSOR"
       ]
     },
     {
@@ -1251,8 +1250,7 @@
       "default_packs": [
         "ADMIN",
         "GESTOR",
-        "PROFESSOR",
-        "STUDENT"
+        "PROFESSOR"
       ]
     },
     {
@@ -1331,6 +1329,36 @@
       "service": "llm-service",
       "default_packs": [
         "ADMIN"
+      ]
+    },
+    {
+      "code": "llm.my-budget.read",
+      "label": "Mi presupuesto: ver",
+      "description": "Consultar el presupuesto de IA propio dentro de la organizaci\u00f3n.",
+      "scope": "organization",
+      "service": "llm-service",
+      "default_packs": [
+        "STUDENT"
+      ]
+    },
+    {
+      "code": "llm.my-evaluation.read",
+      "label": "Mis evaluaciones: ver",
+      "description": "Consultar las evaluaciones propias dentro de la organizaci\u00f3n.",
+      "scope": "organization",
+      "service": "llm-service",
+      "default_packs": [
+        "STUDENT"
+      ]
+    },
+    {
+      "code": "llm.my-rag.read",
+      "label": "Material de estudio propio: ver",
+      "description": "Consultar el material de estudio de IA disponible para el alumno.",
+      "scope": "organization",
+      "service": "llm-service",
+      "default_packs": [
+        "STUDENT"
       ]
     },
     {
@@ -1426,8 +1454,7 @@
       "default_packs": [
         "ADMIN",
         "GESTOR",
-        "PROFESSOR",
-        "STUDENT"
+        "PROFESSOR"
       ]
     },
     {

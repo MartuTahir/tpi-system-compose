@@ -708,7 +708,14 @@ services:
       description: "Consultar el presupuesto de IA dentro de la organización."
       description_en: "View the AI budget in the organization."
       scope: organization
-      default_packs: [ADMIN, GESTOR, PROFESSOR, STUDENT]
+      default_packs: [ADMIN, GESTOR, PROFESSOR]
+    - code: llm.my-budget.read
+      label: "Mi presupuesto: ver"
+      label_en: "My budget: view"
+      description: "Consultar el presupuesto de IA propio dentro de la organización."
+      description_en: "View the caller's own AI budget in the organization."
+      scope: organization
+      default_packs: [STUDENT]
     - code: llm.budget.write
       label: "Presupuesto de IA: administrar"
       label_en: "AI budget: manage"
@@ -786,7 +793,14 @@ services:
       description: "Ver evaluaciones dentro de la organización."
       description_en: "View evaluations in the organization."
       scope: organization
-      default_packs: [ADMIN, GESTOR, PROFESSOR, STUDENT]
+      default_packs: [ADMIN, GESTOR, PROFESSOR]
+    - code: llm.my-evaluation.read
+      label: "Mis evaluaciones: ver"
+      label_en: "My evaluations: view"
+      description: "Consultar las evaluaciones propias dentro de la organización."
+      description_en: "View the caller's own evaluations in the organization."
+      scope: organization
+      default_packs: [STUDENT]
     - code: llm.evaluation.write
       label: "Evaluaciones: corregir"
       label_en: "Evaluations: correct"
@@ -884,7 +898,14 @@ services:
       description: "Consultar materiales de IA dentro de la organización."
       description_en: "Query AI materials in the organization."
       scope: organization
-      default_packs: [ADMIN, GESTOR, PROFESSOR, STUDENT]
+      default_packs: [ADMIN, GESTOR, PROFESSOR]
+    - code: llm.my-rag.read
+      label: "Material de estudio propio: ver"
+      label_en: "My study materials: view"
+      description: "Consultar el material de estudio de IA disponible para el alumno."
+      description_en: "View AI study materials available to the student."
+      scope: organization
+      default_packs: [STUDENT]
     - code: llm.rag.write
       label: "Material IA: administrar"
       label_en: "AI materials: manage"
