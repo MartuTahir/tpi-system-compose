@@ -1953,7 +1953,7 @@ services:
       description: "Ver catálogo insignias dentro de la organización."
       description_en: "View catalogue badges in the organization."
       scope: organization
-      default_packs: [ADMIN, GESTOR]
+      default_packs: [ADMIN, GESTOR, PROFESSOR]
     - code: roadmap.badge.write
       label: "Insignias: editar"
       label_en: "Badges: edit"

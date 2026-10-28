@@ -1,5 +1,5 @@
 {
-  "revision": "07b7c7dd77326bfe20860caf5086b0c0da40aa312b4bc6ae2e13dea169df2216",
+  "revision": "6940585b4eadae9f3704a861e9bab5d060ccb9a07105498308e5e1ff71b86e95",
   "permissions": [
     {
       "code": "accounting.account-self.read",
@@ -2725,7 +2725,8 @@
       "service": "roadmap-service",
       "default_packs": [
         "ADMIN",
-        "GESTOR"
+        "GESTOR",
+        "PROFESSOR"
       ]
     },
     {
