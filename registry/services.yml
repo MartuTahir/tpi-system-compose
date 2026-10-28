@@ -2001,6 +2001,7 @@ services:
     offers:
     - roadmap.gate.read
     - roadmap.health.read
+    - roadmap.progress.read
     - roadmap.restrictions.read
     needs:
     - course.enrollment.read
