@@ -43,17 +43,14 @@ class IdentityConfigTest(unittest.TestCase):
         self.assertEqual(users["environment"]["USERS_PERMISSIONS_CATALOG_PATH"], "/etc/tpi/permissions.json")
         self.assertTrue((ROOT / "registry/generated/permissions.json").is_file())
 
-    def test_users_gets_closed_rollout_modes_and_the_tup_course_origin(self):
+    def test_users_gets_closed_rollout_modes_and_no_course_origin_default(self):
         users = self.compose["services"]["users-service"]["environment"]
 
         self.assertEqual(users["MULTI_ORG_MODE"], "${MULTI_ORG_MODE:-off}")
         self.assertEqual(users["AUTHZ_MODE"], "${AUTHZ_MODE:-off}")
         self.assertEqual(users["AUTHZ_CACHE_TTL"], "${AUTHZ_CACHE_TTL:-PT60S}")
         self.assertEqual(users["AUTHZ_CACHE_STALE_GRACE"], "${AUTHZ_CACHE_STALE_GRACE:-PT5M}")
-        self.assertEqual(
-            users["COURSE_ORIGIN_ORGANIZATION_ID"],
-            "00000000-0000-4000-8000-000000000001",
-        )
+        self.assertNotIn("COURSE_ORIGIN_ORGANIZATION_ID", users)
         self.assertEqual(users["TUP_ADMIN_BOOTSTRAP_EMAIL"], "${TUP_ADMIN_BOOTSTRAP_EMAIL:-}")
         self.assertEqual(users["TUP_ADMIN_BOOTSTRAP_PASSWORD"], "${TUP_ADMIN_BOOTSTRAP_PASSWORD:-}")
         self.assertIn("TUP_ADMIN_BOOTSTRAP_PASSWORD=", self.env_example)
