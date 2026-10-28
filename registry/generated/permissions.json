@@ -1,5 +1,5 @@
 {
-  "revision": "05148f3010a72070933c1d57afd7495d3aabf246130db243dc7b82d3cae8ef83",
+  "revision": "07b7c7dd77326bfe20860caf5086b0c0da40aa312b4bc6ae2e13dea169df2216",
   "permissions": [
     {
       "code": "accounting.account-self.read",
@@ -1376,8 +1376,8 @@
     },
     {
       "code": "llm.my-budget.read",
-      "label": "Mi presupuesto: ver",
-      "description": "Consultar el presupuesto de IA propio dentro de la organizaci\u00f3n.",
+      "label": "Mi presupuesto de IA: ver",
+      "description": "El estudiante consulta su propio saldo y cr\u00e9ditos de IA.",
       "scope": "organization",
       "service": "llm-service",
       "default_packs": [
@@ -1386,8 +1386,8 @@
     },
     {
       "code": "llm.my-evaluation.read",
-      "label": "Mis evaluaciones: ver",
-      "description": "Consultar las evaluaciones propias dentro de la organizaci\u00f3n.",
+      "label": "Mi evaluaci\u00f3n: ver",
+      "description": "El estudiante consulta la evaluaci\u00f3n de sus propios intentos.",
       "scope": "organization",
       "service": "llm-service",
       "default_packs": [
@@ -1907,6 +1907,27 @@
       ]
     },
     {
+      "code": "notifications.challenge-publish.write",
+      "label": "Notificaciones de desaf\u00edos: publicar",
+      "description": "Publicar una notificaci\u00f3n de desaf\u00edo como profesor titular.",
+      "scope": "organization",
+      "service": "notifications-service",
+      "default_packs": [
+        "PROFESSOR"
+      ]
+    },
+    {
+      "code": "notifications.chat-broadcast.write",
+      "label": "Chat: enviar difusi\u00f3n",
+      "description": "Enviar difusiones de chat como personal docente o administrador.",
+      "scope": "organization",
+      "service": "notifications-service",
+      "default_packs": [
+        "ADMIN",
+        "PROFESSOR"
+      ]
+    },
+    {
       "code": "notifications.chat-directory.read",
       "label": "Buscar personas para chatear",
       "description": "Buscar personas de la organizaci\u00f3n para iniciar una conversaci\u00f3n de chat.",
@@ -2057,6 +2078,17 @@
         "ADMIN",
         "GESTOR",
         "PROFESSOR"
+      ]
+    },
+    {
+      "code": "notifications.participant-directory.read",
+      "label": "Directorio de participantes: consultar",
+      "description": "Consultar el directorio de participantes del chat como estudiante o profesor.",
+      "scope": "organization",
+      "service": "notifications-service",
+      "default_packs": [
+        "PROFESSOR",
+        "STUDENT"
       ]
     },
     {
@@ -2287,6 +2319,17 @@
       ]
     },
     {
+      "code": "practical-challenge.attempt-evaluation.write",
+      "label": "Evaluaci\u00f3n de intentos: ejecutar",
+      "description": "Ejecutar la evaluaci\u00f3n de intentos de desaf\u00edos dentro de la organizaci\u00f3n.",
+      "scope": "organization",
+      "service": "practical-challenge-service",
+      "default_packs": [
+        "PROFESSOR",
+        "STUDENT"
+      ]
+    },
+    {
       "code": "practical-challenge.attempt.read",
       "label": "Leer intentos",
       "description": "Leer intentos dentro de la organizaci\u00f3n.",
@@ -2341,6 +2384,16 @@
       "code": "practical-challenge.bugfix-baseline.write",
       "label": "L\u00ednea base de bugfix: gestionar",
       "description": "Relanzar la l\u00ednea base y generar vistas previas de un desaf\u00edo de correcci\u00f3n de errores.",
+      "scope": "organization",
+      "service": "practical-challenge-service",
+      "default_packs": [
+        "PROFESSOR"
+      ]
+    },
+    {
+      "code": "practical-challenge.challenge-authoring.read",
+      "label": "Desaf\u00edos: consultar datos de autor\u00eda",
+      "description": "Consultar el estado y los recursos de autor\u00eda de desaf\u00edos como profesor.",
       "scope": "organization",
       "service": "practical-challenge-service",
       "default_packs": [
@@ -2473,6 +2526,16 @@
       ]
     },
     {
+      "code": "practical-challenge.my-workspace.read",
+      "label": "Mi workspace: consultar archivos",
+      "description": "Consultar los archivos del workspace de un intento propio como estudiante.",
+      "scope": "organization",
+      "service": "practical-challenge-service",
+      "default_packs": [
+        "STUDENT"
+      ]
+    },
+    {
       "code": "practical-challenge.refactoring-baseline.read",
       "label": "L\u00ednea base de refactorizaci\u00f3n: ver",
       "description": "Consultar la l\u00ednea base y las vistas previas de un desaf\u00edo de refactorizaci\u00f3n.",
@@ -2564,6 +2627,16 @@
       ]
     },
     {
+      "code": "practical-challenge.sokoban-authoring.read",
+      "label": "Sokoban: consultar nivel completo",
+      "description": "Consultar la estructura completa de un nivel de Sokoban como profesor.",
+      "scope": "organization",
+      "service": "practical-challenge-service",
+      "default_packs": [
+        "PROFESSOR"
+      ]
+    },
+    {
       "code": "practical-challenge.sokoban-level.write",
       "label": "Sokoban: editar niveles",
       "description": "Editar niveles para Sokoban dentro de la organizaci\u00f3n.",
@@ -2590,7 +2663,6 @@
       "scope": "organization",
       "service": "practical-challenge-service",
       "default_packs": [
-        "PROFESSOR",
         "STUDENT"
       ]
     },
@@ -2612,6 +2684,16 @@
       "service": "practical-challenge-service",
       "default_packs": [
         "STUDENT"
+      ]
+    },
+    {
+      "code": "practical-challenge.workspace-status.read",
+      "label": "Workspace: consultar estado de Git",
+      "description": "Consultar el estado de Git del workspace como profesor.",
+      "scope": "organization",
+      "service": "practical-challenge-service",
+      "default_packs": [
+        "PROFESSOR"
       ]
     },
     {

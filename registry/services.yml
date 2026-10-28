@@ -452,6 +452,30 @@ platform:
       description_en: "View retained or archived academic histories as an administrator."
       scope: organization
       default_packs: [ADMIN]
+
+    - code: notifications.challenge-publish.write
+      label: "Notificaciones de desafíos: publicar"
+      label_en: "Challenge notifications: publish"
+      description: "Publicar una notificación de desafío como profesor titular."
+      description_en: "Publish a challenge notification as its assigned professor."
+      scope: organization
+      default_packs: [PROFESSOR]
+
+    - code: notifications.participant-directory.read
+      label: "Directorio de participantes: consultar"
+      label_en: "Participant directory: view"
+      description: "Consultar el directorio de participantes del chat como estudiante o profesor."
+      description_en: "View the chat participant directory as a student or professor."
+      scope: organization
+      default_packs: [PROFESSOR, STUDENT]
+
+    - code: notifications.chat-broadcast.write
+      label: "Chat: enviar difusión"
+      label_en: "Chat: send broadcast"
+      description: "Enviar difusiones de chat como personal docente o administrador."
+      description_en: "Send chat broadcasts as teaching staff or an administrator."
+      scope: organization
+      default_packs: [ADMIN, PROFESSOR]
 services:
   course-service:
     segment: course
@@ -710,10 +734,10 @@ services:
       scope: organization
       default_packs: [ADMIN, GESTOR, PROFESSOR]
     - code: llm.my-budget.read
-      label: "Mi presupuesto: ver"
-      label_en: "My budget: view"
-      description: "Consultar el presupuesto de IA propio dentro de la organización."
-      description_en: "View the caller's own AI budget in the organization."
+      label: "Mi presupuesto de IA: ver"
+      label_en: "My AI budget: view"
+      description: "El estudiante consulta su propio saldo y créditos de IA."
+      description_en: "The student reads their own AI balance and credits."
       scope: organization
       default_packs: [STUDENT]
     - code: llm.budget.write
@@ -795,10 +819,10 @@ services:
       scope: organization
       default_packs: [ADMIN, GESTOR, PROFESSOR]
     - code: llm.my-evaluation.read
-      label: "Mis evaluaciones: ver"
-      label_en: "My evaluations: view"
-      description: "Consultar las evaluaciones propias dentro de la organización."
-      description_en: "View the caller's own evaluations in the organization."
+      label: "Mi evaluación: ver"
+      label_en: "My evaluation: view"
+      description: "El estudiante consulta la evaluación de sus propios intentos."
+      description_en: "The student reads the evaluation of their own attempts."
       scope: organization
       default_packs: [STUDENT]
     - code: llm.evaluation.write
@@ -1638,7 +1662,7 @@ services:
       description: "Leer Sokoban dentro de la organización."
       description_en: "Read Sokoban in the organization."
       scope: organization
-      default_packs: [PROFESSOR, STUDENT]
+      default_packs: [STUDENT]
     - code: practical-challenge.tutor.read
       label: "Leer tutoría"
       label_en: "Read tutoring"
@@ -1681,6 +1705,46 @@ services:
       description_en: "View own attempts, sessions, and answers within the organization."
       scope: organization
       default_packs: [STUDENT]
+
+    - code: practical-challenge.attempt-evaluation.write
+      label: "Evaluación de intentos: ejecutar"
+      label_en: "Attempt evaluation: run"
+      description: "Ejecutar la evaluación de intentos de desafíos dentro de la organización."
+      description_en: "Run challenge attempt evaluation within the organization."
+      scope: organization
+      default_packs: [PROFESSOR, STUDENT]
+
+    - code: practical-challenge.challenge-authoring.read
+      label: "Desafíos: consultar datos de autoría"
+      label_en: "Challenges: view authoring data"
+      description: "Consultar el estado y los recursos de autoría de desafíos como profesor."
+      description_en: "View challenge authoring status and resources as a professor."
+      scope: organization
+      default_packs: [PROFESSOR]
+
+    - code: practical-challenge.sokoban-authoring.read
+      label: "Sokoban: consultar nivel completo"
+      label_en: "Sokoban: view full level"
+      description: "Consultar la estructura completa de un nivel de Sokoban como profesor."
+      description_en: "View the full structure of a Sokoban level as a professor."
+      scope: organization
+      default_packs: [PROFESSOR]
+
+    - code: practical-challenge.my-workspace.read
+      label: "Mi workspace: consultar archivos"
+      label_en: "My workspace: view files"
+      description: "Consultar los archivos del workspace de un intento propio como estudiante."
+      description_en: "View workspace files for an own attempt as a student."
+      scope: organization
+      default_packs: [STUDENT]
+
+    - code: practical-challenge.workspace-status.read
+      label: "Workspace: consultar estado de Git"
+      label_en: "Workspace: view Git status"
+      description: "Consultar el estado de Git del workspace como profesor."
+      description_en: "View workspace Git status as a professor."
+      scope: organization
+      default_packs: [PROFESSOR]
   engine-challenge-service:
     segment: engine-challenge
     port: 8096
