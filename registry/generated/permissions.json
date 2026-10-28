@@ -1,5 +1,5 @@
 {
-  "revision": "6940585b4eadae9f3704a861e9bab5d060ccb9a07105498308e5e1ff71b86e95",
+  "revision": "d2221a715d08b365b62fc1cb2e259484218fa957de37433da3a744c32a8327f9",
   "permissions": [
     {
       "code": "accounting.account-self.read",
@@ -128,14 +128,23 @@
       ]
     },
     {
+      "code": "accounting.lives-self.read",
+      "label": "Movimientos propios de vidas: ver",
+      "description": "Consultar los movimientos de vidas de la cuenta propia en una cohorte de la organizaci\u00f3n.",
+      "scope": "organization",
+      "service": "accounting-service",
+      "default_packs": [
+        "STUDENT"
+      ]
+    },
+    {
       "code": "accounting.lives.read",
       "label": "Vidas: ver movimientos",
       "description": "Consultar disponibilidad, movimientos y reservas de vidas",
       "scope": "organization",
       "service": "accounting-service",
       "default_packs": [
-        "ADMIN",
-        "STUDENT"
+        "ADMIN"
       ]
     },
     {
@@ -149,6 +158,26 @@
       ]
     },
     {
+      "code": "backoffice.alert-history.read",
+      "label": "Historial de alertas: ver",
+      "description": "Consultar el historial administrativo de alertas y los contadores del panel.",
+      "scope": "organization",
+      "service": "backoffice-service",
+      "default_packs": [
+        "ADMIN"
+      ]
+    },
+    {
+      "code": "backoffice.alert-management.write",
+      "label": "Gesti\u00f3n de alertas: administrar",
+      "description": "Evaluar, resolver y eliminar alertas y editar sus umbrales.",
+      "scope": "organization",
+      "service": "backoffice-service",
+      "default_packs": [
+        "ADMIN"
+      ]
+    },
+    {
       "code": "backoffice.alerts.read",
       "label": "Alertas: ver",
       "description": "Listar las alertas de rendimiento de la organizaci\u00f3n",
@@ -156,7 +185,6 @@
       "service": "backoffice-service",
       "default_packs": [
         "ADMIN",
-        "GESTOR",
         "PROFESSOR"
       ]
     },
@@ -167,13 +195,24 @@
       "scope": "organization",
       "service": "backoffice-service",
       "default_packs": [
-        "ADMIN"
+        "ADMIN",
+        "PROFESSOR"
       ]
     },
     {
       "code": "backoffice.audit.read",
       "label": "Auditor\u00eda: ver",
       "description": "Consultar la auditor\u00eda administrativa de la plataforma",
+      "scope": "organization",
+      "service": "backoffice-service",
+      "default_packs": [
+        "ADMIN"
+      ]
+    },
+    {
+      "code": "backoffice.csat-platform.read",
+      "label": "Satisfacci\u00f3n de la plataforma: ver",
+      "description": "Ver los indicadores de satisfacci\u00f3n de toda la plataforma.",
       "scope": "organization",
       "service": "backoffice-service",
       "default_packs": [
@@ -273,6 +312,16 @@
       ]
     },
     {
+      "code": "backoffice.report-contracts.read",
+      "label": "Contratos de reportes: ver",
+      "description": "Consultar los contratos de datos de los reportes.",
+      "scope": "organization",
+      "service": "backoffice-service",
+      "default_packs": [
+        "ADMIN"
+      ]
+    },
+    {
       "code": "backoffice.reports.read",
       "label": "Reportes: ver",
       "description": "Ejecutar y consultar reportes, plantillas, panel docente y KPI",
@@ -280,7 +329,6 @@
       "service": "backoffice-service",
       "default_packs": [
         "ADMIN",
-        "GESTOR",
         "PROFESSOR"
       ]
     },
@@ -557,6 +605,65 @@
       ]
     },
     {
+      "code": "course.cohort-creation.write",
+      "label": "Cohortes: crear",
+      "description": "Crear cohortes de la organizaci\u00f3n.",
+      "scope": "organization",
+      "service": "course-service",
+      "default_packs": [
+        "GESTOR",
+        "PROFESSOR"
+      ]
+    },
+    {
+      "code": "course.cohort-git.read",
+      "label": "Cohortes: ver configuraci\u00f3n Git",
+      "description": "Consultar la configuraci\u00f3n Git de una cohorte.",
+      "scope": "organization",
+      "service": "course-service",
+      "default_packs": [
+        "ADMIN",
+        "GESTOR",
+        "PROFESSOR"
+      ]
+    },
+    {
+      "code": "course.cohort-parameters.read",
+      "label": "Cohortes: ver par\u00e1metros",
+      "description": "Consultar los par\u00e1metros configurables de una cohorte.",
+      "scope": "organization",
+      "service": "course-service",
+      "default_packs": [
+        "ADMIN",
+        "GESTOR",
+        "PROFESSOR",
+        "STUDENT"
+      ]
+    },
+    {
+      "code": "course.cohort-professors.read",
+      "label": "Cohortes: ver docentes",
+      "description": "Consultar los docentes asignados a una cohorte.",
+      "scope": "organization",
+      "service": "course-service",
+      "default_packs": [
+        "ADMIN",
+        "GESTOR"
+      ]
+    },
+    {
+      "code": "course.cohort-summary.read",
+      "label": "Cohortes: ver resumen",
+      "description": "Consultar los contadores del resumen de una cohorte.",
+      "scope": "organization",
+      "service": "course-service",
+      "default_packs": [
+        "ADMIN",
+        "GESTOR",
+        "PROFESSOR"
+      ]
+    },
+    {
       "code": "course.cohort.configure",
       "label": "Configurar par\u00e1metros de cohorte",
       "description": "Configurar los par\u00e1metros de las cohortes de la organizaci\u00f3n.",
@@ -565,7 +672,8 @@
       "reason": "Cohort parameter configuration is distinct from cohort lifecycle management.",
       "default_packs": [
         "GESTOR",
-        "PROFESSOR"
+        "PROFESSOR",
+        "STUDENT"
       ]
     },
     {
@@ -588,9 +696,32 @@
       "scope": "organization",
       "service": "course-service",
       "default_packs": [
+        "GESTOR",
+        "PROFESSOR",
+        "STUDENT"
+      ]
+    },
+    {
+      "code": "course.content-audit.read",
+      "label": "Contenido: auditor\u00eda de restricciones y materiales",
+      "description": "Consultar restricciones de actividades y cohortes y el lote de materiales.",
+      "scope": "organization",
+      "service": "course-service",
+      "default_packs": [
+        "ADMIN"
+      ]
+    },
+    {
+      "code": "course.content-repository.write",
+      "label": "Contenido: actualizar repositorio",
+      "description": "Actualizar el repositorio de contenidos de una cohorte.",
+      "scope": "organization",
+      "service": "course-service",
+      "default_packs": [
         "ADMIN",
         "GESTOR",
-        "PROFESSOR"
+        "PROFESSOR",
+        "STUDENT"
       ]
     },
     {
@@ -600,6 +731,7 @@
       "scope": "organization",
       "service": "course-service",
       "default_packs": [
+        "ADMIN",
         "GESTOR",
         "PROFESSOR",
         "STUDENT"
@@ -641,6 +773,18 @@
       ]
     },
     {
+      "code": "course.effective-restrictions.read",
+      "label": "Secciones: ver restricciones efectivas",
+      "description": "Consultar las restricciones efectivas de una secci\u00f3n.",
+      "scope": "organization",
+      "service": "course-service",
+      "default_packs": [
+        "ADMIN",
+        "GESTOR",
+        "PROFESSOR"
+      ]
+    },
+    {
       "code": "course.enrollment.self",
       "label": "Inscribirse con c\u00f3digo",
       "description": "Inscribirse en un curso con un c\u00f3digo propio.",
@@ -671,7 +815,8 @@
       "default_packs": [
         "ADMIN",
         "GESTOR",
-        "PROFESSOR"
+        "PROFESSOR",
+        "STUDENT"
       ]
     },
     {
@@ -771,6 +916,19 @@
       "service": "course-service",
       "reason": "People may view and record their own progress separately from staff-managed course progress.",
       "default_packs": [
+        "STUDENT"
+      ]
+    },
+    {
+      "code": "course.section-settings.write",
+      "label": "Secciones: editar configuraci\u00f3n y restricciones",
+      "description": "Modificar la configuraci\u00f3n y las restricciones de una secci\u00f3n.",
+      "scope": "organization",
+      "service": "course-service",
+      "default_packs": [
+        "ADMIN",
+        "GESTOR",
+        "PROFESSOR",
         "STUDENT"
       ]
     },

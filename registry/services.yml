@@ -532,7 +532,7 @@ services:
       description_en: "Configure the organization's cohort parameters."
       reason: "Cohort parameter configuration is distinct from cohort lifecycle management."
       scope: organization
-      default_packs: [GESTOR, PROFESSOR]
+      default_packs: [GESTOR, PROFESSOR, STUDENT]
     - code: course.cohort.read
       label: "Ver cursos (cohortes)"
       label_en: "View cohorts"
@@ -546,14 +546,14 @@ services:
       description: "Crear, editar, activar y archivar cohortes de la organización."
       description_en: "Create, edit, activate, and archive the organization's cohorts."
       scope: organization
-      default_packs: [ADMIN, GESTOR, PROFESSOR]
+      default_packs: [GESTOR, PROFESSOR, STUDENT]
     - code: course.content.read
       label: "Ver contenido"
       label_en: "View content"
       description: "Consultar contenidos de cursos de la organización."
       description_en: "View course content in the organization."
       scope: organization
-      default_packs: [GESTOR, PROFESSOR, STUDENT]
+      default_packs: [ADMIN, GESTOR, PROFESSOR, STUDENT]
     - code: course.content.write
       label: "Editar contenido"
       label_en: "Edit content"
@@ -596,7 +596,7 @@ services:
       description: "Consultar las matrículas de los cursos de la organización."
       description_en: "View course enrollments in the organization."
       scope: organization
-      default_packs: [ADMIN, GESTOR, PROFESSOR]
+      default_packs: [ADMIN, GESTOR, PROFESSOR, STUDENT]
     - code: course.git-installation.write
       label: "Instalar GitHub en una cohorte"
       label_en: "Install GitHub on a cohort"
@@ -700,6 +700,69 @@ services:
       scope: organization
       default_packs: [ADMIN]
       reason: "Solo ADMIN puede reenviar el resumen; GESTOR puede escribir encuestas, pero no realizar este reenvío."
+    - code: course.cohort-creation.write
+      label: "Cohortes: crear"
+      label_en: "Cohorts: create"
+      description: "Crear cohortes de la organización."
+      description_en: "Create cohorts of the organization."
+      scope: organization
+      default_packs: [GESTOR, PROFESSOR]
+    - code: course.cohort-git.read
+      label: "Cohortes: ver configuración Git"
+      label_en: "Cohorts: view Git configuration"
+      description: "Consultar la configuración Git de una cohorte."
+      description_en: "Read the Git configuration of a cohort."
+      scope: organization
+      default_packs: [ADMIN, GESTOR, PROFESSOR]
+    - code: course.cohort-parameters.read
+      label: "Cohortes: ver parámetros"
+      label_en: "Cohorts: view parameters"
+      description: "Consultar los parámetros configurables de una cohorte."
+      description_en: "Read the configurable parameters of a cohort."
+      scope: organization
+      default_packs: [ADMIN, GESTOR, PROFESSOR, STUDENT]
+    - code: course.cohort-professors.read
+      label: "Cohortes: ver docentes"
+      label_en: "Cohorts: view professors"
+      description: "Consultar los docentes asignados a una cohorte."
+      description_en: "Read the professors assigned to a cohort."
+      scope: organization
+      default_packs: [ADMIN, GESTOR]
+    - code: course.cohort-summary.read
+      label: "Cohortes: ver resumen"
+      label_en: "Cohorts: view summary"
+      description: "Consultar los contadores del resumen de una cohorte."
+      description_en: "Read the summary counters of one cohort."
+      scope: organization
+      default_packs: [ADMIN, GESTOR, PROFESSOR]
+    - code: course.content-audit.read
+      label: "Contenido: auditoría de restricciones y materiales"
+      label_en: "Content: restrictions and materials audit"
+      description: "Consultar restricciones de actividades y cohortes y el lote de materiales."
+      description_en: "Read activity and cohort restrictions and the material batch."
+      scope: organization
+      default_packs: [ADMIN]
+    - code: course.content-repository.write
+      label: "Contenido: actualizar repositorio"
+      label_en: "Content: refresh repository"
+      description: "Actualizar el repositorio de contenidos de una cohorte."
+      description_en: "Refresh the content repository of a cohort."
+      scope: organization
+      default_packs: [ADMIN, GESTOR, PROFESSOR, STUDENT]
+    - code: course.effective-restrictions.read
+      label: "Secciones: ver restricciones efectivas"
+      label_en: "Sections: view effective restrictions"
+      description: "Consultar las restricciones efectivas de una sección."
+      description_en: "Read the effective restrictions of a section."
+      scope: organization
+      default_packs: [ADMIN, GESTOR, PROFESSOR]
+    - code: course.section-settings.write
+      label: "Secciones: editar configuración y restricciones"
+      label_en: "Sections: edit settings and restrictions"
+      description: "Modificar la configuración y las restricciones de una sección."
+      description_en: "Modify the settings and restrictions of a section."
+      scope: organization
+      default_packs: [ADMIN, GESTOR, PROFESSOR, STUDENT]
   llm-service:
     segment: llm
     port: 8084
@@ -1256,7 +1319,7 @@ services:
       description: "Consultar disponibilidad, movimientos y reservas de vidas"
       description_en: "View life availability, movements and reservations"
       scope: organization
-      default_packs: [ADMIN, STUDENT]
+      default_packs: [ADMIN]
     - code: accounting.inventory.read
       label: "Inventario: ver"
       label_en: "Inventory: view"
@@ -1327,6 +1390,13 @@ services:
       description_en: "View the caller's equipment summary or another person's within the organization."
       scope: organization
       default_packs: [ADMIN, STUDENT]
+    - code: accounting.lives-self.read
+      label: "Movimientos propios de vidas: ver"
+      label_en: "Own life movements: view"
+      description: "Consultar los movimientos de vidas de la cuenta propia en una cohorte de la organización."
+      description_en: "View the caller's life movements in an organization's cohort."
+      scope: organization
+      default_packs: [STUDENT]
   sandbox-service:
     segment: sandbox
     port: 8092
@@ -2093,7 +2163,7 @@ services:
       description: "Ejecutar y consultar reportes, plantillas, panel docente y KPI"
       description_en: "Run and view reports, templates, teacher panel and KPIs"
       scope: organization
-      default_packs: [ADMIN, GESTOR, PROFESSOR]
+      default_packs: [ADMIN, PROFESSOR]
     - code: backoffice.reports.write
       label: "Reportes: gestionar"
       label_en: "Reports: manage"
@@ -2107,14 +2177,14 @@ services:
       description: "Listar las alertas de rendimiento de la organización"
       description_en: "List the organization's performance alerts"
       scope: organization
-      default_packs: [ADMIN, GESTOR, PROFESSOR]
+      default_packs: [ADMIN, PROFESSOR]
     - code: backoffice.alerts.write
       label: "Alertas: gestionar"
       label_en: "Alerts: manage"
       description: "Resolver y notificar alertas y editar sus umbrales"
       description_en: "Resolve and notify alerts and edit their thresholds"
       scope: organization
-      default_packs: [ADMIN]
+      default_packs: [ADMIN, PROFESSOR]
     - code: backoffice.csat.read
       label: "CSAT: ver"
       label_en: "CSAT: view"
@@ -2190,6 +2260,34 @@ services:
       label_en: "Organization-wide reports: view"
       description: "Consultar los reportes de todos los cursos de la organización, no solo los cursos propios."
       description_en: "View the reports of every course of the organization, not only the own courses."
+      scope: organization
+      default_packs: [ADMIN]
+    - code: backoffice.alert-history.read
+      label: "Historial de alertas: ver"
+      label_en: "Alert history: view"
+      description: "Consultar el historial administrativo de alertas y los contadores del panel."
+      description_en: "View the administrative alert history and the panel badges."
+      scope: organization
+      default_packs: [ADMIN]
+    - code: backoffice.alert-management.write
+      label: "Gestión de alertas: administrar"
+      label_en: "Alert management: manage"
+      description: "Evaluar, resolver y eliminar alertas y editar sus umbrales."
+      description_en: "Evaluate, resolve and delete alerts and edit their thresholds."
+      scope: organization
+      default_packs: [ADMIN]
+    - code: backoffice.csat-platform.read
+      label: "Satisfacción de la plataforma: ver"
+      label_en: "Platform satisfaction: view"
+      description: "Ver los indicadores de satisfacción de toda la plataforma."
+      description_en: "View the platform-wide satisfaction indicators."
+      scope: organization
+      default_packs: [ADMIN]
+    - code: backoffice.report-contracts.read
+      label: "Contratos de reportes: ver"
+      label_en: "Report contracts: view"
+      description: "Consultar los contratos de datos de los reportes."
+      description_en: "Read the report data contracts."
       scope: organization
       default_packs: [ADMIN]
   market-service:

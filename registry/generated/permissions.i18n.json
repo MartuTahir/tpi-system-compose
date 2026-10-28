@@ -1,5 +1,5 @@
 {
-  "revision": "6940585b4eadae9f3704a861e9bab5d060ccb9a07105498308e5e1ff71b86e95",
+  "revision": "d2221a715d08b365b62fc1cb2e259484218fa957de37433da3a744c32a8327f9",
   "permissions": [
     {
       "code": "accounting.account-self.read",
@@ -62,6 +62,11 @@
       "description_en": "Change the equipment of the caller's own account"
     },
     {
+      "code": "accounting.lives-self.read",
+      "label_en": "Own life movements: view",
+      "description_en": "View the caller's life movements in an organization's cohort."
+    },
+    {
       "code": "accounting.lives.read",
       "label_en": "Lives: view movements",
       "description_en": "View life availability, movements and reservations"
@@ -70,6 +75,16 @@
       "code": "accounting.reconciliation.read",
       "label_en": "Reconciliation: view",
       "description_en": "View reconciliation results for a course of the organization"
+    },
+    {
+      "code": "backoffice.alert-history.read",
+      "label_en": "Alert history: view",
+      "description_en": "View the administrative alert history and the panel badges."
+    },
+    {
+      "code": "backoffice.alert-management.write",
+      "label_en": "Alert management: manage",
+      "description_en": "Evaluate, resolve and delete alerts and edit their thresholds."
     },
     {
       "code": "backoffice.alerts.read",
@@ -85,6 +100,11 @@
       "code": "backoffice.audit.read",
       "label_en": "Audit log: view",
       "description_en": "View the platform administrative audit log"
+    },
+    {
+      "code": "backoffice.csat-platform.read",
+      "label_en": "Platform satisfaction: view",
+      "description_en": "View the platform-wide satisfaction indicators."
     },
     {
       "code": "backoffice.csat.read",
@@ -130,6 +150,11 @@
       "code": "backoffice.parameters.write",
       "label_en": "Parameters: manage",
       "description_en": "Edit parameters, definitions and defaults"
+    },
+    {
+      "code": "backoffice.report-contracts.read",
+      "label_en": "Report contracts: view",
+      "description_en": "Read the report data contracts."
     },
     {
       "code": "backoffice.reports.read",
@@ -247,6 +272,31 @@
       "description_en": "View the organization's attendance classes and records."
     },
     {
+      "code": "course.cohort-creation.write",
+      "label_en": "Cohorts: create",
+      "description_en": "Create cohorts of the organization."
+    },
+    {
+      "code": "course.cohort-git.read",
+      "label_en": "Cohorts: view Git configuration",
+      "description_en": "Read the Git configuration of a cohort."
+    },
+    {
+      "code": "course.cohort-parameters.read",
+      "label_en": "Cohorts: view parameters",
+      "description_en": "Read the configurable parameters of a cohort."
+    },
+    {
+      "code": "course.cohort-professors.read",
+      "label_en": "Cohorts: view professors",
+      "description_en": "Read the professors assigned to a cohort."
+    },
+    {
+      "code": "course.cohort-summary.read",
+      "label_en": "Cohorts: view summary",
+      "description_en": "Read the summary counters of one cohort."
+    },
+    {
       "code": "course.cohort.configure",
       "label_en": "Configure cohort parameters",
       "description_en": "Configure the organization's cohort parameters."
@@ -260,6 +310,16 @@
       "code": "course.cohort.write",
       "label_en": "Manage cohorts",
       "description_en": "Create, edit, activate, and archive the organization's cohorts."
+    },
+    {
+      "code": "course.content-audit.read",
+      "label_en": "Content: restrictions and materials audit",
+      "description_en": "Read activity and cohort restrictions and the material batch."
+    },
+    {
+      "code": "course.content-repository.write",
+      "label_en": "Content: refresh repository",
+      "description_en": "Refresh the content repository of a cohort."
     },
     {
       "code": "course.content.read",
@@ -280,6 +340,11 @@
       "code": "course.course-base.write",
       "label_en": "Manage subjects",
       "description_en": "Create and manage the organization's subjects."
+    },
+    {
+      "code": "course.effective-restrictions.read",
+      "label_en": "Sections: view effective restrictions",
+      "description_en": "Read the effective restrictions of a section."
     },
     {
       "code": "course.enrollment.self",
@@ -340,6 +405,11 @@
       "code": "course.progress.self",
       "label_en": "Own progress",
       "description_en": "View and record the caller's own progress."
+    },
+    {
+      "code": "course.section-settings.write",
+      "label_en": "Sections: edit settings and restrictions",
+      "description_en": "Modify the settings and restrictions of a section."
     },
     {
       "code": "course.stats.read",
