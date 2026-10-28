@@ -1,5 +1,5 @@
 {
-  "revision": "05238e2b507844dbde72a919d9e0634f92a16fb4ca5cf6168c29cd5536f6902b",
+  "revision": "05148f3010a72070933c1d57afd7495d3aabf246130db243dc7b82d3cae8ef83",
   "permissions": [
     {
       "code": "accounting.account-self.read",
@@ -342,6 +342,17 @@
         "GESTOR",
         "PROFESSOR",
         "STUDENT"
+      ]
+    },
+    {
+      "code": "community.cohort-oversight.read",
+      "label": "Comunidades: supervisar cohortes",
+      "description": "Permitir a ADMIN y GESTOR acceder a comunidades de cohorte dentro de su organizaci\u00f3n sin membres\u00eda individual.",
+      "scope": "organization",
+      "service": "community-service",
+      "default_packs": [
+        "ADMIN",
+        "GESTOR"
       ]
     },
     {
@@ -2887,31 +2898,31 @@
     {
       "code": "sandbox.grading-profile.write",
       "label": "Sandbox: administrar perfiles",
-      "description": "Administrar perfiles sandbox en la plataforma.",
-      "scope": "platform",
+      "description": "Administrar perfiles sandbox de la organizaci\u00f3n.",
+      "scope": "organization",
       "service": "sandbox-service",
       "default_packs": [
-        "PLATFORM_SUPER_ADMIN"
+        "ADMIN"
       ]
     },
     {
       "code": "sandbox.pipeline-target.read",
       "label": "Sandbox: ver destinos de ejecuci\u00f3n",
-      "description": "Ver los destinos de ejecuci\u00f3n disponibles en la plataforma.",
-      "scope": "platform",
+      "description": "Ver los destinos de ejecuci\u00f3n disponibles en la organizaci\u00f3n.",
+      "scope": "organization",
       "service": "sandbox-service",
       "default_packs": [
-        "PLATFORM_SUPER_ADMIN"
+        "ADMIN"
       ]
     },
     {
       "code": "sandbox.pipeline-target.write",
       "label": "Sandbox: administrar destinos",
-      "description": "Administrar los destinos de ejecuci\u00f3n de la plataforma.",
-      "scope": "platform",
+      "description": "Administrar los destinos de ejecuci\u00f3n de la organizaci\u00f3n.",
+      "scope": "organization",
       "service": "sandbox-service",
       "default_packs": [
-        "PLATFORM_SUPER_ADMIN"
+        "ADMIN"
       ]
     },
     {
@@ -3038,6 +3049,17 @@
       ]
     },
     {
+      "code": "theoretical-challenge.integrity.audit",
+      "label": "Auditar integridad por organizaci\u00f3n",
+      "description": "Permitir a ADMIN revisar alertas de integridad de cualquier docente dentro de su organizaci\u00f3n.",
+      "scope": "organization",
+      "service": "theoretical-challenge-service",
+      "reason": "Acci\u00f3n de auditor\u00eda para conservar el acceso administrativo entre autores que define develop en integridad.",
+      "default_packs": [
+        "ADMIN"
+      ]
+    },
+    {
       "code": "theoretical-challenge.integrity.read",
       "label": "Integridad: ver alertas",
       "description": "Consultar las alertas de integridad de las evaluaciones de la organizaci\u00f3n.",
@@ -3057,6 +3079,17 @@
       "default_packs": [
         "ADMIN",
         "PROFESSOR"
+      ]
+    },
+    {
+      "code": "theoretical-challenge.item.audit",
+      "label": "Auditar bancos de preguntas",
+      "description": "Permitir a ADMIN exportar bancos de preguntas de cualquier docente dentro de su organizaci\u00f3n.",
+      "scope": "organization",
+      "service": "theoretical-challenge-service",
+      "reason": "Acci\u00f3n de auditor\u00eda para conservar la exportaci\u00f3n administrativa entre autores que define develop.",
+      "default_packs": [
+        "ADMIN"
       ]
     },
     {

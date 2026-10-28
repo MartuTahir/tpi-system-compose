@@ -1,5 +1,5 @@
 {
-  "revision": "05238e2b507844dbde72a919d9e0634f92a16fb4ca5cf6168c29cd5536f6902b",
+  "revision": "05148f3010a72070933c1d57afd7495d3aabf246130db243dc7b82d3cae8ef83",
   "permissions": [
     {
       "code": "accounting.account-self.read",
@@ -160,6 +160,11 @@
       "code": "community.author.read",
       "label_en": "Author cards: view",
       "description_en": "View author cards in the organization."
+    },
+    {
+      "code": "community.cohort-oversight.read",
+      "label_en": "Communities: oversee cohorts",
+      "description_en": "Allow ADMIN and GESTOR to access cohort communities in their organization without individual membership."
     },
     {
       "code": "community.cohort.read",
@@ -1299,17 +1304,17 @@
     {
       "code": "sandbox.grading-profile.write",
       "label_en": "Sandbox: manage grading profiles",
-      "description_en": "Manage grading profiles sandbox on the platform."
+      "description_en": "Manage grading profiles sandbox in the organization."
     },
     {
       "code": "sandbox.pipeline-target.read",
       "label_en": "Sandbox: view execution targets",
-      "description_en": "View the execution targets available on the platform."
+      "description_en": "View the execution targets available in the organization."
     },
     {
       "code": "sandbox.pipeline-target.write",
       "label_en": "Sandbox: manage execution targets",
-      "description_en": "Manage the platform execution targets."
+      "description_en": "Manage the organization's execution targets."
     },
     {
       "code": "sandbox.statistics.read",
@@ -1372,6 +1377,11 @@
       "description_en": "Manually grade the organization's attempts."
     },
     {
+      "code": "theoretical-challenge.integrity.audit",
+      "label_en": "Audit integrity across authors",
+      "description_en": "Allow ADMIN to review integrity alerts from any teacher within the administrator's organization."
+    },
+    {
       "code": "theoretical-challenge.integrity.read",
       "label_en": "Integrity: view flags",
       "description_en": "View the integrity flags of the organization's evaluations."
@@ -1380,6 +1390,11 @@
       "code": "theoretical-challenge.integrity.write",
       "label_en": "Integrity: manage flags",
       "description_en": "Contact the student and resolve integrity flags in the organization."
+    },
+    {
+      "code": "theoretical-challenge.item.audit",
+      "label_en": "Audit question banks",
+      "description_en": "Allow ADMIN to export question banks from any teacher within the administrator's organization."
     },
     {
       "code": "theoretical-challenge.item.export",

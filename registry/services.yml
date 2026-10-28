@@ -1131,6 +1131,14 @@ services:
       description_en: "Contact the student and resolve integrity flags in the organization."
       scope: organization
       default_packs: [ADMIN, PROFESSOR]
+    - code: theoretical-challenge.integrity.audit
+      label: "Auditar integridad por organización"
+      label_en: "Audit integrity across authors"
+      description: "Permitir a ADMIN revisar alertas de integridad de cualquier docente dentro de su organización."
+      description_en: "Allow ADMIN to review integrity alerts from any teacher within the administrator's organization."
+      scope: organization
+      default_packs: [ADMIN]
+      reason: "Acción de auditoría para conservar el acceso administrativo entre autores que define develop en integridad."
     - code: theoretical-challenge.item.export
       label: "Ítems: exportar"
       label_en: "Items: export"
@@ -1139,6 +1147,14 @@ services:
       scope: organization
       default_packs: [ADMIN, PROFESSOR]
       reason: "Exporting moves the whole bank out of the platform, a different risk than reading or editing items."
+    - code: theoretical-challenge.item.audit
+      label: "Auditar bancos de preguntas"
+      label_en: "Audit question banks"
+      description: "Permitir a ADMIN exportar bancos de preguntas de cualquier docente dentro de su organización."
+      description_en: "Allow ADMIN to export question banks from any teacher within the administrator's organization."
+      scope: organization
+      default_packs: [ADMIN]
+      reason: "Acción de auditoría para conservar la exportación administrativa entre autores que define develop."
     - code: theoretical-challenge.item.read
       label: "Banco de preguntas: ver"
       label_en: "Question bank: view"
@@ -1343,24 +1359,24 @@ services:
     - code: sandbox.grading-profile.write
       label: "Sandbox: administrar perfiles"
       label_en: "Sandbox: manage grading profiles"
-      description: "Administrar perfiles sandbox en la plataforma."
-      description_en: "Manage grading profiles sandbox on the platform."
-      scope: platform
-      default_packs: [PLATFORM_SUPER_ADMIN]
+      description: "Administrar perfiles sandbox de la organización."
+      description_en: "Manage grading profiles sandbox in the organization."
+      scope: organization
+      default_packs: [ADMIN]
     - code: sandbox.pipeline-target.read
       label: "Sandbox: ver destinos de ejecución"
       label_en: "Sandbox: view execution targets"
-      description: "Ver los destinos de ejecución disponibles en la plataforma."
-      description_en: "View the execution targets available on the platform."
-      scope: platform
-      default_packs: [PLATFORM_SUPER_ADMIN]
+      description: "Ver los destinos de ejecución disponibles en la organización."
+      description_en: "View the execution targets available in the organization."
+      scope: organization
+      default_packs: [ADMIN]
     - code: sandbox.pipeline-target.write
       label: "Sandbox: administrar destinos"
       label_en: "Sandbox: manage execution targets"
-      description: "Administrar los destinos de ejecución de la plataforma."
-      description_en: "Manage the platform execution targets."
-      scope: platform
-      default_packs: [PLATFORM_SUPER_ADMIN]
+      description: "Administrar los destinos de ejecución de la organización."
+      description_en: "Manage the organization's execution targets."
+      scope: organization
+      default_packs: [ADMIN]
     - code: sandbox.statistics.read
       label: "Sandbox: ver estadísticas"
       label_en: "Sandbox: view statistics"
@@ -2342,6 +2358,13 @@ services:
       description_en: "View community in the organization."
       scope: organization
       default_packs: [ADMIN, GESTOR, PROFESSOR, STUDENT]
+    - code: community.cohort-oversight.read
+      label: "Comunidades: supervisar cohortes"
+      label_en: "Communities: oversee cohorts"
+      description: "Permitir a ADMIN y GESTOR acceder a comunidades de cohorte dentro de su organización sin membresía individual."
+      description_en: "Allow ADMIN and GESTOR to access cohort communities in their organization without individual membership."
+      scope: organization
+      default_packs: [ADMIN, GESTOR]
     - code: community.comment.write
       label: "Comentarios: escribir"
       label_en: "Comments: write"
