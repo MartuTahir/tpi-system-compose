@@ -1,6 +1,11 @@
 {
-  "revision": "68ed030323f87b8321cfe271e5fa16646aeed70df6f49e7d321bd4f0b29a78c9",
+  "revision": "0a58e94b1f738715e5ebbd993ff85e1b122950b1c83cd53233c596808cac1ff2",
   "permissions": [
+    {
+      "code": "accounting.account-self.read",
+      "label_en": "Own accounts: view",
+      "description_en": "View the caller's account state and balance in an organization's cohort."
+    },
     {
       "code": "accounting.accounts.read",
       "label_en": "Accounts: view",
@@ -17,6 +22,11 @@
       "description_en": "View the coin and life summary and timeline of a cohort of the organization, without student data"
     },
     {
+      "code": "accounting.coins-self.read",
+      "label_en": "Own coin movements: view",
+      "description_en": "View the caller's coin movements in an organization's cohort."
+    },
+    {
       "code": "accounting.coins.read",
       "label_en": "Coins: view movements",
       "description_en": "View coin movements and holds of the caller's account or an authorized account"
@@ -30,6 +40,16 @@
       "code": "accounting.economy.read",
       "label_en": "Organization economy: view",
       "description_en": "View aggregate coin and life totals of every cohort of the organization, without student data"
+    },
+    {
+      "code": "accounting.inventory-self.read",
+      "label_en": "Own inventory: view",
+      "description_en": "View the caller's inventory in an organization's cohort."
+    },
+    {
+      "code": "accounting.inventory-summary.read",
+      "label_en": "Equipment summary: view",
+      "description_en": "View the caller's equipment summary or another person's within the organization."
     },
     {
       "code": "accounting.inventory.read",
@@ -90,6 +110,11 @@
       "code": "backoffice.llm.write",
       "label_en": "LLM governance: manage",
       "description_en": "Manage providers, credentials, models and calibration"
+    },
+    {
+      "code": "backoffice.org-reports.read",
+      "label_en": "Organization-wide reports: view",
+      "description_en": "View the reports of every course of the organization, not only the own courses."
     },
     {
       "code": "backoffice.overview.read",
@@ -297,6 +322,11 @@
       "description_en": "Send and resend the pending invitations of a cohort."
     },
     {
+      "code": "course.memberships.replay",
+      "label_en": "Memberships: replay projection",
+      "description_en": "Replay the organization's active professor and student memberships projection."
+    },
+    {
       "code": "course.professor-invitation.write",
       "label_en": "Invite professors to a cohort",
       "description_en": "Invite a professor to a cohort of the organization."
@@ -317,6 +347,11 @@
       "description_en": "View the results, comments and templates of the cohort surveys."
     },
     {
+      "code": "course.surveys.resend",
+      "label_en": "Surveys: resend summary",
+      "description_en": "Resend the summary for a closed cohort survey."
+    },
+    {
       "code": "course.surveys.respond",
       "label_en": "Surveys: respond",
       "description_en": "View and answer the caller's own pending surveys."
@@ -325,6 +360,11 @@
       "code": "course.surveys.write",
       "label_en": "Surveys: manage",
       "description_en": "Manage survey templates, assign them to cohorts and close surveys."
+    },
+    {
+      "code": "engine-challenge.attempt-history.read",
+      "label_en": "Attempt history: view",
+      "description_en": "View attempt history for a challenge in an authorized course."
     },
     {
       "code": "engine-challenge.attempt-queue.read",
@@ -427,6 +467,11 @@
       "description_en": "Read own progress or that of students in authorized courses."
     },
     {
+      "code": "llm.budget-admin.write",
+      "label_en": "AI budget: set the total",
+      "description_en": "Set the total AI budget of a course, administration only."
+    },
+    {
       "code": "llm.budget.read",
       "label_en": "AI budget: view",
       "description_en": "View the AI budget in the organization."
@@ -435,6 +480,16 @@
       "code": "llm.budget.write",
       "label_en": "AI budget: manage",
       "description_en": "Manage the AI budget in the organization."
+    },
+    {
+      "code": "llm.calibration-admin.read",
+      "label_en": "Calibration administration: view",
+      "description_en": "View the calibration drafts of the organization, administration only."
+    },
+    {
+      "code": "llm.calibration-admin.write",
+      "label_en": "Calibration administration: manage",
+      "description_en": "Configure and run the institutional calibration."
     },
     {
       "code": "llm.calibration.write",
@@ -475,6 +530,16 @@
       "code": "llm.conversation.write",
       "label_en": "Tutor: interact",
       "description_en": "Interact with the tutor in the organization."
+    },
+    {
+      "code": "llm.course-ai.read",
+      "label_en": "Course AI (administration): view",
+      "description_en": "View the AI model assignments of the courses of the organization."
+    },
+    {
+      "code": "llm.course-ai.write",
+      "label_en": "Course AI (administration): manage",
+      "description_en": "Change the platform AI of a course: credentials, funds and models."
     },
     {
       "code": "llm.evaluation.appeal",
@@ -552,6 +617,16 @@
       "description_en": "Manage the platform's AI providers."
     },
     {
+      "code": "llm.rag-admin.read",
+      "label_en": "AI materials (administration): view",
+      "description_en": "View the support policy and the benchmark runs of the AI materials."
+    },
+    {
+      "code": "llm.rag-admin.write",
+      "label_en": "AI materials (administration): manage",
+      "description_en": "Change the support policy and run benchmarks of the AI materials."
+    },
+    {
       "code": "llm.rag.read",
       "label_en": "AI materials: query",
       "description_en": "Query AI materials in the organization."
@@ -562,6 +637,16 @@
       "description_en": "Manage AI materials in the organization."
     },
     {
+      "code": "llm.rubric-template.read",
+      "label_en": "Rubric templates: view",
+      "description_en": "View the institutional rubric templates."
+    },
+    {
+      "code": "llm.rubric-template.write",
+      "label_en": "Rubric templates: manage",
+      "description_en": "Create, edit and publish the institutional rubric templates."
+    },
+    {
       "code": "llm.rubric.read",
       "label_en": "Rubrics: view",
       "description_en": "View rubrics in the organization."
@@ -570,6 +655,11 @@
       "code": "llm.rubric.write",
       "label_en": "Rubrics: edit",
       "description_en": "Edit rubrics in the organization."
+    },
+    {
+      "code": "llm.skill-admin.write",
+      "label_en": "Evaluator skills (administration): manage",
+      "description_en": "Promote tags to the central catalogue and manage skills outside the own courses."
     },
     {
       "code": "llm.skill.read",
@@ -682,6 +772,11 @@
       "description_en": "Follow status updates for the caller's own order."
     },
     {
+      "code": "market.platform-sales.read",
+      "label_en": "Platform sales: view summary",
+      "description_en": "View the organization's aggregated sales summary."
+    },
+    {
       "code": "market.sales.read",
       "label_en": "View sales summary",
       "description_en": "View the organization's sales summary."
@@ -712,6 +807,11 @@
       "description_en": "Search people in the organization to start a chat conversation."
     },
     {
+      "code": "notifications.chat-history.read",
+      "label_en": "Chat: view conversation history",
+      "description_en": "View a conversation history available to the caller through membership or ownership."
+    },
+    {
       "code": "notifications.chat.clear",
       "label_en": "Clear my view of a conversation",
       "description_en": "Clear one's own view of a chat conversation from now on."
@@ -720,6 +820,11 @@
       "code": "notifications.chat.use",
       "label_en": "Chat: use",
       "description_en": "Use the chat: block people, manage friend groups and handle message requests."
+    },
+    {
+      "code": "notifications.course-room.reconcile",
+      "label_en": "Course rooms: reconcile",
+      "description_en": "Reconcile course chat rooms with active cohorts and memberships."
     },
     {
       "code": "notifications.dead-letter.manage",
@@ -760,6 +865,21 @@
       "code": "notifications.moderation.read",
       "label_en": "View moderation incidents",
       "description_en": "View moderation incidents in the organization."
+    },
+    {
+      "code": "notifications.poll-voters.read",
+      "label_en": "Chat polls: view voters",
+      "description_en": "View the identities of chat poll voters as teaching staff."
+    },
+    {
+      "code": "notifications.retained-chat.read",
+      "label_en": "Retained chat: view",
+      "description_en": "View a channel's retention status as an administrator or its course professor."
+    },
+    {
+      "code": "notifications.retention.read",
+      "label_en": "Retention: view history",
+      "description_en": "View retained or archived academic histories as an administrator."
     },
     {
       "code": "notifications.retention.write",
@@ -917,6 +1037,11 @@
       "description_en": "Requeue an attempt correction."
     },
     {
+      "code": "practical-challenge.course-attempt-summary.read",
+      "label_en": "Course attempt summary: view",
+      "description_en": "View attempt aggregates for an authorized course."
+    },
+    {
       "code": "practical-challenge.git-authorization.read",
       "label_en": "Teacher Git authorizations: view",
       "description_en": "List the teacher's Git authorizations."
@@ -935,6 +1060,11 @@
       "code": "practical-challenge.grade-adjustment.write",
       "label_en": "Grade adjustments: record",
       "description_en": "Record grade adjustments of an attempt."
+    },
+    {
+      "code": "practical-challenge.my-attempt.read",
+      "label_en": "My attempts: view",
+      "description_en": "View own attempts, sessions, and answers within the organization."
     },
     {
       "code": "practical-challenge.refactoring-baseline.read",
@@ -1027,9 +1157,39 @@
       "description_en": "Edit badges in the organization."
     },
     {
+      "code": "roadmap.challenge-window.read",
+      "label_en": "Challenge window: view",
+      "description_en": "Read the date window and restrictions of a challenge in a cohort."
+    },
+    {
       "code": "roadmap.challenge.read",
       "label_en": "Roadmap challenges: view",
       "description_en": "View roadmap challenges in the organization."
+    },
+    {
+      "code": "roadmap.cohort-admin.read",
+      "label_en": "Cohorts: administrator access",
+      "description_en": "Access any cohort of the organization without owning it, administrators only."
+    },
+    {
+      "code": "roadmap.cohort-progress.read",
+      "label_en": "Cohort progress: view",
+      "description_en": "View the paginated aggregate cohort progress on the roadmap."
+    },
+    {
+      "code": "roadmap.cohort.read",
+      "label_en": "Cohorts: access without owning",
+      "description_en": "Access any cohort of the organization without being its owning professor (platform staff)."
+    },
+    {
+      "code": "roadmap.dashboard.read",
+      "label_en": "Cohort dashboard: view",
+      "description_en": "View the progress summary, XP timeline and per-student XP history of a cohort."
+    },
+    {
+      "code": "roadmap.editor.read",
+      "label_en": "Roadmap editor: view settings",
+      "description_en": "View course settings, typed relations, hidden relation types and the node edit log."
     },
     {
       "code": "roadmap.graph.read",
@@ -1047,6 +1207,11 @@
       "description_en": "Edit roadmap in the organization."
     },
     {
+      "code": "roadmap.outbox.write",
+      "label_en": "Outbox: retry events",
+      "description_en": "Retry failed events in the service outbox."
+    },
+    {
       "code": "roadmap.progress.read",
       "label_en": "Progress: view",
       "description_en": "View progress in the organization."
@@ -1060,6 +1225,11 @@
       "code": "roadmap.ranking.read",
       "label_en": "Ranking: view",
       "description_en": "View ranking in the organization."
+    },
+    {
+      "code": "roadmap.reading.write",
+      "label_en": "Node reading: record",
+      "description_en": "Mark a content node as read."
     },
     {
       "code": "sandbox.dry-run.read",
@@ -1237,6 +1407,16 @@
       "description_en": "Revoke pending invitations"
     },
     {
+      "code": "users.legal-terms.read",
+      "label_en": "Legal terms: view",
+      "description_en": "View the terms acceptance history and legal terms versions."
+    },
+    {
+      "code": "users.legal-terms.write",
+      "label_en": "Legal terms: manage",
+      "description_en": "Create, edit, schedule and cancel legal terms versions."
+    },
+    {
       "code": "users.organization.read",
       "label_en": "Organization: view",
       "description_en": "View the data and settings of your own organization"
@@ -1255,6 +1435,11 @@
       "code": "users.pack.write",
       "label_en": "Packs: create and edit",
       "description_en": "Create, copy and edit the organization's packs"
+    },
+    {
+      "code": "users.platform-settings.write",
+      "label_en": "Platform settings: manage",
+      "description_en": "View and update the platform-wide settings."
     },
     {
       "code": "users.roles.write",
