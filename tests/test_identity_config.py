@@ -71,11 +71,11 @@ class IdentityConfigTest(unittest.TestCase):
             for source in gateway["env_file"]
         ))
         tup_id = "00000000-0000-4000-8000-000000000001"
-        self.assertIn(f"GATEWAY_TUP_ORGANIZATION_ID={tup_id}", self.platform_env)
+        self.assertNotIn("GATEWAY_TUP_ORGANIZATION_ID", self.platform_env)
         line = next(line for line in self.platform_env.splitlines()
                     if line.startswith("SPRING_APPLICATION_JSON="))
         properties = json.loads(line.split("=", 1)[1])
-        self.assertEqual(properties["gateway"]["organizations"]["enabled-services"], {"tup": ["*"]})
+        self.assertEqual(properties["gateway"]["organizations"]["enabled-services"], {tup_id: ["*"]})
 
     def test_redis_timeouts_are_explicit(self):
         self.assertIn("REDIS_CONNECT_TIMEOUT=PT2S", self.users_env)

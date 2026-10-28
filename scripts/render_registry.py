@@ -391,16 +391,13 @@ def render(reg: dict, root: Path = ROOT) -> dict[str, str]:
     organization_services = {}
     for slug, entry in sorted((reg.get("organizations") or {}).items()):
         if slug == "tup" and entry.get("services") == "all":
-            organization_services[slug] = ["*"]
+            organization_services[entry["id"]] = ["*"]
         else:
             organization_services[entry["id"]] = sorted(
                 services[service]["segment"] if service in services
                 else platform[service]["segment"]
                 for service in entry.get("services") or []
             )
-    organizations = reg.get("organizations") or {}
-    if "tup" in organizations:
-        env_lines.append(f"GATEWAY_TUP_ORGANIZATION_ID={organizations['tup']['id']}")
     if organization_services:
         spring_application = {
             "gateway": {"organizations": {"enabled-services": organization_services}}
