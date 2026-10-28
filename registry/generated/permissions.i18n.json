@@ -1,5 +1,5 @@
 {
-  "revision": "77870c0a494bbda4db851d1d2064616f176e3eb699ef05e84a9da6cbb6fbbd09",
+  "revision": "05238e2b507844dbde72a919d9e0634f92a16fb4ca5cf6168c29cd5536f6902b",
   "permissions": [
     {
       "code": "accounting.account-self.read",
@@ -532,6 +532,21 @@
       "description_en": "Interact with the tutor in the organization."
     },
     {
+      "code": "llm.course-admin.write",
+      "label_en": "Operate any course of the organization",
+      "description_en": "Operate the courses of the organization without being a course member (budget, credits, course AI), administration only."
+    },
+    {
+      "code": "llm.course-agent.read",
+      "label_en": "Course agent: view",
+      "description_en": "See whether the AI agent is enabled in the course."
+    },
+    {
+      "code": "llm.course-agent.write",
+      "label_en": "Course agent: enable",
+      "description_en": "Enable or disable the AI agent of the course."
+    },
+    {
       "code": "llm.course-ai.read",
       "label_en": "Course AI (administration): view",
       "description_en": "View the AI model assignments of the courses of the organization."
@@ -597,9 +612,14 @@
       "description_en": "View the caller's own evaluations in the organization."
     },
     {
-      "code": "llm.my-rag.read",
-      "label_en": "My study materials: view",
-      "description_en": "View AI study materials available to the student."
+      "code": "llm.personal-key.read",
+      "label_en": "Personal AI keys: view",
+      "description_en": "View the teacher's own AI keys and their consumption."
+    },
+    {
+      "code": "llm.personal-key.write",
+      "label_en": "Personal AI keys: manage",
+      "description_en": "Create, activate, rotate, top up and delete the teacher's own AI keys."
     },
     {
       "code": "llm.policy.read",

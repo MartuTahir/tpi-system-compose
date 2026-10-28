@@ -899,13 +899,6 @@ services:
       description_en: "Query AI materials in the organization."
       scope: organization
       default_packs: [ADMIN, GESTOR, PROFESSOR]
-    - code: llm.my-rag.read
-      label: "Material de estudio propio: ver"
-      label_en: "My study materials: view"
-      description: "Consultar el material de estudio de IA disponible para el alumno."
-      description_en: "View AI study materials available to the student."
-      scope: organization
-      default_packs: [STUDENT]
     - code: llm.rag.write
       label: "Material IA: administrar"
       label_en: "AI materials: manage"
@@ -1011,6 +1004,41 @@ services:
       description_en: "Promote tags to the central catalogue and manage skills outside the own courses."
       scope: organization
       default_packs: [ADMIN]
+    - code: llm.course-admin.write
+      label: "Operar cualquier curso de la organización"
+      label_en: "Operate any course of the organization"
+      description: "Operar los cursos de la organización sin ser miembro del curso (presupuesto, créditos, IA del curso), solo administración."
+      description_en: "Operate the courses of the organization without being a course member (budget, credits, course AI), administration only."
+      scope: organization
+      default_packs: [ADMIN]
+    - code: llm.personal-key.read
+      label: "Claves personales de IA: ver"
+      label_en: "Personal AI keys: view"
+      description: "Ver las claves de IA propias del docente y su consumo."
+      description_en: "View the teacher's own AI keys and their consumption."
+      scope: organization
+      default_packs: [GESTOR, PROFESSOR]
+    - code: llm.personal-key.write
+      label: "Claves personales de IA: administrar"
+      label_en: "Personal AI keys: manage"
+      description: "Crear, activar, rotar, recargar y eliminar las claves de IA propias del docente."
+      description_en: "Create, activate, rotate, top up and delete the teacher's own AI keys."
+      scope: organization
+      default_packs: [GESTOR, PROFESSOR]
+    - code: llm.course-agent.read
+      label: "Agente del curso: ver"
+      label_en: "Course agent: view"
+      description: "Ver si el agente de IA está habilitado en el curso."
+      description_en: "See whether the AI agent is enabled in the course."
+      scope: organization
+      default_packs: [GESTOR, PROFESSOR]
+    - code: llm.course-agent.write
+      label: "Agente del curso: habilitar"
+      label_en: "Course agent: enable"
+      description: "Habilitar o deshabilitar el agente de IA del curso."
+      description_en: "Enable or disable the AI agent of the course."
+      scope: organization
+      default_packs: [GESTOR, PROFESSOR]
   theoretical-challenge-service:
     segment: theoretical-challenge
     port: 8088

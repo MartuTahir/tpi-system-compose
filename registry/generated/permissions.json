@@ -1,5 +1,5 @@
 {
-  "revision": "77870c0a494bbda4db851d1d2064616f176e3eb699ef05e84a9da6cbb6fbbd09",
+  "revision": "05238e2b507844dbde72a919d9e0634f92a16fb4ca5cf6168c29cd5536f6902b",
   "permissions": [
     {
       "code": "accounting.account-self.read",
@@ -1211,6 +1211,38 @@
       ]
     },
     {
+      "code": "llm.course-admin.write",
+      "label": "Operar cualquier curso de la organizaci\u00f3n",
+      "description": "Operar los cursos de la organizaci\u00f3n sin ser miembro del curso (presupuesto, cr\u00e9ditos, IA del curso), solo administraci\u00f3n.",
+      "scope": "organization",
+      "service": "llm-service",
+      "default_packs": [
+        "ADMIN"
+      ]
+    },
+    {
+      "code": "llm.course-agent.read",
+      "label": "Agente del curso: ver",
+      "description": "Ver si el agente de IA est\u00e1 habilitado en el curso.",
+      "scope": "organization",
+      "service": "llm-service",
+      "default_packs": [
+        "GESTOR",
+        "PROFESSOR"
+      ]
+    },
+    {
+      "code": "llm.course-agent.write",
+      "label": "Agente del curso: habilitar",
+      "description": "Habilitar o deshabilitar el agente de IA del curso.",
+      "scope": "organization",
+      "service": "llm-service",
+      "default_packs": [
+        "GESTOR",
+        "PROFESSOR"
+      ]
+    },
+    {
       "code": "llm.course-ai.read",
       "label": "IA del curso (administraci\u00f3n): ver",
       "description": "Ver las asignaciones de modelos de IA de los cursos de la organizaci\u00f3n.",
@@ -1352,13 +1384,25 @@
       ]
     },
     {
-      "code": "llm.my-rag.read",
-      "label": "Material de estudio propio: ver",
-      "description": "Consultar el material de estudio de IA disponible para el alumno.",
+      "code": "llm.personal-key.read",
+      "label": "Claves personales de IA: ver",
+      "description": "Ver las claves de IA propias del docente y su consumo.",
       "scope": "organization",
       "service": "llm-service",
       "default_packs": [
-        "STUDENT"
+        "GESTOR",
+        "PROFESSOR"
+      ]
+    },
+    {
+      "code": "llm.personal-key.write",
+      "label": "Claves personales de IA: administrar",
+      "description": "Crear, activar, rotar, recargar y eliminar las claves de IA propias del docente.",
+      "scope": "organization",
+      "service": "llm-service",
+      "default_packs": [
+        "GESTOR",
+        "PROFESSOR"
       ]
     },
     {
