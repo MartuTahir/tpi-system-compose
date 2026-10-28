@@ -1,0 +1,124 @@
+# Permission catalogue
+
+The registry declares two different catalogues. Keep them apart:
+
+| Catalogue | Key in `registry/services.yml` | Answers | Generated into |
+|---|---|---|---|
+| Service scopes | `offers` / `needs` | Which **service** may call which service | `USERS_SCOPE_CATALOG` in `platform.env` |
+| Person permissions | `permissions` | Which **person** may do what | `registry/generated/permissions.json` |
+
+A scope is requested by a service client. A permission is held by a person through packs, extras and denials, and is
+checked by each service with the authz starter. No service can request a permission as a scope or the other way round.
+Codes must be distinct across catalogues, too. If both catalogues describe the same concept, name them separately;
+for example, `llm.calibrations.read` is a person permission and `llm.calibration.read` is a service scope, while
+`course.enrollments.read` is a person permission and `course.enrollment.read` remains a service scope.
+
+Three person codes intentionally keep a different name from their service scopes: `backoffice.parameter.read` is the
+person permission while `backoffice.parameters.read` remains the service scope; `llm.calibrations.read` is the person
+permission while `llm.calibration.read` remains the service scope; and `course.enrollments.read` is the person
+permission while `course.enrollment.read` remains the service scope.
+
+## Declaring permissions
+
+Under the service that owns them, in the same pull request flow as the scopes (one PR per team, rebased before merge):
+
+```yaml
+services:
+  course-service:
+    segment: course
+    permissions:
+      - code: course.cohort.write
+        label: "Curso: crear y editar"
+        description: "Crear, editar, activar y archivar cursos"
+        scope: organization
+```
+
+| Field | Rule |
+|---|---|
+| `code` | `service.entity.action`: three lowercase parts, no wildcard. The first part is the service's `segment`. Actions are `read` and `write`; a third action only where two roles differ today |
+| `reason` | Mandatory for a third action (anything but `read` or `write`): why two roles differ today. Optional otherwise, never empty. The pull request review still decides whether it is justified |
+| `label`, `description` | Spanish, shown where an organization builds its packs |
+| `label_en`, `description_en` | Optional English texts; never blank when present. Rendered to `permissions.i18n.json`, not to `permissions.json` |
+| `scope` | `organization` (valid on resources of the account's own organization) or `platform` (assignable only to accounts without organization) |
+| `default_packs` | Optional list of the Users system packs a **new** code is seeded into: `STUDENT`, `PROFESSOR`, `GESTOR`, `ADMIN` for `organization` codes (`ADMIN` also covers `ORG_ADMIN`), `PLATFORM_SUPER_ADMIN` for `platform` codes. Rendered sorted into `permissions.json` |
+
+## What the renderer rejects
+
+- Unknown keys, a code that is not three parts, a wildcard, uppercase.
+- A code whose first part is not the declaring service's segment.
+- The `platform` space for anyone but `users-service`; no service may register the segment `platform`.
+- A duplicated code, a missing label or description, a `scope` outside the two above.
+- A third action without a non-empty `reason`.
+- A `default_packs` that is empty, not a list, repeats a pack, or names a pack that cannot hold the code's scope.
+- A code with the **same text as any scope in any `offers`**, so logs and docs never mix the two catalogues.
+
+## Output
+
+`registry/generated/permissions.json` holds `revision` (SHA-256 of the sorted content) and the sorted `permissions`
+with their `service`. It is deterministic, so `scripts/render-registry.sh --check` keeps it in sync like the other
+generated files. The current generated catalogue contains 170 person permissions.
+
+`registry/generated/permissions.i18n.json` holds the `revision` of the catalogue it translates and, per code, the
+`label_en` and `description_en` that exist. It is apart on purpose: Users rejects any key outside its fixed set in
+`permissions.json` and recomputes the revision from those keys, so the English texts must not enter that file until Users
+accepts them.
+
+## How Users receives it
+
+`docker-compose.yml` bind-mounts the generated file read-only into `users-service` at `/etc/tpi/permissions.json` and sets
+`USERS_PERMISSIONS_CATALOG_PATH` to that path. The mount is on the base file, so the mesh, Vault, notifications and
+storage layers all keep it. A new permission reaches Users with a redeploy (`docker compose up -d users-service`):
+Users reads the file at startup. `scripts/verify-onboarding.sh` fails if the running container does not see the current
+file.
+
+Users reads the file once at startup and verifies its revision; a missing or invalid file stops the application, so Users
+never becomes ready with a catalogue it cannot trust (`docs/runbooks/permission-catalogue.md` in `tpi-users`). Compose only
+delivers the artifact.
+
+## Default packs
+
+At startup Users adds each `(pack, code)` pair of `default_packs` to the system pack **once**: it records the pair in
+`permission_catalog_seen_codes` and never adds it again, so a code a platform administrator removed from a base pack
+stays removed. Adding a section therefore needs no Users migration: declare the codes with their `default_packs`,
+render, and redeploy Compose and Users. Users must run a version that accepts `default_packs` before it reads a
+catalogue that carries them; an older Users rejects the key and does not start.
+
+## Order of a rollout
+
+1. Catalogue: declare `permissions` in `registry/services.yml` and render (`scripts/render-registry.sh`).
+2. Users: redeploy `users-service`; it reads `permissions.json` at startup and does not become ready if the file is invalid.
+3. Credentials: the service that enforces permissions lists `users.authz.read` in `needs`; seed its client.
+4. Starter: the service adds it in mode `off`, then `shadow`, then `on`.
+5. Consumers and frontend last.
+
+`authz.mode=off` never disables the organization guard of the starter, and it does not turn on services that have not
+migrated for another organization.
+
+## The scope that reads permissions
+
+Users offers `users.authz.read`. A service that enforces person permissions lists it in `needs` in the same pull
+request that declares its `permissions`; the client grant is then seeded from `registry/generated/clients.txt` like any
+other scope. It lets a service ask Users for the effective permissions of a person
+(`/api/users/internal/authz/users/{id}/permissions`, through the gateway, with a service token whose audience is Users).
+Account sessions, cookies and assessment tokens are rejected there. Users itself does not list it: it reads its own data.
+
+A service that lists `users.authz.read` in `needs` also receives `USERS_AUTHZ_BASE_URL` in its generated environment: the
+gateway route of Users (`http://api-gateway:8080/api/users`). The authz starter appends `/internal/authz/users/{id}/permissions`
+to it, so the service sets `authz.users-base-url=${USERS_AUTHZ_BASE_URL}`. The renderer also sets
+`AUTHZ_CATALOG_PATH=/etc/tpi/permissions.json` and mounts `registry/generated/permissions.json` read-only at that path
+for each running consumer. This is separate from `USERS_PERMISSIONS_CATALOG_PATH`, which configures Users itself.
+
+The renderer also writes every service client and its granted scopes to `registry/generated/clients.txt`. When a
+consumer adds `users.authz.read` to `needs`, use that generated row to seed the corresponding Vault client and Users
+grant with `scripts/seed-service-client-v2.sh --team <team> <service-id> <scope-list>`. The script writes the generated
+client secret to Vault and the scope grant to Users; do not put the secret in this repository. A registry declaration
+does not provision runtime credentials or grants.
+
+The compose files and generated micro definitions keep the rollout closed by default with `AUTHZ_MODE=off`. Set it to
+`shadow` to compare permission decisions while preserving the existing role decision, then to `on` after the service
+has completed its migration. Authz consumers receive `AUTHZ_CACHE_TTL=PT60S` and
+`AUTHZ_CACHE_STALE_GRACE=PT5M`; when Users is unavailable, the starter may use a cached result for the grace period,
+then denies. `MULTI_ORG_MODE` (`off|shadow|on`) is the organization rollout switch and also defaults to `off`; authz
+consumers receive it too. Cache invalidation from `users.events` stays off (`AUTHZ_KAFKA_ENABLED=false`); when enabled,
+each replica needs its own consumer group through `INSTANCE_ID` (default `<service>-1`, override per replica with
+`<SEGMENT>_INSTANCE_ID`).

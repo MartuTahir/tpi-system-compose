@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Validate registry/services.yml and render the files derived from it.
 
-Outputs: registry/generated/{platform.env,micros.yml,clients.txt} and the generated block of
-.env.example.
+Outputs: registry/generated/{platform.env,micros.yml,clients.txt,permissions.json,permissions.i18n.json} and the
+generated block of .env.example.
 
   scripts/render_registry.py           render and write
   scripts/render_registry.py --check   render in memory, diff against the repo, write nothing
@@ -11,6 +11,8 @@ from __future__ import annotations
 
 import argparse
 import difflib
+import hashlib
+import json
 import re
 import sys
 from pathlib import Path
@@ -20,11 +22,26 @@ import yaml
 ROOT = Path(__file__).resolve().parent.parent
 NAME = re.compile(r"^[a-z][a-z0-9-]*$")
 SCOPE = re.compile(r"^[a-z][a-z0-9-]*(\.[a-z][a-z0-9-]*)+$")
+# A person permission: service.entity.action, never a wildcard (contract section 3).
+PERMISSION = re.compile(r"^[a-z][a-z0-9-]*\.[a-z][a-z0-9-]*\.[a-z][a-z0-9-]*$")
+PERMISSION_KEYS = {"code", "label", "description", "scope", "reason", "label_en", "description_en", "default_packs"}
+# English texts are optional so a service can adopt them later; present, they must not be blank.
+PERMISSION_TEXTS_EN = ("label_en", "description_en")
+# Any other action is a third one and must say why two roles differ today.
+PERMISSION_ACTIONS = {"read", "write"}
+PERMISSION_SCOPES = {"organization", "platform"}
+# The Users system packs a new code is seeded into; ADMIN also covers ORG_ADMIN, which shares its set.
+DEFAULT_PACKS = {"organization": {"STUDENT", "PROFESSOR", "GESTOR", "ADMIN"}, "platform": {"PLATFORM_SUPER_ADMIN"}}
+# The first part of a permission is its service's segment; this extra one is reserved to users-service.
+RESERVED_SEGMENT = "platform"
 RESERVED_NAMES = {"api-gateway", "eureka", "eureka-server"}
-TOP_KEYS = {"platform", "services"}
-PLATFORM_KEYS = {"segment", "offers", "needs", "team", "account_exempt"}
+TOP_KEYS = {"platform", "services", "organizations"}
+ORGANIZATION_KEYS = {"id", "services"}
+ORGANIZATION_ID = re.compile(r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$")
+TUP_ID = "00000000-0000-4000-8000-000000000001"
+PLATFORM_KEYS = {"segment", "offers", "needs", "team", "account_exempt", "permissions"}
 SERVICE_KEYS = {"image", "segment", "port", "team", "database", "offers", "needs",
-                "account_exempt", "metrics"}
+                "account_exempt", "metrics", "permissions"}
 ENGINES = {
     "mysql": {
         "template": "team/db/mysql.yml",
@@ -58,12 +75,70 @@ def validate(reg) -> list[str]:
         errors.append(f"unknown top-level keys: {sorted(set(reg) - TOP_KEYS)}")
     platform = reg.get("platform") or {}
     services = reg.get("services") or {}
+    organizations = reg.get("organizations", {})
     if not isinstance(platform, dict) or not isinstance(services, dict):
         return errors + ["platform and services must be mappings"]
+    if not isinstance(organizations, dict):
+        errors.append("organizations must be a mapping")
 
     segments: dict[str, str] = {}
     offered: dict[str, str] = {}
+    declared: dict[str, str] = {}
     ports: dict[int, str] = {}
+
+    def permissions(name, entry, seg):
+        items = entry.get("permissions") or []
+        if not isinstance(items, list):
+            errors.append(f"{name}: permissions must be a list")
+            return
+        # The platform namespace belongs to Users: no other service may declare it.
+        prefixes = {seg} if seg else set()
+        if name == "users-service":
+            prefixes.add(RESERVED_SEGMENT)
+        for item in items:
+            if not isinstance(item, dict):
+                errors.append(f"{name}: each permission must be a mapping")
+                continue
+            code = item.get("code")
+            if set(item) - PERMISSION_KEYS:
+                errors.append(f"{name}: permission '{code}' has unknown keys {sorted(set(item) - PERMISSION_KEYS)}")
+            if not isinstance(code, str) or not PERMISSION.match(code):
+                errors.append(f"{name}: invalid permission code '{code}': use service.entity.action, three "
+                              "lowercase parts, no wildcard")
+                continue
+            if code.split(".")[0] not in prefixes:
+                errors.append(f"{name}: permission '{code}' must start with one of {sorted(prefixes)}")
+            if code in declared:
+                errors.append(f"{name}: permission '{code}' is already declared by {declared[code]}")
+            else:
+                declared[code] = name
+            for key in ("label", "description"):
+                if not isinstance(item.get(key), str) or not item[key].strip():
+                    errors.append(f"{name}: permission '{code}' needs a non-empty {key}")
+            for key in PERMISSION_TEXTS_EN:
+                if key in item and (not isinstance(item[key], str) or not item[key].strip()):
+                    errors.append(f"{name}: permission '{code}' has an empty {key}")
+            if item.get("scope") not in PERMISSION_SCOPES:
+                errors.append(f"{name}: permission '{code}' scope must be one of {sorted(PERMISSION_SCOPES)}")
+            reason = item.get("reason")
+            if code.split(".")[2] not in PERMISSION_ACTIONS and (not isinstance(reason, str) or not reason.strip()):
+                errors.append(f"{name}: permission '{code}' is a third action and needs a non-empty reason")
+            elif "reason" in item and (not isinstance(reason, str) or not reason.strip()):
+                errors.append(f"{name}: permission '{code}' has an empty reason")
+            if "default_packs" in item:
+                default_packs(name, code, item)
+
+    def default_packs(name, code, item):
+        packs = item["default_packs"]
+        if not isinstance(packs, list) or not packs or not all(isinstance(p, str) for p in packs):
+            errors.append(f"{name}: permission '{code}' default_packs must be a non-empty list of pack keys")
+            return
+        if len(set(packs)) != len(packs):
+            errors.append(f"{name}: permission '{code}' repeats a pack in default_packs")
+        allowed = DEFAULT_PACKS.get(item.get("scope"), set())
+        if set(packs) - allowed:
+            errors.append(f"{name}: permission '{code}' default_packs {sorted(set(packs) - allowed)} cannot hold "
+                          f"its scope; use {sorted(allowed)}")
 
     def common(name, entry, allowed, is_service):
         if not isinstance(entry, dict):
@@ -78,6 +153,9 @@ def validate(reg) -> list[str]:
         derived = name.lower().replace("-service", "")
         if not isinstance(seg, str) or not NAME.match(seg):
             errors.append(f"{name}: segment must match {NAME.pattern}")
+            seg = None
+        elif seg == RESERVED_SEGMENT:
+            errors.append(f"{name}: segment '{seg}' is reserved to Users permissions")
             seg = None
         else:
             # Two independent checks, so a wrong segment that also collides reports both.
@@ -98,6 +176,7 @@ def validate(reg) -> list[str]:
                 errors.append(f"{name}: scope '{scope}' is already offered by {offered[scope]}")
             else:
                 offered[scope] = name
+        permissions(name, entry, seg)
         exempt = entry.get("account_exempt")
         if exempt is not None:
             prefix = f"/api/{seg}/" if (is_service and seg) else "/api/"
@@ -140,11 +219,54 @@ def validate(reg) -> list[str]:
         if not isinstance(entry.get("needs") or [], list):
             errors.append(f"{name}: needs must be a list")
 
+    organization_ids: dict[str, str] = {}
+    known_services = set(platform) | set(services)
+    if isinstance(organizations, dict):
+        for slug, entry in organizations.items():
+            if not isinstance(slug, str) or not NAME.match(slug):
+                errors.append(f"organization '{slug}': invalid slug")
+            if not isinstance(entry, dict):
+                errors.append(f"organization '{slug}': entry must be a mapping")
+                continue
+            if set(entry) - ORGANIZATION_KEYS:
+                errors.append(f"organization '{slug}': unknown keys {sorted(set(entry) - ORGANIZATION_KEYS)}")
+            organization_id = entry.get("id")
+            if not isinstance(organization_id, str) or not ORGANIZATION_ID.match(organization_id):
+                errors.append(f"organization '{slug}': id must be a lowercase UUID")
+            elif organization_id in organization_ids:
+                errors.append(f"organization '{slug}': id is already used by {organization_ids[organization_id]}")
+            else:
+                organization_ids[organization_id] = slug
+            if slug == "tup" and organization_id != TUP_ID:
+                errors.append(f"organization 'tup': id must be {TUP_ID}")
+            allowed = entry.get("services")
+            if slug == "tup":
+                if allowed != "all":
+                    errors.append("organization 'tup': services must be 'all'")
+                continue
+            if not isinstance(allowed, list):
+                errors.append(f"organization '{slug}': services must be a list")
+                continue
+            seen_services = set()
+            for service in allowed:
+                if not isinstance(service, str):
+                    errors.append(f"organization '{slug}': service names must be strings")
+                    continue
+                if service not in known_services:
+                    errors.append(f"organization '{slug}': unknown service '{service}'")
+                elif service in seen_services:
+                    errors.append(f"organization '{slug}': duplicate service '{service}'")
+                seen_services.add(service)
+
     for name, entry in [*platform.items(), *services.items()]:
         if isinstance(entry, dict) and isinstance(entry.get("needs"), list):
             for scope in entry["needs"]:
                 if scope not in offered:
                     errors.append(f"{name}: needs '{scope}', which nobody offers")
+    # The two catalogues stay apart: a person permission never reads as a service scope in logs or docs.
+    for code, owner in declared.items():
+        if code in offered:
+            errors.append(f"{owner}: permission '{code}' has the same text as a scope offered by {offered[code]}")
     return errors
 
 
@@ -152,6 +274,30 @@ ENV_BEGIN = "# >>> generated by scripts/render-registry.sh from registry/service
 ENV_END = "# <<< end of generated block"
 HEADER = "# Generated by scripts/render-registry.sh from registry/services.yml. Do not edit.\n"
 SHARED = ("api-gateway", "eureka", "prometheus", "event-bus")
+
+
+def permission_catalogue(entries) -> str:
+    """The people's permission catalogue, apart from USERS_SCOPE_CATALOG; revision = hash of its content."""
+    items = sorted(
+        ({"code": p["code"], "label": p["label"], "description": p["description"],
+          "scope": p["scope"], "service": name, **({"reason": p["reason"]} if "reason" in p else {}),
+          **({"default_packs": sorted(p["default_packs"])} if "default_packs" in p else {})}
+         for name, e in entries for p in (e or {}).get("permissions") or []),
+        key=lambda p: p["code"])
+    canonical = json.dumps(items, sort_keys=True, separators=(",", ":"))
+    revision = hashlib.sha256(canonical.encode()).hexdigest()
+    return json.dumps({"revision": revision, "permissions": items}, indent=2) + "\n"
+
+
+def permission_translations(entries) -> str:
+    """English texts of the catalogue, apart from permissions.json: Users rejects keys it does not know."""
+    items = sorted(
+        ({"code": p["code"], **{k: p[k] for k in PERMISSION_TEXTS_EN if k in p}}
+         for _, e in entries for p in (e or {}).get("permissions") or [] if any(k in p for k in PERMISSION_TEXTS_EN)),
+        key=lambda p: p["code"])
+    # The revision is the catalogue's, so a reader pairs each translation file with the catalogue it translates.
+    revision = json.loads(permission_catalogue(entries))["revision"]
+    return json.dumps({"revision": revision, "permissions": items}, indent=2, ensure_ascii=False) + "\n"
 
 
 def _db_fragment(root: Path, engine: str, seg: str) -> dict:
@@ -195,6 +341,21 @@ def _micro_service(name: str, e: dict) -> dict:
         "networks": {f"tpi-{seg}": {}},
         "deploy": {"resources": {"limits": {"memory": "768M"}}},
     }
+    if "users.authz.read" in (e.get("needs") or []):
+        # The authz starter asks Users through the gateway: its client appends /internal/authz/...
+        svc["environment"]["USERS_AUTHZ_BASE_URL"] = "http://api-gateway:8080/api/users"
+        svc["environment"].update({
+            "AUTHZ_CATALOG_PATH": "/etc/tpi/permissions.json",
+            "AUTHZ_MODE": "${AUTHZ_MODE:-off}",
+            "MULTI_ORG_MODE": "${MULTI_ORG_MODE:-off}",
+            "AUTHZ_KAFKA_ENABLED": "${AUTHZ_KAFKA_ENABLED:-false}",
+            # The starter's Kafka group is <application>-authz-<INSTANCE_ID>: one per replica, so every
+            # replica receives the invalidations. Scale a service by overriding it per replica.
+            "INSTANCE_ID": f"${{{env_prefix(seg)}_INSTANCE_ID:-{name}-1}}",
+            "AUTHZ_CACHE_TTL": "${AUTHZ_CACHE_TTL:-PT60S}",
+            "AUTHZ_CACHE_STALE_GRACE": "${AUTHZ_CACHE_STALE_GRACE:-PT5M}",
+        })
+        svc["volumes"].append("./registry/generated/permissions.json:/etc/tpi/permissions.json:ro")
     if e.get("metrics", True):
         svc["labels"] = {"prometheus.scrape": "true", "prometheus.port": str(port + 1),
                          "prometheus.path": "/actuator/prometheus"}
@@ -227,6 +388,27 @@ def render(reg: dict, root: Path = ROOT) -> dict[str, str]:
     exempt = [e["account_exempt"] for _, e in entries if (e or {}).get("account_exempt")]
     catalog = sorted(f"{scope}:{name}" for name, e in entries for scope in (e or {}).get("offers") or [])
     env_lines = [f"GATEWAY_ALLOWLIST={','.join(name for name, _ in entries)}"]
+    organization_services = {}
+    for slug, entry in sorted((reg.get("organizations") or {}).items()):
+        if slug == "tup" and entry.get("services") == "all":
+            organization_services[slug] = ["*"]
+        else:
+            organization_services[entry["id"]] = sorted(
+                services[service]["segment"] if service in services
+                else platform[service]["segment"]
+                for service in entry.get("services") or []
+            )
+    organizations = reg.get("organizations") or {}
+    if "tup" in organizations:
+        env_lines.append(f"GATEWAY_TUP_ORGANIZATION_ID={organizations['tup']['id']}")
+    if organization_services:
+        spring_application = {
+            "gateway": {"organizations": {"enabled-services": organization_services}}
+        }
+        env_lines.append(
+            "SPRING_APPLICATION_JSON="
+            + json.dumps(spring_application, sort_keys=True, separators=(",", ":"))
+        )
     if exempt:
         env_lines.append(f"GATEWAY_ACCOUNT_EXEMPT={','.join(exempt)}")
     env_lines.append(f"USERS_SCOPE_CATALOG={','.join(catalog)}")
@@ -261,6 +443,8 @@ def render(reg: dict, root: Path = ROOT) -> dict[str, str]:
         "registry/generated/platform.env": HEADER + "\n".join(env_lines) + "\n",
         "registry/generated/micros.yml": micros,
         "registry/generated/clients.txt": HEADER + "".join(clients),
+        "registry/generated/permissions.json": permission_catalogue(entries),
+        "registry/generated/permissions.i18n.json": permission_translations(entries),
         ".env.example#block": "\n".join([ENV_BEGIN, *secrets, ENV_END]) + "\n",
     }
 
@@ -289,7 +473,7 @@ def main(argv=None) -> int:
     parser.add_argument("--root", type=Path, default=ROOT)
     args = parser.parse_args(argv)
     root = args.root
-    reg = yaml.safe_load((root / "registry/services.yml").read_text())
+    reg = yaml.safe_load((root / "registry/services.yml").read_text(encoding="utf-8"))
     errors = validate(reg)
     if errors:
         print("registry/services.yml is invalid:", file=sys.stderr)

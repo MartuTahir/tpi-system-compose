@@ -208,6 +208,11 @@ services:
       REDIS_PORT: "6379"
       KAFKA_SERVERS: event-bus:29092
       EUREKA_URL: http://eureka:8761/eureka/
+      MULTI_ORG_MODE: ${MULTI_ORG_MODE:-off}
+      AUTHZ_MODE: ${AUTHZ_MODE:-off}
+      AUTHZ_CACHE_TTL: ${AUTHZ_CACHE_TTL:-PT60S}
+      AUTHZ_CACHE_STALE_GRACE: ${AUTHZ_CACHE_STALE_GRACE:-PT5M}
+      COURSE_ORIGIN_ORGANIZATION_ID: 00000000-0000-4000-8000-000000000001
       JWT_PRIVATE_KEY_PATH: /run/secrets/jwt-private.pem
       JWT_PUBLIC_KEYS_DIR: /run/secrets/jwks
       JWT_ACTIVE_KID: ${JWT_ACTIVE_KID:-dev}
@@ -216,6 +221,10 @@ services:
       USERS_FRONT_URL: ${USERS_FRONT_URL:?missing USERS_FRONT_URL in .env}
       ADMIN_BOOTSTRAP_EMAIL: ${ADMIN_BOOTSTRAP_EMAIL:-admin@frc.utn.edu.ar}
       ADMIN_BOOTSTRAP_PASSWORD: ${ADMIN_BOOTSTRAP_PASSWORD:-}
+      TUP_ADMIN_BOOTSTRAP_EMAIL: ${TUP_ADMIN_BOOTSTRAP_EMAIL:-}
+      TUP_ADMIN_BOOTSTRAP_PASSWORD: ${TUP_ADMIN_BOOTSTRAP_PASSWORD:-}
+      TUP_ADMIN_BOOTSTRAP_FIRST_NAMES: ${TUP_ADMIN_BOOTSTRAP_FIRST_NAMES:-Admin}
+      TUP_ADMIN_BOOTSTRAP_LAST_NAMES: ${TUP_ADMIN_BOOTSTRAP_LAST_NAMES:-Inicial}
       ADMIN_BREAKGLASS_SECRET_HASH: ${ADMIN_BREAKGLASS_SECRET_HASH:-}
       GITHUB_LINK_ENABLED: ${GITHUB_LINK_ENABLED:-false}
       GITHUB_CLIENT_ID: ${GITHUB_CLIENT_ID:-}
@@ -236,7 +245,13 @@ services:
       GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
       ASSETS_ENABLED: ${ASSETS_ENABLED:-true}
       S3_ASSETS_BUCKET: ${S3_ASSETS_BUCKET:-users-assets}
-    volumes: ["jwt-secrets:/run/secrets:ro", "hc:/hc:ro"]
+      # Person-permission catalogue generated from registry/services.yml; read at startup (docs/permissions.md).
+      USERS_PERMISSIONS_CATALOG_PATH: /etc/tpi/permissions.json
+    volumes:
+      - jwt-secrets:/run/secrets:ro
+      - hc:/hc:ro
+      - ./registry/generated/permissions.json:/etc/tpi/permissions.json:ro
+      - ./registry/generated/permissions.i18n.json:/etc/tpi/permissions.i18n.json:ro
     depends_on:
       hc-tools: {condition: service_completed_successfully}
       jwt-keys: {condition: service_completed_successfully}

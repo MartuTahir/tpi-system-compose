@@ -20,6 +20,13 @@ while IFS='=' read -r key value; do
   done
 done < registry/generated/platform.env
 
+echo "== Users reads the current permission catalogue =="
+if docker exec users-service /hc/busybox cat /etc/tpi/permissions.json 2>/dev/null | cmp -s - registry/generated/permissions.json; then
+  ok "users-service mounts the current registry/generated/permissions.json"
+else
+  fail "users-service does not see the current permissions.json: docker compose up -d users-service"
+fi
+
 echo "== Eureka =="
 if docker exec eureka wget -qO- -T 5 "http://127.0.0.1:8761/eureka/apps/$UPPER" 2>/dev/null | grep -q '<status>UP</status>'; then
   ok "$UPPER registered and UP"

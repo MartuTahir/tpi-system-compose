@@ -1,4 +1,5 @@
 import copy
+import json
 import sys
 import unittest
 from pathlib import Path
@@ -17,6 +18,19 @@ def sample():
     return copy.deepcopy(SAMPLE)
 
 
+def with_permissions():
+    reg = sample()
+    reg["services"]["course-service"]["permissions"] = [
+        {"code": "course.cohort.read", "label": "Curso: ver", "description": "Ver cursos", "scope": "organization"},
+        {"code": "course.cohort.write", "label": "Curso: editar", "description": "Editar cursos",
+         "scope": "organization"},
+    ]
+    reg["platform"]["users-service"]["permissions"] = [
+        {"code": "users.users.read", "label": "Usuarios: ver", "description": "Ver usuarios", "scope": "organization"},
+    ]
+    return reg
+
+
 class ValidateTest(unittest.TestCase):
     def assertError(self, reg, fragment):
         errors = rr.validate(reg)
@@ -30,6 +44,31 @@ class ValidateTest(unittest.TestCase):
         del reg["services"]["course-service"]["offers"]
         reg["services"].pop("market-service")
         self.assertEqual(rr.validate(reg), [])
+
+    def test_organization_allowlist_rejects_unknown_services(self):
+        reg = sample()
+        reg["organizations"] = {
+            "tup": {"id": rr.TUP_ID, "services": "all"},
+            "campus": {"id": "00000000-0000-4000-8000-000000000002", "services": ["missing-service"]},
+        }
+        self.assertError(reg, "organization 'campus': unknown service 'missing-service'")
+
+    def test_tup_organization_id_is_fixed_and_services_are_all(self):
+        reg = sample()
+        reg["organizations"] = {
+            "tup": {"id": "00000000-0000-4000-8000-000000000009", "services": ["users-service"]},
+        }
+        errors = rr.validate(reg)
+        self.assertTrue(any("organization 'tup': id must be" in e for e in errors), errors)
+        self.assertTrue(any("organization 'tup': services must be 'all'" in e for e in errors), errors)
+
+    def test_organization_ids_must_be_unique(self):
+        reg = sample()
+        reg["organizations"] = {
+            "tup": {"id": rr.TUP_ID, "services": "all"},
+            "campus": {"id": rr.TUP_ID, "services": []},
+        }
+        self.assertError(reg, "organization 'campus': id is already used by tup")
 
     def test_platform_entry_may_declare_needs_with_team(self):
         reg = sample()
@@ -112,6 +151,129 @@ class ValidateTest(unittest.TestCase):
     def test_env_prefix(self):
         self.assertEqual(rr.env_prefix("engine-challenge"), "ENGINE_CHALLENGE")
 
+    def test_valid_permissions(self):
+        self.assertEqual(rr.validate(with_permissions()), [])
+
+    def test_permission_code_needs_three_parts(self):
+        for code in ("course.cohort", "course.cohort.write.all", "course.*.read", "course.cohort.*", "*"):
+            reg = with_permissions()
+            reg["services"]["course-service"]["permissions"][0]["code"] = code
+            self.assertError(reg, "invalid permission code")
+
+    def test_permission_code_is_lowercase(self):
+        reg = with_permissions()
+        reg["services"]["course-service"]["permissions"][0]["code"] = "course.Cohort.read"
+        self.assertError(reg, "invalid permission code")
+
+    def test_permission_must_use_its_service_segment(self):
+        reg = with_permissions()
+        reg["services"]["course-service"]["permissions"][0]["code"] = "market.cohort.read"
+        self.assertError(reg, "must start with one of ['course']")
+
+    def test_platform_space_is_reserved_to_users(self):
+        reg = with_permissions()
+        reg["services"]["course-service"]["permissions"][0]["code"] = "platform.organization.write"
+        self.assertError(reg, "must start with one of ['course']")
+        reg = with_permissions()
+        reg["platform"]["users-service"]["permissions"].append(
+            {"code": "platform.organization.write", "label": "l", "description": "d", "scope": "platform"})
+        self.assertEqual(rr.validate(reg), [])
+
+    def test_no_service_may_register_the_platform_segment(self):
+        reg = sample()
+        reg["services"]["market-service"]["segment"] = "platform"
+        self.assertError(reg, "segment 'platform' is reserved")
+
+    def test_duplicate_permission(self):
+        reg = with_permissions()
+        reg["services"]["course-service"]["permissions"].append(
+            dict(reg["services"]["course-service"]["permissions"][0]))
+        self.assertError(reg, "permission 'course.cohort.read' is already declared by course-service")
+
+    def test_permission_may_not_equal_a_service_scope(self):
+        reg = with_permissions()
+        reg["services"]["course-service"]["permissions"][0]["code"] = "course.enrollment.read"
+        self.assertError(reg, "has the same text as a scope offered by course-service")
+
+    def test_permission_scope_is_closed(self):
+        reg = with_permissions()
+        reg["services"]["course-service"]["permissions"][0]["scope"] = "global"
+        self.assertError(reg, "scope must be one of ['organization', 'platform']")
+
+    def test_permission_needs_label_and_description(self):
+        for key in ("label", "description"):
+            reg = with_permissions()
+            reg["services"]["course-service"]["permissions"][0][key] = " "
+            self.assertError(reg, f"needs a non-empty {key}")
+
+    def test_third_action_needs_a_reason(self):
+        reg = with_permissions()
+        reg["platform"]["users-service"]["permissions"].append(
+            {"code": "users.whitelist-requests.resolve", "label": "l", "description": "d", "scope": "organization"})
+        self.assertError(reg, "is a third action and needs a non-empty reason")
+        reg["platform"]["users-service"]["permissions"][-1]["reason"] = "  "
+        self.assertError(reg, "is a third action and needs a non-empty reason")
+        reg["platform"]["users-service"]["permissions"][-1]["reason"] = "GESTOR and ADMIN resolve, PROFESSOR only asks"
+        self.assertEqual(rr.validate(reg), [])
+
+    def test_reason_is_optional_on_read_and_write_but_never_empty(self):
+        reg = with_permissions()
+        reg["services"]["course-service"]["permissions"][0]["reason"] = "because"
+        self.assertEqual(rr.validate(reg), [])
+        reg["services"]["course-service"]["permissions"][0]["reason"] = ""
+        self.assertError(reg, "has an empty reason")
+
+    def test_english_texts_are_optional_but_not_blank(self):
+        self.assertEqual(json.loads(rr.render(with_permissions(), ROOT)["registry/generated/permissions.i18n.json"])
+                         ["permissions"], [])
+        for key in ("label_en", "description_en"):
+            reg = with_permissions()
+            reg["services"]["course-service"]["permissions"][0][key] = " "
+            self.assertError(reg, f"has an empty {key}")
+
+    def test_default_packs_are_optional_and_valid_ones_pass(self):
+        reg = with_permissions()
+        reg["services"]["course-service"]["permissions"][0]["default_packs"] = ["PROFESSOR", "GESTOR", "ADMIN"]
+        self.assertEqual(rr.validate(reg), [])
+
+    def test_default_packs_must_be_a_non_empty_list_of_keys(self):
+        for value in ([], "PROFESSOR", [1], None):
+            reg = with_permissions()
+            reg["services"]["course-service"]["permissions"][0]["default_packs"] = value
+            self.assertError(reg, "default_packs must be a non-empty list of pack keys")
+
+    def test_default_packs_may_not_repeat_a_pack(self):
+        reg = with_permissions()
+        reg["services"]["course-service"]["permissions"][0]["default_packs"] = ["GESTOR", "GESTOR"]
+        self.assertError(reg, "repeats a pack in default_packs")
+
+    def test_default_packs_follow_the_scope_of_the_code(self):
+        reg = with_permissions()
+        reg["services"]["course-service"]["permissions"][0]["default_packs"] = ["PLATFORM_SUPER_ADMIN"]
+        self.assertError(reg, "default_packs ['PLATFORM_SUPER_ADMIN'] cannot hold its scope")
+        reg = with_permissions()
+        reg["platform"]["users-service"]["permissions"].append(
+            {"code": "platform.base-packs.write", "label": "l", "description": "d", "scope": "platform",
+             "default_packs": ["ADMIN"]})
+        self.assertError(reg, "default_packs ['ADMIN'] cannot hold its scope")
+        reg["platform"]["users-service"]["permissions"][-1]["default_packs"] = ["PLATFORM_SUPER_ADMIN"]
+        self.assertEqual(rr.validate(reg), [])
+
+    def test_org_admin_is_not_a_default_pack(self):
+        reg = with_permissions()
+        reg["services"]["course-service"]["permissions"][0]["default_packs"] = ["ORG_ADMIN"]
+        self.assertError(reg, "default_packs ['ORG_ADMIN'] cannot hold its scope")
+
+    def test_permission_unknown_key(self):
+        reg = with_permissions()
+        reg["services"]["course-service"]["permissions"][0]["wildcard"] = True
+        self.assertError(reg, "has unknown keys ['wildcard']")
+
+    def test_permissions_must_be_a_list(self):
+        reg = with_permissions()
+        reg["services"]["course-service"]["permissions"] = {"code": "course.cohort.read"}
+        self.assertError(reg, "permissions must be a list")
+
 
 class RenderTest(unittest.TestCase):
     def setUp(self):
@@ -160,6 +322,54 @@ class RenderTest(unittest.TestCase):
         self.assertIn("${COURSE_DB_PASSWORD:?", db["environment"]["POSTGRES_PASSWORD"])
         self.assertIn("course-db-data", self.micros["volumes"])
 
+    def test_a_service_that_needs_the_authz_scope_gets_the_users_url_through_the_gateway(self):
+        reg = sample()
+        reg["platform"]["users-service"]["offers"].append("users.authz.read")
+        reg["services"]["course-service"]["needs"].append("users.authz.read")
+        micros = yaml.safe_load(rr.render(reg, ROOT)["registry/generated/micros.yml"])
+        env = micros["services"]["course-service"]["environment"]
+        self.assertEqual(env["USERS_AUTHZ_BASE_URL"], "http://api-gateway:8080/api/users")
+        self.assertEqual(env["AUTHZ_CATALOG_PATH"], "/etc/tpi/permissions.json")
+        self.assertEqual(env["AUTHZ_MODE"], "${AUTHZ_MODE:-off}")
+        self.assertEqual(env["MULTI_ORG_MODE"], "${MULTI_ORG_MODE:-off}")
+        self.assertEqual(env["AUTHZ_KAFKA_ENABLED"], "${AUTHZ_KAFKA_ENABLED:-false}")
+        self.assertEqual(env["INSTANCE_ID"], "${COURSE_INSTANCE_ID:-course-service-1}")
+        self.assertEqual(env["AUTHZ_CACHE_TTL"], "${AUTHZ_CACHE_TTL:-PT60S}")
+        self.assertEqual(env["AUTHZ_CACHE_STALE_GRACE"], "${AUTHZ_CACHE_STALE_GRACE:-PT5M}")
+        self.assertIn(
+            "./registry/generated/permissions.json:/etc/tpi/permissions.json:ro",
+            micros["services"]["course-service"]["volumes"],
+        )
+        clients = rr.render(reg, ROOT)["registry/generated/clients.txt"]
+        self.assertIn("course-service cursos users.profile.read,users.authz.read", clients)
+
+    def test_organization_service_matrix_uses_gateway_property_and_segments(self):
+        reg = sample()
+        reg["organizations"] = {
+            "tup": {"id": rr.TUP_ID, "services": "all"},
+            "campus": {"id": "00000000-0000-4000-8000-000000000002", "services": ["course-service"]},
+        }
+        env = rr.render(reg, ROOT)["registry/generated/platform.env"]
+        self.assertIn(f"GATEWAY_TUP_ORGANIZATION_ID={rr.TUP_ID}", env)
+        line = next(line for line in env.splitlines() if line.startswith("SPRING_APPLICATION_JSON="))
+        properties = json.loads(line.split("=", 1)[1])
+        self.assertEqual(properties["gateway"]["organizations"]["enabled-services"], {
+            "tup": ["*"],
+            "00000000-0000-4000-8000-000000000002": ["course"],
+        })
+        self.assertNotIn("GATEWAY_ORGANIZATION_SERVICE_ALLOWLIST", env)
+
+    def test_a_service_without_the_authz_scope_gets_no_users_url(self):
+        env = self.micros["services"]["course-service"]["environment"]
+        self.assertNotIn("USERS_AUTHZ_BASE_URL", env)
+        self.assertNotIn("AUTHZ_CATALOG_PATH", env)
+        for key in ("MULTI_ORG_MODE", "AUTHZ_KAFKA_ENABLED", "INSTANCE_ID"):
+            self.assertNotIn(key, env)
+        self.assertNotIn(
+            "./registry/generated/permissions.json:/etc/tpi/permissions.json:ro",
+            self.micros["services"]["course-service"]["volumes"],
+        )
+
     def test_shared_services_join_every_micro_network(self):
         for shared in ("api-gateway", "eureka", "prometheus", "event-bus"):
             self.assertEqual(set(self.micros["services"][shared]["networks"]),
@@ -187,6 +397,60 @@ class RenderTest(unittest.TestCase):
         reg["services"] = {}
         micros = rr.render(reg, ROOT)["registry/generated/micros.yml"]
         self.assertEqual(yaml.safe_load(micros), {})
+
+    def test_permission_catalogue_is_empty_without_permissions(self):
+        catalogue = json.loads(self.out["registry/generated/permissions.json"])
+        self.assertEqual(catalogue["permissions"], [])
+        self.assertEqual(len(catalogue["revision"]), 64)
+
+    def test_permission_catalogue_is_sorted_and_apart_from_scopes(self):
+        out = rr.render(with_permissions(), ROOT)
+        catalogue = json.loads(out["registry/generated/permissions.json"])
+        self.assertEqual([p["code"] for p in catalogue["permissions"]],
+                         ["course.cohort.read", "course.cohort.write", "users.users.read"])
+        self.assertEqual(catalogue["permissions"][0]["service"], "course-service")
+        self.assertNotIn("cohort", out["registry/generated/platform.env"])
+
+    def test_english_texts_stay_out_of_the_catalogue_and_keep_its_revision(self):
+        reg = with_permissions()
+        base = json.loads(rr.render(reg, ROOT)["registry/generated/permissions.json"])
+        reg["services"]["course-service"]["permissions"][0].update(label_en="Course: view", description_en="View courses")
+        out = rr.render(reg, ROOT)
+        self.assertEqual(json.loads(out["registry/generated/permissions.json"]), base)
+        i18n = json.loads(out["registry/generated/permissions.i18n.json"])
+        self.assertEqual(i18n["revision"], base["revision"])
+        self.assertEqual(i18n["permissions"],
+                         [{"code": "course.cohort.read", "label_en": "Course: view", "description_en": "View courses"}])
+
+    def test_reason_is_in_the_catalogue_only_when_declared(self):
+        reg = with_permissions()
+        reg["platform"]["users-service"]["permissions"].append(
+            {"code": "users.whitelist-requests.resolve", "label": "l", "description": "d", "scope": "organization",
+             "reason": "roles differ"})
+        by_code = {p["code"]: p for p in
+                   json.loads(rr.render(reg, ROOT)["registry/generated/permissions.json"])["permissions"]}
+        self.assertEqual(by_code["users.whitelist-requests.resolve"]["reason"], "roles differ")
+        self.assertNotIn("reason", by_code["users.users.read"])
+
+    def test_default_packs_reach_the_catalogue_sorted_and_change_its_revision(self):
+        reg = with_permissions()
+        base = json.loads(rr.render(reg, ROOT)["registry/generated/permissions.json"])
+        reg["services"]["course-service"]["permissions"][0]["default_packs"] = ["PROFESSOR", "ADMIN"]
+        catalogue = json.loads(rr.render(reg, ROOT)["registry/generated/permissions.json"])
+        by_code = {p["code"]: p for p in catalogue["permissions"]}
+        self.assertEqual(by_code["course.cohort.read"]["default_packs"], ["ADMIN", "PROFESSOR"])
+        self.assertNotIn("default_packs", by_code["course.cohort.write"])
+        self.assertNotEqual(catalogue["revision"], base["revision"])
+
+    def test_permission_revision_changes_with_content_and_not_with_order(self):
+        base = json.loads(rr.render(with_permissions(), ROOT)["registry/generated/permissions.json"])
+        reg = with_permissions()
+        reg["services"]["course-service"]["permissions"].reverse()
+        same = json.loads(rr.render(reg, ROOT)["registry/generated/permissions.json"])
+        self.assertEqual(base["revision"], same["revision"])
+        reg["services"]["course-service"]["permissions"][0]["label"] = "otro"
+        changed = json.loads(rr.render(reg, ROOT)["registry/generated/permissions.json"])
+        self.assertNotEqual(base["revision"], changed["revision"])
 
     def test_apply_block_is_idempotent(self):
         block = self.out[".env.example#block"]

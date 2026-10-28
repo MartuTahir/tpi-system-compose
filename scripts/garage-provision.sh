@@ -6,6 +6,7 @@
 # Vault (docs/storage.md). It only adds: a permission removed from storage.yml is revoked by hand.
 #
 #   ./scripts/garage-provision.sh    (on the server, from the repo, with the storage layer up)
+#   GARAGE_CONTAINER=tpi-local-garage ./scripts/garage-provision.sh    (a local Garage)
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -19,8 +20,13 @@ else
 fi
 plan="${plan//$'\r'/}"   # a native Windows Python prints CRLF
 
-# RUST_LOG=warn keeps Garage's connection INFO lines out of the output.
-garage() { MSYS_NO_PATHCONV=1 docker compose exec -T -e RUST_LOG=warn garage /garage "$@" </dev/null; }
+# RUST_LOG=warn keeps Garage's connection INFO lines out of the output. GARAGE_CONTAINER targets a
+# Garage outside this Compose project (the local one, docs/local-vault-garage.md).
+if [ -n "${GARAGE_CONTAINER:-}" ]; then
+  garage() { docker exec -i -e RUST_LOG=warn "$GARAGE_CONTAINER" /garage "$@" </dev/null; }
+else
+  garage() { MSYS_NO_PATHCONV=1 docker compose exec -T -e RUST_LOG=warn garage /garage "$@" </dev/null; }
+fi
 
 garage status >/dev/null || { echo "Garage is not reachable: is the storage layer up?" >&2; exit 1; }
 # Captured first: `| grep -q` under pipefail can fail on SIGPIPE and fake a missing layout.
