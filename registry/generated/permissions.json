@@ -1,5 +1,5 @@
 {
-  "revision": "d2221a715d08b365b62fc1cb2e259484218fa957de37433da3a744c32a8327f9",
+  "revision": "6412e906f6a4ea2aebdd0dd4f93b08a1154efc5de3f9cc9a6c85ed852ad1e0ae",
   "permissions": [
     {
       "code": "accounting.account-self.read",
@@ -2876,9 +2876,29 @@
       ]
     },
     {
-      "code": "roadmap.badge.read",
-      "label": "Insignias: ver cat\u00e1logo",
-      "description": "Ver cat\u00e1logo insignias dentro de la organizaci\u00f3n.",
+      "code": "roadmap.avatar.read",
+      "label": "Mi avatar: ver",
+      "description": "Ver el propio avatar y la mascota en la hoja de ruta.",
+      "scope": "organization",
+      "service": "roadmap-service",
+      "default_packs": [
+        "STUDENT"
+      ]
+    },
+    {
+      "code": "roadmap.avatar.write",
+      "label": "Mi avatar: editar",
+      "description": "Guardar el propio avatar en la hoja de ruta.",
+      "scope": "organization",
+      "service": "roadmap-service",
+      "default_packs": [
+        "STUDENT"
+      ]
+    },
+    {
+      "code": "roadmap.badges.read",
+      "label": "Insignias: ver",
+      "description": "Ver el cat\u00e1logo de insignias del curso y las insignias de un alumno.",
       "scope": "organization",
       "service": "roadmap-service",
       "default_packs": [
@@ -2888,9 +2908,21 @@
       ]
     },
     {
-      "code": "roadmap.badge.write",
+      "code": "roadmap.badges.write",
       "label": "Insignias: editar",
-      "description": "Editar insignias dentro de la organizaci\u00f3n.",
+      "description": "Crear, editar y eliminar insignias del cat\u00e1logo del curso.",
+      "scope": "organization",
+      "service": "roadmap-service",
+      "default_packs": [
+        "ADMIN",
+        "GESTOR",
+        "PROFESSOR"
+      ]
+    },
+    {
+      "code": "roadmap.challenge-pool.read",
+      "label": "Pool de desaf\u00edos: ver",
+      "description": "Ver el pool de desaf\u00edos del curso y los cursos donde se usa un desaf\u00edo.",
       "scope": "organization",
       "service": "roadmap-service",
       "default_packs": [
@@ -2907,18 +2939,6 @@
       "service": "roadmap-service",
       "default_packs": [
         "ADMIN",
-        "PROFESSOR"
-      ]
-    },
-    {
-      "code": "roadmap.challenge.read",
-      "label": "Desaf\u00edos del roadmap: ver",
-      "description": "Ver desaf\u00edos del roadmap dentro de la organizaci\u00f3n.",
-      "scope": "organization",
-      "service": "roadmap-service",
-      "default_packs": [
-        "ADMIN",
-        "GESTOR",
         "PROFESSOR"
       ]
     },
@@ -2957,6 +2977,43 @@
       ]
     },
     {
+      "code": "roadmap.cohort.write",
+      "label": "Cohortes: gestionar sin ser due\u00f1o",
+      "description": "Modificar cualquier cohorte de la organizaci\u00f3n sin ser su profesor a cargo (personal de la plataforma).",
+      "scope": "organization",
+      "service": "roadmap-service",
+      "reason": "Separates the write bypass from roadmap.cohort.read so each code has one role set.",
+      "default_packs": [
+        "ADMIN",
+        "GESTOR"
+      ]
+    },
+    {
+      "code": "roadmap.course-roadmaps.read",
+      "label": "Hojas de ruta del curso: listar",
+      "description": "Listar las hojas de ruta de un curso.",
+      "scope": "organization",
+      "service": "roadmap-service",
+      "default_packs": [
+        "ADMIN",
+        "GESTOR",
+        "PROFESSOR",
+        "STUDENT"
+      ]
+    },
+    {
+      "code": "roadmap.course-roadmaps.write",
+      "label": "Hojas de ruta del curso: gestionar",
+      "description": "Crear, renombrar, asignar comisiones, archivar y clonar hojas de ruta, y editar los ajustes del curso.",
+      "scope": "organization",
+      "service": "roadmap-service",
+      "default_packs": [
+        "ADMIN",
+        "GESTOR",
+        "PROFESSOR"
+      ]
+    },
+    {
       "code": "roadmap.dashboard.read",
       "label": "Tablero de cohorte: ver",
       "description": "Ver el resumen de progreso, la l\u00ednea de tiempo de XP y el historial de XP de los alumnos de una cohorte.",
@@ -2969,9 +3026,9 @@
       ]
     },
     {
-      "code": "roadmap.editor.read",
-      "label": "Editor de hoja de ruta: ver configuraci\u00f3n",
-      "description": "Ver ajustes del curso, relaciones tipadas, tipos de relaci\u00f3n ocultos y bit\u00e1cora de edici\u00f3n de nodos.",
+      "code": "roadmap.graph-tools.read",
+      "label": "Herramientas del editor: ver",
+      "description": "Ver ajustes del curso, relaciones tipadas, tipos de relaci\u00f3n ocultos, validaci\u00f3n de estructura y bit\u00e1cora de edici\u00f3n de nodos.",
       "scope": "organization",
       "service": "roadmap-service",
       "default_packs": [
@@ -2994,17 +3051,6 @@
       ]
     },
     {
-      "code": "roadmap.graph.rebuild",
-      "label": "Hoja de ruta: reconstruir",
-      "description": "Reconstruir y reconciliar el grafo de la hoja de ruta y sus nodos de borde.",
-      "scope": "organization",
-      "service": "roadmap-service",
-      "reason": "Rebuilding the graph is an administrator operation, separate from editing the roadmap content.",
-      "default_packs": [
-        "ADMIN"
-      ]
-    },
-    {
       "code": "roadmap.graph.write",
       "label": "Hoja de ruta: editar",
       "description": "Editar hoja de ruta dentro de la organizaci\u00f3n.",
@@ -3017,35 +3063,39 @@
       ]
     },
     {
-      "code": "roadmap.outbox.write",
-      "label": "Outbox: reintentar eventos",
-      "description": "Reintentar eventos fallidos del outbox del servicio.",
+      "code": "roadmap.maintenance.write",
+      "label": "Mantenimiento: ejecutar",
+      "description": "Reconstruir el grafo, reconciliar nodos de borde y reintentar eventos fallidos del outbox.",
       "scope": "organization",
       "service": "roadmap-service",
+      "reason": "Rebuild, boundary backfill and outbox retry are administrator operations with the same role set.",
       "default_packs": [
         "ADMIN"
       ]
     },
     {
-      "code": "roadmap.progress.read",
-      "label": "Progreso: ver",
-      "description": "Ver progreso dentro de la organizaci\u00f3n.",
+      "code": "roadmap.mentor.read",
+      "label": "Mentor del curso: ver",
+      "description": "Ver la configuraci\u00f3n del mentor del curso.",
       "scope": "organization",
       "service": "roadmap-service",
       "default_packs": [
         "ADMIN",
-        "PROFESSOR"
+        "GESTOR",
+        "PROFESSOR",
+        "STUDENT"
       ]
     },
     {
-      "code": "roadmap.progress.self",
-      "label": "Mi progreso en la hoja de ruta",
-      "description": "Ver y registrar el propio avance, nivel, inventario y avatar en la hoja de ruta.",
+      "code": "roadmap.mentor.write",
+      "label": "Mentor del curso: editar",
+      "description": "Editar la configuraci\u00f3n del mentor del curso.",
       "scope": "organization",
       "service": "roadmap-service",
-      "reason": "Students acting on their own progress, level, inventory and avatar, separate from the staff roadmap.progress.read.",
       "default_packs": [
-        "STUDENT"
+        "ADMIN",
+        "GESTOR",
+        "PROFESSOR"
       ]
     },
     {
@@ -3062,14 +3112,36 @@
       ]
     },
     {
-      "code": "roadmap.reading.write",
-      "label": "Lectura de nodos: registrar",
+      "code": "roadmap.student-progress.read",
+      "label": "Mi progreso: ver",
+      "description": "Ver el propio nivel, inventario, salud, XP, elegibilidad y lectura en la hoja de ruta.",
+      "scope": "organization",
+      "service": "roadmap-service",
+      "reason": "Students acting on their own progress, separate from the staff roadmap.students-progress.read.",
+      "default_packs": [
+        "STUDENT"
+      ]
+    },
+    {
+      "code": "roadmap.student-progress.write",
+      "label": "Mi progreso: registrar",
       "description": "Marcar un nodo de contenido como le\u00eddo.",
       "scope": "organization",
       "service": "roadmap-service",
       "default_packs": [
         "ADMIN",
         "STUDENT"
+      ]
+    },
+    {
+      "code": "roadmap.students-progress.read",
+      "label": "Progreso de alumnos: ver",
+      "description": "Ver el progreso y el nivel de otros alumnos y de los grupos de un curso.",
+      "scope": "organization",
+      "service": "roadmap-service",
+      "default_packs": [
+        "ADMIN",
+        "PROFESSOR"
       ]
     },
     {
