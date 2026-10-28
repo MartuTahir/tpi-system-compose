@@ -118,4 +118,7 @@ The compose files and generated micro definitions keep the rollout closed by def
 `shadow` to compare permission decisions while preserving the existing role decision, then to `on` after the service
 has completed its migration. Authz consumers receive `AUTHZ_CACHE_TTL=PT60S` and
 `AUTHZ_CACHE_STALE_GRACE=PT5M`; when Users is unavailable, the starter may use a cached result for the grace period,
-then denies. `MULTI_ORG_MODE` is a separate gateway rollout switch and also defaults to `off`.
+then denies. `MULTI_ORG_MODE` (`off|shadow|on`) is the organization rollout switch and also defaults to `off`; authz
+consumers receive it too. Cache invalidation from `users.events` stays off (`AUTHZ_KAFKA_ENABLED=false`); when enabled,
+each replica needs its own consumer group through `INSTANCE_ID` (default `<service>-1`, override per replica with
+`<SEGMENT>_INSTANCE_ID`).

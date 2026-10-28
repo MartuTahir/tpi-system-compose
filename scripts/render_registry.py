@@ -347,6 +347,11 @@ def _micro_service(name: str, e: dict) -> dict:
         svc["environment"].update({
             "AUTHZ_CATALOG_PATH": "/etc/tpi/permissions.json",
             "AUTHZ_MODE": "${AUTHZ_MODE:-off}",
+            "MULTI_ORG_MODE": "${MULTI_ORG_MODE:-off}",
+            "AUTHZ_KAFKA_ENABLED": "${AUTHZ_KAFKA_ENABLED:-false}",
+            # The starter's Kafka group is <application>-authz-<INSTANCE_ID>: one per replica, so every
+            # replica receives the invalidations. Scale a service by overriding it per replica.
+            "INSTANCE_ID": f"${{{env_prefix(seg)}_INSTANCE_ID:-{name}-1}}",
             "AUTHZ_CACHE_TTL": "${AUTHZ_CACHE_TTL:-PT60S}",
             "AUTHZ_CACHE_STALE_GRACE": "${AUTHZ_CACHE_STALE_GRACE:-PT5M}",
         })
