@@ -2001,6 +2001,7 @@ services:
     offers:
     - roadmap.gate.read
     - roadmap.health.read
+    - roadmap.progress.read
     - roadmap.restrictions.read
     needs:
     - course.enrollment.read
@@ -2017,71 +2018,41 @@ services:
     - users.legajo.read
     - users.authz.read
     permissions:
-    - code: roadmap.badge.read
-      label: "Insignias: ver catálogo"
-      label_en: "Badges: view catalogue"
-      description: "Ver catálogo insignias dentro de la organización."
-      description_en: "View catalogue badges in the organization."
-      scope: organization
-      default_packs: [ADMIN, GESTOR, PROFESSOR]
-    - code: roadmap.badge.write
-      label: "Insignias: editar"
-      label_en: "Badges: edit"
-      description: "Editar insignias dentro de la organización."
-      description_en: "Edit badges in the organization."
-      scope: organization
-      default_packs: [ADMIN, GESTOR, PROFESSOR]
-    - code: roadmap.challenge.read
-      label: "Desafíos del roadmap: ver"
-      label_en: "Roadmap challenges: view"
-      description: "Ver desafíos del roadmap dentro de la organización."
-      description_en: "View roadmap challenges in the organization."
-      scope: organization
-      default_packs: [ADMIN, GESTOR, PROFESSOR]
-    - code: roadmap.graph.read
-      label: "Hoja de ruta: ver"
-      label_en: "Roadmap: view"
-      description: "Ver hoja de ruta dentro de la organización."
-      description_en: "View roadmap in the organization."
-      scope: organization
-      default_packs: [ADMIN, GESTOR, PROFESSOR, STUDENT]
-    - code: roadmap.graph.rebuild
-      label: "Hoja de ruta: reconstruir"
-      label_en: "Roadmap: rebuild"
-      description: "Reconstruir y reconciliar el grafo de la hoja de ruta y sus nodos de borde."
-      description_en: "Rebuild and reconcile the roadmap graph and its boundary nodes."
-      reason: "Rebuilding the graph is an administrator operation, separate from editing the roadmap content."
-      scope: organization
-      default_packs: [ADMIN]
-    - code: roadmap.graph.write
-      label: "Hoja de ruta: editar"
-      label_en: "Roadmap: edit"
-      description: "Editar hoja de ruta dentro de la organización."
-      description_en: "Edit roadmap in the organization."
-      scope: organization
-      default_packs: [ADMIN, GESTOR, PROFESSOR]
-    - code: roadmap.progress.read
-      label: "Progreso: ver"
-      label_en: "Progress: view"
-      description: "Ver progreso dentro de la organización."
-      description_en: "View progress in the organization."
-      scope: organization
-      default_packs: [ADMIN, PROFESSOR]
-    - code: roadmap.progress.self
-      label: "Mi progreso en la hoja de ruta"
-      label_en: "My roadmap progress"
-      description: "Ver y registrar el propio avance, nivel, inventario y avatar en la hoja de ruta."
-      description_en: "View and record your own progress, level, inventory and avatar on the roadmap."
-      reason: "Students acting on their own progress, level, inventory and avatar, separate from the staff roadmap.progress.read."
+    - code: roadmap.avatar.read
+      label: "Mi avatar: ver"
+      label_en: "My avatar: view"
+      description: "Ver el propio avatar y la mascota en la hoja de ruta."
+      description_en: "View your own avatar and pet on the roadmap."
       scope: organization
       default_packs: [STUDENT]
-    - code: roadmap.ranking.read
-      label: "Ranking: ver"
-      label_en: "Ranking: view"
-      description: "Ver ranking dentro de la organización."
-      description_en: "View ranking in the organization."
+    - code: roadmap.avatar.write
+      label: "Mi avatar: editar"
+      label_en: "My avatar: edit"
+      description: "Guardar el propio avatar en la hoja de ruta."
+      description_en: "Save your own avatar on the roadmap."
       scope: organization
-      default_packs: [ADMIN, GESTOR, PROFESSOR, STUDENT]
+      default_packs: [STUDENT]
+    - code: roadmap.badges.read
+      label: "Insignias: ver"
+      label_en: "Badges: view"
+      description: "Ver el catálogo de insignias del curso y las insignias de un alumno."
+      description_en: "View the course badge catalogue and the badges of a student."
+      scope: organization
+      default_packs: [ADMIN, GESTOR, PROFESSOR]
+    - code: roadmap.badges.write
+      label: "Insignias: editar"
+      label_en: "Badges: edit"
+      description: "Crear, editar y eliminar insignias del catálogo del curso."
+      description_en: "Create, edit and delete badges in the course catalogue."
+      scope: organization
+      default_packs: [ADMIN, GESTOR, PROFESSOR]
+    - code: roadmap.challenge-pool.read
+      label: "Pool de desafíos: ver"
+      label_en: "Challenge pool: view"
+      description: "Ver el pool de desafíos del curso y los cursos donde se usa un desafío."
+      description_en: "View the course challenge pool and the courses that use a challenge."
+      scope: organization
+      default_packs: [ADMIN, GESTOR, PROFESSOR]
     - code: roadmap.challenge-window.read
       label: "Ventana de desafío: ver"
       label_en: "Challenge window: view"
@@ -2110,6 +2081,28 @@ services:
       description_en: "Access any cohort of the organization without being its owning professor (platform staff)."
       scope: organization
       default_packs: [ADMIN, GESTOR]
+    - code: roadmap.cohort.write
+      label: "Cohortes: gestionar sin ser dueño"
+      label_en: "Cohorts: manage without owning"
+      description: "Modificar cualquier cohorte de la organización sin ser su profesor a cargo (personal de la plataforma)."
+      description_en: "Modify any cohort of the organization without being its owning professor (platform staff)."
+      reason: "Separates the write bypass from roadmap.cohort.read so each code has one role set."
+      scope: organization
+      default_packs: [ADMIN, GESTOR]
+    - code: roadmap.course-roadmaps.read
+      label: "Hojas de ruta del curso: listar"
+      label_en: "Course roadmaps: list"
+      description: "Listar las hojas de ruta de un curso."
+      description_en: "List the roadmaps of a course."
+      scope: organization
+      default_packs: [ADMIN, GESTOR, PROFESSOR, STUDENT]
+    - code: roadmap.course-roadmaps.write
+      label: "Hojas de ruta del curso: gestionar"
+      label_en: "Course roadmaps: manage"
+      description: "Crear, renombrar, asignar comisiones, archivar y clonar hojas de ruta, y editar los ajustes del curso."
+      description_en: "Create, rename, assign groups to, archive and clone roadmaps, and edit course settings."
+      scope: organization
+      default_packs: [ADMIN, GESTOR, PROFESSOR]
     - code: roadmap.dashboard.read
       label: "Tablero de cohorte: ver"
       label_en: "Cohort dashboard: view"
@@ -2117,27 +2110,78 @@ services:
       description_en: "View the progress summary, XP timeline and per-student XP history of a cohort."
       scope: organization
       default_packs: [ADMIN, GESTOR, PROFESSOR]
-    - code: roadmap.editor.read
-      label: "Editor de hoja de ruta: ver configuración"
-      label_en: "Roadmap editor: view settings"
-      description: "Ver ajustes del curso, relaciones tipadas, tipos de relación ocultos y bitácora de edición de nodos."
-      description_en: "View course settings, typed relations, hidden relation types and the node edit log."
+    - code: roadmap.graph-tools.read
+      label: "Herramientas del editor: ver"
+      label_en: "Editor tools: view"
+      description: "Ver ajustes del curso, relaciones tipadas, tipos de relación ocultos, validación de estructura y bitácora de edición de nodos."
+      description_en: "View course settings, typed relations, hidden relation types, structure validation and the node edit log."
       scope: organization
       default_packs: [ADMIN, GESTOR, PROFESSOR]
-    - code: roadmap.outbox.write
-      label: "Outbox: reintentar eventos"
-      label_en: "Outbox: retry events"
-      description: "Reintentar eventos fallidos del outbox del servicio."
-      description_en: "Retry failed events in the service outbox."
+    - code: roadmap.graph.read
+      label: "Hoja de ruta: ver"
+      label_en: "Roadmap: view"
+      description: "Ver hoja de ruta dentro de la organización."
+      description_en: "View roadmap in the organization."
+      scope: organization
+      default_packs: [ADMIN, GESTOR, PROFESSOR, STUDENT]
+    - code: roadmap.graph.write
+      label: "Hoja de ruta: editar"
+      label_en: "Roadmap: edit"
+      description: "Editar hoja de ruta dentro de la organización."
+      description_en: "Edit roadmap in the organization."
+      scope: organization
+      default_packs: [ADMIN, GESTOR, PROFESSOR]
+    - code: roadmap.maintenance.write
+      label: "Mantenimiento: ejecutar"
+      label_en: "Maintenance: run"
+      description: "Reconstruir el grafo, reconciliar nodos de borde y reintentar eventos fallidos del outbox."
+      description_en: "Rebuild the graph, reconcile boundary nodes and retry failed outbox events."
+      reason: "Rebuild, boundary backfill and outbox retry are administrator operations with the same role set."
       scope: organization
       default_packs: [ADMIN]
-    - code: roadmap.reading.write
-      label: "Lectura de nodos: registrar"
-      label_en: "Node reading: record"
+    - code: roadmap.mentor.read
+      label: "Mentor del curso: ver"
+      label_en: "Course mentor: view"
+      description: "Ver la configuración del mentor del curso."
+      description_en: "View the course mentor configuration."
+      scope: organization
+      default_packs: [ADMIN, GESTOR, PROFESSOR, STUDENT]
+    - code: roadmap.mentor.write
+      label: "Mentor del curso: editar"
+      label_en: "Course mentor: edit"
+      description: "Editar la configuración del mentor del curso."
+      description_en: "Edit the course mentor configuration."
+      scope: organization
+      default_packs: [ADMIN, GESTOR, PROFESSOR]
+    - code: roadmap.ranking.read
+      label: "Ranking: ver"
+      label_en: "Ranking: view"
+      description: "Ver ranking dentro de la organización."
+      description_en: "View ranking in the organization."
+      scope: organization
+      default_packs: [ADMIN, GESTOR, PROFESSOR, STUDENT]
+    - code: roadmap.student-progress.read
+      label: "Mi progreso: ver"
+      label_en: "My progress: view"
+      description: "Ver el propio nivel, inventario, salud, XP, elegibilidad y lectura en la hoja de ruta."
+      description_en: "View your own level, inventory, health, XP, eligibility and reading on the roadmap."
+      reason: "Students acting on their own progress, separate from the staff roadmap.students-progress.read."
+      scope: organization
+      default_packs: [STUDENT]
+    - code: roadmap.student-progress.write
+      label: "Mi progreso: registrar"
+      label_en: "My progress: record"
       description: "Marcar un nodo de contenido como leído."
       description_en: "Mark a content node as read."
       scope: organization
       default_packs: [ADMIN, STUDENT]
+    - code: roadmap.students-progress.read
+      label: "Progreso de alumnos: ver"
+      label_en: "Students progress: view"
+      description: "Ver el progreso y el nivel de otros alumnos y de los grupos de un curso."
+      description_en: "View the progress and level of other students and course groups."
+      scope: organization
+      default_packs: [ADMIN, PROFESSOR]
   backoffice-service:
     segment: backoffice
     port: 8098

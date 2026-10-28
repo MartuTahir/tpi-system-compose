@@ -1,5 +1,5 @@
 {
-  "revision": "d2221a715d08b365b62fc1cb2e259484218fa957de37433da3a744c32a8327f9",
+  "revision": "6412e906f6a4ea2aebdd0dd4f93b08a1154efc5de3f9cc9a6c85ed852ad1e0ae",
   "permissions": [
     {
       "code": "accounting.account-self.read",
@@ -1297,24 +1297,34 @@
       "description_en": "Sync workspaces in the organization."
     },
     {
-      "code": "roadmap.badge.read",
-      "label_en": "Badges: view catalogue",
-      "description_en": "View catalogue badges in the organization."
+      "code": "roadmap.avatar.read",
+      "label_en": "My avatar: view",
+      "description_en": "View your own avatar and pet on the roadmap."
     },
     {
-      "code": "roadmap.badge.write",
+      "code": "roadmap.avatar.write",
+      "label_en": "My avatar: edit",
+      "description_en": "Save your own avatar on the roadmap."
+    },
+    {
+      "code": "roadmap.badges.read",
+      "label_en": "Badges: view",
+      "description_en": "View the course badge catalogue and the badges of a student."
+    },
+    {
+      "code": "roadmap.badges.write",
       "label_en": "Badges: edit",
-      "description_en": "Edit badges in the organization."
+      "description_en": "Create, edit and delete badges in the course catalogue."
+    },
+    {
+      "code": "roadmap.challenge-pool.read",
+      "label_en": "Challenge pool: view",
+      "description_en": "View the course challenge pool and the courses that use a challenge."
     },
     {
       "code": "roadmap.challenge-window.read",
       "label_en": "Challenge window: view",
       "description_en": "Read the date window and restrictions of a challenge in a cohort."
-    },
-    {
-      "code": "roadmap.challenge.read",
-      "label_en": "Roadmap challenges: view",
-      "description_en": "View roadmap challenges in the organization."
     },
     {
       "code": "roadmap.cohort-admin.read",
@@ -1332,14 +1342,29 @@
       "description_en": "Access any cohort of the organization without being its owning professor (platform staff)."
     },
     {
+      "code": "roadmap.cohort.write",
+      "label_en": "Cohorts: manage without owning",
+      "description_en": "Modify any cohort of the organization without being its owning professor (platform staff)."
+    },
+    {
+      "code": "roadmap.course-roadmaps.read",
+      "label_en": "Course roadmaps: list",
+      "description_en": "List the roadmaps of a course."
+    },
+    {
+      "code": "roadmap.course-roadmaps.write",
+      "label_en": "Course roadmaps: manage",
+      "description_en": "Create, rename, assign groups to, archive and clone roadmaps, and edit course settings."
+    },
+    {
       "code": "roadmap.dashboard.read",
       "label_en": "Cohort dashboard: view",
       "description_en": "View the progress summary, XP timeline and per-student XP history of a cohort."
     },
     {
-      "code": "roadmap.editor.read",
-      "label_en": "Roadmap editor: view settings",
-      "description_en": "View course settings, typed relations, hidden relation types and the node edit log."
+      "code": "roadmap.graph-tools.read",
+      "label_en": "Editor tools: view",
+      "description_en": "View course settings, typed relations, hidden relation types, structure validation and the node edit log."
     },
     {
       "code": "roadmap.graph.read",
@@ -1347,29 +1372,24 @@
       "description_en": "View roadmap in the organization."
     },
     {
-      "code": "roadmap.graph.rebuild",
-      "label_en": "Roadmap: rebuild",
-      "description_en": "Rebuild and reconcile the roadmap graph and its boundary nodes."
-    },
-    {
       "code": "roadmap.graph.write",
       "label_en": "Roadmap: edit",
       "description_en": "Edit roadmap in the organization."
     },
     {
-      "code": "roadmap.outbox.write",
-      "label_en": "Outbox: retry events",
-      "description_en": "Retry failed events in the service outbox."
+      "code": "roadmap.maintenance.write",
+      "label_en": "Maintenance: run",
+      "description_en": "Rebuild the graph, reconcile boundary nodes and retry failed outbox events."
     },
     {
-      "code": "roadmap.progress.read",
-      "label_en": "Progress: view",
-      "description_en": "View progress in the organization."
+      "code": "roadmap.mentor.read",
+      "label_en": "Course mentor: view",
+      "description_en": "View the course mentor configuration."
     },
     {
-      "code": "roadmap.progress.self",
-      "label_en": "My roadmap progress",
-      "description_en": "View and record your own progress, level, inventory and avatar on the roadmap."
+      "code": "roadmap.mentor.write",
+      "label_en": "Course mentor: edit",
+      "description_en": "Edit the course mentor configuration."
     },
     {
       "code": "roadmap.ranking.read",
@@ -1377,9 +1397,19 @@
       "description_en": "View ranking in the organization."
     },
     {
-      "code": "roadmap.reading.write",
-      "label_en": "Node reading: record",
+      "code": "roadmap.student-progress.read",
+      "label_en": "My progress: view",
+      "description_en": "View your own level, inventory, health, XP, eligibility and reading on the roadmap."
+    },
+    {
+      "code": "roadmap.student-progress.write",
+      "label_en": "My progress: record",
       "description_en": "Mark a content node as read."
+    },
+    {
+      "code": "roadmap.students-progress.read",
+      "label_en": "Students progress: view",
+      "description_en": "View the progress and level of other students and course groups."
     },
     {
       "code": "sandbox.dry-run.read",
