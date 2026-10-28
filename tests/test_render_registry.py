@@ -350,11 +350,11 @@ class RenderTest(unittest.TestCase):
             "campus": {"id": "00000000-0000-4000-8000-000000000002", "services": ["course-service"]},
         }
         env = rr.render(reg, ROOT)["registry/generated/platform.env"]
-        self.assertIn(f"GATEWAY_TUP_ORGANIZATION_ID={rr.TUP_ID}", env)
+        self.assertNotIn("GATEWAY_TUP_ORGANIZATION_ID", env)
         line = next(line for line in env.splitlines() if line.startswith("SPRING_APPLICATION_JSON="))
         properties = json.loads(line.split("=", 1)[1])
         self.assertEqual(properties["gateway"]["organizations"]["enabled-services"], {
-            "tup": ["*"],
+            rr.TUP_ID: ["*"],
             "00000000-0000-4000-8000-000000000002": ["course"],
         })
         self.assertNotIn("GATEWAY_ORGANIZATION_SERVICE_ALLOWLIST", env)

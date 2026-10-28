@@ -3,11 +3,13 @@
 `registry/services.yml` declares the route allowlist separately from the global gateway service registry. Its
 `organizations` mapping contains an organization UUID and the services that organization may reach. The `tup` entry
 uses the fixed ID `00000000-0000-4000-8000-000000000001` and `services: all`; the renderer maps that to the Gateway
-property `gateway.organizations.enabled-services.tup: ["*"]`, which enables every allowlisted public path segment.
+property `gateway.organizations.enabled-services.<organization id>: ["*"]`, which enables every allowlisted public path
+segment. The matrix is keyed by organization UUID only for every organization, TUP included; the Gateway knows no TUP
+id or slug and has no implicit entry.
 Other organizations must list services explicitly; the renderer translates service IDs to their public path segments.
 A service missing from an organization's list is closed to it, and an organization absent from the matrix is closed.
-The renderer validates UUIDs and service names, writes the property through Spring Boot's `SPRING_APPLICATION_JSON`,
-and sets the documented `GATEWAY_TUP_ORGANIZATION_ID` variable from the registry. Compose supplies the generated
+The renderer validates UUIDs and service names, writes the property through Spring Boot's `SPRING_APPLICATION_JSON`.
+It keeps checking that the `tup` entry carries the id inserted by the Users seed. Compose supplies the generated
 environment file to Gateway. Keep `MULTI_ORG_MODE=off` until the rollout is approved.
 The map gates routes; event and job consumers must also validate `organization_id` as required by D-O2 before a
 second organization is enabled. Users writes each organization's live state to Redis as
@@ -27,9 +29,9 @@ Compose stores only the route matrix, not organization records or user assignmen
 `V106__organizations_and_user_scope.sql` idempotently seeds the TUP organization with the fixed UUID. Set
 `TUP_ADMIN_BOOTSTRAP_EMAIL` and provide `TUP_ADMIN_BOOTSTRAP_PASSWORD` through a secret manager environment variable to
 create the first TUP administrator; the example files leave both empty. The account seed runs on Users startup and
-does not assign permission packs. The Users property `users.organizations.course-origin-organization-id` is
-temporarily set by Compose through `COURSE_ORIGIN_ORGANIZATION_ID` to the same TUP UUID while course-origin migration
-is in progress. Keep multi-organization mode off until the migration, seed, and downstream consumers are ready.
+does not assign permission packs. Compose sets no default organization for Users: every service call, roster
+response and Courses event must carry its organization, and Users rejects one that does not. Keep multi-organization
+mode off until the migration, seed, and downstream consumers are ready.
 
 The `users.authz.read` scope is offered by Users. Consumers add it to `needs`; the renderer then includes the scope in
 `clients.txt` and supplies the Users URL and authz cache settings. After a consumer is registered, run
