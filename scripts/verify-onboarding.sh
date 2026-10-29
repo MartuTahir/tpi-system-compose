@@ -67,6 +67,27 @@ while IFS='=' read -r key value; do
   done
 done < registry/generated/platform.env
 
+is_authz_consumer() {
+  awk -v service="$1" '$1 == service {
+    count = split($3, scopes, ",")
+    for (i = 1; i <= count; i++) if (scopes[i] == "users.authz.read") found = 1
+  }
+  END { exit !found }' registry/generated/clients.txt
+}
+
+check_authz_mode() {
+  local service="$1" mode
+  mode="$(env_of "$service" AUTHZ_MODE)"
+  if [ "$mode" = on ]; then ok "$service runs with AUTHZ_MODE=on"
+  else fail "$service runs AUTHZ_MODE=${mode:-unset}; docker compose up -d"; fi
+}
+
+echo "== authorization mode =="
+check_authz_mode users-service
+if [ "$SID" != users-service ] && is_authz_consumer "$SID"; then
+  check_authz_mode "$SID"
+fi
+
 echo "== Users reads the current permission catalogue =="
 if docker exec users-service /hc/busybox cat /etc/tpi/permissions.json 2>/dev/null | cmp -s - registry/generated/permissions.json; then
   ok "users-service mounts the current registry/generated/permissions.json"

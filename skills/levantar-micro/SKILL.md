@@ -29,6 +29,9 @@ Ask only for: `TS_AUTHKEY` (mesh; reusable key with `tag:microservicio`, from Id
 channel), `DB_PASSWORD` (the team picks it) and `APP_CLIENT_SECRET` (only if the micro calls others;
 from Identity until Vault is on the server).
 
+Keep `AUTHZ_MODE=on`, the default supplied by the team compose. This setting only enables permission checks in an image
+that includes a compatible authz starter; deploy a matching image before relying on those checks.
+
 Optional: `APP_VARIANT` (and `APP_VARIANT_GROUP` when it lists several hints) to run a **variant**: your own version
 of an already onboarded micro next to the stable one, selected by the caller. Leave it empty for the normal micro.
 

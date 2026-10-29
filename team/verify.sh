@@ -112,6 +112,12 @@ else skip "no VERSION file (template not installed by levantar-micro)"; fi
 echo "== micro =="
 st="$(docker inspect -f '{{.State.Health.Status}}' "$MICRO" 2>/dev/null || echo missing)"
 [ "$st" = healthy ] && ok "$MICRO healthy" || fail "$MICRO is $st (docker logs $MICRO)"
+authz_mode="$(docker inspect -f '{{range .Config.Env}}{{println .}}{{end}}' "$MICRO" 2>/dev/null | sed -n 's/^AUTHZ_MODE=//p')"
+if [ "$authz_mode" = on ]; then
+  ok "$MICRO runs with AUTHZ_MODE=on"
+else
+  fail "$MICRO runs AUTHZ_MODE=${authz_mode:-unset}; set AUTHZ_MODE=on in .env and run ./up.sh $MODE"
+fi
 
 if [ "$MODE" = mesh ]; then
   echo "== sidecar =="

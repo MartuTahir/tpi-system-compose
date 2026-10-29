@@ -98,5 +98,22 @@ class MigrationCopyTest(unittest.TestCase):
             self.assertIn(needle, text)
 
 
+class AuthzTemplateTest(unittest.TestCase):
+    def test_team_template_defaults_authz_mode_to_on(self):
+        compose = (ROOT / "team" / "docker-compose.yml").read_text()
+        env_example = (ROOT / "team" / ".env.example").read_text()
+
+        self.assertIn("AUTHZ_MODE: ${AUTHZ_MODE:-on}", compose)
+        self.assertIn("AUTHZ_MODE=on", env_example)
+
+    def test_team_verify_requires_authz_mode_on_and_documents_image_requirement(self):
+        verify = (ROOT / "team" / "verify.sh").read_text()
+        skill = (ROOT / "skills" / "levantar-micro" / "SKILL.md").read_text()
+
+        self.assertIn("runs with AUTHZ_MODE=on", verify)
+        self.assertIn("set AUTHZ_MODE=on", verify)
+        self.assertIn("compatible authz starter", skill)
+
+
 if __name__ == "__main__":
     unittest.main()

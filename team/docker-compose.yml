@@ -33,6 +33,7 @@ services:
       KAFKA_SERVERS: ${KAFKA_SERVERS:-event-bus:29092}
       APP_CLIENT_ID: ${SERVICE_ID}
       APP_CLIENT_SECRET: ${APP_CLIENT_SECRET:-}
+      AUTHZ_MODE: ${AUTHZ_MODE:-on}
       # A container env var that is PRESENT but empty is not "absent" to Spring's ${X:default}
       # placeholder, so it must never be set to "": the fallback below is resolved here, by
       # Compose, not left for the app to fall back on at runtime. Override in .env for replicas.
