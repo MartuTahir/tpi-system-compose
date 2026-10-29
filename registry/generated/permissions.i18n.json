@@ -1,5 +1,5 @@
 {
-  "revision": "6412e906f6a4ea2aebdd0dd4f93b08a1154efc5de3f9cc9a6c85ed852ad1e0ae",
+  "revision": "8baf950ea862d518a2d2efe0214bd48d74c8b7b461798207ee8b1bfd58272099",
   "permissions": [
     {
       "code": "accounting.account-self.read",
@@ -114,7 +114,7 @@
     {
       "code": "backoffice.git.write",
       "label_en": "Git integration: manage",
-      "description_en": "Manage the global Git installation and repository"
+      "description_en": "Manage the organization's Git installation and repository"
     },
     {
       "code": "backoffice.global-parameters.read",
