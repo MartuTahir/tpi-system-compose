@@ -2658,6 +2658,21 @@ services:
       description_en: "Vote votes in the organization."
       scope: organization
       default_packs: [ADMIN, GESTOR, PROFESSOR, STUDENT]
+default_organization_services:
+  - users-service
+  - notifications-service
+  - course-service
+  - llm-service
+  - theoretical-challenge-service
+  - accounting-service
+  - sandbox-service
+  - practical-challenge-service
+  - engine-challenge-service
+  - roadmap-service
+  - backoffice-service
+  - market-service
+  - community-service
+
 organizations:
   tup:
     id: "00000000-0000-4000-8000-000000000001"

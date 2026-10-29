@@ -1,16 +1,19 @@
 # Organization rollout configuration
 
 `registry/services.yml` declares the route allowlist separately from the global gateway service registry. Its
-`organizations` mapping contains an organization UUID and the services that organization may reach. The `tup` entry
-uses the fixed ID `00000000-0000-4000-8000-000000000001` and `services: all`; the renderer maps that to the Gateway
-property `gateway.organizations.enabled-services.<organization id>: ["*"]`, which enables every allowlisted public path
-segment. The matrix is keyed by organization UUID only for every organization, TUP included; the Gateway knows no TUP
-id or slug and has no implicit entry.
-Other organizations must list services explicitly; the renderer translates service IDs to their public path segments.
-A service missing from an organization's list is closed to it, and an organization absent from the matrix is closed.
-The renderer validates UUIDs and service names, writes the property through Spring Boot's `SPRING_APPLICATION_JSON`.
-It keeps checking that the `tup` entry carries the id inserted by the Users seed. Compose supplies the generated
-environment file to Gateway. Keep `MULTI_ORG_MODE=off` until the rollout is approved.
+`default_organization_services` list names the services active organizations can reach when they have no UUID-specific
+entry. The renderer translates those service IDs into the explicit public path segments in the Gateway property
+`gateway.organizations.default-enabled-services`; it never emits a wildcard for this default. Keep this list bounded to
+services registered in the compose registry. An organization created from `/platform` can use this default as soon as
+it is active, without adding a UUID to compose or recreating the Gateway.
+
+The `organizations` mapping remains the UUID-specific override. The `tup` entry uses the fixed ID
+`00000000-0000-4000-8000-000000000001` and `services: all`; the renderer maps that to
+`gateway.organizations.enabled-services.<organization id>: ["*"]`, which enables every allowlisted public path segment
+for TUP. An explicit service list replaces the default for that UUID, and an empty list disables all service segments.
+The Gateway knows no TUP id or slug; its behavior comes from these generated properties. The renderer validates UUIDs
+and service names and writes the properties through Spring Boot's `SPRING_APPLICATION_JSON`. Compose supplies the
+generated environment file to Gateway. Keep `MULTI_ORG_MODE=off` until the rollout is approved.
 The map gates routes; event and job consumers must also validate `organization_id` as required by D-O2 before a
 second organization is enabled. Users writes each organization's live state to Redis as
 `organization:{uuid}:status=ACTIVE|SUSPENDED` without an expiry; Gateway reads that key and denies requests when the
