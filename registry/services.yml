@@ -280,6 +280,7 @@ platform:
     - backoffice.parameters.read
     - course.cohorts.read
     - course.attendance.read
+    - course.parameters.read
     permissions:
     - code: notifications.broadcast.write
       label: "Enviar avisos manuales"
