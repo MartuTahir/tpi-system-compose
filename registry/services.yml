@@ -2,7 +2,7 @@
 platform:
   users-service:
     segment: users
-    offers: [users.profile.read, users.legajo.read, users.git-author.read, users.assets.write, users.roster.read, users.assessment.issue, users.notification-preferences.read, users.directory.search, users.identity.lookup, users.directory.by-ids, users.authz.read, users.directory.active-ids, users.attendance-device.read, users.profile.mini.read]
+    offers: [users.profile.read, users.legajo.read, users.git-author.read, users.assets.write, users.roster.read, users.assessment.issue, users.notification-preferences.read, users.directory.search, users.identity.lookup, users.directory.by-ids, users.authz.read, users.authz.on-behalf-of, users.directory.active-ids, users.attendance-device.read, users.profile.mini.read]
     account_exempt: /api/users/**
     permissions:
     - code: users.users.read
@@ -1519,6 +1519,7 @@ services:
     - users.git-author.read
     - users.legajo.read
     - users.authz.read
+    - users.authz.on-behalf-of
     - backoffice.git.global-repository.read
     permissions:
     - code: practical-challenge.assessment-evidence.erase
