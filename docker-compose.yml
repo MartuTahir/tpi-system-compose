@@ -109,7 +109,7 @@ services:
         CREATE USER IF NOT EXISTS 'users_service'@'%' IDENTIFIED BY '$$escaped_password';
         ALTER USER 'users_service'@'%' IDENTIFIED BY '$$escaped_password';
         REVOKE ALL PRIVILEGES, GRANT OPTION FROM 'users_service'@'%';
-        GRANT SELECT, INSERT, UPDATE, DELETE, CREATE, ALTER, DROP, INDEX, REFERENCES, TRIGGER ON users.* TO 'users_service'@'%';
+        GRANT SELECT, INSERT, UPDATE, DELETE, CREATE, ALTER, DROP, INDEX, REFERENCES, TRIGGER, CREATE TEMPORARY TABLES ON users.* TO 'users_service'@'%';
         SQL
     depends_on:
       mysql: {condition: service_healthy}
