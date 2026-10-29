@@ -34,6 +34,7 @@ services:
       # Chat messages are stored AES-256-GCM encrypted; the service does not start without a key (docs/notifications.md).
       CHAT_ENCRYPTION_KEYS: ${CHAT_ENCRYPTION_KEYS:?missing CHAT_ENCRYPTION_KEYS in .env}
       CHAT_ENCRYPTION_ACTIVE_KEY: ${CHAT_ENCRYPTION_ACTIVE_KEY:?missing CHAT_ENCRYPTION_ACTIVE_KEY in .env}
+      CHAT_AGENT_ENABLED: ${CHAT_AGENT_ENABLED:-false}
       CHAT_ENCRYPTION_BACKFILL_ENABLED: ${CHAT_ENCRYPTION_BACKFILL_ENABLED:-true}
       CHAT_ENCRYPTION_BACKFILL_BATCH_SIZE: ${CHAT_ENCRYPTION_BACKFILL_BATCH_SIZE:-500}
       # Chat audio attachments: the bytes live on disk, so the path is a persistent volume
@@ -50,6 +51,10 @@ services:
       TELEGRAM_BOT_USERNAME: ${TELEGRAM_BOT_USERNAME:-}
       APP_CLIENT_ID: notifications-service
       APP_CLIENT_SECRET: ${NOTIFICATIONS_CLIENT_SECRET:-}
+      MULTI_ORG_MODE: "on"
+      AUTHZ_MODE: "on"
+      USERS_AUTHZ_BASE_URL: http://api-gateway:8080/api/users
+      AUTHZ_CATALOG_PATH: /etc/tpi/permissions.json
       EUREKA_URL: http://eureka:8761/eureka/
       # Two networks make the announced IP ambiguous: register by container name instead.
       EUREKA_INSTANCE_PREFERIPADDRESS: "false"
@@ -68,7 +73,9 @@ services:
       eureka: {condition: service_healthy}
       notifications-audio-init: {condition: service_completed_successfully}
     networks: [tpi-users, tpi-notifications]
-    volumes: ["notifications-chat-audio:/var/lib/notifications/chat-audio"]
+    volumes:
+      - notifications-chat-audio:/var/lib/notifications/chat-audio
+      - ./registry/generated/permissions.json:/etc/tpi/permissions.json:ro
     restart: unless-stopped
     deploy: {resources: {limits: {memory: 768M}}}
 
