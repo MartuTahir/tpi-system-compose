@@ -1175,14 +1175,14 @@ services:
       description: "Consultar cuestionarios disponibles en la organización."
       description_en: "View quizzes available in the organization."
       scope: organization
-      default_packs: [PROFESSOR]
+      default_packs: [ADMIN, GESTOR, PROFESSOR]
     - code: theoretical-challenge.content.write
       label: "Cuestionarios: componer y editar"
       label_en: "Quizzes: compose and edit"
       description: "Crear y editar cuestionarios de la organización."
       description_en: "Create and edit the organization's quizzes."
       scope: organization
-      default_packs: [PROFESSOR]
+      default_packs: [GESTOR, PROFESSOR]
     - code: theoretical-challenge.correction.audit
       label: "Corrección manual: auditar"
       label_en: "Manual grading: audit"
@@ -1197,7 +1197,7 @@ services:
       description: "Consultar correcciones manuales de la organización."
       description_en: "View the organization's manual grading records."
       scope: organization
-      default_packs: [PROFESSOR]
+      default_packs: [ADMIN, GESTOR, PROFESSOR]
     - code: theoretical-challenge.correction.write
       label: "Corrección manual: corregir"
       label_en: "Manual grading: grade"
@@ -1211,14 +1211,14 @@ services:
       description: "Consultar las alertas de integridad de las evaluaciones de la organización."
       description_en: "View the integrity flags of the organization's evaluations."
       scope: organization
-      default_packs: [ADMIN, PROFESSOR]
+      default_packs: [ADMIN, GESTOR, PROFESSOR]
     - code: theoretical-challenge.integrity.write
       label: "Integridad: gestionar alertas"
       label_en: "Integrity: manage flags"
       description: "Contactar al estudiante y resolver alertas de integridad de la organización."
       description_en: "Contact the student and resolve integrity flags in the organization."
       scope: organization
-      default_packs: [ADMIN, PROFESSOR]
+      default_packs: [PROFESSOR]
     - code: theoretical-challenge.integrity.audit
       label: "Auditar integridad por organización"
       label_en: "Audit integrity across authors"
