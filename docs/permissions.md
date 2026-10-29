@@ -121,7 +121,9 @@ The compose files and generated micro definitions default to `AUTHZ_MODE=on`. A 
 authz starter does not gain permission enforcement from this environment variable; deploy a matching image before
 relying on those checks. Authz consumers receive `AUTHZ_CACHE_TTL=PT60S` and
 `AUTHZ_CACHE_STALE_GRACE=PT5M`; when Users is unavailable, the starter may use a cached result for the grace period,
-then denies. `MULTI_ORG_MODE` (`off|shadow|on`) is the organization rollout switch and also defaults to `off`; authz
-consumers receive it too. Cache invalidation from `users.events` stays off (`AUTHZ_KAFKA_ENABLED=false`); when enabled,
+then denies. `MULTI_ORG_MODE` defaults to `on` in platform and team Compose and is supplied to Users and generated
+permission consumers. Users and Gateway do not read this flag; organization-aware micro images receive it from Compose.
+Deploy those images with their organization migration and boundary checks ready. Cache invalidation from `users.events`
+stays off (`AUTHZ_KAFKA_ENABLED=false`); when enabled,
 each replica needs its own consumer group through `INSTANCE_ID` (default `<service>-1`, override per replica with
 `<SEGMENT>_INSTANCE_ID`).

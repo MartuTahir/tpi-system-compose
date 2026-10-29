@@ -115,5 +115,22 @@ class AuthzTemplateTest(unittest.TestCase):
         self.assertIn("compatible authz starter", skill)
 
 
+class MultiOrgTemplateTest(unittest.TestCase):
+    def test_team_template_defaults_multi_org_mode_to_on(self):
+        compose = (ROOT / "team" / "docker-compose.yml").read_text()
+        env_example = (ROOT / "team" / ".env.example").read_text()
+
+        self.assertIn("MULTI_ORG_MODE: ${MULTI_ORG_MODE:-on}", compose)
+        self.assertIn("MULTI_ORG_MODE=on", env_example)
+
+    def test_team_verify_requires_multi_org_mode_on(self):
+        verify = (ROOT / "team" / "verify.sh").read_text()
+        skill = (ROOT / "skills" / "levantar-micro" / "SKILL.md").read_text()
+
+        self.assertIn("runs with MULTI_ORG_MODE=on", verify)
+        self.assertIn("set MULTI_ORG_MODE=on", verify)
+        self.assertIn("Keep `MULTI_ORG_MODE=on`", skill)
+
+
 if __name__ == "__main__":
     unittest.main()

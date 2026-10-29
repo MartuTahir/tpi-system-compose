@@ -13,16 +13,18 @@ The `organizations` mapping remains the UUID-specific override. The `tup` entry 
 for TUP. An explicit service list replaces the default for that UUID, and an empty list disables all service segments.
 The Gateway knows no TUP id or slug; its behavior comes from these generated properties. The renderer validates UUIDs
 and service names and writes the properties through Spring Boot's `SPRING_APPLICATION_JSON`. Compose supplies the
-generated environment file to Gateway. Keep `MULTI_ORG_MODE=off` until the rollout is approved.
+generated environment file to Gateway. `MULTI_ORG_MODE=on` is supplied by the platform and team Compose defaults; Gateway
+does not read this flag.
 The map gates routes; event and job consumers must also validate `organization_id` as required by D-O2 before a
 second organization is enabled. Users writes each organization's live state to Redis as
 `organization:{uuid}:status=ACTIVE|SUSPENDED` without an expiry; Gateway reads that key and denies requests when the
 state is unavailable or suspended.
 
-`MULTI_ORG_MODE` defaults to `off` for Users. Gateway has no `MULTI_ORG_MODE` switch: its organization status and
-service gates always use the generated matrix, with TUP explicitly open to the global route allowlist. This is
-separate from `AUTHZ_MODE`, which defaults to `on` for Users, generated permission consumers, and micros started from
-the team template.
+`MULTI_ORG_MODE` defaults to `on` for Users, generated micros, and micros started from the team template. Users and
+Gateway do not read this flag; organization-aware micros receive it from Compose. Gateway has no `MULTI_ORG_MODE`
+switch: its organization status and service gates always use the generated matrix, with TUP explicitly open to the
+global route allowlist. This is separate from `AUTHZ_MODE`, which defaults to `on` for Users, generated permission
+consumers, and micros started from the team template.
 Permission consumers also receive
 `USERS_AUTHZ_BASE_URL` through the gateway, `AUTHZ_CACHE_TTL=PT60S`, and `AUTHZ_CACHE_STALE_GRACE=PT5M`. The stale
 cache grace ends in denial. The renderer mounts `registry/generated/permissions.json` read-only at
@@ -35,8 +37,9 @@ Compose stores only the route matrix, not organization records or user assignmen
 `TUP_ADMIN_BOOTSTRAP_EMAIL` and provide `TUP_ADMIN_BOOTSTRAP_PASSWORD` through a secret manager environment variable to
 create the first TUP administrator; the example files leave both empty. The account seed runs on Users startup and
 does not assign permission packs. Compose sets no default organization for Users: every service call, roster
-response and Courses event must carry its organization, and Users rejects one that does not. Keep multi-organization
-mode off until the migration, seed, and downstream consumers are ready.
+response and Courses event must carry its organization, and Users rejects one that does not. Deploy organization-aware
+micro images with their migration and organization-boundary checks ready; Compose supplies `MULTI_ORG_MODE=on` in every
+environment.
 
 The `users.authz.read` scope is offered by Users. Consumers add it to `needs`; the renderer then includes the scope in
 `clients.txt` and supplies the Users URL and authz cache settings. The registry contains consumers, but this declaration
