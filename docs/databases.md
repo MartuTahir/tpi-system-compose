@@ -19,7 +19,7 @@ Teams choose MySQL or Postgres, and both get the same treatment. A third engine 
 - **Minimum privilege, never root**: the platform's own `users-service` connects as `users_service`,
   never root. `mysql-user-init` revokes everything first (`REVOKE ALL PRIVILEGES, GRANT OPTION`) and
   then grants only the DDL/DML privileges Flyway and the app need
-  (`SELECT, INSERT, UPDATE, DELETE, CREATE, ALTER, DROP, INDEX, REFERENCES, TRIGGER`) on `users.*` —
+  (`SELECT, INSERT, UPDATE, DELETE, CREATE, ALTER, DROP, INDEX, REFERENCES, TRIGGER, CREATE TEMPORARY TABLES`; the last one is needed by the users migrations V176..V209, which stage data in temporary tables) on `users.*` —
   so the minimum applies even on volumes where the old `ALL PRIVILEGES` was already granted. The
   micro's default datasource user is `users_service`
   (`spring.datasource.username=${DB_USER:users_service}`), so a missing `DB_USER` fails as
