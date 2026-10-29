@@ -116,6 +116,8 @@ does not provision runtime credentials or grants.
 
 The platform `users-service` also receives `AUTHZ_CATALOG_PATH=/etc/tpi/permissions.json` and mounts the same
 read-only catalogue. Its `AUTHZ_MODE` defaults to `on` and must remain `on` in the platform `.env`.
+The notifications server overlay also enables `AUTHZ_MODE=on` and `MULTI_ORG_MODE=on`, points
+`USERS_AUTHZ_BASE_URL` at the gateway's Users route, and mounts the catalogue read-only for `notifications-service`.
 
 The compose files and generated micro definitions default to `AUTHZ_MODE=on`. A service image without the compatible
 authz starter does not gain permission enforcement from this environment variable; deploy a matching image before

@@ -54,6 +54,8 @@ the local and Vault values by SHA-256 and reports only whether they match; it do
 
 ## Chat encryption and Discord
 
+The chat agent stays disabled unless `CHAT_AGENT_ENABLED` is set in the server `.env` (default `false`).
+
 Chat messages are stored encrypted (AES-256-GCM). The compose file requires two variables in the server `.env`
 (never committed, one key per environment, never the development key from the repo):
 
