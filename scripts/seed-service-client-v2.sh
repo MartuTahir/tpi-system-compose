@@ -28,6 +28,8 @@
 #
 # The secret is NOT printed. --legacy-print prints it once, as the old script did
 # (for a consumer that still takes it from an environment variable).
+# Reseeding rotates Vault values but cannot update the consuming micro's ignored .env mirror. Refresh that
+# value through handover before deployment; team/verify.sh checks it against Vault without printing secrets.
 #
 # It is a script and not a Flyway migration on purpose: registering a client is
 # a manual procedure. A migration would also run in production and sow a secret

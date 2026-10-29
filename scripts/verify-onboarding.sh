@@ -11,6 +11,53 @@ warn() { echo "WARN  $1"; }
 rc=0
 env_of() { docker inspect -f '{{range .Config.Env}}{{println .}}{{end}}' "$1" 2>/dev/null | sed -n "s/^$2=//p"; }
 
+check_notifications_client_secret_mirror() {
+  [ "$SID" = notifications-service ] || return 0
+  local vault_secret local_hash vault_hash
+  echo "== M2M client secret mirror =="
+  if [ ! -f .env ]; then
+    fail "platform .env is missing; set NOTIFICATIONS_CLIENT_SECRET from Vault"
+    return
+  fi
+  set -a; . ./.env; set +a
+  if [ -z "${NOTIFICATIONS_CLIENT_SECRET:-}" ]; then
+    fail "NOTIFICATIONS_CLIENT_SECRET is empty in platform .env"
+    return
+  fi
+  if [ -z "${VAULT_ADDR:-}" ]; then
+    fail "VAULT_ADDR is missing from platform .env; cannot verify the M2M secret mirror"
+    return
+  fi
+  VAULT_CACERT="${VAULT_CACERT:-secrets/vault/tls/ca.pem}"
+  if [ ! -f "$VAULT_CACERT" ]; then
+    fail "Vault CA certificate is missing at $VAULT_CACERT"
+    return
+  fi
+  if ! command -v openssl >/dev/null 2>&1; then
+    fail "openssl is required to compare the M2M secret mirror"
+    return
+  fi
+  . scripts/lib/vault.sh
+  vault_login
+  if ! vault_secret="$(vault_cli kv get -mount=secret -field=client_secret tpi/shared/clients/notifications 2>/dev/null </dev/null)"; then
+    fail "could not read secret/tpi/shared/clients/notifications from Vault"
+    return
+  fi
+  if [ -z "$vault_secret" ]; then
+    fail "secret/tpi/shared/clients/notifications has no client_secret in Vault"
+    return
+  fi
+  local_hash="$(printf '%s' "$NOTIFICATIONS_CLIENT_SECRET" | openssl dgst -sha256 2>/dev/null | sed 's/^.*= //')"
+  vault_hash="$(printf '%s' "$vault_secret" | openssl dgst -sha256 2>/dev/null | sed 's/^.*= //')"
+  if [ -n "$local_hash" ] && [ "$local_hash" = "$vault_hash" ]; then
+    ok "NOTIFICATIONS_CLIENT_SECRET matches Vault"
+  else
+    fail "NOTIFICATIONS_CLIENT_SECRET differs from Vault; update the local mirror before deployment"
+  fi
+}
+
+check_notifications_client_secret_mirror
+
 echo "== running config matches registry/generated/platform.env =="
 while IFS='=' read -r key value; do
   case "$key" in ''|\#*) continue ;; esac

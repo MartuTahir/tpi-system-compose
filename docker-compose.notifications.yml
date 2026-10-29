@@ -28,9 +28,7 @@ services:
       MAIL_FROM: ${MAIL_FROM:-plataformagamificada@proton.me}
       # MAIL_HOST: mailpit
       # MAIL_PORT: "1025"
-      # Service-to-service calls go through the edge, which proxies /api to the gateway (the gateway has no
-      # network of its own). The M2M client (notifications-service) is seeded by scripts/seed-service-client-v2.sh;
-      # its secret is in Vault, secret/tpi/shared/clients/notifications, and mirrored in .env.
+      # M2M secret is seeded in Vault and mirrored in .env; verify it with scripts/verify-onboarding.sh.
       GATEWAY_URL: http://nginx:3000
       LLM_MODERATION_ENDPOINT: http://nginx:3000/api/llm/moderation/v1/decisions
       # Chat messages are stored AES-256-GCM encrypted; the service does not start without a key (docs/notifications.md).
