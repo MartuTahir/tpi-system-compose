@@ -210,7 +210,7 @@ services:
       KAFKA_SERVERS: event-bus:29092
       EUREKA_URL: http://eureka:8761/eureka/
       MULTI_ORG_MODE: ${MULTI_ORG_MODE:-off}
-      AUTHZ_MODE: ${AUTHZ_MODE:-off}
+      AUTHZ_MODE: ${AUTHZ_MODE:-on}
       AUTHZ_CATALOG_PATH: /etc/tpi/permissions.json
       AUTHZ_CACHE_TTL: ${AUTHZ_CACHE_TTL:-PT60S}
       AUTHZ_CACHE_STALE_GRACE: ${AUTHZ_CACHE_STALE_GRACE:-PT5M}

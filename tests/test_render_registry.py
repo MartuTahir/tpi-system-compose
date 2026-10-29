@@ -347,7 +347,7 @@ class RenderTest(unittest.TestCase):
         env = micros["services"]["course-service"]["environment"]
         self.assertEqual(env["USERS_AUTHZ_BASE_URL"], "http://api-gateway:8080/api/users")
         self.assertEqual(env["AUTHZ_CATALOG_PATH"], "/etc/tpi/permissions.json")
-        self.assertEqual(env["AUTHZ_MODE"], "${AUTHZ_MODE:-off}")
+        self.assertEqual(env["AUTHZ_MODE"], "${AUTHZ_MODE:-on}")
         self.assertEqual(env["MULTI_ORG_MODE"], "${MULTI_ORG_MODE:-off}")
         self.assertEqual(env["AUTHZ_KAFKA_ENABLED"], "${AUTHZ_KAFKA_ENABLED:-false}")
         self.assertEqual(env["INSTANCE_ID"], "${COURSE_INSTANCE_ID:-course-service-1}")

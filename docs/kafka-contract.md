@@ -55,8 +55,8 @@ Users publishes `PERMISSIONS_CHANGED` in the existing `users.events` envelope. T
 consumers must be idempotent: `scope=user` drops one user entry, while `pack`, `organization` and `all` clear the
 service cache. Under D-O5, the event envelope carries `organization_id` and every consumer validates it; Kafka ACLs
 are not part of this delivery. The P4k authz consumer must configure retries and dead-letter routing; this repository
-only provisions the topic and DLT. No current micro declares `users.authz.read`, so no authz event consumer is enabled
-or verified here.
+only provisions the topic and DLT. The registry declares `users.authz.read` for permission consumers, but Compose keeps
+`AUTHZ_KAFKA_ENABLED=false`, so no authz event consumer is enabled or verified here.
 
 ## Event index
 

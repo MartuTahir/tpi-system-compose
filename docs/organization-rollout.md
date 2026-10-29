@@ -21,12 +21,14 @@ state is unavailable or suspended.
 
 `MULTI_ORG_MODE` defaults to `off` for Users. Gateway has no `MULTI_ORG_MODE` switch: its organization status and
 service gates always use the generated matrix, with TUP explicitly open to the global route allowlist. This is
-separate from `AUTHZ_MODE`, which defaults to `off` for Users and every micro that declares `users.authz.read`.
+separate from `AUTHZ_MODE`, which defaults to `on` for Users, generated permission consumers, and micros started from
+the team template.
 Permission consumers also receive
 `USERS_AUTHZ_BASE_URL` through the gateway, `AUTHZ_CACHE_TTL=PT60S`, and `AUTHZ_CACHE_STALE_GRACE=PT5M`. The stale
 cache grace ends in denial. The renderer mounts `registry/generated/permissions.json` read-only at
-`/etc/tpi/permissions.json` and sets `AUTHZ_CATALOG_PATH` to that path for each consumer. Move each service through
-`off`, `shadow`, then `on` only after its own migration is ready.
+`/etc/tpi/permissions.json` and sets `AUTHZ_CATALOG_PATH` to that path for each consumer. Keep `AUTHZ_MODE=on` in every
+environment. The setting only enables checks in images that include the compatible authz starter; it does not add the
+starter to an image. Deploy a matching image before relying on permission enforcement.
 
 Compose stores only the route matrix, not organization records or user assignments. Users' Flyway migration
 `V106__organizations_and_user_scope.sql` idempotently seeds the TUP organization with the fixed UUID. Set
@@ -37,9 +39,10 @@ response and Courses event must carry its organization, and Users rejects one th
 mode off until the migration, seed, and downstream consumers are ready.
 
 The `users.authz.read` scope is offered by Users. Consumers add it to `needs`; the renderer then includes the scope in
-`clients.txt` and supplies the Users URL and authz cache settings. After a consumer is registered, run
+`clients.txt` and supplies the Users URL and authz cache settings. The registry contains consumers, but this declaration
+does not provision runtime credentials or grants. After a consumer is registered, run
 `scripts/seed-service-client-v2.sh --team <team> <service-id> users.authz.read` to write its random credential to Vault
-and its grant to Users. The registry has no current consumer of this scope, so this seed is not run here. Compose
-reconciles `users.events` and `users.events.DLT`; consumers own retry and dead-letter handling. Under D-O5, consumers
+and its grant to Users. Seed each declared consumer before it uses this scope. Compose reconciles `users.events` and
+`users.events.DLT`; consumers own retry and dead-letter handling. Under D-O5, consumers
 validate `organization_id`; network protection remains the accepted Kafka protection for this delivery, without
 per-client ACLs.

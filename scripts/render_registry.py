@@ -360,7 +360,7 @@ def _micro_service(name: str, e: dict) -> dict:
         svc["environment"]["USERS_AUTHZ_BASE_URL"] = "http://api-gateway:8080/api/users"
         svc["environment"].update({
             "AUTHZ_CATALOG_PATH": "/etc/tpi/permissions.json",
-            "AUTHZ_MODE": "${AUTHZ_MODE:-off}",
+            "AUTHZ_MODE": "${AUTHZ_MODE:-on}",
             "MULTI_ORG_MODE": "${MULTI_ORG_MODE:-off}",
             "AUTHZ_KAFKA_ENABLED": "${AUTHZ_KAFKA_ENABLED:-false}",
             # The starter's Kafka group is <application>-authz-<INSTANCE_ID>: one per replica, so every
