@@ -114,6 +114,9 @@ grant with `scripts/seed-service-client-v2.sh --team <team> <service-id> <scope-
 client secret to Vault and the scope grant to Users; do not put the secret in this repository. A registry declaration
 does not provision runtime credentials or grants.
 
+The platform `users-service` also receives `AUTHZ_CATALOG_PATH=/etc/tpi/permissions.json` and mounts the same
+read-only catalogue. Its `AUTHZ_MODE` remains `off` by default; set the platform `.env` value to `on` to enable it.
+
 The compose files and generated micro definitions keep the rollout closed by default with `AUTHZ_MODE=off`. Set it to
 `shadow` to compare permission decisions while preserving the existing role decision, then to `on` after the service
 has completed its migration. Authz consumers receive `AUTHZ_CACHE_TTL=PT60S` and
