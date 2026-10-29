@@ -31,6 +31,7 @@ services:
     ports: ["127.0.0.1:3000:3000"]
     environment:
       WEBAPP_PORT: ${WEBAPP_PORT:-80}
+      MESH_ADDRESS: ${MESH_ADDRESS:-}
     volumes:
       - ./nginx/default.conf.template:/etc/nginx/templates/default.conf.template:ro
       - ./nginx/proxy-common.inc:/etc/nginx/conf.d/proxy-common.inc:ro

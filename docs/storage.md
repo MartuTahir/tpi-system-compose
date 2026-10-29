@@ -1,5 +1,9 @@
 # Object storage (Garage)
 
+## Presigned URLs behind TLS termination
+
+The storage layer and platform edge derive the Garage origin from `MESH_ADDRESS`, so the rewrite matches the origin used to sign browser URLs. The edge rewrites presigned URLs in API responses to same-origin `/_s3` links. If a TLS-terminating proxy sits in front of the edge, it must overwrite `X-Forwarded-Proto` with the original request scheme. The edge uses that value when it is `https`; otherwise, it uses the scheme it sees locally.
+
 Files (profile photos today) live in [Garage](https://garagehq.deuxfleurs.fr/), an S3-compatible
 object store, not in a database. `docker-compose.storage.yml` adds it to the server.
 

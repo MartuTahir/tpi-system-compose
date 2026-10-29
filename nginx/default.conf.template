@@ -46,6 +46,12 @@ map $http_upgrade $connection_upgrade {
     ""      "";
 }
 
+# A TLS-terminating proxy can make the local scheme differ from the browser-facing scheme.
+map $http_x_forwarded_proto $public_scheme {
+    default   $scheme;
+    https     https;
+}
+
 upstream api_gateway {
     server api-gateway:8080;
     keepalive 32;
@@ -116,11 +122,12 @@ server {
         # Presigned storage URLs are signed for the tailnet name, which a browser outside the mesh
         # cannot resolve: rewrite that origin to this same edge, so uploads and downloads go
         # same-origin through /_s3/ below (the signature covers the path and the query, untouched).
-        # sub_filter only sees uncompressed bodies, so ask the upstream for plain JSON.
+        # Use the browser-facing scheme when rewriting the Garage origin; sub_filter only sees
+        # uncompressed bodies, so ask the upstream for plain JSON.
         proxy_set_header Accept-Encoding "";
         sub_filter_types application/json application/problem+json;
         sub_filter_once off;
-        sub_filter "http://tpi-plataforma.tail767776.ts.net:3900" "$scheme://$http_host/_s3";
+        sub_filter "http://${MESH_ADDRESS}:3900" "$public_scheme://$http_host/_s3";
         proxy_read_timeout 30s;
         proxy_send_timeout 30s;
     }
