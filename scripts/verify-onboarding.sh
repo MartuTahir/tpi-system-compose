@@ -82,10 +82,23 @@ check_authz_mode() {
   else fail "$service runs AUTHZ_MODE=${mode:-unset}; docker compose up -d"; fi
 }
 
+check_multi_org_mode() {
+  local service="$1" mode
+  mode="$(env_of "$service" MULTI_ORG_MODE)"
+  if [ "$mode" = on ]; then ok "$service runs with MULTI_ORG_MODE=on"
+  else fail "$service runs MULTI_ORG_MODE=${mode:-unset}; docker compose up -d"; fi
+}
+
 echo "== authorization mode =="
 check_authz_mode users-service
 if [ "$SID" != users-service ] && is_authz_consumer "$SID"; then
   check_authz_mode "$SID"
+fi
+
+echo "== multi-organization mode =="
+check_multi_org_mode users-service
+if [ "$SID" != users-service ] && is_authz_consumer "$SID"; then
+  check_multi_org_mode "$SID"
 fi
 
 echo "== Users reads the current permission catalogue =="

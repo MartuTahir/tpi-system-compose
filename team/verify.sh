@@ -118,6 +118,12 @@ if [ "$authz_mode" = on ]; then
 else
   fail "$MICRO runs AUTHZ_MODE=${authz_mode:-unset}; set AUTHZ_MODE=on in .env and run ./up.sh $MODE"
 fi
+multi_org_mode="$(docker inspect -f '{{range .Config.Env}}{{println .}}{{end}}' "$MICRO" 2>/dev/null | sed -n 's/^MULTI_ORG_MODE=//p')"
+if [ "$multi_org_mode" = on ]; then
+  ok "$MICRO runs with MULTI_ORG_MODE=on"
+else
+  fail "$MICRO runs MULTI_ORG_MODE=${multi_org_mode:-unset}; set MULTI_ORG_MODE=on in .env and run ./up.sh $MODE"
+fi
 
 if [ "$MODE" = mesh ]; then
   echo "== sidecar =="

@@ -209,7 +209,7 @@ services:
       REDIS_PORT: "6379"
       KAFKA_SERVERS: event-bus:29092
       EUREKA_URL: http://eureka:8761/eureka/
-      MULTI_ORG_MODE: ${MULTI_ORG_MODE:-off}
+      MULTI_ORG_MODE: ${MULTI_ORG_MODE:-on}
       AUTHZ_MODE: ${AUTHZ_MODE:-on}
       AUTHZ_CATALOG_PATH: /etc/tpi/permissions.json
       AUTHZ_CACHE_TTL: ${AUTHZ_CACHE_TTL:-PT60S}

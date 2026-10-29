@@ -56,6 +56,9 @@ if [ "${1:-}" = logs ]; then printf '%s\n' "${FAKE_AGENT_LOGS:-}"; exit 0; fi
 if [ "${1:-}" = inspect ]; then
   if [[ "${3:-}" == *Config.Env* ]]; then
     printf 'AUTHZ_MODE=%s\n' "${FAKE_AUTHZ_MODE:-on}"
+    if [ "${FAKE_MULTI_ORG_MODE:-on}" != __unset__ ]; then
+      printf 'MULTI_ORG_MODE=%s\n' "${FAKE_MULTI_ORG_MODE:-on}"
+    fi
     exit 0
   fi
   if [[ "${3:-}" == *Config.Image* ]]; then
@@ -104,11 +107,20 @@ check "(a) literal id: exit 0" "0" "$rc"
 check "(a) literal id: Eureka hint OK" "1" "$(contains "$out" "OK    Eureka shows hint=ramiro on $ID_LITERAL")"
 check "(a) literal id: gateway route OK" "1" "$(contains "$out" "OK    the gateway routes hint ramiro to $ID_LITERAL")"
 check "(a) literal id: authz mode is on" "1" "$(contains "$out" 'OK    course-service-ramiro runs with AUTHZ_MODE=on')"
+check "(a) literal id: multi-org mode is on" "1" "$(contains "$out" 'OK    course-service-ramiro runs with MULTI_ORG_MODE=on')"
 
 out="$( (export FAKE_AUTHZ_MODE=off; run "$literal") )"; rc=$?
 check "authz mode off: exit 1" "1" "$rc"
 check "authz mode off: names the correction" "1" "$(contains "$out" 'FAIL  course-service-ramiro runs AUTHZ_MODE=off; set AUTHZ_MODE=on')"
 unset FAKE_AUTHZ_MODE
+
+out="$( (export FAKE_MULTI_ORG_MODE=off; run "$literal") )"; rc=$?
+check "multi-org mode off: exit 1" "1" "$rc"
+check "multi-org mode off: names the correction" "1" "$(contains "$out" 'FAIL  course-service-ramiro runs MULTI_ORG_MODE=off; set MULTI_ORG_MODE=on')"
+out="$( (export FAKE_MULTI_ORG_MODE=__unset__; run "$literal") )"; rc=$?
+check "multi-org mode unset: exit 1" "1" "$rc"
+check "multi-org mode unset: names the correction" "1" "$(contains "$out" 'FAIL  course-service-ramiro runs MULTI_ORG_MODE=unset; set MULTI_ORG_MODE=on')"
+unset FAKE_MULTI_ORG_MODE
 
 # (b) The real case: a hostname-derived id on our own IP, hint declared, is a valid variant.
 fqdn="$(app "$(instance "$IP" "$ID_FQDN" ramiro)")"

@@ -13,10 +13,14 @@ if [ "${1:-}" = inspect ]; then
   case "$container" in
     api-gateway|users-service)
       cat "$AUTHZ_TEST_ROOT/registry/generated/platform.env"
-      if [ "$container" = users-service ]; then printf 'AUTHZ_MODE=%s\n' "$AUTHZ_USERS_MODE"; fi
+      if [ "$container" = users-service ]; then
+        [ "$AUTHZ_USERS_MODE" = __unset__ ] || printf 'AUTHZ_MODE=%s\n' "$AUTHZ_USERS_MODE"
+        [ "$MULTI_ORG_USERS_MODE" = __unset__ ] || printf 'MULTI_ORG_MODE=%s\n' "$MULTI_ORG_USERS_MODE"
+      fi
       ;;
     course-service)
       [ "$AUTHZ_SERVICE_MODE" = __unset__ ] || printf 'AUTHZ_MODE=%s\n' "$AUTHZ_SERVICE_MODE"
+      [ "$MULTI_ORG_SERVICE_MODE" = __unset__ ] || printf 'MULTI_ORG_MODE=%s\n' "$MULTI_ORG_SERVICE_MODE"
       ;;
   esac
   exit 0
@@ -34,10 +38,13 @@ chmod +x "$work/bin/docker"
 
 fail=0
 check_case() {
-  local name="$1" expected_status="$2" users_mode="$3" service_mode="$4" expected_line="$5"
+  local name="$1" expected_status="$2" users_authz="$3" service_authz="$4"
+  local users_multi_org="$5" service_multi_org="$6" expected_line="$7"
   local output status
-  output="$(PATH="$work/bin:$PATH" AUTHZ_TEST_ROOT="$REPO" AUTHZ_USERS_MODE="$users_mode" \
-    AUTHZ_SERVICE_MODE="$service_mode" bash "$REPO/scripts/verify-onboarding.sh" course-service cursos 2>&1)"
+  output="$(PATH="$work/bin:$PATH" AUTHZ_TEST_ROOT="$REPO" AUTHZ_USERS_MODE="$users_authz" \
+    AUTHZ_SERVICE_MODE="$service_authz" MULTI_ORG_USERS_MODE="$users_multi_org" \
+    MULTI_ORG_SERVICE_MODE="$service_multi_org" \
+    bash "$REPO/scripts/verify-onboarding.sh" course-service cursos 2>&1)"
   status=$?
   if [ "$status" = "$expected_status" ] && grep -Fq "$expected_line" <<< "$output"; then
     echo "ok   $name"
@@ -48,9 +55,12 @@ check_case() {
   fi
 }
 
-check_case "both services on" 0 on on "OK    course-service runs with AUTHZ_MODE=on"
-check_case "Users off" 1 off on "FAIL  users-service runs AUTHZ_MODE=off"
-check_case "consumer off" 1 on off "FAIL  course-service runs AUTHZ_MODE=off"
-check_case "consumer unset" 1 on __unset__ "FAIL  course-service runs AUTHZ_MODE=unset"
+check_case "both services on" 0 on on on on "OK    course-service runs with MULTI_ORG_MODE=on"
+check_case "Users authz off" 1 off on on on "FAIL  users-service runs AUTHZ_MODE=off"
+check_case "consumer authz off" 1 on off on on "FAIL  course-service runs AUTHZ_MODE=off"
+check_case "consumer authz unset" 1 on __unset__ on on "FAIL  course-service runs AUTHZ_MODE=unset"
+check_case "Users multi-org off" 1 on on off on "FAIL  users-service runs MULTI_ORG_MODE=off"
+check_case "consumer multi-org off" 1 on on on off "FAIL  course-service runs MULTI_ORG_MODE=off"
+check_case "consumer multi-org unset" 1 on on on __unset__ "FAIL  course-service runs MULTI_ORG_MODE=unset"
 
 exit "$fail"

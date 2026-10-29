@@ -32,6 +32,8 @@ from Identity until Vault is on the server).
 Keep `AUTHZ_MODE=on`, the default supplied by the team compose. This setting only enables permission checks in an image
 that includes a compatible authz starter; deploy a matching image before relying on those checks.
 
+Keep `MULTI_ORG_MODE=on`, the default supplied by the team compose. Services that do not read this variable ignore it.
+
 Optional: `APP_VARIANT` (and `APP_VARIANT_GROUP` when it lists several hints) to run a **variant**: your own version
 of an already onboarded micro next to the stable one, selected by the caller. Leave it empty for the normal micro.
 
