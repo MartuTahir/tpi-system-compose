@@ -1,5 +1,5 @@
 {
-  "revision": "5c3a184c932df624b4ce633a9b94a15479ede015a5251e6446389d2de51d024d",
+  "revision": "1e30d56a3dfb9fd6c5f68b484e9b04958f2f0688dfc6c721d4103572fc9f1490",
   "permissions": [
     {
       "code": "accounting.account-self.read",
@@ -233,11 +233,11 @@
     {
       "code": "backoffice.git.write",
       "label": "Integraci\u00f3n Git: gestionar",
-      "description": "Gestionar la instalaci\u00f3n y el repositorio Git global",
-      "scope": "platform",
+      "description": "Gestionar la instalaci\u00f3n y el repositorio Git de la organizaci\u00f3n",
+      "scope": "organization",
       "service": "backoffice-service",
       "default_packs": [
-        "PLATFORM_SUPER_ADMIN"
+        "ADMIN"
       ]
     },
     {

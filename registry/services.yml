@@ -1521,7 +1521,7 @@ services:
     - users.legajo.read
     - users.authz.read
     - users.authz.on-behalf-of
-    - backoffice.git.global-repository.read
+    - backoffice.git.organization-repository.read
     permissions:
     - code: practical-challenge.assessment-evidence.erase
       label: "Borrar evidencia"
@@ -2191,7 +2191,7 @@ services:
     database: postgres
     offers:
     - backoffice.parameters.read
-    - backoffice.git.global-repository.read
+    - backoffice.git.organization-repository.read
     needs:
     - llm.golden-set.manage
     - llm.institutional-calibration.manage
@@ -2297,10 +2297,10 @@ services:
     - code: backoffice.git.write
       label: "Integración Git: gestionar"
       label_en: "Git integration: manage"
-      description: "Gestionar la instalación y el repositorio Git global"
-      description_en: "Manage the global Git installation and repository"
-      scope: platform
-      default_packs: [PLATFORM_SUPER_ADMIN]
+      description: "Gestionar la instalación y el repositorio Git de la organización"
+      description_en: "Manage the organization's Git installation and repository"
+      scope: organization
+      default_packs: [ADMIN]
     - code: backoffice.org-reports.read
       label: "Reportes de toda la organización: ver"
       label_en: "Organization-wide reports: view"
