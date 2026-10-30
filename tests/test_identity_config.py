@@ -43,11 +43,15 @@ class IdentityConfigTest(unittest.TestCase):
         self.assertEqual(users["environment"]["USERS_PERMISSIONS_CATALOG_PATH"], "/etc/tpi/permissions.json")
         self.assertTrue((ROOT / "registry/generated/permissions.json").is_file())
 
-    def test_users_gets_closed_rollout_modes_and_no_course_origin_default(self):
+    def test_users_defaults_authz_and_multi_org_modes_on(self):
         users = self.compose["services"]["users-service"]["environment"]
 
-        self.assertEqual(users["MULTI_ORG_MODE"], "${MULTI_ORG_MODE:-off}")
-        self.assertEqual(users["AUTHZ_MODE"], "${AUTHZ_MODE:-off}")
+        self.assertEqual(users["MULTI_ORG_MODE"], "${MULTI_ORG_MODE:-on}")
+        self.assertEqual(users["AUTHZ_MODE"], "${AUTHZ_MODE:-on}")
+        self.assertIn("MULTI_ORG_MODE=on", self.env_example)
+        self.assertIn("MULTI_ORG_MODE=on", (ROOT / ".env.server.example").read_text())
+        self.assertIn("AUTHZ_MODE=on", self.env_example)
+        self.assertIn("AUTHZ_MODE=on", (ROOT / ".env.server.example").read_text())
         self.assertEqual(users["AUTHZ_CACHE_TTL"], "${AUTHZ_CACHE_TTL:-PT60S}")
         self.assertEqual(users["AUTHZ_CACHE_STALE_GRACE"], "${AUTHZ_CACHE_STALE_GRACE:-PT5M}")
         self.assertNotIn("COURSE_ORIGIN_ORGANIZATION_ID", users)

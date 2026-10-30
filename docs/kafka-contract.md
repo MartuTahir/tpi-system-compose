@@ -55,8 +55,8 @@ Users publishes `PERMISSIONS_CHANGED` in the existing `users.events` envelope. T
 consumers must be idempotent: `scope=user` drops one user entry, while `pack`, `organization` and `all` clear the
 service cache. Under D-O5, the event envelope carries `organization_id` and every consumer validates it; Kafka ACLs
 are not part of this delivery. The P4k authz consumer must configure retries and dead-letter routing; this repository
-only provisions the topic and DLT. No current micro declares `users.authz.read`, so no authz event consumer is enabled
-or verified here.
+only provisions the topic and DLT. The registry declares `users.authz.read` for permission consumers, but Compose keeps
+`AUTHZ_KAFKA_ENABLED=false`, so no authz event consumer is enabled or verified here.
 
 ## Event index
 
@@ -68,6 +68,8 @@ producing team's contract stays the source of truth.
 |---|---|---|---|---|
 | `challenges.events` | `CHALLENGE_GRADE_RECTIFIED` | v1 | `attempt_id` | Theoretical (G04) and practical (G05) challenge services |
 | `challenges.events` | `CHALLENGE_RESULT_RECTIFIED` | v1 | `id_user` | `tema-03-challenges-service` (Motor) |
+| `llm.events` | `AUTHORING_CHANGESET_READY` | v1 | `request_id` | `tema-07-llm-service` |
+| `llm.events` | `AUTHORING_CHANGESET_FAILED` | v1 | `request_id` | `tema-07-llm-service` |
 
 - Both events use the existing `challenges.events` topic; `kafka-init` already creates it with its
   DLT, so no new topic is needed.
@@ -76,6 +78,11 @@ producing team's contract stays the source of truth.
 - Schemas: `Contrato-Accounting-Motor-rectificacion` v0.4, section 5.2, and Motor's
   `docs/reference/grade-rectification.md`.
 - `PARAMETER_CATALOG_DECLARED` (key = owner, e.g. `T02_COURSES`) travels on each micro's domain topic. The Backoffice only reads it if its deployment sets `PARAMETERS_CATALOG_CONSUMER_ENABLED=true` (default `false`, so no `tema-12-backoffice-catalog-group` exists otherwise): set it in the Backoffice `.env`, and check that group exists after deploying.
+- The two authoring events tell `practical-challenge-service` that a ChangeSet request is terminal, so it does not
+  poll the status. They carry no ChangeSet: the consumer reads it once with the HTTP `GET`. The envelope holds
+  `organization_id` and the header repeats it. Practical consumes them with its own group
+  (`<its group>-authoring`) behind `AUTHORING_LLM_EVENTS_ENABLED` (off by default). The topic and its DLT already
+  exist, so nothing else is provisioned. Contract: `tpi-llm` `docs/contracts/llm-service.asyncapi.yaml`.
 - Accounting's optional answers (`LIQUIDATION_ADJUSTED`, `LIQUIDATION_ADJUSTMENT_REJECTED`) travel
   on `accounting.events` and are not indexed here until both sides publish a key and a schema.
 

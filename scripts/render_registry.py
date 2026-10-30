@@ -35,7 +35,7 @@ DEFAULT_PACKS = {"organization": {"STUDENT", "PROFESSOR", "GESTOR", "ADMIN"}, "p
 # The first part of a permission is its service's segment; this extra one is reserved to users-service.
 RESERVED_SEGMENT = "platform"
 RESERVED_NAMES = {"api-gateway", "eureka", "eureka-server"}
-TOP_KEYS = {"platform", "services", "organizations"}
+TOP_KEYS = {"platform", "services", "organizations", "default_organization_services"}
 ORGANIZATION_KEYS = {"id", "services"}
 ORGANIZATION_ID = re.compile(r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$")
 TUP_ID = "00000000-0000-4000-8000-000000000001"
@@ -76,10 +76,14 @@ def validate(reg) -> list[str]:
     platform = reg.get("platform") or {}
     services = reg.get("services") or {}
     organizations = reg.get("organizations", {})
+    default_organization_services = reg.get("default_organization_services", [])
     if not isinstance(platform, dict) or not isinstance(services, dict):
         return errors + ["platform and services must be mappings"]
     if not isinstance(organizations, dict):
         errors.append("organizations must be a mapping")
+    if not isinstance(default_organization_services, list):
+        errors.append("default_organization_services must be a list")
+        default_organization_services = []
 
     segments: dict[str, str] = {}
     offered: dict[str, str] = {}
@@ -221,6 +225,16 @@ def validate(reg) -> list[str]:
 
     organization_ids: dict[str, str] = {}
     known_services = set(platform) | set(services)
+    seen_default_services = set()
+    for service in default_organization_services:
+        if not isinstance(service, str):
+            errors.append("default_organization_services: service names must be strings")
+            continue
+        if service not in known_services:
+            errors.append(f"default_organization_services: unknown service '{service}'")
+        elif service in seen_default_services:
+            errors.append(f"default_organization_services: duplicate service '{service}'")
+        seen_default_services.add(service)
     if isinstance(organizations, dict):
         for slug, entry in organizations.items():
             if not isinstance(slug, str) or not NAME.match(slug):
@@ -346,8 +360,8 @@ def _micro_service(name: str, e: dict) -> dict:
         svc["environment"]["USERS_AUTHZ_BASE_URL"] = "http://api-gateway:8080/api/users"
         svc["environment"].update({
             "AUTHZ_CATALOG_PATH": "/etc/tpi/permissions.json",
-            "AUTHZ_MODE": "${AUTHZ_MODE:-off}",
-            "MULTI_ORG_MODE": "${MULTI_ORG_MODE:-off}",
+            "AUTHZ_MODE": "${AUTHZ_MODE:-on}",
+            "MULTI_ORG_MODE": "${MULTI_ORG_MODE:-on}",
             "AUTHZ_KAFKA_ENABLED": "${AUTHZ_KAFKA_ENABLED:-false}",
             # The starter's Kafka group is <application>-authz-<INSTANCE_ID>: one per replica, so every
             # replica receives the invalidations. Scale a service by overriding it per replica.
@@ -398,10 +412,17 @@ def render(reg: dict, root: Path = ROOT) -> dict[str, str]:
                 else platform[service]["segment"]
                 for service in entry.get("services") or []
             )
-    if organization_services:
-        spring_application = {
-            "gateway": {"organizations": {"enabled-services": organization_services}}
-        }
+    default_organization_segments = [
+        services[service]["segment"] if service in services else platform[service]["segment"]
+        for service in reg.get("default_organization_services") or []
+    ]
+    if organization_services or "default_organization_services" in reg:
+        organization_properties = {}
+        if "default_organization_services" in reg:
+            organization_properties["default-enabled-services"] = default_organization_segments
+        if organization_services:
+            organization_properties["enabled-services"] = organization_services
+        spring_application = {"gateway": {"organizations": organization_properties}}
         env_lines.append(
             "SPRING_APPLICATION_JSON="
             + json.dumps(spring_application, sort_keys=True, separators=(",", ":"))

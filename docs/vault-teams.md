@@ -47,6 +47,12 @@ created you an account.)
   service client Identity registers lands in the same secret, so the micro reads it from `app.env`
   and no secret is copied by hand.
 
+The handover script also gives the client secret to the consumer's `.env` for deployments that do not load
+Vault Agent. A later reseed rotates Vault but cannot update that local file. `./verify.sh mesh` compares
+`APP_CLIENT_SECRET` with `secret/tpi/shared/clients/<team>` through the team's AppRole and reports only
+whether the SHA-256 hashes match; it never prints the secret or hash. Refresh a stale `.env` from the
+latest private handover before deployment.
+
 ## Running with Vault
 
 ```bash

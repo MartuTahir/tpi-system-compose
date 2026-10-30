@@ -70,6 +70,23 @@ class ValidateTest(unittest.TestCase):
         }
         self.assertError(reg, "organization 'campus': id is already used by tup")
 
+    def test_default_organization_services_reject_unknown_and_duplicate_services(self):
+        reg = sample()
+        reg["default_organization_services"] = ["missing-service"]
+        self.assertError(reg, "default_organization_services: unknown service 'missing-service'")
+        reg["default_organization_services"] = ["course-service", "course-service"]
+        self.assertError(reg, "default_organization_services: duplicate service 'course-service'")
+
+    def test_default_organization_services_cannot_use_a_wildcard(self):
+        reg = sample()
+        reg["default_organization_services"] = ["*"]
+        self.assertError(reg, "default_organization_services: unknown service '*'")
+
+    def test_default_organization_services_must_be_a_list(self):
+        reg = sample()
+        reg["default_organization_services"] = "all"
+        self.assertError(reg, "default_organization_services must be a list")
+
     def test_platform_entry_may_declare_needs_with_team(self):
         reg = sample()
         reg["platform"]["users-service"]["team"] = "identity"
@@ -330,8 +347,8 @@ class RenderTest(unittest.TestCase):
         env = micros["services"]["course-service"]["environment"]
         self.assertEqual(env["USERS_AUTHZ_BASE_URL"], "http://api-gateway:8080/api/users")
         self.assertEqual(env["AUTHZ_CATALOG_PATH"], "/etc/tpi/permissions.json")
-        self.assertEqual(env["AUTHZ_MODE"], "${AUTHZ_MODE:-off}")
-        self.assertEqual(env["MULTI_ORG_MODE"], "${MULTI_ORG_MODE:-off}")
+        self.assertEqual(env["AUTHZ_MODE"], "${AUTHZ_MODE:-on}")
+        self.assertEqual(env["MULTI_ORG_MODE"], "${MULTI_ORG_MODE:-on}")
         self.assertEqual(env["AUTHZ_KAFKA_ENABLED"], "${AUTHZ_KAFKA_ENABLED:-false}")
         self.assertEqual(env["INSTANCE_ID"], "${COURSE_INSTANCE_ID:-course-service-1}")
         self.assertEqual(env["AUTHZ_CACHE_TTL"], "${AUTHZ_CACHE_TTL:-PT60S}")
@@ -345,6 +362,7 @@ class RenderTest(unittest.TestCase):
 
     def test_organization_service_matrix_uses_gateway_property_and_segments(self):
         reg = sample()
+        reg["default_organization_services"] = ["users-service"]
         reg["organizations"] = {
             "tup": {"id": rr.TUP_ID, "services": "all"},
             "campus": {"id": "00000000-0000-4000-8000-000000000002", "services": ["course-service"]},
@@ -353,9 +371,18 @@ class RenderTest(unittest.TestCase):
         self.assertNotIn("GATEWAY_TUP_ORGANIZATION_ID", env)
         line = next(line for line in env.splitlines() if line.startswith("SPRING_APPLICATION_JSON="))
         properties = json.loads(line.split("=", 1)[1])
-        self.assertEqual(properties["gateway"]["organizations"]["enabled-services"], {
-            rr.TUP_ID: ["*"],
-            "00000000-0000-4000-8000-000000000002": ["course"],
+        self.assertEqual(properties["gateway"]["organizations"], {
+            "default-enabled-services": ["users"],
+            "enabled-services": {
+                rr.TUP_ID: ["*"],
+                "00000000-0000-4000-8000-000000000002": ["course"],
+            },
+        })
+        reg.pop("organizations")
+        env = rr.render(reg, ROOT)["registry/generated/platform.env"]
+        line = next(line for line in env.splitlines() if line.startswith("SPRING_APPLICATION_JSON="))
+        self.assertEqual(json.loads(line.split("=", 1)[1])["gateway"]["organizations"], {
+            "default-enabled-services": ["users"],
         })
         self.assertNotIn("GATEWAY_ORGANIZATION_SERVICE_ALLOWLIST", env)
 

@@ -31,6 +31,7 @@ services:
     ports: ["127.0.0.1:3000:3000"]
     environment:
       WEBAPP_PORT: ${WEBAPP_PORT:-80}
+      MESH_ADDRESS: ${MESH_ADDRESS:-}
     volumes:
       - ./nginx/default.conf.template:/etc/nginx/templates/default.conf.template:ro
       - ./nginx/proxy-common.inc:/etc/nginx/conf.d/proxy-common.inc:ro
@@ -109,7 +110,7 @@ services:
         CREATE USER IF NOT EXISTS 'users_service'@'%' IDENTIFIED BY '$$escaped_password';
         ALTER USER 'users_service'@'%' IDENTIFIED BY '$$escaped_password';
         REVOKE ALL PRIVILEGES, GRANT OPTION FROM 'users_service'@'%';
-        GRANT SELECT, INSERT, UPDATE, DELETE, CREATE, ALTER, DROP, INDEX, REFERENCES, TRIGGER ON users.* TO 'users_service'@'%';
+        GRANT SELECT, INSERT, UPDATE, DELETE, CREATE, ALTER, DROP, INDEX, REFERENCES, TRIGGER, CREATE TEMPORARY TABLES ON users.* TO 'users_service'@'%';
         SQL
     depends_on:
       mysql: {condition: service_healthy}
@@ -208,8 +209,9 @@ services:
       REDIS_PORT: "6379"
       KAFKA_SERVERS: event-bus:29092
       EUREKA_URL: http://eureka:8761/eureka/
-      MULTI_ORG_MODE: ${MULTI_ORG_MODE:-off}
-      AUTHZ_MODE: ${AUTHZ_MODE:-off}
+      MULTI_ORG_MODE: ${MULTI_ORG_MODE:-on}
+      AUTHZ_MODE: ${AUTHZ_MODE:-on}
+      AUTHZ_CATALOG_PATH: /etc/tpi/permissions.json
       AUTHZ_CACHE_TTL: ${AUTHZ_CACHE_TTL:-PT60S}
       AUTHZ_CACHE_STALE_GRACE: ${AUTHZ_CACHE_STALE_GRACE:-PT5M}
       JWT_PRIVATE_KEY_PATH: /run/secrets/jwt-private.pem

@@ -39,7 +39,7 @@ class VaultEnvTest(unittest.TestCase):
         compose = self.write("c.yml", "services:\n  app:\n    environment:\n"
                              "      DB_PASSWORD: ${PG_PASSWORD:?missing}\n"
                              "      APP_CLIENT_SECRET: ${APP_SECRET}\n"
-                             "      AUTHZ_MODE: ${AUTHZ_MODE:-off}\n"
+                             "      AUTHZ_MODE: ${AUTHZ_MODE:-on}\n"
                              "      LITERAL: plain\n")
         dotenv = self.write(".env", "PG_PASSWORD=p\nAPP_SECRET=s\nAUTHZ_MODE=on\n")
         self.assertEqual(ve.compose_map(compose, "app", dotenv, False),

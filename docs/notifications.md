@@ -26,19 +26,17 @@ only `:80` on `tag:plataforma`, so only admins reach it.
 
 ## The image
 
-Until Group 2 publishes to ghcr, the image is built on the server from the `server/platform-build` branch of
-`~/tpi-notifications`, which since 2026-10-07 is `develop` (the local platform patch is gone: develop carries
-the public probe, Eureka, the `users.events` topic and the prometheus exposure):
+Deploy the image published by the notifications deployment workflow, tagged `deploy-<sha12>`. The platform
+host pulls this image; it does not build notifications from a source checkout. Set `NOTIFICATIONS_IMAGE` in
+`.env` to the full image reference for the desired deployment, then pull and recreate only the micro:
 
 ```bash
-cd ~/tpi-notifications && git fetch origin && git merge origin/develop
-cd notificaciones && docker build -t tpi-notifications:$(git rev-parse --short HEAD)-platform .
+docker compose pull notifications-service
+docker compose up -d --no-deps notifications-service
 ```
 
-Then set `NOTIFICATIONS_IMAGE` in `.env` to that tag and recreate only the micro
-(`docker compose up -d --no-deps notifications-service`). A team can also run a variant of the micro from its
-branch through the team template: `docs/variants.md`, "A variant of a platform service (notifications)". When a
-ghcr tag exists, it replaces the local one and the clone can go.
+A team can also run a variant of the micro from its branch through the team template:
+`docs/variants.md`, "A variant of a platform service (notifications)".
 
 ## Deploy
 
@@ -50,7 +48,13 @@ ghcr tag exists, it replaces the local one and the clone can go.
 3. `docker compose up -d --force-recreate --no-deps tailscale-serve` to publish the Mailpit UI.
 4. `./scripts/verify-onboarding.sh notifications-service notifications`.
 
+Reseeding `notifications-service` rotates the Vault credential but does not change the local `.env` mirror.
+Update `NOTIFICATIONS_CLIENT_SECRET` from Vault before deploying the new image. The onboarding verifier compares
+the local and Vault values by SHA-256 and reports only whether they match; it does not print either value or hash.
+
 ## Chat encryption and Discord
+
+The chat agent stays disabled unless `CHAT_AGENT_ENABLED` is set in the server `.env` (default `false`).
 
 Chat messages are stored encrypted (AES-256-GCM). The compose file requires two variables in the server `.env`
 (never committed, one key per environment, never the development key from the repo):

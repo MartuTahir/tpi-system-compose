@@ -11,6 +11,53 @@ warn() { echo "WARN  $1"; }
 rc=0
 env_of() { docker inspect -f '{{range .Config.Env}}{{println .}}{{end}}' "$1" 2>/dev/null | sed -n "s/^$2=//p"; }
 
+check_notifications_client_secret_mirror() {
+  [ "$SID" = notifications-service ] || return 0
+  local vault_secret local_hash vault_hash
+  echo "== M2M client secret mirror =="
+  if [ ! -f .env ]; then
+    fail "platform .env is missing; set NOTIFICATIONS_CLIENT_SECRET from Vault"
+    return
+  fi
+  set -a; . ./.env; set +a
+  if [ -z "${NOTIFICATIONS_CLIENT_SECRET:-}" ]; then
+    fail "NOTIFICATIONS_CLIENT_SECRET is empty in platform .env"
+    return
+  fi
+  if [ -z "${VAULT_ADDR:-}" ]; then
+    fail "VAULT_ADDR is missing from platform .env; cannot verify the M2M secret mirror"
+    return
+  fi
+  VAULT_CACERT="${VAULT_CACERT:-secrets/vault/tls/ca.pem}"
+  if [ ! -f "$VAULT_CACERT" ]; then
+    fail "Vault CA certificate is missing at $VAULT_CACERT"
+    return
+  fi
+  if ! command -v openssl >/dev/null 2>&1; then
+    fail "openssl is required to compare the M2M secret mirror"
+    return
+  fi
+  . scripts/lib/vault.sh
+  vault_login
+  if ! vault_secret="$(vault_cli kv get -mount=secret -field=client_secret tpi/shared/clients/notifications 2>/dev/null </dev/null)"; then
+    fail "could not read secret/tpi/shared/clients/notifications from Vault"
+    return
+  fi
+  if [ -z "$vault_secret" ]; then
+    fail "secret/tpi/shared/clients/notifications has no client_secret in Vault"
+    return
+  fi
+  local_hash="$(printf '%s' "$NOTIFICATIONS_CLIENT_SECRET" | openssl dgst -sha256 2>/dev/null | sed 's/^.*= //')"
+  vault_hash="$(printf '%s' "$vault_secret" | openssl dgst -sha256 2>/dev/null | sed 's/^.*= //')"
+  if [ -n "$local_hash" ] && [ "$local_hash" = "$vault_hash" ]; then
+    ok "NOTIFICATIONS_CLIENT_SECRET matches Vault"
+  else
+    fail "NOTIFICATIONS_CLIENT_SECRET differs from Vault; update the local mirror before deployment"
+  fi
+}
+
+check_notifications_client_secret_mirror
+
 echo "== running config matches registry/generated/platform.env =="
 while IFS='=' read -r key value; do
   case "$key" in ''|\#*) continue ;; esac
@@ -19,6 +66,40 @@ while IFS='=' read -r key value; do
     else fail "$c runs an old $key: docker compose up -d"; fi
   done
 done < registry/generated/platform.env
+
+is_authz_consumer() {
+  awk -v service="$1" '$1 == service {
+    count = split($3, scopes, ",")
+    for (i = 1; i <= count; i++) if (scopes[i] == "users.authz.read") found = 1
+  }
+  END { exit !found }' registry/generated/clients.txt
+}
+
+check_authz_mode() {
+  local service="$1" mode
+  mode="$(env_of "$service" AUTHZ_MODE)"
+  if [ "$mode" = on ]; then ok "$service runs with AUTHZ_MODE=on"
+  else fail "$service runs AUTHZ_MODE=${mode:-unset}; docker compose up -d"; fi
+}
+
+check_multi_org_mode() {
+  local service="$1" mode
+  mode="$(env_of "$service" MULTI_ORG_MODE)"
+  if [ "$mode" = on ]; then ok "$service runs with MULTI_ORG_MODE=on"
+  else fail "$service runs MULTI_ORG_MODE=${mode:-unset}; docker compose up -d"; fi
+}
+
+echo "== authorization mode =="
+check_authz_mode users-service
+if [ "$SID" != users-service ] && is_authz_consumer "$SID"; then
+  check_authz_mode "$SID"
+fi
+
+echo "== multi-organization mode =="
+check_multi_org_mode users-service
+if [ "$SID" != users-service ] && is_authz_consumer "$SID"; then
+  check_multi_org_mode "$SID"
+fi
 
 echo "== Users reads the current permission catalogue =="
 if docker exec users-service /hc/busybox cat /etc/tpi/permissions.json 2>/dev/null | cmp -s - registry/generated/permissions.json; then

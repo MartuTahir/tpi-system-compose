@@ -69,7 +69,7 @@ accepts them.
 `USERS_PERMISSIONS_CATALOG_PATH` to that path. The mount is on the base file, so the mesh, Vault, notifications and
 storage layers all keep it. A new permission reaches Users with a redeploy (`docker compose up -d users-service`):
 Users reads the file at startup. `scripts/verify-onboarding.sh` fails if the running container does not see the current
-file.
+file, or if Users or the onboarded permission consumer does not run with `AUTHZ_MODE=on`.
 
 Users reads the file once at startup and verifies its revision; a missing or invalid file stops the application, so Users
 never becomes ready with a catalogue it cannot trust (`docs/runbooks/permission-catalogue.md` in `tpi-users`). Compose only
@@ -88,11 +88,11 @@ catalogue that carries them; an older Users rejects the key and does not start.
 1. Catalogue: declare `permissions` in `registry/services.yml` and render (`scripts/render-registry.sh`).
 2. Users: redeploy `users-service`; it reads `permissions.json` at startup and does not become ready if the file is invalid.
 3. Credentials: the service that enforces permissions lists `users.authz.read` in `needs`; seed its client.
-4. Starter: the service adds it in mode `off`, then `shadow`, then `on`.
+4. Starter: include a compatible authz starter in the service image; Compose supplies `AUTHZ_MODE=on`.
 5. Consumers and frontend last.
 
-`authz.mode=off` never disables the organization guard of the starter, and it does not turn on services that have not
-migrated for another organization.
+The authz starter's organization guard is separate from `AUTHZ_MODE`. Setting the mode to `on` does not enable services
+that have not been migrated for another organization.
 
 ## The scope that reads permissions
 
@@ -114,11 +114,18 @@ grant with `scripts/seed-service-client-v2.sh --team <team> <service-id> <scope-
 client secret to Vault and the scope grant to Users; do not put the secret in this repository. A registry declaration
 does not provision runtime credentials or grants.
 
-The compose files and generated micro definitions keep the rollout closed by default with `AUTHZ_MODE=off`. Set it to
-`shadow` to compare permission decisions while preserving the existing role decision, then to `on` after the service
-has completed its migration. Authz consumers receive `AUTHZ_CACHE_TTL=PT60S` and
+The platform `users-service` also receives `AUTHZ_CATALOG_PATH=/etc/tpi/permissions.json` and mounts the same
+read-only catalogue. Its `AUTHZ_MODE` defaults to `on` and must remain `on` in the platform `.env`.
+The notifications server overlay also enables `AUTHZ_MODE=on` and `MULTI_ORG_MODE=on`, points
+`USERS_AUTHZ_BASE_URL` at the gateway's Users route, and mounts the catalogue read-only for `notifications-service`.
+
+The compose files and generated micro definitions default to `AUTHZ_MODE=on`. A service image without the compatible
+authz starter does not gain permission enforcement from this environment variable; deploy a matching image before
+relying on those checks. Authz consumers receive `AUTHZ_CACHE_TTL=PT60S` and
 `AUTHZ_CACHE_STALE_GRACE=PT5M`; when Users is unavailable, the starter may use a cached result for the grace period,
-then denies. `MULTI_ORG_MODE` (`off|shadow|on`) is the organization rollout switch and also defaults to `off`; authz
-consumers receive it too. Cache invalidation from `users.events` stays off (`AUTHZ_KAFKA_ENABLED=false`); when enabled,
+then denies. `MULTI_ORG_MODE` defaults to `on` in platform and team Compose and is supplied to Users and generated
+permission consumers. Users and Gateway do not read this flag; organization-aware micro images receive it from Compose.
+Deploy those images with their organization migration and boundary checks ready. Cache invalidation from `users.events`
+stays off (`AUTHZ_KAFKA_ENABLED=false`); when enabled,
 each replica needs its own consumer group through `INSTANCE_ID` (default `<service>-1`, override per replica with
 `<SEGMENT>_INSTANCE_ID`).
