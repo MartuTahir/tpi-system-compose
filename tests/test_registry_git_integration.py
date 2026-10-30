@@ -54,6 +54,21 @@ class GitIntegrationRegistryTest(unittest.TestCase):
         self.assertEqual(git_write["default_packs"], ["ADMIN"])
         self.assertEqual(git_write["service"], "backoffice-service")
 
+    def test_no_generated_output_carries_the_old_scope(self):
+        paths = [*(ROOT / "registry/generated").iterdir(), ROOT / ".env.example"]
+        for path in paths:
+            if path.is_file():
+                self.assertNotIn(OLD_SCOPE, path.read_text(encoding="utf-8"), path.name)
+
+    def test_generated_translation_matches_the_registry_description(self):
+        permissions = self.registry["services"]["backoffice-service"]["permissions"]
+        git_write = next(item for item in permissions if item["code"] == "backoffice.git.write")
+        translations = json.loads(
+            (ROOT / "registry/generated/permissions.i18n.json").read_text(encoding="utf-8"))
+        generated = next(item for item in translations["permissions"] if item["code"] == "backoffice.git.write")
+
+        self.assertEqual(generated["description_en"], git_write["description_en"])
+
 
 if __name__ == "__main__":
     unittest.main()
