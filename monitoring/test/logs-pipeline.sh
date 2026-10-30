@@ -29,7 +29,9 @@ echo "10:15:02.120  INFO [users-service,4bf92f3577b34da6a3ce929d0e0e4736,00f067a
 echo "10:15:03.000 ERROR [users-service,aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa,bbbbbbbbbbbbbbbb,req-2,org-9] Outbox - boom"
 echo "java.lang.IllegalStateException: boom"
 echo "	at ar.edu.utn.Outbox.publish(Outbox.java:42)"
-echo "10:15:04.000  INFO [users-service,,,,] Outbox - next line ends the stack trace"'
+echo "10:15:04.000  INFO [users-service,,,,] Outbox - next line ends the stack trace"
+echo "10:15:05.000 DEBUG [users-service,,,,] Outbox - noisy debug line"
+echo "10:15:06.000 TRACE [users-service,,,,] Outbox - noisy trace line"'
 fake nginx 'echo "2026/10/30 15:00:00 [notice] 1#1: start worker process 30"'
 
 docker run -d --name "$NET-loki" --network "$NET" --network-alias loki -p 127.0.0.1::3100 \
@@ -82,6 +84,8 @@ check "requestId is searchable" '{service=~".+users-service"} | requestId="req-2
 check "organizationId is searchable" '{service=~".+users-service"} | organizationId="org-9"' 'login ok'
 check "a stack trace is one entry" '{service=~".+users-service", level="ERROR"}' 'boom\njava.lang.IllegalStateException: boom\n'
 absent "a token is never stored" '{service=~".+users-service"} | traceId="4bf92f3577b34da6a3ce929d0e0e4736"' 'abc.def.ghi'
+absent "DEBUG is never stored" '{service=~".+users-service"}' 'noisy debug line'
+absent "TRACE is never stored" '{service=~".+users-service"}' 'noisy trace line'
 check "a token is replaced" '{service=~".+users-service"} | traceId="4bf92f3577b34da6a3ce929d0e0e4736"' 'Bearer ***'
 check "a non-Spring container is collected untouched" '{service=~".+nginx"}' 'start worker process'
 # An empty answer is the success here, so it cannot wait for results like the other checks.
@@ -95,6 +99,11 @@ if grep -q 'retention_period: 30d' <<<"$config" && grep -q 'retention_enabled: t
   echo "ok   retention is 30 days and the compactor enforces it"
 else
   echo "FAIL retention is not 30 days or the compactor does not enforce it"; fail=1
+fi
+if grep -q 'level="INFO"' <<<"$config" && grep -q 'period: 1w' <<<"$config"; then
+  echo "ok   INFO is kept 1 week"
+else
+  echo "FAIL INFO is not kept 1 week"; fail=1
 fi
 
 [ "$fail" -eq 0 ] || { echo "--- alloy"; docker logs "$NET-alloy" 2>&1 | tail -20; }

@@ -27,6 +27,11 @@ schema_config:
 
 limits_config:
   retention_period: 720h
+  # INFO is context, not evidence: it lives a week. WARN, ERROR and lines without a level keep 30 days.
+  retention_stream:
+    - selector: '{level="INFO"}'
+      priority: 1
+      period: 168h
   allow_structured_metadata: true
   ingestion_rate_mb: 4
   ingestion_burst_size_mb: 8

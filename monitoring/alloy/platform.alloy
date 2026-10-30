@@ -46,6 +46,11 @@ loki.process "platform" {
     stage.regex {
       expression = "^\\S+\\s+(?P<level>TRACE|DEBUG|INFO|WARN|ERROR)\\b"
     }
+    // DEBUG and TRACE are noise: never stored.
+    stage.drop {
+      source     = "level"
+      expression = "^(DEBUG|TRACE)$"
+    }
     // [app,traceId,spanId,requestId], plus ,organizationId in users-service.
     stage.regex {
       expression = "\\[[^,\\]\\s]*,(?P<traceId>[0-9a-f]{32})?,(?P<spanId>[0-9a-f]{16})?,(?P<requestId>[^,\\]]*)(?:,(?P<organizationId>[^,\\]]*))?\\]"
