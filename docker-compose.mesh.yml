@@ -1,4 +1,8 @@
 # Server: the tailnet is the only way in. Load after docker-compose.yml (see .env.server.example).
+x-logging: &logging
+  driver: json-file
+  options: {max-size: "10m", max-file: "3"}
+
 services:
   tailscale:
     image: tailscale/tailscale:v1.102.3
@@ -30,6 +34,7 @@ services:
       tpi-users: {aliases: [api-gateway]}
       tpi-data: {}
       tpi-monitoring: {aliases: [prometheus]}
+    logging: *logging
     restart: unless-stopped
     deploy: {resources: {limits: {memory: 128M}}}
 
@@ -45,13 +50,16 @@ services:
         tailscale $$S serve --bg --http=80 http://nginx:3000
         tailscale $$S serve --bg --tcp=8761 tcp://eureka:8761
         tailscale $$S serve --bg --tcp=9092 tcp://event-bus:9092
+        tailscale $$S serve --bg --tcp=3500 tcp://alloy:3500
         tailscale $$S serve status
     volumes: ["tailscale-sock:/var/run/tailscale"]
     depends_on:
       tailscale: {condition: service_healthy}
       nginx: {condition: service_healthy}
       eureka: {condition: service_healthy}
+      alloy: {condition: service_started}
     network_mode: none
+    logging: *logging
     restart: "no"
 
   api-gateway:
@@ -75,6 +83,9 @@ services:
     ports: !reset []
   eureka:
     ports: !reset []
+  alloy:
+    environment:
+      LOGS_ENV: server
   grafana:
     ports: !reset []
     environment:

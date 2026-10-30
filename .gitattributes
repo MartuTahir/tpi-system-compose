@@ -7,3 +7,4 @@
 *.example text eol=lf
 *.template text eol=lf
 *.inc text eol=lf
+*.alloy text eol=lf

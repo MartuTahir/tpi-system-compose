@@ -4,6 +4,7 @@ services:
     image: mysql:8.4
     container_name: __SEGMENT__-db
     restart: unless-stopped
+    logging: {driver: json-file, options: {max-size: "10m", max-file: "3"}}
     environment:
       MYSQL_DATABASE: __SEGMENT__
       MYSQL_USER: __SEGMENT__

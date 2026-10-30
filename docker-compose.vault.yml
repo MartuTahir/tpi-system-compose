@@ -1,6 +1,10 @@
 # Server, with Vault: secrets for mysql, grafana and users-service come from the shared Vault
 # instead of .env. Requires the mesh override (loaded together, see .env.server.example): the
 # Agents reach https://tpi-vault:8200 by MagicDNS, from inside the platform's own sidecar namespace.
+x-logging: &logging
+  driver: json-file
+  options: {max-size: "10m", max-file: "3"}
+
 x-vault-agent: &vault-agent
   image: hashicorp/vault:2.1.1
   command: ["agent", "-config=/vault/config/agent.hcl"]
@@ -8,6 +12,7 @@ x-vault-agent: &vault-agent
   environment:
     VAULT_ADDR: ${VAULT_ADDR:?missing VAULT_ADDR in .env (e.g. https://tpi-vault:8200)}
     VAULT_CACERT: /vault/tls/ca.pem
+  logging: *logging
   restart: unless-stopped
 
 services:

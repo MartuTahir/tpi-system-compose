@@ -1,4 +1,8 @@
 # Whole platform on one PC. Layering and profiles come from COMPOSE_FILE / COMPOSE_PROFILES in .env.
+x-logging: &logging
+  driver: json-file
+  options: {max-size: "10m", max-file: "3"}
+
 services:
 
   # Distroless images have no shell or wget: healthchecks run this static busybox from a volume.
@@ -7,6 +11,7 @@ services:
     command: ["cp", "/bin/busybox", "/hc/busybox"]
     volumes: ["hc:/hc"]
     network_mode: none
+    logging: *logging
     restart: "no"
 
   jwt-keys:
@@ -23,6 +28,7 @@ services:
         chmod 444 /keys/jwt-private.pem /keys/jwks/*.pem
     volumes: ["jwt-secrets:/keys"]
     network_mode: none
+    logging: *logging
     restart: "no"
 
   nginx:
@@ -45,6 +51,7 @@ services:
       webapp: {condition: service_healthy}
       grafana: {condition: service_started}
     networks: [tpi-edge, tpi-front, tpi-monitoring, tpi-users]
+    logging: *logging
     restart: unless-stopped
     deploy: {resources: {limits: {memory: 64M}}}
 
@@ -57,6 +64,7 @@ services:
       timeout: 5s
       retries: 5
     networks: [tpi-front]
+    logging: *logging
     restart: unless-stopped
     deploy: {resources: {limits: {memory: 64M}}}
 
@@ -71,6 +79,7 @@ services:
       retries: 30
       start_period: 30s
     networks: [tpi-users]
+    logging: *logging
     restart: unless-stopped
     deploy: {resources: {limits: {memory: 384M}}}
 
@@ -90,6 +99,7 @@ services:
       retries: 30
       start_period: 20s
     networks: [tpi-data]
+    logging: *logging
     restart: unless-stopped
     deploy: {resources: {limits: {memory: 1G}}}
 
@@ -115,6 +125,7 @@ services:
     depends_on:
       mysql: {condition: service_healthy}
     networks: [tpi-data]
+    logging: *logging
     restart: "no"
 
   redis:
@@ -128,6 +139,7 @@ services:
       timeout: 3s
       retries: 30
     networks: [tpi-data]
+    logging: *logging
     restart: unless-stopped
     deploy: {resources: {limits: {memory: 256M}}}
 
@@ -163,6 +175,7 @@ services:
       start_period: 30s
       start_interval: 5s
     networks: [tpi-users]
+    logging: *logging
     restart: unless-stopped
     deploy: {resources: {limits: {memory: 1G}}}
 
@@ -185,6 +198,7 @@ services:
           sleep "$${RECONCILE_INTERVAL_SECONDS:-60}"
         done
     networks: [tpi-users]
+    logging: *logging
     restart: unless-stopped
     deploy: {resources: {limits: {memory: 256M}}}
 
@@ -267,6 +281,7 @@ services:
       retries: 30
       start_period: 60s
     networks: [tpi-users, tpi-data]
+    logging: *logging
     restart: unless-stopped
     deploy: {resources: {limits: {memory: 768M}}}
 
@@ -301,6 +316,7 @@ services:
       retries: 30
       start_period: 45s
     networks: [tpi-edge, tpi-data, tpi-users]
+    logging: *logging
     restart: unless-stopped
     deploy: {resources: {limits: {memory: 768M}}}
 
@@ -308,12 +324,19 @@ services:
     image: prom/prometheus:v3.13.3
     container_name: prometheus
     user: root   # reads /var/run/docker.sock for label discovery
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+      - --storage.tsdb.retention.time=30d
+      - --storage.tsdb.retention.size=2GB
     ports: ["127.0.0.1:9090:9090"]
     volumes:
+      - prometheus-data:/prometheus
       - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
       - ./monitoring/targets/local:/etc/prometheus/targets:ro
       - /var/run/docker.sock:/var/run/docker.sock:ro
     networks: [tpi-monitoring, tpi-users]
+    logging: *logging
     restart: unless-stopped
     deploy: {resources: {limits: {memory: 256M}}}
 
@@ -330,8 +353,38 @@ services:
       - grafana-data:/var/lib/grafana
       - ./monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
       - ./monitoring/grafana/dashboards:/var/lib/grafana/dashboards:ro
-    depends_on: [prometheus]
+    depends_on: [prometheus, loki]
     networks: [tpi-monitoring]
+    logging: *logging
+    restart: unless-stopped
+    deploy: {resources: {limits: {memory: 256M}}}
+
+  loki:
+    image: grafana/loki:3.7.8
+    container_name: loki
+    command: ["-config.file=/etc/loki/loki.yml"]
+    volumes:
+      - loki-data:/loki
+      - ./monitoring/loki/loki.yml:/etc/loki/loki.yml:ro
+    networks: [tpi-monitoring]
+    logging: *logging
+    restart: unless-stopped
+    deploy: {resources: {limits: {memory: 512M}}}
+
+  alloy:
+    image: grafana/alloy:v1.20.1
+    container_name: alloy
+    user: root   # reads /var/run/docker.sock to tail every container
+    command: ["run", "/etc/alloy/config.alloy", "--storage.path=/var/lib/alloy/data", "--disable-reporting"]
+    environment:
+      LOGS_ENV: local
+    volumes:
+      - alloy-data:/var/lib/alloy/data
+      - ./monitoring/alloy/platform.alloy:/etc/alloy/config.alloy:ro
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    depends_on: [loki]
+    networks: [tpi-monitoring]
+    logging: *logging
     restart: unless-stopped
     deploy: {resources: {limits: {memory: 256M}}}
 
@@ -349,3 +402,6 @@ volumes:
   redis-data: {}
   kafka-data: {}
   grafana-data: {}
+  prometheus-data: {}
+  loki-data: {}
+  alloy-data: {}

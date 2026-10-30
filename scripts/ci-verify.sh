@@ -194,4 +194,13 @@ if command -v docker >/dev/null 2>&1 && docker info >/dev/null 2>&1 && [ -f ngin
   checked=$((checked + 1))
 fi
 
+if command -v docker >/dev/null 2>&1 && docker info >/dev/null 2>&1 && [ -f monitoring/test/logs-pipeline.sh ]; then
+  if bash monitoring/test/logs-pipeline.sh >/dev/null; then
+    echo "OK    logs pipeline"
+  else
+    echo "FAIL  logs pipeline (run bash monitoring/test/logs-pipeline.sh)"; fail=1
+  fi
+  checked=$((checked + 1))
+fi
+
 exit "$fail"

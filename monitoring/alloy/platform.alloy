@@ -1,0 +1,79 @@
+// Every container of this machine: the platform and, in flow A, the micros too.
+discovery.docker "local" {
+  host             = "unix:///var/run/docker.sock"
+  refresh_interval = "5s"
+}
+
+discovery.relabel "local" {
+  targets = discovery.docker.local.targets
+
+  // container_name is the serviceId on the platform: the same value as the Prometheus job.
+  rule {
+    source_labels = ["__meta_docker_container_name"]
+    regex         = "/(.*)"
+    target_label  = "service"
+  }
+}
+
+loki.source.docker "local" {
+  host       = "unix:///var/run/docker.sock"
+  targets    = discovery.relabel.local.output
+  labels     = {env = sys.env("LOGS_ENV")}
+  forward_to = [loki.process.platform.receiver]
+}
+
+// Remote micros (flow B): the Alloy of team/ pushes here. It only accepts writes.
+loki.source.api "remote" {
+  http {
+    listen_address = "0.0.0.0"
+    listen_port    = 3500
+  }
+  labels     = {env = "remote"}
+  forward_to = [loki.process.platform.receiver]
+}
+
+loki.process "platform" {
+  // Spring services only: *-service (variants included), the gateway and Eureka.
+  stage.match {
+    selector = "{service=~\".+-service.*|api-gateway|eureka\"}"
+
+    // A line that does not start with a date or a time belongs to the previous one (stack traces).
+    stage.multiline {
+      firstline     = "^(\\d{4}-\\d{2}-\\d{2}T|\\d{2}:\\d{2}:\\d{2})"
+      max_wait_time = "3s"
+    }
+
+    stage.regex {
+      expression = "^\\S+\\s+(?P<level>TRACE|DEBUG|INFO|WARN|ERROR)\\b"
+    }
+    // [app,traceId,spanId,requestId], plus ,organizationId in users-service.
+    stage.regex {
+      expression = "\\[[^,\\]\\s]*,(?P<traceId>[0-9a-f]{32})?,(?P<spanId>[0-9a-f]{16})?,(?P<requestId>[^,\\]]*)(?:,(?P<organizationId>[^,\\]]*))?\\]"
+    }
+    // accounting (Log4j2): [traceId=... spanId=... requestId=...]
+    stage.regex {
+      expression = "\\[traceId=(?P<traceId>[0-9a-f]{32}) spanId=(?P<spanId>[0-9a-f]{16}) requestId=(?P<requestId>[^\\]\\s]+)\\]"
+    }
+
+    stage.labels {
+      values = {level = ""}
+    }
+    stage.structured_metadata {
+      values = {traceId = "", spanId = "", requestId = "", organizationId = ""}
+    }
+  }
+
+  // A token is never stored.
+  stage.replace {
+    expression = "(?i)bearer\\s+([A-Za-z0-9._~+/=-]+)"
+    replace    = "***"
+  }
+
+  forward_to = [loki.write.loki.receiver]
+}
+
+loki.write "loki" {
+  endpoint {
+    url = "http://loki:3100/loki/api/v1/push"
+  }
+}

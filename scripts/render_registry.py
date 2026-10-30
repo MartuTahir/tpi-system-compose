@@ -42,6 +42,7 @@ TUP_ID = "00000000-0000-4000-8000-000000000001"
 PLATFORM_KEYS = {"segment", "offers", "needs", "team", "account_exempt", "permissions"}
 SERVICE_KEYS = {"image", "segment", "port", "team", "database", "offers", "needs",
                 "account_exempt", "metrics", "permissions"}
+LOGGING = {"driver": "json-file", "options": {"max-size": "10m", "max-file": "3"}}
 ENGINES = {
     "mysql": {
         "template": "team/db/mysql.yml",
@@ -329,6 +330,7 @@ def _micro_service(name: str, e: dict) -> dict:
         "image": e["image"],
         "container_name": name,
         "restart": "unless-stopped",
+        "logging": LOGGING,
         "expose": [str(port), str(port + 1)],
         "environment": {
             "SERVER_PORT": str(port),
