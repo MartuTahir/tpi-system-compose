@@ -2,7 +2,7 @@
 """Validate registry/services.yml and render the files derived from it.
 
 Outputs: registry/generated/{platform.env,micros.yml,clients.txt,permissions.json,permissions.i18n.json} and the
-generated block of .env.example.
+generated block of .env.example. Client rows may include a compact organization_assert JSON field.
 
   scripts/render_registry.py           render and write
   scripts/render_registry.py --check   render in memory, diff against the repo, write nothing
@@ -38,10 +38,10 @@ RESERVED_NAMES = {"api-gateway", "eureka", "eureka-server"}
 TOP_KEYS = {"platform", "services", "organizations", "default_organization_services"}
 ORGANIZATION_KEYS = {"id", "services"}
 ORGANIZATION_ID = re.compile(r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$")
-TUP_ID = "00000000-0000-4000-8000-000000000001"
-PLATFORM_KEYS = {"segment", "offers", "needs", "team", "account_exempt", "permissions"}
+ORGANIZATION_ASSERT_KEYS = {"audiences", "platform_cross_org"}
+PLATFORM_KEYS = {"segment", "offers", "needs", "team", "account_exempt", "permissions", "organization_assert"}
 SERVICE_KEYS = {"image", "segment", "port", "team", "database", "offers", "needs",
-                "account_exempt", "metrics", "permissions"}
+                "account_exempt", "metrics", "permissions", "organization_assert"}
 ENGINES = {
     "mysql": {
         "template": "team/db/mysql.yml",
@@ -251,13 +251,7 @@ def validate(reg) -> list[str]:
                 errors.append(f"organization '{slug}': id is already used by {organization_ids[organization_id]}")
             else:
                 organization_ids[organization_id] = slug
-            if slug == "tup" and organization_id != TUP_ID:
-                errors.append(f"organization 'tup': id must be {TUP_ID}")
             allowed = entry.get("services")
-            if slug == "tup":
-                if allowed != "all":
-                    errors.append("organization 'tup': services must be 'all'")
-                continue
             if not isinstance(allowed, list):
                 errors.append(f"organization '{slug}': services must be a list")
                 continue
@@ -277,6 +271,53 @@ def validate(reg) -> list[str]:
             for scope in entry["needs"]:
                 if scope not in offered:
                     errors.append(f"{name}: needs '{scope}', which nobody offers")
+    for name, entry in [*platform.items(), *services.items()]:
+        if not isinstance(entry, dict) or "organization_assert" not in entry:
+            continue
+        assertion = entry["organization_assert"]
+        if not isinstance(assertion, dict):
+            errors.append(f"{name}: organization_assert must be a mapping")
+            continue
+        if set(assertion) - ORGANIZATION_ASSERT_KEYS:
+            errors.append(f"{name}: organization_assert has unknown keys "
+                          f"{sorted(set(assertion) - ORGANIZATION_ASSERT_KEYS)}")
+        audiences = assertion.get("audiences")
+        if not isinstance(audiences, dict) or not audiences:
+            errors.append(f"{name}: organization_assert.audiences must be a non-empty mapping")
+            audiences = {}
+        if "platform_cross_org" in assertion and assertion["platform_cross_org"] is not True:
+            errors.append(f"{name}: organization_assert.platform_cross_org must be true when present")
+        needs = entry.get("needs") or []
+        if not needs:
+            errors.append(f"{name}: organization_assert requires at least one need")
+        for audience, scopes in audiences.items():
+            if not isinstance(audience, str) or "*" in audience:
+                errors.append(f"{name}: organization_assert audience '{audience}' must be explicit; wildcards are not allowed")
+                audience_valid = False
+            elif audience not in known_services:
+                errors.append(f"{name}: organization_assert names unknown audience '{audience}'")
+                audience_valid = False
+            else:
+                audience_valid = True
+            if not isinstance(scopes, list) or not scopes:
+                errors.append(f"{name}: organization_assert audience '{audience}' scopes must be a non-empty list")
+                continue
+            if all(isinstance(scope, str) for scope in scopes) and len(set(scopes)) != len(scopes):
+                errors.append(f"{name}: organization_assert audience '{audience}' repeats a scope")
+            for scope in scopes:
+                if not isinstance(scope, str):
+                    errors.append(f"{name}: organization_assert audience '{audience}' scopes must be strings")
+                    continue
+                if "*" in scope:
+                    errors.append(f"{name}: organization_assert scope '{scope}' must be explicit; wildcards are not allowed")
+                    continue
+                if scope not in needs:
+                    errors.append(f"{name}: organization_assert scope '{scope}' must appear in needs")
+                owner = offered.get(scope)
+                if owner is None:
+                    errors.append(f"{name}: organization_assert scope '{scope}' must exist in offers")
+                elif audience_valid and owner != audience:
+                    errors.append(f"{name}: organization_assert scope '{scope}' is offered by '{owner}', not audience '{audience}'")
     # The two catalogues stay apart: a person permission never reads as a service scope in logs or docs.
     for code, owner in declared.items():
         if code in offered:
@@ -404,14 +445,11 @@ def render(reg: dict, root: Path = ROOT) -> dict[str, str]:
     env_lines = [f"GATEWAY_ALLOWLIST={','.join(name for name, _ in entries)}"]
     organization_services = {}
     for slug, entry in sorted((reg.get("organizations") or {}).items()):
-        if slug == "tup" and entry.get("services") == "all":
-            organization_services[entry["id"]] = ["*"]
-        else:
-            organization_services[entry["id"]] = sorted(
-                services[service]["segment"] if service in services
-                else platform[service]["segment"]
-                for service in entry.get("services") or []
-            )
+        organization_services[entry["id"]] = sorted(
+            services[service]["segment"] if service in services
+            else platform[service]["segment"]
+            for service in entry.get("services") or []
+        )
     default_organization_segments = [
         services[service]["segment"] if service in services else platform[service]["segment"]
         for service in reg.get("default_organization_services") or []
@@ -455,8 +493,14 @@ def render(reg: dict, root: Path = ROOT) -> dict[str, str]:
     compose = {k: v for k, v in compose.items() if v}
     micros = HEADER + (yaml.safe_dump(compose, sort_keys=False) if compose else "{}\n")
 
-    clients = [f"{name} {e['team']} {','.join(e['needs'])}\n"
-               for name, e in entries if (e or {}).get("needs")]
+    clients = []
+    for name, entry in entries:
+        if not (entry or {}).get("needs"):
+            continue
+        assertion = entry.get("organization_assert")
+        assertion_field = (" organization_assert=" + json.dumps(assertion, sort_keys=True, separators=(",", ":"))
+                           if assertion is not None else "")
+        clients.append(f"{name} {entry['team']} {','.join(entry['needs'])}{assertion_field}\n")
     return {
         "registry/generated/platform.env": HEADER + "\n".join(env_lines) + "\n",
         "registry/generated/micros.yml": micros,

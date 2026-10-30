@@ -48,27 +48,24 @@ class ValidateTest(unittest.TestCase):
     def test_organization_allowlist_rejects_unknown_services(self):
         reg = sample()
         reg["organizations"] = {
-            "tup": {"id": rr.TUP_ID, "services": "all"},
             "campus": {"id": "00000000-0000-4000-8000-000000000002", "services": ["missing-service"]},
         }
         self.assertError(reg, "organization 'campus': unknown service 'missing-service'")
 
-    def test_tup_organization_id_is_fixed_and_services_are_all(self):
+    def test_organization_service_allowlist_must_be_explicit(self):
         reg = sample()
         reg["organizations"] = {
-            "tup": {"id": "00000000-0000-4000-8000-000000000009", "services": ["users-service"]},
+            "campus": {"id": "00000000-0000-4000-8000-000000000002", "services": "all"},
         }
-        errors = rr.validate(reg)
-        self.assertTrue(any("organization 'tup': id must be" in e for e in errors), errors)
-        self.assertTrue(any("organization 'tup': services must be 'all'" in e for e in errors), errors)
+        self.assertError(reg, "organization 'campus': services must be a list")
 
     def test_organization_ids_must_be_unique(self):
         reg = sample()
         reg["organizations"] = {
-            "tup": {"id": rr.TUP_ID, "services": "all"},
-            "campus": {"id": rr.TUP_ID, "services": []},
+            "campus": {"id": "00000000-0000-4000-8000-000000000002", "services": []},
+            "annex": {"id": "00000000-0000-4000-8000-000000000002", "services": []},
         }
-        self.assertError(reg, "organization 'campus': id is already used by tup")
+        self.assertError(reg, "organization 'annex': id is already used by campus")
 
     def test_default_organization_services_reject_unknown_and_duplicate_services(self):
         reg = sample()
@@ -108,6 +105,64 @@ class ValidateTest(unittest.TestCase):
         reg = sample()
         reg["services"]["course-service"]["needs"] = ["billing.read"]
         self.assertError(reg, "needs 'billing.read', which nobody offers")
+
+    def test_organization_assert_is_emitted_with_explicit_audience_and_scopes(self):
+        reg = sample()
+        reg["services"]["course-service"]["organization_assert"] = {
+            "audiences": {"users-service": ["users.profile.read"]},
+        }
+        self.assertEqual(rr.validate(reg), [])
+        clients = rr.render(reg, ROOT)["registry/generated/clients.txt"]
+        self.assertIn(
+            'course-service cursos users.profile.read organization_assert={"audiences":{"users-service":["users.profile.read"]}}',
+            clients,
+        )
+
+    def test_organization_assert_rejects_unknown_audience(self):
+        reg = sample()
+        reg["services"]["course-service"]["organization_assert"] = {
+            "audiences": {"missing-service": ["users.profile.read"]},
+        }
+        self.assertError(reg, "organization_assert names unknown audience 'missing-service'")
+
+    def test_organization_assert_audience_must_offer_its_scopes(self):
+        reg = sample()
+        reg["services"]["course-service"]["organization_assert"] = {
+            "audiences": {"course-service": ["users.profile.read"]},
+        }
+        self.assertError(reg, "is offered by 'users-service', not audience 'course-service'")
+
+    def test_organization_assert_scopes_must_be_in_needs_and_offers(self):
+        reg = sample()
+        reg["services"]["course-service"]["organization_assert"] = {
+            "audiences": {"course-service": ["course.enrollment.read"]},
+        }
+        self.assertError(reg, "organization_assert scope 'course.enrollment.read' must appear in needs")
+        reg["services"]["course-service"]["organization_assert"] = {
+            "audiences": {"users-service": ["users.missing.read"]},
+        }
+        self.assertError(reg, "organization_assert scope 'users.missing.read' must exist in offers")
+
+    def test_organization_assert_rejects_wildcards(self):
+        reg = sample()
+        reg["services"]["course-service"]["organization_assert"] = {
+            "audiences": {"*": ["users.profile.read"]},
+        }
+        self.assertError(reg, "wildcards are not allowed")
+        reg["services"]["course-service"]["organization_assert"] = {
+            "audiences": {"users-service": ["users.*.read"]},
+        }
+        self.assertError(reg, "wildcards are not allowed")
+
+    def test_organization_assert_platform_cross_org_must_be_explicit_true(self):
+        reg = sample()
+        reg["services"]["course-service"]["organization_assert"] = {
+            "audiences": {"users-service": ["users.profile.read"]},
+            "platform_cross_org": True,
+        }
+        self.assertEqual(rr.validate(reg), [])
+        reg["services"]["course-service"]["organization_assert"]["platform_cross_org"] = False
+        self.assertError(reg, "organization_assert.platform_cross_org must be true when present")
 
     def test_duplicate_management_port(self):
         reg = sample()
@@ -364,7 +419,7 @@ class RenderTest(unittest.TestCase):
         reg = sample()
         reg["default_organization_services"] = ["users-service"]
         reg["organizations"] = {
-            "tup": {"id": rr.TUP_ID, "services": "all"},
+            "dev": {"id": "00000000-0000-4000-8000-000000000003", "services": ["market-service"]},
             "campus": {"id": "00000000-0000-4000-8000-000000000002", "services": ["course-service"]},
         }
         env = rr.render(reg, ROOT)["registry/generated/platform.env"]
@@ -374,7 +429,7 @@ class RenderTest(unittest.TestCase):
         self.assertEqual(properties["gateway"]["organizations"], {
             "default-enabled-services": ["users"],
             "enabled-services": {
-                rr.TUP_ID: ["*"],
+                "00000000-0000-4000-8000-000000000003": ["market"],
                 "00000000-0000-4000-8000-000000000002": ["course"],
             },
         })
@@ -412,6 +467,14 @@ class RenderTest(unittest.TestCase):
         lines = self.out["registry/generated/clients.txt"].splitlines()[1:]
         self.assertEqual(lines, ["course-service cursos users.profile.read",
                                  "market-service mercado course.enrollment.read"])
+
+    def test_client_without_organization_assert_does_not_emit_the_field(self):
+        clients = self.out["registry/generated/clients.txt"]
+        self.assertNotIn("organization_assert=", clients)
+
+    def test_generated_files_do_not_contain_the_legacy_tup_uuid(self):
+        generated = "".join(self.out.values())
+        self.assertNotIn("00000000-0000-4000-8000-000000000001", generated)
 
     def test_env_block_lists_secrets_of_services_with_image(self):
         block = self.out[".env.example#block"]

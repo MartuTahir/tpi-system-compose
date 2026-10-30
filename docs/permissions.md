@@ -1,10 +1,11 @@
 # Permission catalogue
 
-The registry declares two different catalogues. Keep them apart:
+The registry declares two separate catalogues and a client policy. Keep them apart:
 
-| Catalogue | Key in `registry/services.yml` | Answers | Generated into |
+| Registry data | Key in `registry/services.yml` | Answers | Generated into |
 |---|---|---|---|
 | Service scopes | `offers` / `needs` | Which **service** may call which service | `USERS_SCOPE_CATALOG` in `platform.env` |
+| Organization assertion | `organization_assert` | Which existing audience and scope pairs a client may request with an organization | Optional fourth field in `clients.txt` |
 | Person permissions | `permissions` | Which **person** may do what | `registry/generated/permissions.json` |
 
 A scope is requested by a service client. A permission is held by a person through packs, extras and denials, and is
@@ -108,11 +109,34 @@ to it, so the service sets `authz.users-base-url=${USERS_AUTHZ_BASE_URL}`. The r
 `AUTHZ_CATALOG_PATH=/etc/tpi/permissions.json` and mounts `registry/generated/permissions.json` read-only at that path
 for each running consumer. This is separate from `USERS_PERMISSIONS_CATALOG_PATH`, which configures Users itself.
 
-The renderer also writes every service client and its granted scopes to `registry/generated/clients.txt`. When a
-consumer adds `users.authz.read` to `needs`, use that generated row to seed the corresponding Vault client and Users
-grant with `scripts/seed-service-client-v2.sh --team <team> <service-id> <scope-list>`. The script writes the generated
-client secret to Vault and the scope grant to Users; do not put the secret in this repository. A registry declaration
-does not provision runtime credentials or grants.
+The renderer writes every service client to `registry/generated/clients.txt`. Each row starts with
+`<client_id> <team> <scope,scope>`, which is the input for manual client seeding. If the client has
+`organization_assert`, the row has a fourth field:
+`organization_assert=<compact-json-object>`. That field is policy metadata, not a service scope, and must not be
+passed as an argument to `scripts/seed-service-client-v2.sh`.
+
+The registry form is:
+
+```yaml
+organization_assert:
+  audiences:
+    course-service: [course.enrollment.read, course.parameters.read]
+  platform_cross_org: true
+```
+
+`audiences` is a mapping from the service ID used as the token audience to the exact scopes the client may request
+with an organization. Every audience must exist, and every listed scope must appear in that client's `needs` and in
+that audience's `offers`. Wildcards are rejected. `platform_cross_org` is optional and may only be present as
+`true`; omit it for ordinary organization context. If `organization_assert` is absent, Users must not issue an
+organization claim for that client. The compact JSON value preserves this object under the field of the same name, so
+the Users worker can parse it without interpreting a scope string.
+
+Today, Users loads `USERS_SCOPE_CATALOG` from `registry/generated/platform.env` at runtime and reads person permissions
+from `registry/generated/permissions.json`. Client IDs and scope grants are listed in `clients.txt` for the existing
+manual seed procedure; the registry does not provision credentials or grants. When a consumer adds `users.authz.read`
+to `needs`, use the first three fields of its generated row with
+`scripts/seed-service-client-v2.sh --team <team> <service-id> <scope-list>`. The script writes the generated client
+secret to Vault and the scope grant to Users; do not put the secret in this repository.
 
 The platform `users-service` also receives `AUTHZ_CATALOG_PATH=/etc/tpi/permissions.json` and mounts the same
 read-only catalogue. Its `AUTHZ_MODE` defaults to `on` and must remain `on` in the platform `.env`.
