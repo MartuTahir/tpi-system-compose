@@ -23,7 +23,8 @@ docker network create --subnet 198.51.100.0/24 "$OUT" >/dev/null
 docker run -d --name "$NET-echo" --network "$NET" \
   --network-alias api-gateway --network-alias webapp --network-alias grafana --network-alias garage \
   -v "$PWD/nginx/test/echo.js:/echo/echo.js:ro" node:22-alpine node /echo/echo.js >/dev/null
-docker run -d --name "$NET-edge" --network "$NET" --network-alias edge -p 127.0.0.1::3000 -e WEBAPP_PORT=8080 \
+docker run -d --name "$NET-edge" --network "$NET" --network-alias edge -p 127.0.0.1::3000 \
+  -e WEBAPP_PORT=8080 -e MESH_ADDRESS=mesh-fixture.invalid \
   -v "$PWD/$WORK/default.conf.template:/etc/nginx/templates/default.conf.template:ro" \
   -v "$PWD/nginx/proxy-common.inc:/etc/nginx/conf.d/proxy-common.inc:ro" nginx:1.27-alpine >/dev/null
 docker network connect --alias edge "$OUT" "$NET-edge"

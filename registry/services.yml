@@ -1193,6 +1193,7 @@ services:
     - course.enrollment.read
     - llm.open-answer.grade
     - users.authz.read
+    - users.directory.by-ids
     - users.profile.read
     organization_assert:
       audiences:
@@ -1473,6 +1474,7 @@ services:
     - sandbox.executions.use
     needs:
     - users.authz.read
+    - practical-challenge.ping.read
     permissions:
     - code: sandbox.dry-run.read
       label: "Sandbox: ver pruebas de configuración"
@@ -1588,6 +1590,10 @@ services:
     - users.authz.read
     - users.authz.on-behalf-of
     - backoffice.git.organization-repository.read
+    - assessment.ingest
+    - assessment.git
+    - assessment.ai
+    - assessment.submit
     organization_assert:
       audiences:
         engine-challenge-service:

@@ -116,6 +116,17 @@ server {
         return 200 "ok\n";
     }
 
+    # Public launcher scripts carry the one-use bootstrap in the query: exact routes only, no logs.
+    # Spring maps matrix params on any segment to the same handler, so tolerate them here.
+    location ~ "^/api(;[^/]*)?/practical-challenge(;[^/]*)?/public(;[^/]*)?/teacher-git(;[^/]*)?/clone\.(ps1|sh)(;[^/]*)?$" {
+        proxy_pass http://api_gateway;
+        include /etc/nginx/conf.d/proxy-common.inc;
+        access_log off;
+        error_log /dev/null;
+        proxy_read_timeout 30s;
+        proxy_send_timeout 30s;
+    }
+
     location /api/ {
         proxy_pass http://api_gateway;
         include /etc/nginx/conf.d/proxy-common.inc;
