@@ -1139,6 +1139,7 @@ services:
     - course.enrollment.read
     - llm.open-answer.grade
     - users.authz.read
+    - users.directory.by-ids
     - users.profile.read
     permissions:
     - code: theoretical-challenge.anonymization.read
