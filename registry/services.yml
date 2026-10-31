@@ -1407,6 +1407,7 @@ services:
     - sandbox.executions.use
     needs:
     - users.authz.read
+    - practical-challenge.ping.read
     permissions:
     - code: sandbox.dry-run.read
       label: "Sandbox: ver pruebas de configuración"
@@ -1522,6 +1523,10 @@ services:
     - users.authz.read
     - users.authz.on-behalf-of
     - backoffice.git.organization-repository.read
+    - assessment.ingest
+    - assessment.git
+    - assessment.ai
+    - assessment.submit
     permissions:
     - code: practical-challenge.assessment-evidence.erase
       label: "Borrar evidencia"

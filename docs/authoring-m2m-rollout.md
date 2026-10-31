@@ -29,6 +29,9 @@ client, which rotates the secret and can drop token types.
 Touch Vault only if the client credential itself must rotate. A scope change is not a reason to
 rotate it, and `APP_CLIENT_SECRET` stays as it is.
 
+The assessment session scopes and the Sandbox ping grant follow the same in-place rule; see
+[Practical challenge client grants rollout](practical-challenge-grants-rollout.md).
+
 ## Smoke test
 
 Use the existing `practical-challenge-service` client-credentials **service** token, not a
