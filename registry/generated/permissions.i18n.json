@@ -1,5 +1,5 @@
 {
-  "revision": "1e30d56a3dfb9fd6c5f68b484e9b04958f2f0688dfc6c721d4103572fc9f1490",
+  "revision": "90eb7e8ba03bd8abb1278f31f26958866e0c594f324aa684416e9e9a2ffcc570",
   "permissions": [
     {
       "code": "accounting.account-self.read",
@@ -782,11 +782,6 @@
       "description_en": "Manage evaluator skills in the organization."
     },
     {
-      "code": "market.assigned-market.read",
-      "label_en": "Assigned markets: view",
-      "description_en": "View assigned markets in the organization."
-    },
-    {
       "code": "market.auction-management.read",
       "label_en": "Auction management: view",
       "description_en": "View drafts, scheduled auctions and the detail of any auction in the organization."
@@ -845,11 +840,6 @@
       "code": "market.goal.write",
       "label_en": "Manage goals",
       "description_en": "Create and manage goals in the organization."
-    },
-    {
-      "code": "market.offer-status.write",
-      "label_en": "Change offer status",
-      "description_en": "Change the status of the organization's offers."
     },
     {
       "code": "market.offer.read",

@@ -2349,13 +2349,6 @@ services:
     - users.authz.read
     - course.parameters.read
     permissions:
-    - code: market.assigned-market.read
-      label: "Mercados asignados: ver"
-      label_en: "Assigned markets: view"
-      description: "Consultar los mercados asignados dentro de la organización."
-      description_en: "View assigned markets in the organization."
-      scope: organization
-      default_packs: [PROFESSOR, STUDENT]
     - code: market.auction-management.read
       label: "Subastas de gestión: ver"
       label_en: "Auction management: view"
@@ -2444,13 +2437,6 @@ services:
       description_en: "Create and manage goals in the organization."
       scope: organization
       default_packs: [ADMIN, GESTOR, PROFESSOR]
-    - code: market.offer-status.write
-      label: "Cambiar estado de oferta"
-      label_en: "Change offer status"
-      description: "Cambiar el estado de ofertas de la organización."
-      description_en: "Change the status of the organization's offers."
-      scope: organization
-      default_packs: [ADMIN, GESTOR]
     - code: market.offer.read
       label: "Ver detalle de oferta"
       label_en: "View offer details"
