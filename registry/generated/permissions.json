@@ -1,5 +1,5 @@
 {
-  "revision": "1e30d56a3dfb9fd6c5f68b484e9b04958f2f0688dfc6c721d4103572fc9f1490",
+  "revision": "7fc54307a408b18683cf31513c9bc471dc0d87ff38b7eb300d8c6d985fdae737",
   "permissions": [
     {
       "code": "accounting.account-self.read",
@@ -3525,6 +3525,16 @@
       ]
     },
     {
+      "code": "users.full-profile.read",
+      "label": "Perfiles completos: ver",
+      "description": "Consultar el perfil completo de las personas de la organizaci\u00f3n, incluido correo, legajo y estado de cuenta",
+      "scope": "organization",
+      "service": "users-service",
+      "default_packs": [
+        "ADMIN"
+      ]
+    },
+    {
       "code": "users.invitations.write",
       "label": "Invitaciones: revocar",
       "description": "Revocar invitaciones pendientes",
@@ -3602,6 +3612,19 @@
       "service": "users-service",
       "default_packs": [
         "PLATFORM_SUPER_ADMIN"
+      ]
+    },
+    {
+      "code": "users.profile-card.read",
+      "label": "Tarjetas de perfil: ver",
+      "description": "Consultar la tarjeta de perfil de una persona de la organizaci\u00f3n sin correo, legajo ni estado de cuenta",
+      "scope": "organization",
+      "service": "users-service",
+      "default_packs": [
+        "ADMIN",
+        "GESTOR",
+        "PROFESSOR",
+        "STUDENT"
       ]
     },
     {

@@ -24,6 +24,20 @@ platform:
       description_en: "Look up the organization's professors and managers and view public profiles, without access to account administration"
       scope: organization
       default_packs: [ADMIN, GESTOR, PROFESSOR]
+    - code: users.full-profile.read
+      label: "Perfiles completos: ver"
+      label_en: "Full profiles: view"
+      description: "Consultar el perfil completo de las personas de la organización, incluido correo, legajo y estado de cuenta"
+      description_en: "View full profiles of people in the organization, including email, student number, and account status"
+      scope: organization
+      default_packs: [ADMIN]
+    - code: users.profile-card.read
+      label: "Tarjetas de perfil: ver"
+      label_en: "Profile cards: view"
+      description: "Consultar la tarjeta de perfil de una persona de la organización sin correo, legajo ni estado de cuenta"
+      description_en: "View a person's profile card in the organization without email, student number, or account status"
+      scope: organization
+      default_packs: [ADMIN, GESTOR, PROFESSOR, STUDENT]
     - code: users.users.write
       label: "Usuarios: dar de baja"
       label_en: "Users: deactivate"
