@@ -45,9 +45,9 @@ written to `clients.txt`, so it never reaches Users and cannot grant anything at
   catch-all; the Backoffice must send the organization before it enables that T07 route.
 
 Everything else stays declared in `organization_assert`. In particular `theoretical-challenge-service` asserts
-`users.directory.by-ids` for `POST /api/users/by-ids?organization_id=`, and `engine-challenge-service` and
-`sandbox-service` assert `practical-challenge.ping.read` because they call tenant-scoped Practical routes with a
-persisted organization.
+`users.directory.by-ids` for `POST /api/users/by-ids?organization_id=`, `engine-challenge-service` asserts
+`practical-challenge.ping.read` and `practical-challenge.challenge-copy.write`, and `sandbox-service` asserts
+`practical-challenge.ping.read`, because they call tenant-scoped Practical routes with a persisted organization.
 
 ## Modes and permission consumers
 
