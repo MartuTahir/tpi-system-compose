@@ -1934,6 +1934,7 @@ services:
     - challenges.catalog.read
     - attempts.open.read
     - practical-challenge.ai-evaluation.write
+    - engine-challenge.attempt.status.read
     needs:
     - course.enrollment.read
     - course.teaching-membership.read
