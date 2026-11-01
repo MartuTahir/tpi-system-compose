@@ -65,7 +65,7 @@ class IdentityConfigTest(unittest.TestCase):
 
         self.assertNotIn("MULTI_ORG_MODE", gateway)
 
-    def test_tup_organization_uses_gateway_wildcard_service_matrix(self):
+    def test_active_organizations_use_the_default_service_matrix(self):
         users = self.registry["platform"]["users-service"]
         self.assertIn("users.authz.read", users["offers"])
 
@@ -74,12 +74,17 @@ class IdentityConfigTest(unittest.TestCase):
             source.get("path") == "registry/generated/platform.env"
             for source in gateway["env_file"]
         ))
-        tup_id = "00000000-0000-4000-8000-000000000001"
         self.assertNotIn("GATEWAY_TUP_ORGANIZATION_ID", self.platform_env)
+        # The registry never hard-codes an organization UUID: every organization uses the default matrix.
+        self.assertNotIn("00000000-0000-4000-8000-000000000001", self.platform_env)
         line = next(line for line in self.platform_env.splitlines()
                     if line.startswith("SPRING_APPLICATION_JSON="))
-        properties = json.loads(line.split("=", 1)[1])
-        self.assertEqual(properties["gateway"]["organizations"]["enabled-services"], {tup_id: ["*"]})
+        organizations = json.loads(line.split("=", 1)[1])["gateway"]["organizations"]
+        self.assertNotIn("enabled-services", organizations)
+        entries = {**self.registry["platform"], **self.registry["services"]}
+        expected = [entries[service]["segment"]
+                    for service in self.registry["default_organization_services"]]
+        self.assertEqual(organizations["default-enabled-services"], expected)
 
     def test_redis_timeouts_are_explicit(self):
         self.assertIn("REDIS_CONNECT_TIMEOUT=PT2S", self.users_env)

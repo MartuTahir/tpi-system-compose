@@ -12,10 +12,21 @@
 #
 # What it does, in this order:
 #   1. generates the clientSecret;
-#   2. writes it, in clear, to Vault: secret/tpi/shared/clients/<team>, where the
-#      owning team's AppRole can read it;
+#   2. writes it, in clear, to Vault (see "Several clients in one team" below);
 #   3. stores its BCrypt hash in MySQL (service_clients.secret_hash), which is
 #      all users-service ever needs to verify it.
+#
+# Several clients in one team: a team's Vault namespace has ONE secret/tpi/shared/clients/<team>
+# (client_id + client_secret) and ONE APP_CLIENT_SECRET in secret/tpi/<team>/env, so two micros of
+# the same team (sandbox-service and community-service in g08) used to overwrite each other and the
+# loser got 401 USERS_INVALID_CREDENTIALS. Now every client has its own slot:
+#   - secret/tpi/shared/clients/<team>/<clientId>  the operator's record of that client;
+#   - APP_CLIENT_SECRET_<CLIENT_ID> in secret/tpi/<team>/env  (upper case, dashes to underscores:
+#     APP_CLIENT_SECRET_SANDBOX_SERVICE), the key that micro must read.
+# The first client of a team (the one already named in secret/tpi/shared/clients/<team>, or the
+# first one seeded) is its primary client: it also keeps the legacy slots (secret/tpi/shared/clients/<team>
+# and APP_CLIENT_SECRET) that handover.sh and team/verify.sh read, so teams with a single client
+# change nothing. A later client of the team never touches those legacy slots.
 # Vault goes first: if the MySQL step fails, run it again (both steps are
 # idempotent: Vault gets a new version, MySQL deletes and recreates).
 #
@@ -112,8 +123,17 @@ export MYSQL_PWD
 
 SECRET="$(openssl rand -base64 48 | tr -dc 'A-Za-z0-9' | head -c 40)"
 
-printf '%s' "$SECRET" | vault_cli kv put -mount=secret "tpi/shared/clients/$TEAM" \
+ENV_KEY="APP_CLIENT_SECRET_$(printf '%s' "$CLIENT_ID" | tr 'a-z-' 'A-Z_')"
+# Who holds the legacy team slots today? Empty when nobody does yet.
+PRIMARY_ID="$(vault_cli kv get -mount=secret -field=client_id "tpi/shared/clients/$TEAM" </dev/null 2>/dev/null || true)"
+if [ -z "$PRIMARY_ID" ] || [ "$PRIMARY_ID" = "$CLIENT_ID" ]; then PRIMARY=1; else PRIMARY=0; fi
+
+printf '%s' "$SECRET" | vault_cli kv put -mount=secret "tpi/shared/clients/$TEAM/$CLIENT_ID" \
   client_id="$CLIENT_ID" client_secret=- >/dev/null
+if [ "$PRIMARY" -eq 1 ]; then
+  printf '%s' "$SECRET" | vault_cli kv put -mount=secret "tpi/shared/clients/$TEAM" \
+    client_id="$CLIENT_ID" client_secret=- >/dev/null
+fi
 
 # The team's Agent renders secret/tpi/<team>/env into the micro's app.env, so the client
 # secret goes there too: the team reads its own app.env and no file is copied around.
@@ -123,7 +143,9 @@ printf '%s' "$SECRET" | vault_cli kv put -mount=secret "tpi/shared/clients/$TEAM
 TEAM_TOKEN="$(VAULT_TOKEN= vault_cli write -field=token auth/approle/login \
   role_id="$(vault_cli read -field=role_id "auth/approle/role/$TEAM/role-id" </dev/null)" \
   secret_id="$(vault_cli write -f -field=secret_id "auth/approle/role/$TEAM/secret-id" </dev/null)" </dev/null)"
-VAULT_TOKEN="$TEAM_TOKEN" vault_cli kv patch -mount=secret "tpi/$TEAM/env" APP_CLIENT_SECRET="$SECRET" >/dev/null
+ENV_PATCH=("$ENV_KEY=$SECRET")
+if [ "$PRIMARY" -eq 1 ]; then ENV_PATCH+=("APP_CLIENT_SECRET=$SECRET"); fi
+VAULT_TOKEN="$TEAM_TOKEN" vault_cli kv patch -mount=secret "tpi/$TEAM/env" "${ENV_PATCH[@]}" >/dev/null
 
 # BCrypt cost 12, the project standard. htpasswd comes from a throwaway image
 # so we do not depend on it being installed on the machine. The password is read
@@ -154,6 +176,11 @@ fi
 
 printf '%s\n' "$SQL" | docker compose exec -T -e MYSQL_PWD mysql mysql -uusers_service users
 
+if [ "$PRIMARY" -eq 1 ]; then
+  PRIMARY_LINE="               It is the primary client of ${TEAM}: APP_CLIENT_SECRET carries the same value."$'\n'
+else
+  PRIMARY_LINE="               ${PRIMARY_ID} is the primary client of ${TEAM}, so APP_CLIENT_SECRET was NOT touched:"$'\n'"               this micro must read ${ENV_KEY} (e.g. app.client-secret=\${${ENV_KEY}:\${APP_CLIENT_SECRET:}})."$'\n'
+fi
 TOKEN_TYPES_LINE=""
 if [ "${#TOKEN_TYPES[@]}" -gt 0 ]; then TOKEN_TYPES_LINE="    token types: ${TOKEN_TYPES[*]}"$'\n'; fi
 cat <<FIN
@@ -162,10 +189,10 @@ cat <<FIN
     client_id: ${CLIENT_ID}
     team:      ${TEAM}
     scopes:    ${SCOPES}
-${TOKEN_TYPES_LINE}    secret:    Vault, secret/tpi/shared/clients/${TEAM} (field client_secret) and
-               secret/tpi/${TEAM}/env (APP_CLIENT_SECRET), which the team's Agent
+${TOKEN_TYPES_LINE}    secret:    Vault, secret/tpi/shared/clients/${TEAM}/${CLIENT_ID} (field client_secret) and
+               secret/tpi/${TEAM}/env (${ENV_KEY}), which the team's Agent
                renders into the micro's app.env.
-
+${PRIMARY_LINE}
   The owning team reads it with its own AppRole; nobody has to pass it around.
 
   How the owning team uses it — WATCH OUT, grant_type is required:

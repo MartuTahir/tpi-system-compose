@@ -1,5 +1,5 @@
 {
-  "revision": "5c3a184c932df624b4ce633a9b94a15479ede015a5251e6446389d2de51d024d",
+  "revision": "7fc54307a408b18683cf31513c9bc471dc0d87ff38b7eb300d8c6d985fdae737",
   "permissions": [
     {
       "code": "accounting.account-self.read",
@@ -114,7 +114,7 @@
     {
       "code": "backoffice.git.write",
       "label_en": "Git integration: manage",
-      "description_en": "Manage the global Git installation and repository"
+      "description_en": "Manage the organization's Git installation and repository"
     },
     {
       "code": "backoffice.global-parameters.read",
@@ -1592,6 +1592,11 @@
       "description_en": "Look up the organization's professors and managers and view public profiles, without access to account administration"
     },
     {
+      "code": "users.full-profile.read",
+      "label_en": "Full profiles: view",
+      "description_en": "View full profiles of people in the organization, including email, student number, and account status"
+    },
+    {
       "code": "users.invitations.write",
       "label_en": "Invitations: revoke",
       "description_en": "Revoke pending invitations"
@@ -1630,6 +1635,11 @@
       "code": "users.platform-settings.write",
       "label_en": "Platform settings: manage",
       "description_en": "View and update the platform-wide settings."
+    },
+    {
+      "code": "users.profile-card.read",
+      "label_en": "Profile cards: view",
+      "description_en": "View a person's profile card in the organization without email, student number, or account status"
     },
     {
       "code": "users.roles.write",

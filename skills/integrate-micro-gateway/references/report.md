@@ -12,6 +12,10 @@ Exactly one registry entry. `database` is detected from pom.xml: `mysql-connecto
       database: <mysql|postgres|none>
       offers: [<scopes others ask for to call it>]     # omit if none
       needs: [<scopes it asks for to call others>]     # omit if none
+      organization_assert:                             # every need that runs with an organization
+        audiences:                                     # audience service id -> scopes it may assert
+          <audience-service-id>: [<scope>]
+      organization_exempt: [<scope that never runs with an organization>]  # the rest of needs; justify it in docs/organization-rollout.md
       image: ghcr.io/2026-p4-be/<repo>:<version>        # only once the repo publishes from main
 
 ## 2. Open the onboarding issue

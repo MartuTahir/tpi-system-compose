@@ -1,5 +1,5 @@
 {
-  "revision": "5c3a184c932df624b4ce633a9b94a15479ede015a5251e6446389d2de51d024d",
+  "revision": "7fc54307a408b18683cf31513c9bc471dc0d87ff38b7eb300d8c6d985fdae737",
   "permissions": [
     {
       "code": "accounting.account-self.read",
@@ -233,11 +233,11 @@
     {
       "code": "backoffice.git.write",
       "label": "Integraci\u00f3n Git: gestionar",
-      "description": "Gestionar la instalaci\u00f3n y el repositorio Git global",
-      "scope": "platform",
+      "description": "Gestionar la instalaci\u00f3n y el repositorio Git de la organizaci\u00f3n",
+      "scope": "organization",
       "service": "backoffice-service",
       "default_packs": [
-        "PLATFORM_SUPER_ADMIN"
+        "ADMIN"
       ]
     },
     {
@@ -3525,6 +3525,16 @@
       ]
     },
     {
+      "code": "users.full-profile.read",
+      "label": "Perfiles completos: ver",
+      "description": "Consultar el perfil completo de las personas de la organizaci\u00f3n, incluido correo, legajo y estado de cuenta",
+      "scope": "organization",
+      "service": "users-service",
+      "default_packs": [
+        "ADMIN"
+      ]
+    },
+    {
       "code": "users.invitations.write",
       "label": "Invitaciones: revocar",
       "description": "Revocar invitaciones pendientes",
@@ -3602,6 +3612,19 @@
       "service": "users-service",
       "default_packs": [
         "PLATFORM_SUPER_ADMIN"
+      ]
+    },
+    {
+      "code": "users.profile-card.read",
+      "label": "Tarjetas de perfil: ver",
+      "description": "Consultar la tarjeta de perfil de una persona de la organizaci\u00f3n sin correo, legajo ni estado de cuenta",
+      "scope": "organization",
+      "service": "users-service",
+      "default_packs": [
+        "ADMIN",
+        "GESTOR",
+        "PROFESSOR",
+        "STUDENT"
       ]
     },
     {

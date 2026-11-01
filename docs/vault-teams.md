@@ -46,6 +46,13 @@ created you an account.)
 - `APP_CLIENT_SECRET`: when your micro calls another one (your registry entry declares `needs`), the
   service client Identity registers lands in the same secret, so the micro reads it from `app.env`
   and no secret is copied by hand.
+- `APP_CLIENT_SECRET_<CLIENT_ID>` (upper case, dashes to underscores, e.g. `APP_CLIENT_SECRET_SANDBOX_SERVICE`):
+  the same credential under a per-client key. A team with two micros that call other services has two
+  clients, and one `APP_CLIENT_SECRET` cannot hold both. `APP_CLIENT_SECRET` belongs to the team's
+  first client (the one named in `secret/tpi/shared/clients/<team>`); any later client of the team
+  only gets its own key, so the micro must read it, with the legacy key as fallback:
+  `app.client-secret=${APP_CLIENT_SECRET_SANDBOX_SERVICE:${APP_CLIENT_SECRET:}}`. Identity's copy of every
+  client is `secret/tpi/shared/clients/<team>/<clientId>`, which the operator can read; the team's AppRole cannot.
 
 The handover script also gives the client secret to the consumer's `.env` for deployments that do not load
 Vault Agent. A later reseed rotates Vault but cannot update that local file. `./verify.sh mesh` compares

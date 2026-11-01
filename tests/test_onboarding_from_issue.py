@@ -22,6 +22,9 @@ course-service:
   team: cursos
   database: postgres
   needs: [users.profile.read]
+  organization_assert:
+    audiences:
+      users-service: [users.profile.read]
 ```
 
 ### Team members for Vault (space-separated)
@@ -101,6 +104,9 @@ FILE_YAML = """course-service:
   team: cursos
   database: postgres
   needs: [users.profile.read]
+  organization_assert:
+    audiences:
+      users-service: [users.profile.read]
 """
 
 REGISTRY_OK = """platform:
