@@ -1350,6 +1350,7 @@ services:
     offers:
     - accounting.account.read
     - accounting.reservation.write
+    - accounting.reward.write
     needs:
     - course.enrollment.read
     - backoffice.parameters.read
