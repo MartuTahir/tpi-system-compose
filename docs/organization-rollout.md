@@ -14,7 +14,7 @@ The optional `organizations` mapping adds UUID-specific route overrides. Every e
 list; an empty list disables all service segments for that organization. There is no `all` value or special TUP entry.
 The current default list already names the registered services, so the registry does not need a development-organization
 override. Users alone seeds the TUP organization; the registry and generated files contain no TUP UUID. No
-`dev_organization_id` Flyway placeholder exists: nothing in this repository or in the services' configuration defines
+`dev_organization_id` Flyway placeholder exists: nothing in this repository or in Users' configuration defines
 `DEV_ORGANIZATION_ID`, and this renderer neither sets nor substitutes it. The explicit default list covers all
 registered services. If a future development override is needed, extend the renderer to accept an explicit UUID rather
 than adding a literal one to the registry. The renderer validates explicit UUIDs and service names and writes the
