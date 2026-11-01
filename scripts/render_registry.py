@@ -35,13 +35,15 @@ DEFAULT_PACKS = {"organization": {"STUDENT", "PROFESSOR", "GESTOR", "ADMIN"}, "p
 # The first part of a permission is its service's segment; this extra one is reserved to users-service.
 RESERVED_SEGMENT = "platform"
 RESERVED_NAMES = {"api-gateway", "eureka", "eureka-server"}
-TOP_KEYS = {"platform", "services", "organizations", "default_organization_services"}
+TOP_KEYS = {"platform", "services", "organizations", "default_organization_services",
+            "default_organization_excluded_services"}
 ORGANIZATION_KEYS = {"id", "services"}
 ORGANIZATION_ID = re.compile(r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$")
 ORGANIZATION_ASSERT_KEYS = {"audiences", "platform_cross_org"}
-PLATFORM_KEYS = {"segment", "offers", "needs", "team", "account_exempt", "permissions", "organization_assert"}
+PLATFORM_KEYS = {"segment", "offers", "needs", "team", "account_exempt", "permissions",
+                 "organization_assert", "organization_exempt"}
 SERVICE_KEYS = {"image", "segment", "port", "team", "database", "offers", "needs",
-                "account_exempt", "metrics", "permissions", "organization_assert"}
+                "account_exempt", "metrics", "permissions", "organization_assert", "organization_exempt"}
 ENGINES = {
     "mysql": {
         "template": "team/db/mysql.yml",
@@ -84,6 +86,10 @@ def validate(reg) -> list[str]:
     if not isinstance(default_organization_services, list):
         errors.append("default_organization_services must be a list")
         default_organization_services = []
+    default_organization_excluded_services = reg.get("default_organization_excluded_services", [])
+    if not isinstance(default_organization_excluded_services, list):
+        errors.append("default_organization_excluded_services must be a list")
+        default_organization_excluded_services = []
 
     segments: dict[str, str] = {}
     offered: dict[str, str] = {}
@@ -235,6 +241,25 @@ def validate(reg) -> list[str]:
         elif service in seen_default_services:
             errors.append(f"default_organization_services: duplicate service '{service}'")
         seen_default_services.add(service)
+    seen_excluded_services = set()
+    for service in default_organization_excluded_services:
+        if not isinstance(service, str):
+            errors.append("default_organization_excluded_services: service names must be strings")
+            continue
+        if service not in known_services:
+            errors.append(f"default_organization_excluded_services: unknown service '{service}'")
+        elif service in seen_excluded_services:
+            errors.append(f"default_organization_excluded_services: duplicate service '{service}'")
+        elif service in seen_default_services:
+            errors.append(f"{service}: cannot be both enabled and excluded")
+        seen_excluded_services.add(service)
+    # A registered service is either reachable by default or excluded on purpose: a new service
+    # that forgets the default matrix would otherwise stay invisible to every organization.
+    if "default_organization_services" in reg:
+        for service in known_services:
+            if service not in seen_default_services and service not in seen_excluded_services:
+                errors.append(f"{service}: must be in default_organization_services or "
+                              "default_organization_excluded_services")
     if isinstance(organizations, dict):
         for slug, entry in organizations.items():
             if not isinstance(slug, str) or not NAME.match(slug):
@@ -272,52 +297,78 @@ def validate(reg) -> list[str]:
                 if scope not in offered:
                     errors.append(f"{name}: needs '{scope}', which nobody offers")
     for name, entry in [*platform.items(), *services.items()]:
-        if not isinstance(entry, dict) or "organization_assert" not in entry:
+        if not isinstance(entry, dict):
             continue
-        assertion = entry["organization_assert"]
-        if not isinstance(assertion, dict):
-            errors.append(f"{name}: organization_assert must be a mapping")
-            continue
-        if set(assertion) - ORGANIZATION_ASSERT_KEYS:
-            errors.append(f"{name}: organization_assert has unknown keys "
-                          f"{sorted(set(assertion) - ORGANIZATION_ASSERT_KEYS)}")
-        audiences = assertion.get("audiences")
-        if not isinstance(audiences, dict) or not audiences:
-            errors.append(f"{name}: organization_assert.audiences must be a non-empty mapping")
-            audiences = {}
-        if "platform_cross_org" in assertion and assertion["platform_cross_org"] is not True:
-            errors.append(f"{name}: organization_assert.platform_cross_org must be true when present")
         needs = entry.get("needs") or []
-        if not needs:
-            errors.append(f"{name}: organization_assert requires at least one need")
-        for audience, scopes in audiences.items():
-            if not isinstance(audience, str) or "*" in audience:
-                errors.append(f"{name}: organization_assert audience '{audience}' must be explicit; wildcards are not allowed")
-                audience_valid = False
-            elif audience not in known_services:
-                errors.append(f"{name}: organization_assert names unknown audience '{audience}'")
-                audience_valid = False
+        if not isinstance(needs, list):
+            needs = []
+        asserted: set[str] = set()
+        assertion = entry.get("organization_assert")
+        if assertion is not None:
+            if not isinstance(assertion, dict):
+                errors.append(f"{name}: organization_assert must be a mapping")
             else:
-                audience_valid = True
-            if not isinstance(scopes, list) or not scopes:
-                errors.append(f"{name}: organization_assert audience '{audience}' scopes must be a non-empty list")
-                continue
-            if all(isinstance(scope, str) for scope in scopes) and len(set(scopes)) != len(scopes):
-                errors.append(f"{name}: organization_assert audience '{audience}' repeats a scope")
-            for scope in scopes:
-                if not isinstance(scope, str):
-                    errors.append(f"{name}: organization_assert audience '{audience}' scopes must be strings")
-                    continue
-                if "*" in scope:
-                    errors.append(f"{name}: organization_assert scope '{scope}' must be explicit; wildcards are not allowed")
-                    continue
-                if scope not in needs:
-                    errors.append(f"{name}: organization_assert scope '{scope}' must appear in needs")
-                owner = offered.get(scope)
-                if owner is None:
-                    errors.append(f"{name}: organization_assert scope '{scope}' must exist in offers")
-                elif audience_valid and owner != audience:
-                    errors.append(f"{name}: organization_assert scope '{scope}' is offered by '{owner}', not audience '{audience}'")
+                if set(assertion) - ORGANIZATION_ASSERT_KEYS:
+                    errors.append(f"{name}: organization_assert has unknown keys "
+                                  f"{sorted(set(assertion) - ORGANIZATION_ASSERT_KEYS)}")
+                audiences = assertion.get("audiences")
+                if not isinstance(audiences, dict) or not audiences:
+                    errors.append(f"{name}: organization_assert.audiences must be a non-empty mapping")
+                    audiences = {}
+                if "platform_cross_org" in assertion and assertion["platform_cross_org"] is not True:
+                    errors.append(f"{name}: organization_assert.platform_cross_org must be true when present")
+                if not needs:
+                    errors.append(f"{name}: organization_assert requires at least one need")
+                for audience, scopes in audiences.items():
+                    if not isinstance(audience, str) or "*" in audience:
+                        errors.append(f"{name}: organization_assert audience '{audience}' must be explicit; wildcards are not allowed")
+                        audience_valid = False
+                    elif audience not in known_services:
+                        errors.append(f"{name}: organization_assert names unknown audience '{audience}'")
+                        audience_valid = False
+                    else:
+                        audience_valid = True
+                    if not isinstance(scopes, list) or not scopes:
+                        errors.append(f"{name}: organization_assert audience '{audience}' scopes must be a non-empty list")
+                        continue
+                    if all(isinstance(scope, str) for scope in scopes) and len(set(scopes)) != len(scopes):
+                        errors.append(f"{name}: organization_assert audience '{audience}' repeats a scope")
+                    for scope in scopes:
+                        if not isinstance(scope, str):
+                            errors.append(f"{name}: organization_assert audience '{audience}' scopes must be strings")
+                            continue
+                        if "*" in scope:
+                            errors.append(f"{name}: organization_assert scope '{scope}' must be explicit; wildcards are not allowed")
+                            continue
+                        asserted.add(scope)
+                        if scope not in needs:
+                            errors.append(f"{name}: organization_assert scope '{scope}' must appear in needs")
+                        owner = offered.get(scope)
+                        if owner is None:
+                            errors.append(f"{name}: organization_assert scope '{scope}' must exist in offers")
+                        elif audience_valid and owner != audience:
+                            errors.append(f"{name}: organization_assert scope '{scope}' is offered by '{owner}', not audience '{audience}'")
+        exempted: set[str] = set()
+        exempt = entry.get("organization_exempt")
+        if exempt is not None:
+            if not isinstance(exempt, list) or not all(isinstance(scope, str) for scope in exempt):
+                errors.append(f"{name}: organization_exempt must be a list of scopes")
+            else:
+                if len(set(exempt)) != len(exempt):
+                    errors.append(f"{name}: organization_exempt repeats a scope")
+                for scope in exempt:
+                    if "*" in scope:
+                        errors.append(f"{name}: organization_exempt scope '{scope}' must be explicit; wildcards are not allowed")
+                        continue
+                    exempted.add(scope)
+                    if scope not in needs:
+                        errors.append(f"{name}: organization_exempt scope '{scope}' must appear in needs")
+                    if scope in asserted:
+                        errors.append(f"{name}: organization_exempt scope '{scope}' is already asserted")
+        for scope in needs:
+            if scope not in asserted and scope not in exempted:
+                errors.append(f"{name}: needs '{scope}', which is neither in organization_assert nor in "
+                              "organization_exempt")
     # The two catalogues stay apart: a person permission never reads as a service scope in logs or docs.
     for code, owner in declared.items():
         if code in offered:

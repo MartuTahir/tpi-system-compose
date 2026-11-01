@@ -315,6 +315,7 @@ platform:
         - course.cohorts.read
         - course.attendance.read
         - course.parameters.read
+    organization_exempt: [users.authz.read]
     permissions:
     - code: notifications.broadcast.write
       label: "Enviar avisos manuales"
@@ -549,6 +550,7 @@ services:
         - llm.calibration.read
         backoffice-service: [backoffice.parameters.read]
         practical-challenge-service: [practical-challenge.github.installation.verify]
+    organization_exempt: [users.authz.read]
     permissions:
     - code: course.attendances.read
       label: "Ver asistencia"
@@ -843,6 +845,7 @@ services:
         - course.sections.read
         - course.restrictions.read
         backoffice-service: [backoffice.parameters.read]
+    organization_exempt: [users.authz.read]
     permissions:
     - code: llm.budget.read
       label: "Presupuesto de IA: ver"
@@ -1199,7 +1202,8 @@ services:
       audiences:
         course-service: [course.enrollment.read]
         llm-service: [llm.open-answer.grade]
-        users-service: [users.profile.read]
+        users-service: [users.profile.read, users.directory.by-ids]
+    organization_exempt: [users.authz.read]
     permissions:
     - code: theoretical-challenge.anonymization.read
       label: "Anonimización: ver historial"
@@ -1358,6 +1362,7 @@ services:
         - course.parameters.read
         backoffice-service: [backoffice.parameters.read]
       platform_cross_org: true
+    organization_exempt: [users.authz.read]
     permissions:
     - code: accounting.accounts.read
       label: "Cuentas: ver"
@@ -1475,6 +1480,10 @@ services:
     needs:
     - users.authz.read
     - practical-challenge.ping.read
+    organization_assert:
+      audiences:
+        practical-challenge-service: [practical-challenge.ping.read]
+    organization_exempt: [users.authz.read]
     permissions:
     - code: sandbox.dry-run.read
       label: "Sandbox: ver pruebas de configuración"
@@ -1613,6 +1622,13 @@ services:
         - course.cohorts.read
         - course.teaching-membership.read
         backoffice-service: [backoffice.git.organization-repository.read]
+    organization_exempt:
+    - users.authz.read
+    - users.authz.on-behalf-of
+    - assessment.ingest
+    - assessment.git
+    - assessment.ai
+    - assessment.submit
     permissions:
     - code: practical-challenge.assessment-evidence.erase
       label: "Borrar evidencia"
@@ -1933,6 +1949,7 @@ services:
     - users.authz.read
     organization_assert:
       audiences:
+        practical-challenge-service: [practical-challenge.ping.read]
         course-service:
         - course.enrollment.read
         - course.teaching-membership.read
@@ -1948,6 +1965,7 @@ services:
         - accounting.account.read
         - accounting.reservation.write
       platform_cross_org: true
+    organization_exempt: [users.authz.read]
     permissions:
     - code: engine-challenge.challenge.read
       label: "Consultar desafíos"
@@ -2143,6 +2161,7 @@ services:
         users-service:
         - users.profile.read
         - users.legajo.read
+    organization_exempt: [users.authz.read]
     permissions:
     - code: roadmap.avatar.read
       label: "Mi avatar: ver"
@@ -2332,8 +2351,12 @@ services:
         - course.teaching-membership.read
         - course.parameters.read
         accounting-service: [accounting.account.read]
-        llm-service: [llm.institutional-calibration.manage]
+        llm-service: [llm.institutional-calibration.manage, llm.model-assignment.manage]
         practical-challenge-service: [practical-challenge.github.installation.verify]
+    organization_exempt:
+    - users.authz.read
+    - llm.golden-set.manage
+    - llm.rubric-template.manage
     permissions:
     - code: backoffice.reports.read
       label: "Reportes: ver"
@@ -2486,6 +2509,7 @@ services:
         course-service:
         - course.enrollment.read
         - course.parameters.read
+    organization_exempt: [users.authz.read]
     permissions:
     - code: market.assigned-market.read
       label: "Mercados asignados: ver"
@@ -2685,6 +2709,7 @@ services:
         engine-challenge-service:
         - challenges.catalog.read
         - attempts.open.read
+    organization_exempt: [users.authz.read]
     permissions:
     - code: community.answer.write
       label: "Respuestas: responder y editar"
