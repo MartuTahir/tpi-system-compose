@@ -1580,6 +1580,7 @@ services:
     - practical-challenge.ping.read
     - practical-challenge.attempt.provision
     - practical-challenge.github.installation.verify
+    - practical-challenge.challenge-copy.write
     - assessment.ingest
     - assessment.git
     - assessment.ai
@@ -1940,6 +1941,7 @@ services:
     - course.enrollment.read
     - course.teaching-membership.read
     - practical-challenge.ping.read
+    - practical-challenge.challenge-copy.write
     - theoretical-challenge.correction.request
     - theoretical-challenge.content.copy
     - users.profile.read
@@ -1951,7 +1953,9 @@ services:
     - users.authz.read
     organization_assert:
       audiences:
-        practical-challenge-service: [practical-challenge.ping.read]
+        practical-challenge-service:
+        - practical-challenge.ping.read
+        - practical-challenge.challenge-copy.write
         course-service:
         - course.enrollment.read
         - course.teaching-membership.read
