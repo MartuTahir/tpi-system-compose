@@ -2,7 +2,12 @@
 platform:
   users-service:
     segment: users
+    team: identity
     offers: [users.profile.read, users.legajo.read, users.git-author.read, users.assets.write, users.roster.read, users.assessment.issue, users.notification-preferences.read, users.directory.search, users.identity.lookup, users.directory.by-ids, users.authz.read, users.authz.on-behalf-of, users.directory.active-ids, users.attendance-device.read, users.profile.mini.read]
+    needs: [backoffice.parameters.read]
+    organization_assert:
+      audiences:
+        backoffice-service: [backoffice.parameters.read]
     account_exempt: /api/users/**
     permissions:
     - code: users.users.read
@@ -19,6 +24,20 @@ platform:
       description_en: "Look up the organization's professors and managers and view public profiles, without access to account administration"
       scope: organization
       default_packs: [ADMIN, GESTOR, PROFESSOR]
+    - code: users.full-profile.read
+      label: "Perfiles completos: ver"
+      label_en: "Full profiles: view"
+      description: "Consultar el perfil completo de las personas de la organización, incluido correo, legajo y estado de cuenta"
+      description_en: "View full profiles of people in the organization, including email, student number, and account status"
+      scope: organization
+      default_packs: [ADMIN]
+    - code: users.profile-card.read
+      label: "Tarjetas de perfil: ver"
+      label_en: "Profile cards: view"
+      description: "Consultar la tarjeta de perfil de una persona de la organización sin correo, legajo ni estado de cuenta"
+      description_en: "View a person's profile card in the organization without email, student number, or account status"
+      scope: organization
+      default_packs: [ADMIN, GESTOR, PROFESSOR, STUDENT]
     - code: users.users.write
       label: "Usuarios: dar de baja"
       label_en: "Users: deactivate"
@@ -281,6 +300,22 @@ platform:
     - course.cohorts.read
     - course.attendance.read
     - course.parameters.read
+    organization_assert:
+      audiences:
+        llm-service: [llm.moderation.decide]
+        users-service:
+        - users.directory.search
+        - users.identity.lookup
+        - users.directory.by-ids
+        - users.directory.active-ids
+        accounting-service: [accounting.account.read]
+        roadmap-service: [roadmap.health.read]
+        backoffice-service: [backoffice.parameters.read]
+        course-service:
+        - course.cohorts.read
+        - course.attendance.read
+        - course.parameters.read
+    organization_exempt: [users.authz.read]
     permissions:
     - code: notifications.broadcast.write
       label: "Enviar avisos manuales"
@@ -503,6 +538,19 @@ services:
     - backoffice.parameters.read
     - practical-challenge.github.installation.verify
     - users.authz.read
+    organization_assert:
+      audiences:
+        users-service:
+        - users.profile.read
+        - users.roster.read
+        - users.attendance-device.read
+        engine-challenge-service: [attempts.open.read]
+        llm-service:
+        - llm.evaluation.pending.read
+        - llm.calibration.read
+        backoffice-service: [backoffice.parameters.read]
+        practical-challenge-service: [practical-challenge.github.installation.verify]
+    organization_exempt: [users.authz.read]
     permissions:
     - code: course.attendances.read
       label: "Ver asistencia"
@@ -789,6 +837,15 @@ services:
     - course.restrictions.read
     - backoffice.parameters.read
     - users.authz.read
+    organization_assert:
+      audiences:
+        course-service:
+        - course.enrollment.read
+        - course.activities.read
+        - course.sections.read
+        - course.restrictions.read
+        backoffice-service: [backoffice.parameters.read]
+    organization_exempt: [users.authz.read]
     permissions:
     - code: llm.budget.read
       label: "Presupuesto de IA: ver"
@@ -1141,6 +1198,12 @@ services:
     - users.authz.read
     - users.directory.by-ids
     - users.profile.read
+    organization_assert:
+      audiences:
+        course-service: [course.enrollment.read]
+        llm-service: [llm.open-answer.grade]
+        users-service: [users.profile.read, users.directory.by-ids]
+    organization_exempt: [users.authz.read]
     permissions:
     - code: theoretical-challenge.anonymization.read
       label: "Anonimización: ver historial"
@@ -1292,6 +1355,14 @@ services:
     - backoffice.parameters.read
     - course.parameters.read
     - users.authz.read
+    organization_assert:
+      audiences:
+        course-service:
+        - course.enrollment.read
+        - course.parameters.read
+        backoffice-service: [backoffice.parameters.read]
+      platform_cross_org: true
+    organization_exempt: [users.authz.read]
     permissions:
     - code: accounting.accounts.read
       label: "Cuentas: ver"
@@ -1409,6 +1480,10 @@ services:
     needs:
     - users.authz.read
     - practical-challenge.ping.read
+    organization_assert:
+      audiences:
+        practical-challenge-service: [practical-challenge.ping.read]
+    organization_exempt: [users.authz.read]
     permissions:
     - code: sandbox.dry-run.read
       label: "Sandbox: ver pruebas de configuración"
@@ -1524,6 +1599,32 @@ services:
     - users.authz.read
     - users.authz.on-behalf-of
     - backoffice.git.organization-repository.read
+    - assessment.ingest
+    - assessment.git
+    - assessment.ai
+    - assessment.submit
+    organization_assert:
+      audiences:
+        engine-challenge-service:
+        - challenges.catalog.read
+        - practical-challenge.ai-evaluation.write
+        users-service:
+        - users.profile.read
+        - users.assessment.issue
+        - users.git-author.read
+        - users.legajo.read
+        sandbox-service: [sandbox.executions.use]
+        llm-service:
+        - llm.tutor.interact
+        - llm.inference.invoke
+        - llm.generator.manage
+        course-service:
+        - course.cohorts.read
+        - course.teaching-membership.read
+        backoffice-service: [backoffice.git.organization-repository.read]
+    organization_exempt:
+    - users.authz.read
+    - users.authz.on-behalf-of
     - assessment.ingest
     - assessment.git
     - assessment.ai
@@ -1846,6 +1947,25 @@ services:
     - accounting.account.read
     - accounting.reservation.write
     - users.authz.read
+    organization_assert:
+      audiences:
+        practical-challenge-service: [practical-challenge.ping.read]
+        course-service:
+        - course.enrollment.read
+        - course.teaching-membership.read
+        - course.parameters.read
+        theoretical-challenge-service:
+        - theoretical-challenge.correction.request
+        - theoretical-challenge.content.copy
+        users-service: [users.profile.read]
+        roadmap-service:
+        - roadmap.gate.read
+        - roadmap.restrictions.read
+        accounting-service:
+        - accounting.account.read
+        - accounting.reservation.write
+      platform_cross_org: true
+    organization_exempt: [users.authz.read]
     permissions:
     - code: engine-challenge.challenge.read
       label: "Consultar desafíos"
@@ -2025,6 +2145,23 @@ services:
     - users.profile.read
     - users.legajo.read
     - users.authz.read
+    organization_assert:
+      audiences:
+        course-service:
+        - course.enrollment.read
+        - course.teaching-membership.read
+        - course.sections.read
+        - course.activities.read
+        - course.groups.read
+        - course.restrictions.read
+        - course.parameters.read
+        accounting-service: [accounting.account.read]
+        engine-challenge-service: [challenges.catalog.read]
+        backoffice-service: [backoffice.parameters.read]
+        users-service:
+        - users.profile.read
+        - users.legajo.read
+    organization_exempt: [users.authz.read]
     permissions:
     - code: roadmap.avatar.read
       label: "Mi avatar: ver"
@@ -2208,6 +2345,18 @@ services:
     - llm.rubric-template.manage
     - course.parameters.read
     - practical-challenge.github.installation.verify
+    organization_assert:
+      audiences:
+        course-service:
+        - course.teaching-membership.read
+        - course.parameters.read
+        accounting-service: [accounting.account.read]
+        llm-service: [llm.institutional-calibration.manage, llm.model-assignment.manage]
+        practical-challenge-service: [practical-challenge.github.installation.verify]
+    organization_exempt:
+    - users.authz.read
+    - llm.golden-set.manage
+    - llm.rubric-template.manage
     permissions:
     - code: backoffice.reports.read
       label: "Reportes: ver"
@@ -2354,6 +2503,13 @@ services:
     - course.enrollment.read
     - users.authz.read
     - course.parameters.read
+    organization_assert:
+      audiences:
+        accounting-service: [accounting.account.read]
+        course-service:
+        - course.enrollment.read
+        - course.parameters.read
+    organization_exempt: [users.authz.read]
     permissions:
     - code: market.assigned-market.read
       label: "Mercados asignados: ver"
@@ -2543,6 +2699,17 @@ services:
     - attempts.open.read
     - users.profile.mini.read
     - users.authz.read
+    organization_assert:
+      audiences:
+        course-service: [course.enrollment.read]
+        users-service:
+        - users.directory.by-ids
+        - users.profile.read
+        - users.profile.mini.read
+        engine-challenge-service:
+        - challenges.catalog.read
+        - attempts.open.read
+    organization_exempt: [users.authz.read]
     permissions:
     - code: community.answer.write
       label: "Respuestas: responder y editar"
@@ -2680,8 +2847,3 @@ default_organization_services:
   - backoffice-service
   - market-service
   - community-service
-
-organizations:
-  tup:
-    id: "00000000-0000-4000-8000-000000000001"
-    services: all

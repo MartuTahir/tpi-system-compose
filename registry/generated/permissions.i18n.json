@@ -1,5 +1,5 @@
 {
-  "revision": "1e30d56a3dfb9fd6c5f68b484e9b04958f2f0688dfc6c721d4103572fc9f1490",
+  "revision": "7fc54307a408b18683cf31513c9bc471dc0d87ff38b7eb300d8c6d985fdae737",
   "permissions": [
     {
       "code": "accounting.account-self.read",
@@ -1592,6 +1592,11 @@
       "description_en": "Look up the organization's professors and managers and view public profiles, without access to account administration"
     },
     {
+      "code": "users.full-profile.read",
+      "label_en": "Full profiles: view",
+      "description_en": "View full profiles of people in the organization, including email, student number, and account status"
+    },
+    {
       "code": "users.invitations.write",
       "label_en": "Invitations: revoke",
       "description_en": "Revoke pending invitations"
@@ -1630,6 +1635,11 @@
       "code": "users.platform-settings.write",
       "label_en": "Platform settings: manage",
       "description_en": "View and update the platform-wide settings."
+    },
+    {
+      "code": "users.profile-card.read",
+      "label_en": "Profile cards: view",
+      "description_en": "View a person's profile card in the organization without email, student number, or account status"
     },
     {
       "code": "users.roles.write",
