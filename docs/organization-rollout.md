@@ -46,8 +46,10 @@ written to `clients.txt`, so it never reaches Users and cannot grant anything at
 
 Everything else stays declared in `organization_assert`. In particular `theoretical-challenge-service` asserts
 `users.directory.by-ids` for `POST /api/users/by-ids?organization_id=`, `engine-challenge-service` asserts
-`practical-challenge.ping.read` and `practical-challenge.challenge-copy.write`, and `sandbox-service` asserts
-`practical-challenge.ping.read`, because they call tenant-scoped Practical routes with a persisted organization.
+`practical-challenge.ping.read`, `practical-challenge.challenge-copy.write`,
+`practical-challenge.git-authoring-eligibility.read` and `practical-challenge.publication.freeze`, and
+`sandbox-service` asserts `practical-challenge.ping.read`, because they call tenant-scoped Practical routes with a
+persisted organization.
 
 ## Modes and permission consumers
 

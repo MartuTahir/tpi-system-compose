@@ -1580,6 +1580,8 @@ services:
     - practical-challenge.attempt.provision
     - practical-challenge.github.installation.verify
     - practical-challenge.challenge-copy.write
+    - practical-challenge.git-authoring-eligibility.read
+    - practical-challenge.publication.freeze
     - assessment.ingest
     - assessment.git
     - assessment.ai
@@ -1941,6 +1943,8 @@ services:
     - course.teaching-membership.read
     - practical-challenge.ping.read
     - practical-challenge.challenge-copy.write
+    - practical-challenge.git-authoring-eligibility.read
+    - practical-challenge.publication.freeze
     - theoretical-challenge.correction.request
     - theoretical-challenge.content.copy
     - users.profile.read
@@ -1955,6 +1959,8 @@ services:
         practical-challenge-service:
         - practical-challenge.ping.read
         - practical-challenge.challenge-copy.write
+        - practical-challenge.git-authoring-eligibility.read
+        - practical-challenge.publication.freeze
         course-service:
         - course.enrollment.read
         - course.teaching-membership.read
