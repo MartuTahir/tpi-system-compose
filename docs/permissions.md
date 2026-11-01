@@ -131,6 +131,13 @@ that audience's `offers`. Wildcards are rejected. `platform_cross_org` is option
 organization claim for that client. The compact JSON value preserves this object under the field of the same name, so
 the Users worker can parse it without interpreting a scope string.
 
+Every scope in `needs` must be either covered by `organization_assert` or listed in `organization_exempt`. An exempt
+scope must appear in `needs`, cannot repeat, and cannot also be asserted; the renderer fails otherwise. Exemptions cover
+calls that never travel with an organization, such as the orgless `/internal/authz/**` route or the assessment-session
+scopes. They are listed and justified in
+[Organization rollout configuration](organization-rollout.md#organization-assertion-policy). `organization_exempt` is
+not written to `clients.txt`: it documents why a need is not asserted and grants nothing at runtime.
+
 Today, Users loads `USERS_SCOPE_CATALOG` from `registry/generated/platform.env` at runtime and reads person permissions
 from `registry/generated/permissions.json`. Client IDs and scope grants are listed in `clients.txt` for the existing
 manual seed procedure; the registry does not provision credentials or grants. When a consumer adds `users.authz.read`
