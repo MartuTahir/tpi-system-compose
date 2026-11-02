@@ -520,6 +520,7 @@ services:
     database: postgres
     offers:
     - course.cohorts.read
+    - course.git-config.read
     - course.enrollment.read
     - course.sections.read
     - course.activities.read
@@ -1594,6 +1595,7 @@ services:
     - llm.tutor.interact
     - llm.inference.invoke
     - course.cohorts.read
+    - course.git-config.read
     - llm.generator.manage
     - practical-challenge.ai-evaluation.write
     - course.teaching-membership.read
@@ -1624,6 +1626,7 @@ services:
         - llm.generator.manage
         course-service:
         - course.cohorts.read
+        - course.git-config.read
         - course.teaching-membership.read
         backoffice-service: [backoffice.git.organization-repository.read]
     organization_exempt:
