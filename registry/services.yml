@@ -2158,6 +2158,7 @@ services:
     - course.enrollment.read
     - course.teaching-membership.read
     - accounting.account.read
+    - accounting.reward.write
     - challenges.catalog.read
     - backoffice.parameters.read
     - course.sections.read
@@ -2178,7 +2179,7 @@ services:
         - course.groups.read
         - course.restrictions.read
         - course.parameters.read
-        accounting-service: [accounting.account.read]
+        accounting-service: [accounting.account.read, accounting.reward.write]
         engine-challenge-service: [challenges.catalog.read]
         backoffice-service: [backoffice.parameters.read]
         users-service:
