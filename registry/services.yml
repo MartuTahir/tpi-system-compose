@@ -1949,6 +1949,7 @@ services:
     needs:
     - course.enrollment.read
     - course.teaching-membership.read
+    - course.cohorts.read
     - practical-challenge.ping.read
     - practical-challenge.challenge-copy.write
     - practical-challenge.git-authoring-eligibility.read
@@ -1973,6 +1974,7 @@ services:
         - course.enrollment.read
         - course.teaching-membership.read
         - course.parameters.read
+        - course.cohorts.read
         theoretical-challenge-service:
         - theoretical-challenge.correction.request
         - theoretical-challenge.content.copy
