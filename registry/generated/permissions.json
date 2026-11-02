@@ -1,5 +1,5 @@
 {
-  "revision": "7fc54307a408b18683cf31513c9bc471dc0d87ff38b7eb300d8c6d985fdae737",
+  "revision": "dc675360506fc2028a35637d40543db5ca44b440c3e8b2caf5e68809eee40c6f",
   "permissions": [
     {
       "code": "accounting.account-self.read",
@@ -3548,20 +3548,20 @@
       "code": "users.legal-terms.read",
       "label": "T\u00e9rminos legales: consultar",
       "description": "Consultar el historial de aceptaci\u00f3n y las versiones de t\u00e9rminos legales.",
-      "scope": "organization",
+      "scope": "platform",
       "service": "users-service",
       "default_packs": [
-        "ADMIN"
+        "PLATFORM_SUPER_ADMIN"
       ]
     },
     {
       "code": "users.legal-terms.write",
       "label": "T\u00e9rminos legales: administrar",
       "description": "Crear, editar, programar y cancelar versiones de t\u00e9rminos legales.",
-      "scope": "organization",
+      "scope": "platform",
       "service": "users-service",
       "default_packs": [
-        "ADMIN"
+        "PLATFORM_SUPER_ADMIN"
       ]
     },
     {

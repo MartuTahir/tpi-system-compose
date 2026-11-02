@@ -264,15 +264,15 @@ platform:
       label_en: "Legal terms: view"
       description: "Consultar el historial de aceptación y las versiones de términos legales."
       description_en: "View the terms acceptance history and legal terms versions."
-      scope: organization
-      default_packs: [ADMIN]
+      scope: platform
+      default_packs: [PLATFORM_SUPER_ADMIN]
     - code: users.legal-terms.write
       label: "Términos legales: administrar"
       label_en: "Legal terms: manage"
       description: "Crear, editar, programar y cancelar versiones de términos legales."
       description_en: "Create, edit, schedule and cancel legal terms versions."
-      scope: organization
-      default_packs: [ADMIN]
+      scope: platform
+      default_packs: [PLATFORM_SUPER_ADMIN]
     - code: users.platform-settings.write
       label: "Ajustes de plataforma: editar"
       label_en: "Platform settings: manage"
