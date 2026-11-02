@@ -821,6 +821,8 @@ services:
     offers:
     - llm.golden-set.manage
     - llm.generator.manage
+    - llm.credit-purchase.manage
+    - llm.credit-pool.manage
     - llm.rubric-template.manage
     - llm.institutional-calibration.manage
     - llm.model-assignment.manage
@@ -2526,12 +2528,17 @@ services:
     - course.enrollment.read
     - users.authz.read
     - course.parameters.read
+    - llm.credit-purchase.manage
+    - llm.credit-pool.manage
     organization_assert:
       audiences:
         accounting-service: [accounting.account.read]
         course-service:
         - course.enrollment.read
         - course.parameters.read
+        llm-service:
+        - llm.credit-purchase.manage
+        - llm.credit-pool.manage
     organization_exempt: [users.authz.read]
     permissions:
     - code: market.assigned-market.read
