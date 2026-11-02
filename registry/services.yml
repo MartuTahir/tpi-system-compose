@@ -1482,9 +1482,12 @@ services:
     needs:
     - users.authz.read
     - practical-challenge.ping.read
+    - practical-challenge.workspace.read-token
     organization_assert:
       audiences:
-        practical-challenge-service: [practical-challenge.ping.read]
+        practical-challenge-service:
+        - practical-challenge.ping.read
+        - practical-challenge.workspace.read-token
     organization_exempt: [users.authz.read]
     permissions:
     - code: sandbox.dry-run.read
@@ -1581,6 +1584,7 @@ services:
     - practical-challenge.ping.read
     - practical-challenge.attempt.provision
     - practical-challenge.github.installation.verify
+    - practical-challenge.workspace.read-token
     - practical-challenge.challenge-copy.write
     - practical-challenge.git-authoring-eligibility.read
     - practical-challenge.publication.freeze

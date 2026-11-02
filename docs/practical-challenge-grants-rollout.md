@@ -1,7 +1,8 @@
 # Practical challenge client grants rollout
 
 Scope-only grant change for `practical-challenge-service` and `sandbox-service`. It adds the four
-assessment session scopes to Practical and `practical-challenge.ping.read` to Sandbox. No client
+assessment session scopes to Practical, and `practical-challenge.ping.read` and
+`practical-challenge.workspace.read-token` to Sandbox. No client
 credential, token type or unrelated scope is rotated or replaced. For the authoring scopes
 (`course.cohorts.read`, `llm.generator.manage`, `users.authz.on-behalf-of`), follow
 [Authoring M2M rollout](authoring-m2m-rollout.md); the in-place rule is the same.
@@ -10,12 +11,12 @@ credential, token type or unrelated scope is rotated or replaced. For the author
 
 Ship the reviewed registry release first. In `registry/services.yml`,
 `practical-challenge-service` offers and needs `assessment.ingest`, `assessment.git`,
-`assessment.ai` and `assessment.submit`, and `sandbox-service` needs
-`practical-challenge.ping.read`. Rendering produces these rows in
+`assessment.ai` and `assessment.submit`, offers `practical-challenge.workspace.read-token`, and `sandbox-service` needs
+`practical-challenge.ping.read` and `practical-challenge.workspace.read-token`. Rendering produces these rows in
 `registry/generated/clients.txt`:
 
 ```
-sandbox-service g08 users.authz.read,practical-challenge.ping.read
+sandbox-service g08 users.authz.read,practical-challenge.ping.read,practical-challenge.workspace.read-token
 practical-challenge-service g05 challenges.catalog.read,users.profile.read,sandbox.executions.use,llm.tutor.interact,llm.inference.invoke,course.cohorts.read,llm.generator.manage,practical-challenge.ai-evaluation.write,course.teaching-membership.read,users.assessment.issue,users.git-author.read,users.legajo.read,users.authz.read,users.authz.on-behalf-of,backoffice.git.organization-repository.read,assessment.ingest,assessment.git,assessment.ai,assessment.submit
 ```
 
@@ -52,7 +53,7 @@ A new `sandbox-service` client is seeded with its generated row:
 
 ```bash
 ./scripts/seed-service-client-v2.sh --team g08 sandbox-service \
-  users.authz.read practical-challenge.ping.read
+  users.authz.read practical-challenge.ping.read practical-challenge.workspace.read-token
 ```
 
 Sandbox does not need the assessment token type.
@@ -102,18 +103,22 @@ the live client for this change.
 
 ## Existing sandbox-service client
 
-Add the ping scope in place on the same database:
+Add the ping and workspace read-token scopes in place on the same database:
 
 ```sql
 INSERT IGNORE INTO service_client_scopes (service_client_id, scope)
-SELECT c.id, 'practical-challenge.ping.read'
+SELECT c.id, new_scope.scope
 FROM service_clients c
+JOIN (
+    SELECT 'practical-challenge.ping.read' AS scope
+    UNION ALL SELECT 'practical-challenge.workspace.read-token'
+) AS new_scope
 WHERE c.client_id = 'sandbox-service'
   AND c.deleted_at IS NULL;
 ```
 
 Re-run the client scope query for `sandbox-service`; it must list
-`practical-challenge.ping.read` alongside its existing scopes and keep its credential and token
+`practical-challenge.ping.read` and `practical-challenge.workspace.read-token` alongside its existing scopes and keep its credential and token
 types unchanged.
 
 ## Verification
@@ -121,7 +126,8 @@ types unchanged.
 Request service tokens with the new scopes and their generated audience through the real Gateway.
 Exercise the Practical assessment session exchange that needs `assessment.ingest`, `assessment.git`,
 `assessment.ai` or `assessment.submit`, and the Sandbox route guarded by
-`practical-challenge.ping.read`. Expect success, and confirm missing or wrong scopes are rejected at
+`practical-challenge.ping.read`, and a Sandbox token request for `practical-challenge.workspace.read-token` against audience
+`practical-challenge-service`. Expect success, and confirm missing or wrong scopes are rejected at
 the responsible boundary. Token issuance alone does not prove the downstream call succeeds. Record
 request IDs and statuses only; never publish tokens, secrets or session evidence.
 
@@ -141,7 +147,7 @@ DELETE s
 FROM service_client_scopes s
 JOIN service_clients c ON c.id = s.service_client_id
 WHERE c.client_id = 'sandbox-service'
-  AND s.scope = 'practical-challenge.ping.read';
+  AND s.scope IN ('practical-challenge.ping.read', 'practical-challenge.workspace.read-token');
 ```
 
 Removing a scope row does not rotate the secret. If the scopes must stop being issuable, roll back
