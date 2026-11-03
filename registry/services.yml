@@ -1359,12 +1359,14 @@ services:
     - backoffice.parameters.read
     - course.parameters.read
     - users.authz.read
+    - engine-challenge.attempt.status.read
     organization_assert:
       audiences:
         course-service:
         - course.enrollment.read
         - course.parameters.read
         backoffice-service: [backoffice.parameters.read]
+        engine-challenge-service: [engine-challenge.attempt.status.read]
       platform_cross_org: true
     organization_exempt: [users.authz.read]
     permissions:
