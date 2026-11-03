@@ -26,17 +26,19 @@ schema_config:
         period: 24h
 
 limits_config:
-  retention_period: 720h
-  # INFO is context, not evidence: it lives a week. WARN, ERROR and lines without a level keep 30 days.
+  # Keep the last 24 hours. WARN, ERROR and lines without a level live 72 hours, so an error from the
+  # day after a test is still there; INFO is context and lives 24 hours (24h is Loki's minimum).
+  retention_period: 72h
   retention_stream:
     - selector: '{level="INFO"}'
       priority: 1
-      period: 168h
+      period: 24h
   allow_structured_metadata: true
   ingestion_rate_mb: 4
   ingestion_burst_size_mb: 8
   reject_old_samples: true
-  reject_old_samples_max_age: 168h
+  # As long as the longest retention: a 72h line (WARN, ERROR) that arrives late must not be rejected.
+  reject_old_samples_max_age: 72h
 
 compactor:
   working_directory: /loki/compactor
