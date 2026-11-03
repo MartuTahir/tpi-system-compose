@@ -1,0 +1,25 @@
+# Optional and standalone: it is NOT in COMPOSE_FILE. Logs of a second Docker host (sv-tpi2) pushed to
+# the platform's Alloy receiver (docs/observability.md, "Second Docker host"). It starts nothing else:
+#   LOGS_PUSH_URL=http://<platform tailnet name>:3500/loki/api/v1/push \
+#     docker compose -p tpi-logs -f docker-compose.logs-remote.yml up -d
+services:
+  alloy-logs:
+    image: grafana/alloy:v1.20.1   # keep in step with the alloy image in docker-compose.yml
+    container_name: alloy-logs
+    user: root   # reads /var/run/docker.sock to tail every container
+    command: ["run", "/etc/alloy/config.alloy", "--storage.path=/var/lib/alloy/data", "--disable-reporting"]
+    environment:
+      LOGS_ENV: ${LOGS_ENV:-server2}
+      LOGS_PUSH_URL: ${LOGS_PUSH_URL:?missing LOGS_PUSH_URL (http://<platform tailnet name>:3500/loki/api/v1/push)}
+    volumes:
+      - alloy-logs-data:/var/lib/alloy/data
+      - ./monitoring/alloy/remote.alloy:/etc/alloy/config.alloy:ro
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    logging:
+      driver: json-file
+      options: {max-size: "10m", max-file: "3"}
+    restart: unless-stopped
+    deploy: {resources: {limits: {memory: 128M}}}
+
+volumes:
+  alloy-logs-data: {}

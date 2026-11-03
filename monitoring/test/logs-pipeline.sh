@@ -60,6 +60,19 @@ for _ in $(seq 30); do
   [ "$code" = 204 ] && break; sleep 1
 done
 
+# A second Docker host (sv-tpi2): its Alloy tails its own containers and pushes to the receiver above.
+# Started last so that the lines of the containers above are not pushed twice into the checks above.
+REMOTE_IMAGE="$(sed -n 's/^    image: \(grafana\/alloy:[^ ]*\).*$/\1/p' docker-compose.logs-remote.yml)"
+fake sv2-llm-service '
+echo "10:20:00.000  WARN [llm-service,4bf92f3577b34da6a3ce929d0e0e4736,33f067aa0ba902b7,req-7] Rag - slow answer Bearer zzz.yyy.xxx"
+echo "10:20:01.000 ERROR [llm-service,cccccccccccccccccccccccccccccccc,dddddddddddddddd,req-8] Rag - crash"
+echo "java.lang.RuntimeException: crash"
+echo "	at ar.edu.utn.Rag.answer(Rag.java:7)"
+echo "10:20:02.000  INFO [llm-service,,,,] Rag - after the crash"'
+docker run -d --name "$NET-alloy2" --network "$NET" -e LOGS_ENV=server2 -e "LOGS_PUSH_URL=http://$NET-alloy:3500/loki/api/v1/push" \
+  -v "$PWD/monitoring/alloy/remote.alloy:/etc/alloy/config.alloy:ro" -v /var/run/docker.sock:/var/run/docker.sock:ro \
+  "$REMOTE_IMAGE" run /etc/alloy/config.alloy --storage.path=/tmp/alloy --disable-reporting >/dev/null
+
 fail=0
 q() { curl -s -G "$LOKI/loki/api/v1/query_range" --data-urlencode "query=$1" --data-urlencode "limit=100" --data-urlencode "start=$(( $(date +%s) - 3600 ))000000000"; }
 # Wait for a query to return something; the pipeline is asynchronous.
@@ -94,16 +107,26 @@ if q '{service=~".+nginx", level=~".+"}' | grep -q '"values"'; then echo "FAIL a
 check "a pushed line is stored as env=remote" '{env="remote"}' 'remote hello'
 check "a pushed line is parsed (level)" '{env="remote", level="WARN"}' 'remote hello'
 
+[ "$REMOTE_IMAGE" = "$ALLOY_IMAGE" ] && echo "ok   the remote Alloy uses the same image as the platform's" || { echo "FAIL remote Alloy image differs ($REMOTE_IMAGE vs $ALLOY_IMAGE)"; fail=1; }
+for svc in course-service llm-service accounting-service backoffice-service community-service market-service sandbox-service; do
+  grep -Eqx '.+-service.*|api-gateway|eureka' <<<"$svc" || { echo "FAIL $svc does not match the Spring selector"; fail=1; }
+done
+check "a second host's container arrives through the receiver with its own env" '{service=~".+sv2-llm-service", env="server2"}' 'slow answer'
+check "a second host's line is parsed by the receiver (level)" '{service=~".+sv2-llm-service", env="server2", level="WARN"}' 'slow answer'
+check "a second host's traceId is searchable" '{service=~".+sv2-llm-service", env="server2"} | traceId="4bf92f3577b34da6a3ce929d0e0e4736"' 'slow answer'
+check "a second host's stack trace is one entry" '{service=~".+sv2-llm-service", env="server2", level="ERROR"}' 'crash\njava.lang.RuntimeException: crash\n'
+absent "a token never leaves the second host" '{service=~".+sv2-llm-service", env="server2"}' 'zzz.yyy.xxx'
+
 config="$(curl -s "$LOKI/config")"
-if grep -q 'retention_period: 30d' <<<"$config" && grep -q 'retention_enabled: true' <<<"$config"; then
-  echo "ok   retention is 30 days and the compactor enforces it"
+if grep -q 'retention_period: 3d' <<<"$config" && grep -q 'retention_enabled: true' <<<"$config" && grep -q 'reject_old_samples_max_age: 3d' <<<"$config"; then
+  echo "ok   retention is 72 hours and the compactor enforces it"
 else
-  echo "FAIL retention is not 30 days or the compactor does not enforce it"; fail=1
+  echo "FAIL retention is not 72 hours or the compactor does not enforce it"; fail=1
 fi
-if grep -q 'level="INFO"' <<<"$config" && grep -q 'period: 1w' <<<"$config"; then
-  echo "ok   INFO is kept 1 week"
+if grep -q 'level="INFO"' <<<"$config" && grep -q 'period: 1d' <<<"$config"; then
+  echo "ok   INFO is kept 24 hours"
 else
-  echo "FAIL INFO is not kept 1 week"; fail=1
+  echo "FAIL INFO is not kept 24 hours"; fail=1
 fi
 
 [ "$fail" -eq 0 ] || { echo "--- alloy"; docker logs "$NET-alloy" 2>&1 | tail -20; }

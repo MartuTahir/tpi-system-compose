@@ -1,0 +1,51 @@
+// A second Docker host (sv-tpi2): tail every container here and push the lines to the platform's
+// receiver (flow B, loki.source.api in platform.alloy). There is no Loki on this host.
+// Parsing (level, traceId, ...) and DEBUG/TRACE dropping happen once, in the receiver.
+discovery.docker "local" {
+  host             = "unix:///var/run/docker.sock"
+  refresh_interval = "5s"
+}
+
+discovery.relabel "local" {
+  targets = discovery.docker.local.targets
+
+  // Same label as platform.alloy: the container name is the serviceId.
+  rule {
+    source_labels = ["__meta_docker_container_name"]
+    regex         = "/(.*)"
+    target_label  = "service"
+  }
+}
+
+loki.source.docker "local" {
+  host       = "unix:///var/run/docker.sock"
+  targets    = discovery.relabel.local.output
+  labels     = {env = sys.env("LOGS_ENV")}
+  forward_to = [loki.process.remote.receiver]
+}
+
+loki.process "remote" {
+  // A push carries one entry per line: join stack traces here, as platform.alloy does.
+  stage.match {
+    selector = "{service=~\".+-service.*|api-gateway|eureka\"}"
+
+    stage.multiline {
+      firstline     = "^(\\d{4}-\\d{2}-\\d{2}T|\\d{2}:\\d{2}:\\d{2})"
+      max_wait_time = "3s"
+    }
+  }
+
+  // A token never leaves this host.
+  stage.replace {
+    expression = "(?i)bearer\\s+([A-Za-z0-9._~+/=-]+)"
+    replace    = "***"
+  }
+
+  forward_to = [loki.write.platform.receiver]
+}
+
+loki.write "platform" {
+  endpoint {
+    url = sys.env("LOGS_PUSH_URL")
+  }
+}

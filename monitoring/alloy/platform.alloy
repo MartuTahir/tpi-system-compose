@@ -28,8 +28,20 @@ loki.source.api "remote" {
     listen_address = "0.0.0.0"
     listen_port    = 3500
   }
-  labels     = {env = "remote"}
-  forward_to = [loki.process.platform.receiver]
+  // A sender that names its own env keeps it (server2); one that does not is "remote".
+  relabel_rules = discovery.relabel.remote_env.rules
+  forward_to    = [loki.process.platform.receiver]
+}
+
+discovery.relabel "remote_env" {
+  targets = []
+
+  rule {
+    source_labels = ["env"]
+    regex         = "^$"
+    target_label  = "env"
+    replacement   = "remote"
+  }
 }
 
 loki.process "platform" {
