@@ -1196,6 +1196,7 @@ services:
     - theoretical-challenge.correction.request
     - theoretical-challenge.content.copy
     needs:
+    - challenges.catalog.read
     - course.enrollment.read
     - llm.open-answer.grade
     - users.authz.read
@@ -1204,6 +1205,7 @@ services:
     organization_assert:
       audiences:
         course-service: [course.enrollment.read]
+        engine-challenge-service: [challenges.catalog.read]
         llm-service: [llm.open-answer.grade]
         users-service: [users.profile.read, users.directory.by-ids]
     organization_exempt: [users.authz.read]
