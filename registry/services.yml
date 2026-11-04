@@ -3,7 +3,7 @@ platform:
   users-service:
     segment: users
     team: identity
-    offers: [users.profile.read, users.legajo.read, users.git-author.read, users.assets.write, users.roster.read, users.assessment.issue, users.notification-preferences.read, users.directory.search, users.identity.lookup, users.directory.by-ids, users.authz.read, users.authz.on-behalf-of, users.directory.active-ids, users.attendance-device.read, users.profile.mini.read]
+    offers: [users.profile.read, users.legajo.read, users.git-author.read, users.assets.write, users.roster.read, users.assessment.issue, users.notification-preferences.read, users.directory.search, users.identity.lookup, users.directory.by-ids, users.authz.read, users.authz.on-behalf-of, users.directory.active-ids, users.attendance-device.read, users.profile.mini.read, users.organizations.read]
     needs: [backoffice.parameters.read]
     organization_assert:
       audiences:
@@ -2375,6 +2375,7 @@ services:
     - llm.rubric-template.manage
     - course.parameters.read
     - practical-challenge.github.installation.verify
+    - users.organizations.read
     organization_assert:
       audiences:
         course-service:
@@ -2383,6 +2384,7 @@ services:
         accounting-service: [accounting.account.read]
         llm-service: [llm.institutional-calibration.manage, llm.model-assignment.manage]
         practical-challenge-service: [practical-challenge.github.installation.verify]
+        users-service: [users.organizations.read]
     organization_exempt:
     - users.authz.read
     - llm.golden-set.manage
