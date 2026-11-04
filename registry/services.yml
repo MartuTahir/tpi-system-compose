@@ -1970,6 +1970,7 @@ services:
     - accounting.account.read
     - accounting.reservation.write
     - users.authz.read
+    - users.authz.on-behalf-of
     organization_assert:
       audiences:
         practical-challenge-service:
@@ -1994,7 +1995,7 @@ services:
         - accounting.account.read
         - accounting.reservation.write
       platform_cross_org: true
-    organization_exempt: [users.authz.read]
+    organization_exempt: [users.authz.read, users.authz.on-behalf-of]
     permissions:
     - code: engine-challenge.challenge.read
       label: "Consultar desafíos"

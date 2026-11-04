@@ -37,8 +37,9 @@ written to `clients.txt`, so it never reaches Users and cannot grant anything at
 - `practical-challenge-service` with `assessment.ingest`, `assessment.git`, `assessment.ai` and `assessment.submit`:
   these are assessment-session scopes, not client-credentials scopes; Users refuses them on the service-token endpoint
   and Gateway serves `/api/practical-challenge/assessment/**` as `SERVICE_ORGLESS`.
-- `practical-challenge-service` with `users.authz.on-behalf-of`: it is a grant marker stored in the client's allowed
-  scopes to authorize `on_behalf_of`, never a scope sent in the token request.
+- `practical-challenge-service` and `engine-challenge-service` with `users.authz.on-behalf-of`: it is a grant marker
+  stored in the client's allowed scopes to authorize `on_behalf_of`, never a scope sent in the token request. The
+  Engine needs it so the delegated publication freeze carries the editor's `on_behalf_of` claim.
 - `backoffice-service` with `llm.golden-set.manage` and `llm.rubric-template.manage`: the Backoffice calls both under
   `/api/llm/admin/**`, which Gateway classifies `PLATFORM` and reaches without an organization. The other LLM scope,
   `llm.model-assignment.manage`, stays asserted because `/api/llm/model-assignments` falls under the `SERVICE_TENANT`
