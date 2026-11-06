@@ -2397,7 +2397,7 @@ services:
       description: "Ejecutar y consultar reportes, plantillas, panel docente y KPI"
       description_en: "Run and view reports, templates, teacher panel and KPIs"
       scope: organization
-      default_packs: [ADMIN, PROFESSOR]
+      default_packs: [ADMIN, GESTOR, PROFESSOR]
     - code: backoffice.reports.write
       label: "Reportes: gestionar"
       label_en: "Reports: manage"
