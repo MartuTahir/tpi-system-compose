@@ -1187,6 +1187,48 @@ services:
       description_en: "Enable or disable the AI agent of the course."
       scope: organization
       default_packs: [GESTOR, PROFESSOR]
+    - code: llm.help-student.read
+      label: "Ayuda: asistente para alumnos"
+      label_en: "Help: student assistant"
+      description: "Usar el asistente de ayuda con el manual de alumnos."
+      description_en: "Use the help assistant with the student manual."
+      scope: organization
+      default_packs: [STUDENT]
+    - code: llm.help-professor.read
+      label: "Ayuda: asistente para docentes"
+      label_en: "Help: professor assistant"
+      description: "Usar el asistente de ayuda con el manual de docentes."
+      description_en: "Use the help assistant with the professor manual."
+      scope: organization
+      default_packs: [PROFESSOR]
+    - code: llm.help-gestor.read
+      label: "Ayuda: asistente para gestores"
+      label_en: "Help: manager assistant"
+      description: "Usar el asistente de ayuda con el manual de gestores."
+      description_en: "Use the help assistant with the manager manual."
+      scope: organization
+      default_packs: [GESTOR]
+    - code: llm.help-admin.read
+      label: "Ayuda: asistente para administradores"
+      label_en: "Help: administrator assistant"
+      description: "Usar el asistente de ayuda con el manual de administradores."
+      description_en: "Use the help assistant with the administrator manual."
+      scope: organization
+      default_packs: [ADMIN]
+    - code: llm.help-manual.read
+      label: "Manuales de ayuda: ver"
+      label_en: "Help manuals: view"
+      description: "Listar los manuales de ayuda de la plataforma y su estado de indexación."
+      description_en: "List the platform help manuals and their indexing status."
+      scope: platform
+      default_packs: [PLATFORM_SUPER_ADMIN]
+    - code: llm.help-manual.write
+      label: "Manuales de ayuda: administrar"
+      label_en: "Help manuals: manage"
+      description: "Subir, versionar y retirar los manuales de ayuda de la plataforma."
+      description_en: "Upload, version and retire the platform help manuals."
+      scope: platform
+      default_packs: [PLATFORM_SUPER_ADMIN]
   theoretical-challenge-service:
     segment: theoretical-challenge
     port: 8088

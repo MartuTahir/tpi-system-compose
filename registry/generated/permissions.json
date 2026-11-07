@@ -1,5 +1,5 @@
 {
-  "revision": "dc675360506fc2028a35637d40543db5ca44b440c3e8b2caf5e68809eee40c6f",
+  "revision": "af3ab589e74a7e3b94e62d125a1510dd0d09dbb51bb13ef8d0e7ebf6da3a116e",
   "permissions": [
     {
       "code": "accounting.account-self.read",
@@ -1510,6 +1510,66 @@
         "ADMIN",
         "GESTOR",
         "PROFESSOR"
+      ]
+    },
+    {
+      "code": "llm.help-admin.read",
+      "label": "Ayuda: asistente para administradores",
+      "description": "Usar el asistente de ayuda con el manual de administradores.",
+      "scope": "organization",
+      "service": "llm-service",
+      "default_packs": [
+        "ADMIN"
+      ]
+    },
+    {
+      "code": "llm.help-gestor.read",
+      "label": "Ayuda: asistente para gestores",
+      "description": "Usar el asistente de ayuda con el manual de gestores.",
+      "scope": "organization",
+      "service": "llm-service",
+      "default_packs": [
+        "GESTOR"
+      ]
+    },
+    {
+      "code": "llm.help-manual.read",
+      "label": "Manuales de ayuda: ver",
+      "description": "Listar los manuales de ayuda de la plataforma y su estado de indexaci\u00f3n.",
+      "scope": "platform",
+      "service": "llm-service",
+      "default_packs": [
+        "PLATFORM_SUPER_ADMIN"
+      ]
+    },
+    {
+      "code": "llm.help-manual.write",
+      "label": "Manuales de ayuda: administrar",
+      "description": "Subir, versionar y retirar los manuales de ayuda de la plataforma.",
+      "scope": "platform",
+      "service": "llm-service",
+      "default_packs": [
+        "PLATFORM_SUPER_ADMIN"
+      ]
+    },
+    {
+      "code": "llm.help-professor.read",
+      "label": "Ayuda: asistente para docentes",
+      "description": "Usar el asistente de ayuda con el manual de docentes.",
+      "scope": "organization",
+      "service": "llm-service",
+      "default_packs": [
+        "PROFESSOR"
+      ]
+    },
+    {
+      "code": "llm.help-student.read",
+      "label": "Ayuda: asistente para alumnos",
+      "description": "Usar el asistente de ayuda con el manual de alumnos.",
+      "scope": "organization",
+      "service": "llm-service",
+      "default_packs": [
+        "STUDENT"
       ]
     },
     {
