@@ -1,5 +1,5 @@
 {
-  "revision": "6f22e922457fe2b0e297328547ebac25abc36597f82c515110881b70d8d7c3d5",
+  "revision": "dfecd2ae459286d8672666ec2637e32fa59e78e5254cf79ac87b5a90a3665f26",
   "permissions": [
     {
       "code": "accounting.account-self.read",
@@ -665,6 +665,36 @@
       "code": "llm.golden-set.write",
       "label_en": "Golden sets: edit",
       "description_en": "Edit golden sets in the organization."
+    },
+    {
+      "code": "llm.help-admin.read",
+      "label_en": "Help: administrator assistant",
+      "description_en": "Use the help assistant with the administrator manual."
+    },
+    {
+      "code": "llm.help-gestor.read",
+      "label_en": "Help: manager assistant",
+      "description_en": "Use the help assistant with the manager manual."
+    },
+    {
+      "code": "llm.help-manual.read",
+      "label_en": "Help manuals: view",
+      "description_en": "List the platform help manuals and their indexing status."
+    },
+    {
+      "code": "llm.help-manual.write",
+      "label_en": "Help manuals: manage",
+      "description_en": "Upload, version and retire the platform help manuals."
+    },
+    {
+      "code": "llm.help-professor.read",
+      "label_en": "Help: professor assistant",
+      "description_en": "Use the help assistant with the professor manual."
+    },
+    {
+      "code": "llm.help-student.read",
+      "label_en": "Help: student assistant",
+      "description_en": "Use the help assistant with the student manual."
     },
     {
       "code": "llm.moderation.read",
