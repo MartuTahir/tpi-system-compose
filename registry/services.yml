@@ -2788,6 +2788,7 @@ services:
     - attempts.open.read
     - users.profile.mini.read
     - users.authz.read
+    - roadmap.restrictions.read
     organization_assert:
       audiences:
         course-service: [course.enrollment.read]
@@ -2798,6 +2799,7 @@ services:
         engine-challenge-service:
         - challenges.catalog.read
         - attempts.open.read
+        roadmap-service: [roadmap.restrictions.read]
     organization_exempt: [users.authz.read]
     permissions:
     - code: community.answer.write
