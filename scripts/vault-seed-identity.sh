@@ -6,6 +6,7 @@
 #   secret/tpi/identity/bootstrap  initial ADMIN password
 #   secret/tpi/identity/grafana    Grafana admin password
 #   secret/tpi/identity/totp       key that encrypts users' TOTP secrets (encryption_key)
+#   secret/tpi/identity/privacy    keys of the privacy rights flows (seal_key, legajo_pepper)
 #
 # Idempotent: an existing secret is left alone. It never prints a value; read one
 # back with `vault kv get -mount=secret tpi/identity/bootstrap` when you need it.
@@ -58,6 +59,14 @@ fi
 # stored TOTP secret unreadable, so a second run keeps the one that exists.
 if exists tpi/identity/totp; then kept identity/totp; else
   openssl rand -base64 32 | tr -d '\n' | vault_cli kv put -mount=secret tpi/identity/totp encryption_key=- >/dev/null; seeded identity/totp
+fi
+
+# Never regenerated: a new seal key leaves every sealed identity unreadable and a new pepper breaks
+# the retired-legajo check, so a second run keeps the pair that exists.
+if exists tpi/identity/privacy; then kept identity/privacy; else
+  printf '{"seal_key":"%s","legajo_pepper":"%s"}' "$(openssl rand -base64 32 | tr -d '\n')" "$(openssl rand -base64 32 | tr -d '\n')" \
+    | vault_cli kv put -mount=secret tpi/identity/privacy - >/dev/null
+  seeded identity/privacy
 fi
 
 if exists tpi/identity/jwt; then kept identity/jwt; else

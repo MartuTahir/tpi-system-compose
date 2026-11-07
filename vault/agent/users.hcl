@@ -76,3 +76,20 @@ template {
   perms                = "0444"
   error_on_missing_key = true
 }
+
+# Privacy keys of users-service: PRIVACY_SEAL_KEY seals the identity of an erased account and
+# PRIVACY_LEGAJO_PEPPER keys the HMAC of a retired student number. Not in the healthcheck, like the
+# TOTP key. Never rotate either: sealed identities and retired-legajo checks stop matching.
+template {
+  contents             = "{{ with secret \"secret/data/tpi/identity/privacy\" }}{{ .Data.data.seal_key }}{{ end }}"
+  destination          = "/run/secrets/config/privacy-seal-key"
+  perms                = "0444"
+  error_on_missing_key = true
+}
+
+template {
+  contents             = "{{ with secret \"secret/data/tpi/identity/privacy\" }}{{ .Data.data.legajo_pepper }}{{ end }}"
+  destination          = "/run/secrets/config/privacy-legajo-pepper"
+  perms                = "0444"
+  error_on_missing_key = true
+}

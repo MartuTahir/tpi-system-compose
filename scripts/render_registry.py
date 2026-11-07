@@ -31,7 +31,7 @@ PERMISSION_TEXTS_EN = ("label_en", "description_en")
 PERMISSION_ACTIONS = {"read", "write"}
 PERMISSION_SCOPES = {"organization", "platform"}
 # The Users system packs a new code is seeded into; ADMIN also covers ORG_ADMIN, which shares its set.
-DEFAULT_PACKS = {"organization": {"STUDENT", "PROFESSOR", "GESTOR", "ADMIN"}, "platform": {"PLATFORM_SUPER_ADMIN"}}
+DEFAULT_PACKS = {"organization": {"STUDENT", "PROFESSOR", "GESTOR", "ADMIN"}, "platform": {"PLATFORM_SUPER_ADMIN", "PLATFORM_VIEWER"}}
 # The first part of a permission is its service's segment; this extra one is reserved to users-service.
 RESERVED_SEGMENT = "platform"
 RESERVED_NAMES = {"api-gateway", "eureka", "eureka-server"}

@@ -96,11 +96,13 @@ services:
 
   users-service:
     environment:
-      # Environment variables win over Config Tree, so these three must go: their absence is what
+      # Environment variables win over Config Tree, so these must go: their absence is what
       # makes users-service fall through to reading /run/secrets/config/* instead.
       DB_PASSWORD: !reset null
       ADMIN_BOOTSTRAP_PASSWORD: !reset null
       TOTP_ENCRYPTION_KEY: !reset null
+      PRIVACY_SEAL_KEY: !reset null
+      PRIVACY_LEGAJO_PEPPER: !reset null
     volumes:
       - users-secrets:/run/secrets:ro
     depends_on:

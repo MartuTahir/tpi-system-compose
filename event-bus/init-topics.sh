@@ -31,6 +31,8 @@ topics=(
   "roadmap.events.DLT"
   "community.events"
   "community.events.DLT"
+  "privacy.events"
+  "privacy.events.DLT"
 
   # Internal mail lanes. Fatal mail failures use the lowercase letterbox.
   "mail.events.retry.short"

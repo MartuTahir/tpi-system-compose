@@ -80,8 +80,10 @@ services:
     environment:
       MYSQL_DATABASE: users
       MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD?missing MYSQL_ROOT_PASSWORD in .env}
+    # Triggers (audit, immutable chains) need it: Flyway has no SUPER, so MySQL error 1419 otherwise.
     command: >
       --character-set-server=utf8mb4 --collation-server=utf8mb4_0900_ai_ci --default-time-zone=+00:00
+      --log-bin-trust-function-creators=1
     volumes: ["mysql-data:/var/lib/mysql"]
     healthcheck:
       test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "--silent"]
@@ -220,6 +222,9 @@ services:
       JWT_ACTIVE_KID: ${JWT_ACTIVE_KID:-dev}
       # The TOTP-enabled users image refuses to start without it; older images ignore it.
       TOTP_ENCRYPTION_KEY: ${TOTP_ENCRYPTION_KEY:-}
+      # Privacy keys: older users images ignore them.
+      PRIVACY_SEAL_KEY: ${PRIVACY_SEAL_KEY:-}
+      PRIVACY_LEGAJO_PEPPER: ${PRIVACY_LEGAJO_PEPPER:-}
       USERS_FRONT_URL: ${USERS_FRONT_URL:?missing USERS_FRONT_URL in .env}
       ADMIN_BOOTSTRAP_EMAIL: ${ADMIN_BOOTSTRAP_EMAIL:-admin@frc.utn.edu.ar}
       ADMIN_BOOTSTRAP_PASSWORD: ${ADMIN_BOOTSTRAP_PASSWORD:-}

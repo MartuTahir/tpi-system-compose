@@ -3,7 +3,7 @@ platform:
   users-service:
     segment: users
     team: identity
-    offers: [users.profile.read, users.legajo.read, users.git-author.read, users.assets.write, users.roster.read, users.assessment.issue, users.notification-preferences.read, users.directory.search, users.identity.lookup, users.directory.by-ids, users.authz.read, users.authz.on-behalf-of, users.directory.active-ids, users.attendance-device.read, users.profile.mini.read, users.organizations.read]
+    offers: [users.profile.read, users.legajo.read, users.git-author.read, users.assets.write, users.roster.read, users.assessment.issue, users.notification-preferences.read, users.directory.search, users.identity.lookup, users.directory.by-ids, users.authz.read, users.authz.on-behalf-of, users.directory.active-ids, users.attendance-device.read, users.profile.mini.read, users.organizations.read, users.privacy-rectification.read, users.privacy-export.write, users.retention-templates.read, users.retention-holds.read]
     needs: [backoffice.parameters.read]
     organization_assert:
       audiences:
@@ -280,6 +280,155 @@ platform:
       description_en: "View and update the platform-wide settings."
       scope: platform
       default_packs: [PLATFORM_SUPER_ADMIN]
+    - code: users.data-requests.read
+      label: "Solicitudes de datos: ver"
+      label_en: "Data requests: view"
+      description: "Ver las solicitudes de derechos sobre datos personales de la organización"
+      description_en: "View the organization's personal data rights requests"
+      scope: organization
+      default_packs: [ADMIN]
+    - code: users.data-requests.resolve
+      label: "Solicitudes de datos: resolver"
+      label_en: "Data requests: resolve"
+      description: "Verificar, aprobar, rechazar o pedir información en solicitudes de derechos sobre datos personales"
+      description_en: "Verify, approve, reject or ask for information on personal data rights requests"
+      scope: organization
+      default_packs: [ADMIN]
+      reason: "Resolving a data request is separate from viewing it and from executing it"
+    - code: users.data-requests.execute
+      label: "Solicitudes de datos: ejecutar"
+      label_en: "Data requests: execute"
+      description: "Ejecutar solicitudes aprobadas, incluida la supresión de datos personales"
+      description_en: "Execute approved requests, including personal data erasure"
+      scope: organization
+      default_packs: [ADMIN]
+      reason: "Executing is irreversible and kept apart from resolving"
+    - code: users.data-requests.create
+      label: "Solicitudes de datos: cargar por otra persona"
+      label_en: "Data requests: file on behalf of someone"
+      description: "Cargar una solicitud de derechos en nombre de otra persona de la organización"
+      description_en: "File a data rights request on behalf of another person in the organization"
+      scope: organization
+      default_packs: [ADMIN]
+      reason: "Filing for someone else is separate from viewing or resolving requests"
+    - code: users.data-requests.intake
+      label: "Solicitudes de datos: registrar pedido recibido"
+      label_en: "Data requests: log a received request"
+      description: "Registrar un pedido de derechos recibido por escrito, sin poder resolverlo"
+      description_en: "Log a rights request received in writing, without being able to resolve it"
+      scope: organization
+      default_packs: [ADMIN, GESTOR, PROFESSOR]
+      reason: "Intake only logs a request; PROFESSOR and GESTOR may log but never resolve or execute"
+    - code: users.retention.read
+      label: "Plazos de retención: ver"
+      label_en: "Retention terms: view"
+      description: "Ver los plazos de conservación de datos de la organización"
+      description_en: "View the organization's data retention terms"
+      scope: organization
+      default_packs: [ADMIN]
+    - code: users.retention.write
+      label: "Plazos de retención: editar"
+      label_en: "Retention terms: edit"
+      description: "Editar el perfil de privacidad y los plazos de conservación de la organización"
+      description_en: "Edit the organization's privacy profile and retention terms"
+      scope: organization
+      default_packs: [ADMIN]
+    - code: users.retention-holds.write
+      label: "Retenciones: poner y levantar"
+      label_en: "Retention holds: place and release"
+      description: "Poner y levantar retenciones que suspenden la supresión de datos"
+      description_en: "Place and release holds that suspend data erasure"
+      scope: organization
+      default_packs: [ADMIN]
+    - code: users.data-batch.execute
+      label: "Lotes de datos: ejecutar"
+      label_en: "Data batches: execute"
+      description: "Crear, aprobar y cancelar lotes de supresión de datos personales"
+      description_en: "Create, approve and cancel personal data erasure batches"
+      scope: organization
+      default_packs: [ADMIN]
+      reason: "Batch erasure affects many people at once and is irreversible"
+    - code: users.privacy-audit.read
+      label: "Auditoría de privacidad: ver"
+      label_en: "Privacy audit: view"
+      description: "Consultar la auditoría de privacidad de la organización"
+      description_en: "View the organization's privacy audit"
+      scope: organization
+      default_packs: [ADMIN]
+    - code: users.sealed-identity.reveal
+      label: "Identidad sellada: revelar"
+      label_en: "Sealed identity: reveal"
+      description: "Revelar la identidad de una cuenta anonimizada, con causa y confirmación"
+      description_en: "Reveal the identity of an anonymized account, with a cause and confirmation"
+      scope: organization
+      default_packs: [ADMIN]
+      reason: "Revealing a sealed identity is exceptional and audited, apart from reading profiles"
+    - code: users.privacy-profile.write
+      label: "Perfil de privacidad: editar"
+      label_en: "Privacy profile: edit"
+      description: "Editar el perfil de privacidad de la organización"
+      description_en: "Edit the organization's privacy profile"
+      scope: organization
+      default_packs: [ADMIN]
+    - code: platform.data-requests.read
+      label: "Plataforma: ver solicitudes de datos"
+      label_en: "Platform: view data requests"
+      description: "Ver las solicitudes de derechos sobre datos personales que resuelve la plataforma"
+      description_en: "View the personal data rights requests the platform resolves"
+      scope: platform
+      default_packs: [PLATFORM_SUPER_ADMIN, PLATFORM_VIEWER]
+    - code: platform.data-requests.resolve
+      label: "Plataforma: resolver solicitudes de datos"
+      label_en: "Platform: resolve data requests"
+      description: "Resolver solicitudes de derechos sobre datos personales a nivel plataforma"
+      description_en: "Resolve personal data rights requests at platform level"
+      scope: platform
+      default_packs: [PLATFORM_SUPER_ADMIN]
+      reason: "Resolving is separate from viewing and from executing"
+    - code: platform.data-requests.execute
+      label: "Plataforma: ejecutar solicitudes de datos"
+      label_en: "Platform: execute data requests"
+      description: "Ejecutar solicitudes aprobadas a nivel plataforma"
+      description_en: "Execute approved requests at platform level"
+      scope: platform
+      default_packs: [PLATFORM_SUPER_ADMIN]
+      reason: "Executing is irreversible and kept apart from resolving"
+    - code: platform.retention.read
+      label: "Plataforma: ver plazos de retención"
+      label_en: "Platform: view retention terms"
+      description: "Ver los plazos de retención y las plantillas de la plataforma"
+      description_en: "View the platform's retention terms and templates"
+      scope: platform
+      default_packs: [PLATFORM_SUPER_ADMIN, PLATFORM_VIEWER]
+    - code: platform.retention.write
+      label: "Plataforma: editar plazos de retención"
+      label_en: "Platform: edit retention terms"
+      description: "Editar los plazos de retención y publicar plantillas de la plataforma"
+      description_en: "Edit retention terms and publish platform templates"
+      scope: platform
+      default_packs: [PLATFORM_SUPER_ADMIN]
+    - code: platform.privacy-services.write
+      label: "Plataforma: servicios de privacidad"
+      label_en: "Platform: privacy services"
+      description: "Cambiar los servicios esperados en la orquestación de privacidad"
+      description_en: "Change the services expected in privacy orchestration"
+      scope: platform
+      default_packs: [PLATFORM_SUPER_ADMIN]
+    - code: platform.privacy-restores.execute
+      label: "Plataforma: restaurar copias"
+      label_en: "Platform: restore backups"
+      description: "Iniciar la restauración de copias reaplicando las bajas"
+      description_en: "Start a backup restore that reapplies erasures"
+      scope: platform
+      default_packs: [PLATFORM_SUPER_ADMIN]
+      reason: "A restore is high risk and separate from managing privacy services"
+    - code: platform.privacy-audit.read
+      label: "Plataforma: ver auditoría de privacidad"
+      label_en: "Platform: view privacy audit"
+      description: "Consultar la auditoría de privacidad de la plataforma"
+      description_en: "View the platform's privacy audit"
+      scope: platform
+      default_packs: [PLATFORM_SUPER_ADMIN, PLATFORM_VIEWER]
   notifications-service:
     segment: notifications
     team: notifications

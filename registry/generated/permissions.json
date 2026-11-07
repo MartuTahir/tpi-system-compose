@@ -1,5 +1,5 @@
 {
-  "revision": "dfecd2ae459286d8672666ec2637e32fa59e78e5254cf79ac87b5a90a3665f26",
+  "revision": "e504def409634c4067278eab96f1f34108979a277d7d0a24298c9aaeb53e152c",
   "permissions": [
     {
       "code": "accounting.account-self.read",
@@ -2444,6 +2444,39 @@
       ]
     },
     {
+      "code": "platform.data-requests.execute",
+      "label": "Plataforma: ejecutar solicitudes de datos",
+      "description": "Ejecutar solicitudes aprobadas a nivel plataforma",
+      "scope": "platform",
+      "service": "users-service",
+      "reason": "Executing is irreversible and kept apart from resolving",
+      "default_packs": [
+        "PLATFORM_SUPER_ADMIN"
+      ]
+    },
+    {
+      "code": "platform.data-requests.read",
+      "label": "Plataforma: ver solicitudes de datos",
+      "description": "Ver las solicitudes de derechos sobre datos personales que resuelve la plataforma",
+      "scope": "platform",
+      "service": "users-service",
+      "default_packs": [
+        "PLATFORM_SUPER_ADMIN",
+        "PLATFORM_VIEWER"
+      ]
+    },
+    {
+      "code": "platform.data-requests.resolve",
+      "label": "Plataforma: resolver solicitudes de datos",
+      "description": "Resolver solicitudes de derechos sobre datos personales a nivel plataforma",
+      "scope": "platform",
+      "service": "users-service",
+      "reason": "Resolving is separate from viewing and from executing",
+      "default_packs": [
+        "PLATFORM_SUPER_ADMIN"
+      ]
+    },
+    {
       "code": "platform.organization.read",
       "label": "Organizaciones: ver",
       "description": "Consultar las organizaciones y el estado de cada una desde la plataforma",
@@ -2478,6 +2511,59 @@
       "code": "platform.pack.write",
       "label": "Packs de plataforma: administrar",
       "description": "Crear y editar los packs de permisos propios de la plataforma",
+      "scope": "platform",
+      "service": "users-service",
+      "default_packs": [
+        "PLATFORM_SUPER_ADMIN"
+      ]
+    },
+    {
+      "code": "platform.privacy-audit.read",
+      "label": "Plataforma: ver auditor\u00eda de privacidad",
+      "description": "Consultar la auditor\u00eda de privacidad de la plataforma",
+      "scope": "platform",
+      "service": "users-service",
+      "default_packs": [
+        "PLATFORM_SUPER_ADMIN",
+        "PLATFORM_VIEWER"
+      ]
+    },
+    {
+      "code": "platform.privacy-restores.execute",
+      "label": "Plataforma: restaurar copias",
+      "description": "Iniciar la restauraci\u00f3n de copias reaplicando las bajas",
+      "scope": "platform",
+      "service": "users-service",
+      "reason": "A restore is high risk and separate from managing privacy services",
+      "default_packs": [
+        "PLATFORM_SUPER_ADMIN"
+      ]
+    },
+    {
+      "code": "platform.privacy-services.write",
+      "label": "Plataforma: servicios de privacidad",
+      "description": "Cambiar los servicios esperados en la orquestaci\u00f3n de privacidad",
+      "scope": "platform",
+      "service": "users-service",
+      "default_packs": [
+        "PLATFORM_SUPER_ADMIN"
+      ]
+    },
+    {
+      "code": "platform.retention.read",
+      "label": "Plataforma: ver plazos de retenci\u00f3n",
+      "description": "Ver los plazos de retenci\u00f3n y las plantillas de la plataforma",
+      "scope": "platform",
+      "service": "users-service",
+      "default_packs": [
+        "PLATFORM_SUPER_ADMIN",
+        "PLATFORM_VIEWER"
+      ]
+    },
+    {
+      "code": "platform.retention.write",
+      "label": "Plataforma: editar plazos de retenci\u00f3n",
+      "description": "Editar los plazos de retenci\u00f3n y publicar plantillas de la plataforma",
       "scope": "platform",
       "service": "users-service",
       "default_packs": [
@@ -3583,6 +3669,73 @@
       ]
     },
     {
+      "code": "users.data-batch.execute",
+      "label": "Lotes de datos: ejecutar",
+      "description": "Crear, aprobar y cancelar lotes de supresi\u00f3n de datos personales",
+      "scope": "organization",
+      "service": "users-service",
+      "reason": "Batch erasure affects many people at once and is irreversible",
+      "default_packs": [
+        "ADMIN"
+      ]
+    },
+    {
+      "code": "users.data-requests.create",
+      "label": "Solicitudes de datos: cargar por otra persona",
+      "description": "Cargar una solicitud de derechos en nombre de otra persona de la organizaci\u00f3n",
+      "scope": "organization",
+      "service": "users-service",
+      "reason": "Filing for someone else is separate from viewing or resolving requests",
+      "default_packs": [
+        "ADMIN"
+      ]
+    },
+    {
+      "code": "users.data-requests.execute",
+      "label": "Solicitudes de datos: ejecutar",
+      "description": "Ejecutar solicitudes aprobadas, incluida la supresi\u00f3n de datos personales",
+      "scope": "organization",
+      "service": "users-service",
+      "reason": "Executing is irreversible and kept apart from resolving",
+      "default_packs": [
+        "ADMIN"
+      ]
+    },
+    {
+      "code": "users.data-requests.intake",
+      "label": "Solicitudes de datos: registrar pedido recibido",
+      "description": "Registrar un pedido de derechos recibido por escrito, sin poder resolverlo",
+      "scope": "organization",
+      "service": "users-service",
+      "reason": "Intake only logs a request; PROFESSOR and GESTOR may log but never resolve or execute",
+      "default_packs": [
+        "ADMIN",
+        "GESTOR",
+        "PROFESSOR"
+      ]
+    },
+    {
+      "code": "users.data-requests.read",
+      "label": "Solicitudes de datos: ver",
+      "description": "Ver las solicitudes de derechos sobre datos personales de la organizaci\u00f3n",
+      "scope": "organization",
+      "service": "users-service",
+      "default_packs": [
+        "ADMIN"
+      ]
+    },
+    {
+      "code": "users.data-requests.resolve",
+      "label": "Solicitudes de datos: resolver",
+      "description": "Verificar, aprobar, rechazar o pedir informaci\u00f3n en solicitudes de derechos sobre datos personales",
+      "scope": "organization",
+      "service": "users-service",
+      "reason": "Resolving a data request is separate from viewing it and from executing it",
+      "default_packs": [
+        "ADMIN"
+      ]
+    },
+    {
       "code": "users.directory.read",
       "label": "Directorio de personal: ver",
       "description": "Buscar profesores y gestores de la organizaci\u00f3n y ver perfiles p\u00fablicos, sin acceso a la administraci\u00f3n de cuentas",
@@ -3685,6 +3838,26 @@
       ]
     },
     {
+      "code": "users.privacy-audit.read",
+      "label": "Auditor\u00eda de privacidad: ver",
+      "description": "Consultar la auditor\u00eda de privacidad de la organizaci\u00f3n",
+      "scope": "organization",
+      "service": "users-service",
+      "default_packs": [
+        "ADMIN"
+      ]
+    },
+    {
+      "code": "users.privacy-profile.write",
+      "label": "Perfil de privacidad: editar",
+      "description": "Editar el perfil de privacidad de la organizaci\u00f3n",
+      "scope": "organization",
+      "service": "users-service",
+      "default_packs": [
+        "ADMIN"
+      ]
+    },
+    {
       "code": "users.profile-card.read",
       "label": "Tarjetas de perfil: ver",
       "description": "Consultar la tarjeta de perfil de una persona de la organizaci\u00f3n sin correo, legajo ni estado de cuenta",
@@ -3698,6 +3871,36 @@
       ]
     },
     {
+      "code": "users.retention-holds.write",
+      "label": "Retenciones: poner y levantar",
+      "description": "Poner y levantar retenciones que suspenden la supresi\u00f3n de datos",
+      "scope": "organization",
+      "service": "users-service",
+      "default_packs": [
+        "ADMIN"
+      ]
+    },
+    {
+      "code": "users.retention.read",
+      "label": "Plazos de retenci\u00f3n: ver",
+      "description": "Ver los plazos de conservaci\u00f3n de datos de la organizaci\u00f3n",
+      "scope": "organization",
+      "service": "users-service",
+      "default_packs": [
+        "ADMIN"
+      ]
+    },
+    {
+      "code": "users.retention.write",
+      "label": "Plazos de retenci\u00f3n: editar",
+      "description": "Editar el perfil de privacidad y los plazos de conservaci\u00f3n de la organizaci\u00f3n",
+      "scope": "organization",
+      "service": "users-service",
+      "default_packs": [
+        "ADMIN"
+      ]
+    },
+    {
       "code": "users.roles.write",
       "label": "Roles: cambiar",
       "description": "Cambiar la etiqueta de rol de una persona",
@@ -3706,6 +3909,17 @@
       "default_packs": [
         "ADMIN",
         "GESTOR"
+      ]
+    },
+    {
+      "code": "users.sealed-identity.reveal",
+      "label": "Identidad sellada: revelar",
+      "description": "Revelar la identidad de una cuenta anonimizada, con causa y confirmaci\u00f3n",
+      "scope": "organization",
+      "service": "users-service",
+      "reason": "Revealing a sealed identity is exceptional and audited, apart from reading profiles",
+      "default_packs": [
+        "ADMIN"
       ]
     },
     {

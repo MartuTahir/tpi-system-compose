@@ -19,3 +19,14 @@ buckets:
   community-attachments:
     owner: community-service
     quota: 2GiB
+  # Privacy rights flows (Law 25.326). Exports are one-time downloads, evidence is the proof
+  # attached to a request, and the ledger replicates every erasure outside the restorable database.
+  users-privacy-exports:
+    owner: users-service
+    quota: 1GiB
+  users-privacy-evidence:
+    owner: users-service
+    quota: 1GiB
+  users-privacy-ledger:
+    owner: users-service
+    quota: 1GiB

@@ -1,5 +1,5 @@
 {
-  "revision": "dfecd2ae459286d8672666ec2637e32fa59e78e5254cf79ac87b5a90a3665f26",
+  "revision": "e504def409634c4067278eab96f1f34108979a277d7d0a24298c9aaeb53e152c",
   "permissions": [
     {
       "code": "accounting.account-self.read",
@@ -1087,6 +1087,21 @@
       "description_en": "Add and remove permissions on the platform-wide base packs"
     },
     {
+      "code": "platform.data-requests.execute",
+      "label_en": "Platform: execute data requests",
+      "description_en": "Execute approved requests at platform level"
+    },
+    {
+      "code": "platform.data-requests.read",
+      "label_en": "Platform: view data requests",
+      "description_en": "View the personal data rights requests the platform resolves"
+    },
+    {
+      "code": "platform.data-requests.resolve",
+      "label_en": "Platform: resolve data requests",
+      "description_en": "Resolve personal data rights requests at platform level"
+    },
+    {
       "code": "platform.organization.read",
       "label_en": "Organizations: view",
       "description_en": "View the organizations and the status of each one from the platform"
@@ -1105,6 +1120,31 @@
       "code": "platform.pack.write",
       "label_en": "Platform packs: manage",
       "description_en": "Create and edit custom platform permission packs"
+    },
+    {
+      "code": "platform.privacy-audit.read",
+      "label_en": "Platform: view privacy audit",
+      "description_en": "View the platform's privacy audit"
+    },
+    {
+      "code": "platform.privacy-restores.execute",
+      "label_en": "Platform: restore backups",
+      "description_en": "Start a backup restore that reapplies erasures"
+    },
+    {
+      "code": "platform.privacy-services.write",
+      "label_en": "Platform: privacy services",
+      "description_en": "Change the services expected in privacy orchestration"
+    },
+    {
+      "code": "platform.retention.read",
+      "label_en": "Platform: view retention terms",
+      "description_en": "View the platform's retention terms and templates"
+    },
+    {
+      "code": "platform.retention.write",
+      "label_en": "Platform: edit retention terms",
+      "description_en": "Edit retention terms and publish platform templates"
     },
     {
       "code": "platform.support.access",
@@ -1622,6 +1662,36 @@
       "description_en": "View the organization's audit log"
     },
     {
+      "code": "users.data-batch.execute",
+      "label_en": "Data batches: execute",
+      "description_en": "Create, approve and cancel personal data erasure batches"
+    },
+    {
+      "code": "users.data-requests.create",
+      "label_en": "Data requests: file on behalf of someone",
+      "description_en": "File a data rights request on behalf of another person in the organization"
+    },
+    {
+      "code": "users.data-requests.execute",
+      "label_en": "Data requests: execute",
+      "description_en": "Execute approved requests, including personal data erasure"
+    },
+    {
+      "code": "users.data-requests.intake",
+      "label_en": "Data requests: log a received request",
+      "description_en": "Log a rights request received in writing, without being able to resolve it"
+    },
+    {
+      "code": "users.data-requests.read",
+      "label_en": "Data requests: view",
+      "description_en": "View the organization's personal data rights requests"
+    },
+    {
+      "code": "users.data-requests.resolve",
+      "label_en": "Data requests: resolve",
+      "description_en": "Verify, approve, reject or ask for information on personal data rights requests"
+    },
+    {
       "code": "users.directory.read",
       "label_en": "Staff directory: view",
       "description_en": "Look up the organization's professors and managers and view public profiles, without access to account administration"
@@ -1672,14 +1742,44 @@
       "description_en": "View and update the platform-wide settings."
     },
     {
+      "code": "users.privacy-audit.read",
+      "label_en": "Privacy audit: view",
+      "description_en": "View the organization's privacy audit"
+    },
+    {
+      "code": "users.privacy-profile.write",
+      "label_en": "Privacy profile: edit",
+      "description_en": "Edit the organization's privacy profile"
+    },
+    {
       "code": "users.profile-card.read",
       "label_en": "Profile cards: view",
       "description_en": "View a person's profile card in the organization without email, student number, or account status"
     },
     {
+      "code": "users.retention-holds.write",
+      "label_en": "Retention holds: place and release",
+      "description_en": "Place and release holds that suspend data erasure"
+    },
+    {
+      "code": "users.retention.read",
+      "label_en": "Retention terms: view",
+      "description_en": "View the organization's data retention terms"
+    },
+    {
+      "code": "users.retention.write",
+      "label_en": "Retention terms: edit",
+      "description_en": "Edit the organization's privacy profile and retention terms"
+    },
+    {
       "code": "users.roles.write",
       "label_en": "Roles: change",
       "description_en": "Change a person's role label"
+    },
+    {
+      "code": "users.sealed-identity.reveal",
+      "label_en": "Sealed identity: reveal",
+      "description_en": "Reveal the identity of an anonymized account, with a cause and confirmation"
     },
     {
       "code": "users.staff-invitations.write",

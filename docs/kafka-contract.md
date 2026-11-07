@@ -37,6 +37,7 @@ source-of-truth list:
 - `accounting.events`, `accounting.events.DLT`
 - `roadmap.events`, `roadmap.events.DLT`
 - `community.events`, `community.events.DLT`
+- `privacy.events`, `privacy.events.DLT` (pending approval, see [Privacy events topic](#privacy-events-topic))
 - `mail.events.retry.short`, `mail.events.retry.standard`, `mail.events.retry.quota`
 - `mail.events.dlt`
 
@@ -47,6 +48,27 @@ consumers were removed by hand; `course-events` (the users-service) and `notific
 After deploying a changed list, recreate `kafka-init`
 (`docker compose up -d --force-recreate --no-deps kafka-init`): it bind-mounts the script and a
 `git pull` replaces the inode, so the running loop keeps reading the old list otherwise.
+
+## Privacy events topic
+
+`privacy.events` and `privacy.events.DLT` carry the personal-data rights flows (access, rectification,
+objection, erasure, retention holds, AI-transfer consent, retention templates, inactivity) that
+`users-service` orchestrates under Law 25.326. They are provisioned like every other domain topic:
+3 partitions, replication factor 1, no per-topic overrides.
+
+- **Not compacted.** Every event is a step of a flow and must stay readable until its consumers
+  have processed it. Retention is the broker default (no topic in this repo overrides it, the DLT
+  included), so it is bounded like the others.
+- Keys: `user_id`; `batch_id` for batches; `institution_id` for audit and templates; `service` for
+  jobs and restores. Events never carry a name, email or student number.
+- The standard envelope applies (`event_id`, `event_type`, `event_version`, `timestamp`, `producer`,
+  `payload`, `organization_id`, also as a header). Platform accounts use `organization_id = null`.
+- Producer: `users-service`, behind `users.privacy.events.publish-enabled`. With the switch off, openings
+  stay pending and are emitted once it is turned on.
+
+**Pending approval.** The broker is governed by Social and Notificaciones (Tema 11, the broker authority in the
+`contratos-kafka` skill). The topics are declared here so the platform can be tested, and the team's approval
+is still to be given; do not rely on them in production until it is.
 
 ## Permission cache invalidation
 
@@ -109,6 +131,7 @@ nc -vz tpi-plataforma.tail767776.ts.net 9092
 - `users.events` / `users.events.DLT`: platform addition for the users-service, now in the source
   repo too (its PR #40).
 - `roadmap.events` / `roadmap.events.DLT`: platform addition. Group 2's list does not create it yet.
+- `privacy.events` / `privacy.events.DLT`: platform addition for the privacy rights flows, pending Tema 11 approval.
 - `KAFKA_LOG_DIRS=/var/lib/kafka/data`: the image defaults `log.dirs` to `/tmp`, so a compose that
   mounts the data volume has to set it (checked on the running broker); both composes do since the
   source's PR #40.

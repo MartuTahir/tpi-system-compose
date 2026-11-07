@@ -61,6 +61,10 @@ class InitTopicsTest(unittest.TestCase):
     def created(self):
         return self.log.read_text().split()
 
+    def test_the_privacy_topics_are_declared(self):
+        self.assertIn("privacy.events", self.topics)
+        self.assertIn("privacy.events.DLT", self.topics)
+
     def test_the_topic_list_is_parsed(self):
         self.assertGreater(len(self.topics), 0)
         self.assertIn("users.events", self.topics)

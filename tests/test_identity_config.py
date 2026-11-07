@@ -110,6 +110,23 @@ class IdentityConfigTest(unittest.TestCase):
         self.assertIn("TOTP_ENCRYPTION_KEY=", self.env_example)
         self.assertIn("TOTP_ENCRYPTION_KEY=", (ROOT / ".env.server.example").read_text())
 
+    def test_privacy_keys_reach_the_service_and_are_read_from_vault(self):
+        users = self.compose["services"]["users-service"]["environment"]
+        overlay = (ROOT / "docker-compose.vault.yml").read_text()
+        template = (ROOT / "vault/agent/users.hcl").read_text()
+        for name in ("PRIVACY_SEAL_KEY", "PRIVACY_LEGAJO_PEPPER"):
+            self.assertIn(name, users)
+            self.assertIn(f"{name}=", self.env_example)
+            self.assertIn(f"{name}=", (ROOT / ".env.server.example").read_text())
+            self.assertIn(f"{name}: !reset null", overlay)
+        self.assertIn("secret/data/tpi/identity/privacy", (ROOT / "vault/policies/identity-users.hcl").read_text())
+        self.assertIn("/run/secrets/config/privacy-seal-key", template)
+        self.assertIn("/run/secrets/config/privacy-legajo-pepper", template)
+
+    def test_the_platform_mysql_trusts_function_creators_for_flyway_triggers(self):
+        command = self.compose["services"]["mysql"]["command"]
+        self.assertIn("--log-bin-trust-function-creators=1", command)
+
     def test_totp_key_is_read_from_vault_and_not_shadowed_by_the_environment(self):
         # An environment variable wins over the Config Tree file, so with Vault it must be dropped.
         overlay = (ROOT / "docker-compose.vault.yml").read_text()

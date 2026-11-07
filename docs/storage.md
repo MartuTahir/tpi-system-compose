@@ -174,8 +174,9 @@ garage status                     # the node now shows its capacity
 This creates one credential per bucket owner (and grantee) plus `tpi-admin`, and every bucket
 declared in `registry/storage.yml` with its quota, granting read and write to its owner and owner
 to `tpi-admin`. Today that is `users-avatars` (3 GiB, `users-service`), `users-assets`
-(5 GiB, `users-service`), `course-materials` (7 GiB, `course-service`) and
-`community-attachments` (2 GiB, `community-service`) — all test-mode
+(5 GiB, `users-service`), `users-privacy-exports`, `users-privacy-evidence` and
+`users-privacy-ledger` (1 GiB each, `users-service`), `course-materials` (7 GiB, `course-service`)
+and `community-attachments` (2 GiB, `community-service`) — all test-mode
 allocations, raised on request. It is safe to re-run.
 It never prints a secret, and it only adds: to revoke a permission removed from
 `registry/storage.yml`, run `garage bucket deny ...` by hand.
@@ -311,6 +312,9 @@ garage bucket info users-avatars                            # quota 3 GiB, RW us
 garage bucket info users-assets                             # quota 5 GiB, RW users-service, RWO tpi-admin
 garage bucket info course-materials                         # quota 7 GiB, RW course-service, RWO tpi-admin
 garage bucket info community-attachments                    # quota 2 GiB, RW community-service, RWO tpi-admin
+garage bucket info users-privacy-exports                    # quota 1 GiB, RW users-service, RWO tpi-admin
+garage bucket info users-privacy-evidence                   # quota 1 GiB, RW users-service, RWO tpi-admin
+garage bucket info users-privacy-ledger                     # quota 1 GiB, RW users-service, RWO tpi-admin
 docker run --rm --network tpi-plataforma_tpi-users -e AWS_ACCESS_KEY_ID -e AWS_SECRET_ACCESS_KEY \
   -e AWS_DEFAULT_REGION=garage amazon/aws-cli:2.27.0 --endpoint-url http://garage:3900 \
   s3api get-bucket-lifecycle-configuration --bucket users-avatars   # expire-pending-uploads, 1 day
