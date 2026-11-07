@@ -1,5 +1,5 @@
 {
-  "revision": "af3ab589e74a7e3b94e62d125a1510dd0d09dbb51bb13ef8d0e7ebf6da3a116e",
+  "revision": "dfecd2ae459286d8672666ec2637e32fa59e78e5254cf79ac87b5a90a3665f26",
   "permissions": [
     {
       "code": "accounting.account-self.read",
@@ -1420,6 +1420,11 @@
       "code": "roadmap.mentor.write",
       "label_en": "Course mentor: edit",
       "description_en": "Edit the course mentor configuration."
+    },
+    {
+      "code": "roadmap.ranking-settings.write",
+      "label_en": "Ranking settings: manage",
+      "description_en": "View, preview and save the visibility and order of the cohort ranking."
     },
     {
       "code": "roadmap.ranking.read",

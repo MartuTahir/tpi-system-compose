@@ -1,5 +1,5 @@
 {
-  "revision": "af3ab589e74a7e3b94e62d125a1510dd0d09dbb51bb13ef8d0e7ebf6da3a116e",
+  "revision": "dfecd2ae459286d8672666ec2637e32fa59e78e5254cf79ac87b5a90a3665f26",
   "permissions": [
     {
       "code": "accounting.account-self.read",
@@ -3155,6 +3155,16 @@
       "default_packs": [
         "ADMIN",
         "GESTOR",
+        "PROFESSOR"
+      ]
+    },
+    {
+      "code": "roadmap.ranking-settings.write",
+      "label": "Ajustes del ranking: administrar",
+      "description": "Ver, previsualizar y guardar la visibilidad y el orden del ranking de la cohorte.",
+      "scope": "organization",
+      "service": "roadmap-service",
+      "default_packs": [
         "PROFESSOR"
       ]
     },
