@@ -2336,6 +2336,13 @@ services:
       description_en: "View ranking in the organization."
       scope: organization
       default_packs: [ADMIN, GESTOR, PROFESSOR, STUDENT]
+    - code: roadmap.ranking-settings.write
+      label: "Ajustes del ranking: administrar"
+      label_en: "Ranking settings: manage"
+      description: "Ver, previsualizar y guardar la visibilidad y el orden del ranking de la cohorte."
+      description_en: "View, preview and save the visibility and order of the cohort ranking."
+      scope: organization
+      default_packs: [PROFESSOR]
     - code: roadmap.student-progress.read
       label: "Mi progreso: ver"
       label_en: "My progress: view"
