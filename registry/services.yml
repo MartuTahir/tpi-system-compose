@@ -1994,6 +1994,7 @@ services:
     - attempts.open.read
     - practical-challenge.ai-evaluation.write
     - engine-challenge.attempt.status.read
+    - grades.roster.read
     needs:
     - course.enrollment.read
     - course.teaching-membership.read
@@ -2218,6 +2219,7 @@ services:
     - users.profile.read
     - users.legajo.read
     - users.authz.read
+    - grades.roster.read
     organization_assert:
       audiences:
         course-service:
@@ -2229,7 +2231,7 @@ services:
         - course.restrictions.read
         - course.parameters.read
         accounting-service: [accounting.account.read, accounting.reward.write]
-        engine-challenge-service: [challenges.catalog.read]
+        engine-challenge-service: [challenges.catalog.read, grades.roster.read]
         backoffice-service: [backoffice.parameters.read]
         users-service:
         - users.profile.read
