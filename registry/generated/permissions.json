@@ -1,5 +1,5 @@
 {
-  "revision": "5e5ba60e2e368c9c23fb9b7d5b8cf9a7031a222bb565e9780121e446b5d9c9eb",
+  "revision": "a0bd7201d191b8c8539aed8d5a75285a6f06d30527ddc1f07bb53b338e318051",
   "permissions": [
     {
       "code": "accounting.account-self.read",
@@ -341,6 +341,7 @@
       "service": "backoffice-service",
       "default_packs": [
         "ADMIN",
+        "GESTOR",
         "PROFESSOR"
       ]
     },
@@ -3592,6 +3593,17 @@
       "service": "users-service",
       "default_packs": [
         "ADMIN"
+      ]
+    },
+    {
+      "code": "users.cohort-student-profile.read",
+      "label": "Perfiles de alumnos de la cohorte: ver",
+      "description": "Consultar nombre, correo y legajo de los alumnos inscriptos en una cohorte que la persona ense\u00f1a",
+      "scope": "organization",
+      "service": "users-service",
+      "reason": "Narrower than users.full-profile.read: every read is checked against Courses for an active teaching assignment and an enrollment in the same cohort.",
+      "default_packs": [
+        "PROFESSOR"
       ]
     },
     {
