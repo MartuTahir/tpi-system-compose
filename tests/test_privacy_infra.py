@@ -1,7 +1,9 @@
 import base64
+import os
 import re
 import shutil
 import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -10,6 +12,7 @@ import yaml
 
 
 ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "scripts"))
 SECRET_PATH = "secret/data/tpi/identity/privacy"
 KEYS = {
     "privacy-seal-key": ("PRIVACY_SEAL_KEY", "seal_key"),
@@ -35,6 +38,54 @@ def agent_templates():
     return out
 
 
+def healthcheck_test():
+    overlay = yaml.load((ROOT / "docker-compose.vault.yml").read_text(), Loader=ComposeLoader)
+    return overlay["services"]["vault-agent-users"]["healthcheck"]["test"]
+
+
+def b64(n):
+    return base64.b64encode(bytes(range(n))).decode()
+
+
+@unittest.skipUnless(shutil.which("bash") and shutil.which("base64"), "bash and base64 needed")
+class AgentHealthcheckBehaviourTest(unittest.TestCase):
+    """Runs the real healthcheck script against a directory standing in for /run/secrets."""
+
+    def run_check(self, seal, pepper):
+        tmp = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, tmp)
+        (tmp / "config").mkdir()
+        (tmp / "jwks").mkdir()
+        for rel in ("config/db-password", "config/admin-bootstrap-password", "jwt-private.pem", "jwks/dev.pem"):
+            (tmp / rel).write_text("x")
+        for name, value in (("privacy-seal-key", seal), ("privacy-legajo-pepper", pepper)):
+            if value is not None:
+                (tmp / "config" / name).write_text(value, newline="")
+        script = healthcheck_test()[1].replace("$$", "$").replace("/run/secrets", tmp.as_posix())
+        return subprocess.run(["bash", "-c", script], capture_output=True, text=True, timeout=30)
+
+    def test_two_valid_32_byte_keys_pass_silently(self):
+        result = self.run_check(b64(32), base64.b64encode(b"\xff" * 32).decode())
+        self.assertEqual((result.returncode, result.stderr), (0, ""))
+
+    def test_a_missing_file_fails_with_our_message_and_no_shell_error(self):
+        result = self.run_check(b64(32), None)
+        self.assertEqual(result.returncode, 1)
+        self.assertEqual(result.stderr.count("\n"), 1, result.stderr)
+        self.assertIn("privacy key privacy-legajo-pepper missing or not base64 of exactly 32 bytes", result.stderr)
+        self.assertNotIn("No such file", result.stderr)
+
+    def test_a_wrong_length_fails_even_when_it_is_valid_base64(self):
+        for bad in (b64(16), b64(33), b64(48), "a" * 44):  # 44 characters decode to 33 bytes
+            with self.subTest(bad=bad):
+                self.assertEqual(self.run_check(bad, b64(32)).returncode, 1)
+
+    def test_text_that_is_not_base64_fails(self):
+        for bad in ("!" * 44, "not a key, but it is forty-four chars!!!!", ""):
+            with self.subTest(bad=bad):
+                self.assertEqual(self.run_check(b64(32), bad).returncode, 1)
+
+
 class PrivacyVaultTest(unittest.TestCase):
     def test_each_key_has_its_own_template_reading_the_exact_field_of_the_one_record(self):
         templates = agent_templates()
@@ -51,15 +102,12 @@ class PrivacyVaultTest(unittest.TestCase):
         policy = (ROOT / "vault/policies/identity-users.hcl").read_text()
         self.assertRegex(policy, r'path "' + re.escape(SECRET_PATH) + r'"\s*\{ capabilities = \["read"\] \}')
 
-    def test_the_agent_healthcheck_refuses_missing_or_short_keys(self):
-        overlay = yaml.load((ROOT / "docker-compose.vault.yml").read_text(), Loader=ComposeLoader)
-        test = overlay["services"]["vault-agent-users"]["healthcheck"]["test"]
-        script = test[1]
+    def test_the_agent_healthcheck_names_both_keys_and_the_seed_script(self):
+        test = healthcheck_test()
         self.assertEqual(test[0], "CMD-SHELL")
         for name in KEYS:
-            self.assertIn(name, script)
-        self.assertIn("-ge 44", script)  # base64 of 32 bytes
-        self.assertIn("vault-seed-identity.sh", script)
+            self.assertIn(name, test[1])
+        self.assertIn("vault-seed-identity.sh", test[1])
 
     def test_the_overlay_drops_the_environment_copies_so_the_config_tree_is_read(self):
         overlay = (ROOT / "docker-compose.vault.yml").read_text()
@@ -140,6 +188,57 @@ class PrivacyKeysScriptTest(unittest.TestCase):
         self.assertIn("at least 32 bytes", result.stderr)
 
 
+@unittest.skipUnless(shutil.which("bash") and shutil.which("python3"), "bash and python3 needed")
+class PrivacyKeysGuardTest(unittest.TestCase):
+    """`guard` reads `docker compose config --format json`; a stub docker prints a canned project."""
+
+    script = (ROOT / "scripts/privacy-keys.sh").as_posix()
+
+    def run_guard(self, users):
+        import json
+        tmp = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, tmp)
+        (tmp / "project.json").write_text(json.dumps({"services": {"users-service": users}}))
+        stub = tmp / "docker"
+        stub.write_text(f'#!/bin/sh\ncat "{(tmp / "project.json").as_posix()}"\n', newline="\n")
+        stub.chmod(0o755)
+        env = {**os.environ, "PATH": f"{tmp.as_posix()}:{os.environ['PATH']}"}
+        return subprocess.run(["bash", self.script, "guard"], capture_output=True, text=True, timeout=30, env=env)
+
+    def test_passes_when_the_privacy_overlay_gives_both_keys(self):
+        result = self.run_guard({"environment": {"PRIVACY_SEAL_KEY": "a", "PRIVACY_LEGAJO_PEPPER": "b"}})
+        self.assertEqual(result.returncode, 0, result.stderr)
+
+    def test_passes_when_users_service_waits_on_the_vault_agent(self):
+        result = self.run_guard({"environment": {}, "depends_on": {"vault-agent-users": {"condition": "service_healthy"}}})
+        self.assertEqual(result.returncode, 0, result.stderr)
+
+    def test_fails_when_neither_the_overlay_nor_vault_is_loaded(self):
+        result = self.run_guard({"environment": {"SPRING_PROFILES_ACTIVE": "x"}})
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("docker-compose.privacy.yml", result.stderr)
+
+    def test_fails_when_only_one_key_is_present_or_one_is_empty(self):
+        for env in ({"PRIVACY_SEAL_KEY": "a"}, {"PRIVACY_SEAL_KEY": "a", "PRIVACY_LEGAJO_PEPPER": ""}):
+            with self.subTest(env=env):
+                self.assertNotEqual(self.run_guard({"environment": env}).returncode, 0)
+
+
+class PrivacyKeysDocsTest(unittest.TestCase):
+    def test_the_without_vault_section_has_the_real_compose_command(self):
+        text = (ROOT / "docs/privacy-keys.md").read_text()
+        section = text.split("## Without Vault")[1].split("## With Vault")[0]
+        for block in re.findall(r"```bash\n(.*?)```", section, re.S):
+            self.assertTrue(block.strip(), "empty bash block")
+        self.assertIn("docker compose -f docker-compose.yml -f docker-compose.privacy.yml config", section)
+        self.assertIn("scripts/privacy-keys.sh guard", section)
+
+    def test_the_readme_says_the_overlay_is_not_optional_for_a_privacy_image(self):
+        readme = (ROOT / "README.md").read_text()
+        self.assertIn("docker-compose.privacy.yml", readme)
+        self.assertIn("privacy-keys.sh guard", readme)
+
+
 class PrivacyStorageTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -164,10 +263,33 @@ class PrivacyStorageTest(unittest.TestCase):
         total = sum(self.mib(spec["quota"]) for spec in self.buckets.values())
         self.assertLessEqual(total, 20 * 1024)
 
-    def test_expiry_is_documented_for_exports_and_evidence(self):
-        self.assertIn('"Prefix": ""}, "Expiration": {"Days": 7}', self.docs)
-        self.assertIn('"Prefix": "pending/"}, "Expiration": {"Days": 1}', self.docs)
+    def test_expiry_is_declared_in_the_registry_and_documented_with_the_same_values(self):
+        self.assertEqual(self.buckets["users-privacy-exports"]["expire"], {"prefix": "", "days": 7})
+        self.assertEqual(self.buckets["users-privacy-evidence"]["expire"], {"prefix": "pending/", "days": 1})
+        self.assertNotIn("expire", self.buckets["users-privacy-ledger"])
+        self.assertIn('"Filter": {"Prefix": ""}, "Expiration": {"Days": 7}', self.docs)
+        self.assertIn('"Filter": {"Prefix": "pending/"}, "Expiration": {"Days": 1}', self.docs)
         self.assertIn("ExportCleanupJob", self.docs)
+
+    def test_the_documented_lifecycle_files_are_the_ones_the_commands_read(self):
+        written = set(re.findall(r"cat > (/tmp/lifecycle-[\w.-]+\.json)", self.docs))
+        self.assertEqual(written, {"/tmp/lifecycle-users-privacy-exports.json",
+                                   "/tmp/lifecycle-users-privacy-evidence.json"})
+        self.assertIn("-v /tmp/lifecycle-$bucket.json:/lifecycle.json:ro", self.docs)
+        self.assertIn("get-bucket-lifecycle-configuration", self.docs)
+        self.assertNotIn("/tmp/lifecycle-exports.json", self.docs)
+
+    def test_the_plan_carries_the_expiry_for_the_provisioning_scripts(self):
+        import storage_plan
+        lines = storage_plan.plan({"buckets": self.buckets})
+        self.assertIn("expire users-privacy-exports - 7", lines)
+        self.assertIn("expire users-privacy-evidence pending/ 1", lines)
+        self.assertEqual(sum(line.startswith("expire ") for line in lines), 2)
+
+    def test_the_privacy_quotas_use_units_garage_and_the_plan_accept(self):
+        import storage_plan
+        for name in ("users-privacy-exports", "users-privacy-evidence", "users-privacy-ledger"):
+            self.assertRegex(self.buckets[name]["quota"], storage_plan.QUOTA)
 
     def test_the_same_node_risk_of_the_ledger_is_documented(self):
         self.assertIn("same node and disk as MySQL", self.docs)

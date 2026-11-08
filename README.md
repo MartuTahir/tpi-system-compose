@@ -20,6 +20,20 @@ Docs: [flows](docs/flows.md) · [onboarding](docs/onboarding.md) · [mesh](docs/
 [Kafka contract](docs/kafka-contract.md) · [Vault](docs/vault.md) ·
 [async attempt provisioning](docs/async-attempt-provisioning.md).
 
+## Privacy keys of users-service
+
+A users image with the privacy rights flows needs `PRIVACY_SEAL_KEY` and `PRIVACY_LEGAJO_PEPPER`, and both
+are irreversible once used. They are not in the base compose on purpose, so **this step is not optional**:
+load `docker-compose.privacy.yml` (or the Vault overlay, where the Agent renders them) and run the guard
+before every `up`:
+
+```bash
+scripts/privacy-keys.sh generate >> .env           # once; then keep a copy with the Vault backups
+scripts/privacy-keys.sh guard                      # fails unless users-service gets both keys or waits on the Vault Agent
+```
+
+Details in [docs/privacy-keys.md](docs/privacy-keys.md).
+
 ## Kafka topics
 
 Auto-create is off. `event-bus/init-topics.sh` creates the topics below with 3 partitions and

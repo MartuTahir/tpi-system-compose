@@ -388,6 +388,13 @@ class ValidateTest(unittest.TestCase):
                         default_packs=["PLATFORM_SUPER_ADMIN", "PLATFORM_VIEWER"])
             self.assertError(reg, "cannot default to PLATFORM_VIEWER")
 
+    def test_a_short_code_is_reported_as_invalid_and_never_reaches_the_action_check(self):
+        for code in ("course.read", "read", "course"):
+            reg = with_permissions()
+            perm = reg["services"]["course-service"]["permissions"][1]
+            perm.update(code=code, scope="platform", default_packs=["PLATFORM_SUPER_ADMIN", "PLATFORM_VIEWER"])
+            self.assertError(reg, "invalid permission code")
+
     def test_platform_viewer_cannot_hold_an_organization_permission(self):
         reg = with_permissions()
         reg["services"]["course-service"]["permissions"][0]["default_packs"] = ["PLATFORM_VIEWER"]

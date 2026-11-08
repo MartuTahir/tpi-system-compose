@@ -53,6 +53,7 @@ while read -r action a b c; do
       garage bucket allow "${flags[@]}" "$a" --key "$b" >/dev/null
       echo "allowed: $b on $a ($c)"
       ;;
+    expire) ;;   # a lifecycle rule goes through the S3 API: scripts/garage-seed.sh, docs/storage.md
     *) echo "unknown plan line: $action" >&2; exit 1 ;;
   esac
 done <<< "$plan"

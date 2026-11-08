@@ -5,6 +5,8 @@ Credentials come from AWS_ACCESS_KEY_ID / AWS_SECRET_ACCESS_KEY in the environme
 is the Garage S3 API. Never prints a credential or a presigned URL.
 
   cors <bucket> <origin[,origin...]> [--expire-pending]   CORS for the browser (+ pending/ rule)
+  expire <bucket> <prefix|-> <days>                       the bucket's one lifecycle rule (storage.yml `expire`)
+  check-expire <bucket> <prefix|-> <days>                 exit 1 unless that rule is the one in place
   upload <bucket> <path> <prefix>                         a file or a directory tree, idempotent
   ls <bucket> [prefix]                                    key, size
 """
@@ -41,6 +43,28 @@ def cors(s3, bucket: str, origins: str, expire_pending: bool) -> None:
             "ID": "expire-pending-uploads", "Status": "Enabled",
             "Filter": {"Prefix": "pending/"}, "Expiration": {"Days": 1}}]})
         print(f"lifecycle: {bucket} pending/ expires after 1 day")
+
+
+def expire_rule(prefix: str, days: int) -> dict:
+    prefix = "" if prefix == "-" else prefix
+    return {"ID": "expire-" + (prefix.strip("/") or "all"), "Status": "Enabled",
+            "Filter": {"Prefix": prefix}, "Expiration": {"Days": days}}
+
+
+def expire(s3, bucket: str, prefix: str, days: int) -> None:
+    s3.put_bucket_lifecycle_configuration(Bucket=bucket, LifecycleConfiguration={"Rules": [expire_rule(prefix, days)]})
+    print(f"lifecycle: {bucket} {prefix if prefix != '-' else '(all objects)'} expire after {days} day(s)")
+
+
+def check_expire(s3, bucket: str, prefix: str, days: int) -> bool:
+    want = expire_rule(prefix, days)
+    try:
+        rules = s3.get_bucket_lifecycle_configuration(Bucket=bucket)["Rules"]
+    except ClientError:
+        rules = []
+    ok = len(rules) == 1 and all(rules[0].get(k) == want[k] for k in ("Status", "Expiration"))         and rules[0].get("Filter", {}).get("Prefix", "") == want["Filter"]["Prefix"]
+    print(f"{'ok' if ok else 'MISSING or different'}: lifecycle of {bucket}")
+    return ok
 
 
 def md5(path: Path) -> str:
@@ -91,6 +115,10 @@ def main(argv: list[str]) -> int:
     cmd = argv[0]
     if cmd == "cors":
         cors(s3, argv[1], argv[2], "--expire-pending" in argv[3:])
+    elif cmd == "expire":
+        expire(s3, argv[1], argv[2], int(argv[3]))
+    elif cmd == "check-expire":
+        return 0 if check_expire(s3, argv[1], argv[2], int(argv[3])) else 1
     elif cmd == "upload":
         upload(s3, argv[1], argv[2], argv[3] if len(argv) > 3 else "")
     elif cmd == "ls":

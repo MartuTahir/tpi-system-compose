@@ -6,6 +6,7 @@ One line per action, space separated:
   key <name>                      an S3 credential named after a serviceId (or tpi-admin)
   bucket <name> <quota>           a bucket and its max size
   allow <bucket> <key> <perms>    perms is a comma list of read, write, owner
+  expire <bucket> <prefix> <days> objects under prefix ('-' is the whole bucket) expire after days
 
   scripts/storage_plan.py           validate and print the plan
   scripts/storage_plan.py --check   validate only
@@ -26,7 +27,8 @@ ADMIN_KEY = "tpi-admin"
 # parses. xn-- and -s3alias are reserved by S3 naming rules that Garage enforces too.
 BUCKET = re.compile(r"\A(?!xn--)[a-z0-9][a-z0-9-]{1,61}[a-z0-9](?<!-s3alias)\Z")
 QUOTA = re.compile(r"^[1-9][0-9]*(MiB|GiB|TiB)$")
-BUCKET_KEYS = {"owner", "quota", "grants"}
+BUCKET_KEYS = {"owner", "quota", "grants", "expire"}
+PREFIX = re.compile(r"\A([a-z0-9][a-z0-9._-]*/)?\Z")
 GRANT_PERMS = {"read", "write"}
 
 
@@ -56,6 +58,12 @@ def validate(storage, services: set[str]) -> list[str]:
         # Every bucket has a quota: a safety net against a bug or a test uploading in a loop.
         if not QUOTA.match(str(spec.get("quota", ""))):
             errors.append(f"bucket '{name}': quota is required, like 10GiB (MiB, GiB or TiB)")
+        if "expire" in spec:
+            expire = spec["expire"]
+            if (not isinstance(expire, dict) or set(expire) != {"prefix", "days"}
+                    or not isinstance(expire["prefix"], str) or not PREFIX.match(expire["prefix"])
+                    or isinstance(expire["days"], bool) or not isinstance(expire["days"], int) or expire["days"] < 1):
+                errors.append(f"bucket '{name}': expire must be {{prefix: '' or 'dir/', days: a positive integer}}")
         grants = spec.get("grants") or {}
         if not isinstance(grants, dict):
             errors.append(f"bucket '{name}': grants must map a serviceId to a list of permissions")
@@ -81,6 +89,8 @@ def plan(storage) -> list[str]:
             lines.append(f"allow {name} {svc} {','.join(p for p in ('read', 'write') if p in perms)}")
         # Only the operator's credential may change bucket settings such as CORS.
         lines.append(f"allow {name} {ADMIN_KEY} read,write,owner")
+        if "expire" in spec:
+            lines.append(f"expire {name} {spec['expire']['prefix'] or '-'} {spec['expire']['days']}")
     return lines
 
 

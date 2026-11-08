@@ -3,6 +3,7 @@
 #
 #   scripts/garage-seed.sh provision                       buckets/keys/quotas from registry/storage.yml,
 #                                                          each key into Vault, CORS for the local front
+#                                                          and the `expire` lifecycle rules of storage.yml
 #   scripts/garage-seed.sh upload <bucket> <path> [prefix] a file or a directory tree into a bucket
 #   scripts/garage-seed.sh ls <bucket> [prefix]            what a bucket holds
 #
@@ -86,6 +87,9 @@ provision() {
     if [ "$b" = users-avatars ]; then s3py cors "$b" "$CORS_ORIGINS" --expire-pending
     else s3py cors "$b" "$CORS_ORIGINS"; fi
   done
+  # Lifecycle rules declared as `expire` in storage.yml (the privacy exports and evidence buckets).
+  local _ bucket prefix days
+  while read -r _ bucket prefix days; do s3py expire "$bucket" "$prefix" "$days"; done     < <(python3 "$REPO/scripts/storage_plan.py" | awk '$1=="expire"')
 }
 
 cmd="${1:-}"; shift || true

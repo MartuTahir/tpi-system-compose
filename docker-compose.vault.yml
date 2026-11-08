@@ -27,7 +27,10 @@ services:
         - |
           test -s /run/secrets/config/db-password && test -s /run/secrets/config/admin-bootstrap-password && test -s /run/secrets/jwt-private.pem && test -s /run/secrets/jwks/dev.pem || exit 1
           for f in privacy-seal-key privacy-legajo-pepper; do
-            [ "$$(wc -c < /run/secrets/config/$$f 2>/dev/null || echo 0)" -ge 44 ] || { echo "privacy key $$f missing or shorter than 32 bytes: run scripts/vault-seed-identity.sh, then recreate vault-agent-users" >&2; exit 1; }
+            p=/run/secrets/config/$$f
+            if [ -r "$$p" ] && [ "$$(tr -d 'A-Za-z0-9+/=' < "$$p" | wc -c)" -eq 0 ] && [ "$$(base64 -d < "$$p" 2>/dev/null | wc -c)" -eq 32 ]; then :; else
+              echo "privacy key $$f missing or not base64 of exactly 32 bytes: run scripts/vault-seed-identity.sh, then recreate vault-agent-users" >&2; exit 1
+            fi
           done
       interval: 5s
       timeout: 3s

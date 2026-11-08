@@ -284,20 +284,28 @@ unset AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY; rm /tmp/cors-assets.json
 
 ### Privacy buckets: expiry and the ledger
 
-`users-privacy-exports` and `users-privacy-evidence` get a lifecycle rule too (same call as above,
-with the admin credential). The quotas add up to the 20G layout (17 GiB of the other buckets, then
-1 + 0.5 + 1.5 GiB); they are caps, not reservations.
+`users-privacy-exports` and `users-privacy-evidence` get a lifecycle rule too. The rules are the
+`expire` entries of `registry/storage.yml`; the quotas add up to the 20G layout (17 GiB of the other
+buckets, then 1 + 0.5 + 1.5 GiB) and are caps, not reservations.
+
+On a local Garage `scripts/garage-seed.sh provision` applies them. On the server, apply them with the
+admin credential, one file per bucket (the paths below are the ones the commands read):
 
 ```bash
-cat > /tmp/lifecycle-exports.json <<'EOT'
-{"Rules": [{"ID": "expire-exports", "Status": "Enabled", "Filter": {"Prefix": ""}, "Expiration": {"Days": 7}}]}
+cat > /tmp/lifecycle-users-privacy-exports.json <<'EOT'
+{"Rules": [{"ID": "expire-all", "Status": "Enabled", "Filter": {"Prefix": ""}, "Expiration": {"Days": 7}}]}
 EOT
-cat > /tmp/lifecycle-evidence.json <<'EOT'
-{"Rules": [{"ID": "expire-pending-evidence", "Status": "Enabled", "Filter": {"Prefix": "pending/"}, "Expiration": {"Days": 1}}]}
+cat > /tmp/lifecycle-users-privacy-evidence.json <<'EOT'
+{"Rules": [{"ID": "expire-pending", "Status": "Enabled", "Filter": {"Prefix": "pending/"}, "Expiration": {"Days": 1}}]}
 EOT
-# then, per bucket, as in the loop above:
-#   s3api put-bucket-lifecycle-configuration --bucket users-privacy-exports  --lifecycle-configuration file:///lifecycle.json
-#   s3api put-bucket-lifecycle-configuration --bucket users-privacy-evidence --lifecycle-configuration file:///lifecycle.json
+export AWS_ACCESS_KEY_ID="$(vault_cli kv get -mount=secret -field=access_key tpi/identity/garage-admin)"
+export AWS_SECRET_ACCESS_KEY="$(vault_cli kv get -mount=secret -field=secret_key tpi/identity/garage-admin)"
+for bucket in users-privacy-exports users-privacy-evidence; do
+  docker run --rm --network tpi-plataforma_tpi-users     -e AWS_ACCESS_KEY_ID -e AWS_SECRET_ACCESS_KEY -e AWS_DEFAULT_REGION=garage     -v /tmp/lifecycle-$bucket.json:/lifecycle.json:ro amazon/aws-cli:2.27.0     --endpoint-url http://garage:3900     s3api put-bucket-lifecycle-configuration --bucket "$bucket" --lifecycle-configuration file:///lifecycle.json
+  # verify: prints the rule Garage stored (Days 7 for exports, Prefix pending/ and Days 1 for evidence)
+  docker run --rm --network tpi-plataforma_tpi-users     -e AWS_ACCESS_KEY_ID -e AWS_SECRET_ACCESS_KEY -e AWS_DEFAULT_REGION=garage     amazon/aws-cli:2.27.0 --endpoint-url http://garage:3900     s3api get-bucket-lifecycle-configuration --bucket "$bucket"
+done
+unset AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY; rm /tmp/lifecycle-users-privacy-*.json
 ```
 
 - **Exports** expire 7 days after upload, whatever happened to them. users-service's `ExportCleanupJob`

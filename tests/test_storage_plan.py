@@ -89,6 +89,29 @@ class ValidateTest(unittest.TestCase):
         self.assertError(s, "not a valid S3 bucket name")
 
 
+class ExpireTest(unittest.TestCase):
+    def with_expire(self, expire):
+        s = sample()
+        s["buckets"]["users-avatars"]["expire"] = expire
+        return s
+
+    def test_a_valid_expire_is_planned_with_a_dash_for_the_whole_bucket(self):
+        self.assertEqual(sp.validate(self.with_expire({"prefix": "", "days": 7}), SERVICES), [])
+        self.assertIn("expire users-avatars - 7", sp.plan(self.with_expire({"prefix": "", "days": 7})))
+        self.assertIn("expire users-avatars pending/ 1", sp.plan(self.with_expire({"prefix": "pending/", "days": 1})))
+
+    def test_a_bucket_without_expire_plans_no_expire_line(self):
+        self.assertFalse(any(line.startswith("expire") for line in sp.plan(sample())))
+
+    def test_a_malformed_expire_is_rejected(self):
+        for bad in ({"prefix": "", "days": 0}, {"prefix": "", "days": "7"}, {"prefix": "", "days": True},
+                    {"prefix": "pending", "days": 1}, {"prefix": "a b/", "days": 1}, {"prefix": ""},
+                    {"days": 1}, "7 days", {"prefix": "", "days": 1, "extra": 1}):
+            with self.subTest(bad=bad):
+                errors = sp.validate(self.with_expire(bad), SERVICES)
+                self.assertTrue(any("expire must be" in e for e in errors), errors)
+
+
 class PlanTest(unittest.TestCase):
     def test_owner_gets_read_write_and_admin_gets_owner(self):
         self.assertEqual(sp.plan(sample()), [

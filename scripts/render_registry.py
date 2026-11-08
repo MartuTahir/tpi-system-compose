@@ -149,7 +149,7 @@ def validate(reg) -> list[str]:
         if set(packs) - allowed:
             errors.append(f"{name}: permission '{code}' default_packs {sorted(set(packs) - allowed)} cannot hold "
                           f"its scope; use {sorted(allowed)}")
-        code_action = code.split(".")[2]
+        code_action = code.rsplit(".", 1)[-1]
         if "PLATFORM_VIEWER" in packs and code_action != "read":
             errors.append(f"{name}: permission '{code}' cannot default to PLATFORM_VIEWER: "
                           "that read-only pack only takes read actions")

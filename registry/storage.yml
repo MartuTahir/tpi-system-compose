@@ -20,13 +20,15 @@ buckets:
     owner: community-service
     quota: 2GiB
   # Privacy rights flows (Law 25.326). Exports expire after 7 days and evidence uploads under pending/ after 1 day
-  # (docs/storage.md, step 6); the ledger copies every erasure outside the restorable database and never expires.
+  # (the `expire` rule below, applied by garage-seed.sh or docs/storage.md); the ledger copies every erasure outside the restorable database and never expires.
   users-privacy-exports:
     owner: users-service
     quota: 1GiB
+    expire: {prefix: "", days: 7}
   users-privacy-evidence:
     owner: users-service
     quota: 512MiB
+    expire: {prefix: pending/, days: 1}
   users-privacy-ledger:
     owner: users-service
     quota: 1536MiB
