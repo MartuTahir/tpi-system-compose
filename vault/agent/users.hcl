@@ -78,8 +78,13 @@ template {
 }
 
 # Privacy keys of users-service: PRIVACY_SEAL_KEY seals the identity of an erased account and
-# PRIVACY_LEGAJO_PEPPER keys the HMAC of a retired student number. Not in the healthcheck, like the
-# TOTP key. Never rotate either: sealed identities and retired-legajo checks stop matching.
+# PRIVACY_LEGAJO_PEPPER keys the HMAC of a retired student number. Both are irreversible, so unlike the
+# Garage credential they ARE in the Agent healthcheck: an unseeded record renders empty files and the
+# Agent stays unhealthy, so users-service never starts with a blank key. Run
+# scripts/vault-seed-identity.sh BEFORE redeploying this Agent (docs/vault.md).
+# Two files because Spring Config Tree takes one property per file. Both read the same record, which
+# the seed writes in a single put and which is never rotated, so they cannot come from different versions.
+# Never rotate either: sealed identities and retired-legajo checks stop matching.
 template {
   contents             = "{{ with secret \"secret/data/tpi/identity/privacy\" }}{{ .Data.data.seal_key }}{{ end }}"
   destination          = "/run/secrets/config/privacy-seal-key"

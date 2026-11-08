@@ -57,3 +57,7 @@ Proposed shared controls for Vault-held records and their recovery material are 
 The recommended control set and its limitations are in the proposed decision record. Existing HCL grants the operator write access to Identity and shared-client data, but deliberately excludes team namespaces; team policies are namespace-scoped. [`vault/policies/operator.hcl`](../vault/policies/operator.hcl), [`vault/policies/team.hcl.tpl`](../vault/policies/team.hcl.tpl)
 
 Whether `secret/tpi/identity/storage-users` exists, which teams currently have member accounts, and which optional OAuth/API credential fields are populated are **to be confirmed on the server**. No Vault values were read for this inventory.
+
+## Rollout order for `secret/tpi/identity/privacy`
+
+Run [`scripts/vault-seed-identity.sh`](../scripts/vault-seed-identity.sh) **before** redeploying `vault-agent-users` with the privacy templates. The Agent healthcheck requires both fields (at least 32 bytes each), so an unseeded record keeps the Agent unhealthy and `users-service` stopped. The seed never overwrites an existing record. See [Vault](vault.md#seed-before-redeploying-the-users-agent) and [privacy keys](privacy-keys.md).

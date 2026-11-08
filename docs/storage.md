@@ -174,8 +174,8 @@ garage status                     # the node now shows its capacity
 This creates one credential per bucket owner (and grantee) plus `tpi-admin`, and every bucket
 declared in `registry/storage.yml` with its quota, granting read and write to its owner and owner
 to `tpi-admin`. Today that is `users-avatars` (3 GiB, `users-service`), `users-assets`
-(5 GiB, `users-service`), `users-privacy-exports`, `users-privacy-evidence` and
-`users-privacy-ledger` (1 GiB each, `users-service`), `course-materials` (7 GiB, `course-service`)
+(5 GiB, `users-service`), `users-privacy-exports` (1 GiB), `users-privacy-evidence` (512 MiB) and
+`users-privacy-ledger` (1.5 GiB), all `users-service`, `course-materials` (7 GiB, `course-service`)
 and `community-attachments` (2 GiB, `community-service`) — all test-mode
 allocations, raised on request. It is safe to re-run.
 It never prints a secret, and it only adds: to revoke a permission removed from
@@ -282,6 +282,36 @@ docker run --rm --network tpi-plataforma_tpi-users \
 unset AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY; rm /tmp/cors-assets.json
 ```
 
+### Privacy buckets: expiry and the ledger
+
+`users-privacy-exports` and `users-privacy-evidence` get a lifecycle rule too (same call as above,
+with the admin credential). The quotas add up to the 20G layout (17 GiB of the other buckets, then
+1 + 0.5 + 1.5 GiB); they are caps, not reservations.
+
+```bash
+cat > /tmp/lifecycle-exports.json <<'EOT'
+{"Rules": [{"ID": "expire-exports", "Status": "Enabled", "Filter": {"Prefix": ""}, "Expiration": {"Days": 7}}]}
+EOT
+cat > /tmp/lifecycle-evidence.json <<'EOT'
+{"Rules": [{"ID": "expire-pending-evidence", "Status": "Enabled", "Filter": {"Prefix": "pending/"}, "Expiration": {"Days": 1}}]}
+EOT
+# then, per bucket, as in the loop above:
+#   s3api put-bucket-lifecycle-configuration --bucket users-privacy-exports  --lifecycle-configuration file:///lifecycle.json
+#   s3api put-bucket-lifecycle-configuration --bucket users-privacy-evidence --lifecycle-configuration file:///lifecycle.json
+```
+
+- **Exports** expire 7 days after upload, whatever happened to them. users-service's `ExportCleanupJob`
+  deletes downloaded or expired exports earlier; the rule is the backstop if the job is down.
+- **Evidence**: only what stays under `pending/` for a day expires. Confirmed evidence moves out of
+  `pending/` and is kept until the request's retention ends, when users-service deletes it.
+- **Ledger**: no expiry. `users-privacy-ledger` copies every erasure so it survives a restore of the
+  MySQL database. That only holds if the ledger is not lost with the database, and today **Garage
+  runs on the same node and disk as MySQL**: a node loss takes both. The ledger needs its own
+  backup outside this node (an encrypted off-host copy of the bucket on its own schedule and
+  retention, separate from the MySQL backup), and the restore runbook must say which copy is
+  authoritative. Until that backup exists the ledger protects against a bad database restore, not
+  against losing the server.
+
 ### 7. Tailnet ACL (request to Identity)
 
 The ACL is not in this repo, and Identity maintains it. Send this request:
@@ -313,8 +343,8 @@ garage bucket info users-assets                             # quota 5 GiB, RW us
 garage bucket info course-materials                         # quota 7 GiB, RW course-service, RWO tpi-admin
 garage bucket info community-attachments                    # quota 2 GiB, RW community-service, RWO tpi-admin
 garage bucket info users-privacy-exports                    # quota 1 GiB, RW users-service, RWO tpi-admin
-garage bucket info users-privacy-evidence                   # quota 1 GiB, RW users-service, RWO tpi-admin
-garage bucket info users-privacy-ledger                     # quota 1 GiB, RW users-service, RWO tpi-admin
+garage bucket info users-privacy-evidence                   # quota 512 MiB, RW users-service, RWO tpi-admin
+garage bucket info users-privacy-ledger                     # quota 1.5 GiB, RW users-service, RWO tpi-admin
 docker run --rm --network tpi-plataforma_tpi-users -e AWS_ACCESS_KEY_ID -e AWS_SECRET_ACCESS_KEY \
   -e AWS_DEFAULT_REGION=garage amazon/aws-cli:2.27.0 --endpoint-url http://garage:3900 \
   s3api get-bucket-lifecycle-configuration --bucket users-avatars   # expire-pending-uploads, 1 day

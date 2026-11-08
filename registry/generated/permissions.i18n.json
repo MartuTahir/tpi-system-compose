@@ -1,5 +1,5 @@
 {
-  "revision": "e504def409634c4067278eab96f1f34108979a277d7d0a24298c9aaeb53e152c",
+  "revision": "45680abaae395d7701cbfb06b1a99bf69ead0edd57da655a78bf81154d146e62",
   "permissions": [
     {
       "code": "accounting.account-self.read",
@@ -1749,7 +1749,7 @@
     {
       "code": "users.privacy-profile.write",
       "label_en": "Privacy profile: edit",
-      "description_en": "Edit the organization's privacy profile"
+      "description_en": "Edit only the organization's privacy profile, without touching retention templates or calendar"
     },
     {
       "code": "users.profile-card.read",
@@ -1769,7 +1769,7 @@
     {
       "code": "users.retention.write",
       "label_en": "Retention terms: edit",
-      "description_en": "Edit the organization's privacy profile and retention terms"
+      "description_en": "Edit the organization's retention-term templates and calendar, without touching its privacy profile"
     },
     {
       "code": "users.roles.write",

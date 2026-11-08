@@ -22,7 +22,13 @@ services:
     depends_on:
       tailscale: {condition: service_healthy}
     healthcheck:
-      test: ["CMD-SHELL", "test -s /run/secrets/config/db-password && test -s /run/secrets/config/admin-bootstrap-password && test -s /run/secrets/jwt-private.pem && test -s /run/secrets/jwks/dev.pem"]
+      test:
+        - CMD-SHELL
+        - |
+          test -s /run/secrets/config/db-password && test -s /run/secrets/config/admin-bootstrap-password && test -s /run/secrets/jwt-private.pem && test -s /run/secrets/jwks/dev.pem || exit 1
+          for f in privacy-seal-key privacy-legajo-pepper; do
+            [ "$$(wc -c < /run/secrets/config/$$f 2>/dev/null || echo 0)" -ge 44 ] || { echo "privacy key $$f missing or shorter than 32 bytes: run scripts/vault-seed-identity.sh, then recreate vault-agent-users" >&2; exit 1; }
+          done
       interval: 5s
       timeout: 3s
       retries: 40

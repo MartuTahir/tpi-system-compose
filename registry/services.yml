@@ -329,8 +329,8 @@ platform:
     - code: users.retention.write
       label: "Plazos de retención: editar"
       label_en: "Retention terms: edit"
-      description: "Editar el perfil de privacidad y los plazos de conservación de la organización"
-      description_en: "Edit the organization's privacy profile and retention terms"
+      description: "Editar las plantillas de plazos de conservación y el calendario de la organización, sin tocar su perfil de privacidad"
+      description_en: "Edit the organization's retention-term templates and calendar, without touching its privacy profile"
       scope: organization
       default_packs: [ADMIN]
     - code: users.retention-holds.write
@@ -366,8 +366,8 @@ platform:
     - code: users.privacy-profile.write
       label: "Perfil de privacidad: editar"
       label_en: "Privacy profile: edit"
-      description: "Editar el perfil de privacidad de la organización"
-      description_en: "Edit the organization's privacy profile"
+      description: "Editar únicamente el perfil de privacidad de la organización, sin tocar plantillas de plazos ni calendario"
+      description_en: "Edit only the organization's privacy profile, without touching retention templates or calendar"
       scope: organization
       default_packs: [ADMIN]
     - code: platform.data-requests.read

@@ -1,0 +1,8 @@
+# Opt-in for a users image that has the privacy rights flows. Load it before docker-compose.vault.yml;
+# with Vault the keys come from the Agent and this file is not used (docs/privacy-keys.md).
+# Both keys are irreversible, so an empty value stops compose instead of reaching the service.
+services:
+  users-service:
+    environment:
+      PRIVACY_SEAL_KEY: ${PRIVACY_SEAL_KEY:?missing PRIVACY_SEAL_KEY in .env (scripts/privacy-keys.sh generate)}
+      PRIVACY_LEGAJO_PEPPER: ${PRIVACY_LEGAJO_PEPPER:?missing PRIVACY_LEGAJO_PEPPER in .env (scripts/privacy-keys.sh generate)}

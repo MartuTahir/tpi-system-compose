@@ -1,5 +1,5 @@
 {
-  "revision": "e504def409634c4067278eab96f1f34108979a277d7d0a24298c9aaeb53e152c",
+  "revision": "45680abaae395d7701cbfb06b1a99bf69ead0edd57da655a78bf81154d146e62",
   "permissions": [
     {
       "code": "accounting.account-self.read",
@@ -3850,7 +3850,7 @@
     {
       "code": "users.privacy-profile.write",
       "label": "Perfil de privacidad: editar",
-      "description": "Editar el perfil de privacidad de la organizaci\u00f3n",
+      "description": "Editar \u00fanicamente el perfil de privacidad de la organizaci\u00f3n, sin tocar plantillas de plazos ni calendario",
       "scope": "organization",
       "service": "users-service",
       "default_packs": [
@@ -3893,7 +3893,7 @@
     {
       "code": "users.retention.write",
       "label": "Plazos de retenci\u00f3n: editar",
-      "description": "Editar el perfil de privacidad y los plazos de conservaci\u00f3n de la organizaci\u00f3n",
+      "description": "Editar las plantillas de plazos de conservaci\u00f3n y el calendario de la organizaci\u00f3n, sin tocar su perfil de privacidad",
       "scope": "organization",
       "service": "users-service",
       "default_packs": [

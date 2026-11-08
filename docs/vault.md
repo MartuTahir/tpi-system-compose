@@ -62,6 +62,21 @@ docker compose up -d --force-recreate vault-agent-users vault-agent-mysql vault-
 Value rotations inside a KV path need nothing: the Agent polls and re-renders (the consumer still
 reads the file at startup).
 
+
+### Seed before redeploying the users Agent
+
+`vault/agent/users.hcl` renders the privacy keys (`secret/tpi/identity/privacy`) and the Agent healthcheck
+requires them: with the record missing, `vault-agent-users` stays unhealthy and `users-service` does not
+start. So the deploy sequence is always:
+
+```bash
+./scripts/vault-seed-identity.sh                                   # 1. creates identity/privacy if absent
+docker compose up -d --force-recreate vault-agent-users            # 2. new template, same record
+docker compose -f docker-compose.yml -f docker-compose.mesh.yml -f docker-compose.vault.yml up -d users-service
+```
+
+The healthcheck log names the missing key. The keys are irreversible and never rotated; see
+[privacy keys](privacy-keys.md).
 Identity's three Agents (`vault-agent-users`, `vault-agent-mysql`, `vault-agent-grafana`) run inside
 the platform's own Tailscale sidecar namespace and reach `https://tpi-vault:8200` by MagicDNS — that
 is why this override needs the mesh override loaded first. Each renders its files to a `tmpfs`

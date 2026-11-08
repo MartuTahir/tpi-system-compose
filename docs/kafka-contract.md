@@ -70,6 +70,27 @@ objection, erasure, retention holds, AI-transfer consent, retention templates, i
 `contratos-kafka` skill). The topics are declared here so the platform can be tested, and the team's approval
 is still to be given; do not rely on them in production until it is.
 
+### Rollback if the topics are rejected or renamed
+
+Until Tema 11 approves, nothing may depend on the topics. If the team rejects them or asks for another
+name, remove them in this order (Kafka only creates, never deletes, so this is manual):
+
+1. Stop producers and consumers: keep `users.privacy.events.publish-enabled=false` (the default) and
+   do not deploy a users release that listens to `privacy.events`.
+2. Remove both names from `event-bus/init-topics.sh` and the lists in this file, merge, and recreate
+   `kafka-init` so the reconciler stops recreating them.
+3. Delete the topics from the broker:
+
+   ```bash
+   docker compose exec event-bus /opt/kafka/bin/kafka-topics.sh --bootstrap-server event-bus:29092 --delete --topic privacy.events
+   docker compose exec event-bus /opt/kafka/bin/kafka-topics.sh --bootstrap-server event-bus:29092 --delete --topic privacy.events.DLT
+   docker compose exec event-bus /opt/kafka/bin/kafka-topics.sh --bootstrap-server event-bus:29092 --list | grep privacy   # no output
+   ```
+
+4. Delete the consumer groups that read them (`kafka-consumer-groups.sh --delete --group <group>`).
+5. For a rename, add the new name to `init-topics.sh` first, then repeat steps 1 to 4 for the old one.
+   Events already published are lost with the topic: acceptable only while the publish switch has been off.
+
 ## Permission cache invalidation
 
 Users publishes `PERMISSIONS_CHANGED` in the existing `users.events` envelope. The compose reconciler creates both
