@@ -31,6 +31,14 @@ platform:
       description_en: "View full profiles of people in the organization, including email, student number, and account status"
       scope: organization
       default_packs: [ADMIN]
+    - code: users.cohort-student-profile.read
+      label: "Perfiles de alumnos de la cohorte: ver"
+      label_en: "Cohort student profiles: view"
+      description: "Consultar nombre, correo y legajo de los alumnos inscriptos en una cohorte que la persona enseña"
+      description_en: "View the name, email, and student number of students enrolled in a cohort the person teaches"
+      reason: "Narrower than users.full-profile.read: every read is checked against Courses for an active teaching assignment and an enrollment in the same cohort."
+      scope: organization
+      default_packs: [PROFESSOR]
     - code: users.profile-card.read
       label: "Tarjetas de perfil: ver"
       label_en: "Profile cards: view"
@@ -2461,7 +2469,7 @@ services:
       description: "Ejecutar y consultar reportes, plantillas, panel docente y KPI"
       description_en: "Run and view reports, templates, teacher panel and KPIs"
       scope: organization
-      default_packs: [ADMIN, PROFESSOR]
+      default_packs: [ADMIN, GESTOR, PROFESSOR]
     - code: backoffice.reports.write
       label: "Reportes: gestionar"
       label_en: "Reports: manage"
