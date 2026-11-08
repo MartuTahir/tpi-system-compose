@@ -1,5 +1,5 @@
 {
-  "revision": "dfecd2ae459286d8672666ec2637e32fa59e78e5254cf79ac87b5a90a3665f26",
+  "revision": "5e5ba60e2e368c9c23fb9b7d5b8cf9a7031a222bb565e9780121e446b5d9c9eb",
   "permissions": [
     {
       "code": "accounting.account-self.read",
@@ -25,6 +25,11 @@
       "code": "accounting.coins-self.read",
       "label_en": "Own coin movements: view",
       "description_en": "View the caller's coin movements in an organization's cohort."
+    },
+    {
+      "code": "accounting.coins.grant",
+      "label_en": "Coins: grant or deduct manually",
+      "description_en": "Credit or debit coins to one or more students of a cohort, with a reason, as an attributed, audited action"
     },
     {
       "code": "accounting.coins.read",

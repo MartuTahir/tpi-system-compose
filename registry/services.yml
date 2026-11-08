@@ -1436,6 +1436,14 @@ services:
       scope: organization
       default_packs: [ADMIN]
       reason: "Only ADMIN reverses movements; viewing and reversing are distinct ledger actions"
+    - code: accounting.coins.grant
+      label: "Monedas: acreditar o descontar manualmente"
+      label_en: "Coins: grant or deduct manually"
+      description: "Acreditar o descontar monedas a uno o varios alumnos de una cohorte, con un motivo, como operación atribuida y auditada"
+      description_en: "Credit or debit coins to one or more students of a cohort, with a reason, as an attributed, audited action"
+      scope: organization
+      default_packs: [ADMIN, PROFESSOR]
+      reason: "Moving coins by hand is a distinct ledger action from viewing or reversing a movement; the product owner gave it to professors and admins"
     - code: accounting.lives.read
       label: "Vidas: ver movimientos"
       label_en: "Lives: view movements"
