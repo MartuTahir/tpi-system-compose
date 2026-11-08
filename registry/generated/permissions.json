@@ -1,5 +1,5 @@
 {
-  "revision": "45680abaae395d7701cbfb06b1a99bf69ead0edd57da655a78bf81154d146e62",
+  "revision": "f9354b86f222906e34d5880f8cc4680c23effeae501b61a14c989ef6b5a5a72a",
   "permissions": [
     {
       "code": "accounting.account-self.read",
@@ -53,6 +53,18 @@
       "service": "accounting-service",
       "default_packs": [
         "STUDENT"
+      ]
+    },
+    {
+      "code": "accounting.coins.grant",
+      "label": "Monedas: acreditar o descontar manualmente",
+      "description": "Acreditar o descontar monedas a uno o varios alumnos de una cohorte, con un motivo, como operaci\u00f3n atribuida y auditada",
+      "scope": "organization",
+      "service": "accounting-service",
+      "reason": "Moving coins by hand is a distinct ledger action from viewing or reversing a movement; the product owner gave it to professors and admins",
+      "default_packs": [
+        "ADMIN",
+        "PROFESSOR"
       ]
     },
     {

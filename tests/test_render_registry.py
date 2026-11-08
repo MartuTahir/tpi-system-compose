@@ -655,5 +655,18 @@ class CheckTest(unittest.TestCase):
             self.assertEqual(rr.main(["--check", "--root", str(root)]), 0)
 
 
+class CommunityRoadmapGrantTest(unittest.TestCase):
+    """Community reads the challenge window from Roadmap with a roadmap.restrictions.read service token."""
+
+    def test_community_client_may_request_the_roadmap_window_scope(self):
+        reg = yaml.safe_load((ROOT / "registry/services.yml").read_text())
+        row = next(line for line in rr.render(reg, ROOT)["registry/generated/clients.txt"].splitlines()
+                   if line.startswith("community-service "))
+        scopes = row.split(" ")[2].split(",")
+        asserted = json.loads(row.split("organization_assert=", 1)[1])["audiences"]
+        self.assertIn("roadmap.restrictions.read", scopes)
+        self.assertEqual(asserted["roadmap-service"], ["roadmap.restrictions.read"])
+
+
 if __name__ == "__main__":
     unittest.main()
