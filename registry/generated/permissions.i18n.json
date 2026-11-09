@@ -1,5 +1,5 @@
 {
-  "revision": "de5c1ea1034955893a86b2a82c74a252f92f8bea7b2a003310864be7e1c5ced2",
+  "revision": "1212416e98016d5795c4d6a0fe7e3feb4a9bf93ecae97c2a810181214980db1d",
   "permissions": [
     {
       "code": "accounting.account-self.read",
@@ -410,6 +410,11 @@
       "code": "course.progress.self",
       "label_en": "Own progress",
       "description_en": "View and record the caller's own progress."
+    },
+    {
+      "code": "course.section-availabilities.replay",
+      "label_en": "Sections: replay availability",
+      "description_en": "Replay the active section availability windows to Kafka."
     },
     {
       "code": "course.section-settings.write",

@@ -1,5 +1,5 @@
 {
-  "revision": "de5c1ea1034955893a86b2a82c74a252f92f8bea7b2a003310864be7e1c5ced2",
+  "revision": "1212416e98016d5795c4d6a0fe7e3feb4a9bf93ecae97c2a810181214980db1d",
   "permissions": [
     {
       "code": "accounting.account-self.read",
@@ -930,6 +930,17 @@
       "reason": "People may view and record their own progress separately from staff-managed course progress.",
       "default_packs": [
         "STUDENT"
+      ]
+    },
+    {
+      "code": "course.section-availabilities.replay",
+      "label": "Secciones: reenviar disponibilidad",
+      "description": "Reenviar a Kafka las ventanas de disponibilidad de secciones activas.",
+      "scope": "organization",
+      "service": "course-service",
+      "reason": "Replaying events is an administrative operation, distinct from reading or writing sections.",
+      "default_packs": [
+        "GESTOR"
       ]
     },
     {
