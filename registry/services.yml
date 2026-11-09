@@ -836,6 +836,7 @@ services:
     - llm.model-assignment.manage
     - llm.tutor.interact
     - llm.inference.invoke
+    - llm.assistant.step
     - llm.rag.query
     - llm.moderation.decide
     - llm.open-answer.grade
@@ -1662,6 +1663,7 @@ services:
     - sandbox.executions.use
     - llm.tutor.interact
     - llm.inference.invoke
+    - llm.assistant.step
     - course.cohorts.read
     - course.git-config.read
     - llm.generator.manage
@@ -1691,6 +1693,7 @@ services:
         llm-service:
         - llm.tutor.interact
         - llm.inference.invoke
+        - llm.assistant.step
         - llm.generator.manage
         course-service:
         - course.cohorts.read
