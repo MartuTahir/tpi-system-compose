@@ -1,5 +1,5 @@
 {
-  "revision": "1f7af85cd75c929394e6789e1d779dfd946b446494ad396774acd068de426090",
+  "revision": "de5c1ea1034955893a86b2a82c74a252f92f8bea7b2a003310864be7e1c5ced2",
   "permissions": [
     {
       "code": "accounting.account-self.read",
@@ -3499,7 +3499,7 @@
       "description": "Exportar \u00edtems del banco de la organizaci\u00f3n a archivo.",
       "scope": "organization",
       "service": "theoretical-challenge-service",
-      "reason": "Exporting moves the whole bank out of the platform, a different risk than reading or editing items.",
+      "reason": "Exporting moves the whole bank out of the platform, a different risk than reading or editing items. GESTOR holds it by default because theoretical-challenge still enforces course membership on every request.",
       "default_packs": [
         "ADMIN",
         "GESTOR",

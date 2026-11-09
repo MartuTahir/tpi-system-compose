@@ -1353,7 +1353,7 @@ services:
       description_en: "Export items of the organization's bank to a file."
       scope: organization
       default_packs: [ADMIN, GESTOR, PROFESSOR]
-      reason: "Exporting moves the whole bank out of the platform, a different risk than reading or editing items."
+      reason: "Exporting moves the whole bank out of the platform, a different risk than reading or editing items. GESTOR holds it by default because theoretical-challenge still enforces course membership on every request."
     - code: theoretical-challenge.item.audit
       label: "Auditar bancos de preguntas"
       label_en: "Audit question banks"
