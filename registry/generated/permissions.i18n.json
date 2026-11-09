@@ -1,5 +1,5 @@
 {
-  "revision": "f9354b86f222906e34d5880f8cc4680c23effeae501b61a14c989ef6b5a5a72a",
+  "revision": "e881e297d0a7a73d6f534ea038532423608be95a55c89fee1fde867eb0d2cdb8",
   "permissions": [
     {
       "code": "accounting.account-self.read",
@@ -1665,6 +1665,11 @@
       "code": "users.audit.read",
       "label_en": "Audit: view",
       "description_en": "View the organization's audit log"
+    },
+    {
+      "code": "users.cohort-student-profile.read",
+      "label_en": "Cohort student profiles: view",
+      "description_en": "View the name, email, and student number of students enrolled in a cohort the person teaches"
     },
     {
       "code": "users.data-batch.execute",

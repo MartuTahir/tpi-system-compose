@@ -1,5 +1,5 @@
 {
-  "revision": "f9354b86f222906e34d5880f8cc4680c23effeae501b61a14c989ef6b5a5a72a",
+  "revision": "e881e297d0a7a73d6f534ea038532423608be95a55c89fee1fde867eb0d2cdb8",
   "permissions": [
     {
       "code": "accounting.account-self.read",
@@ -341,6 +341,7 @@
       "service": "backoffice-service",
       "default_packs": [
         "ADMIN",
+        "GESTOR",
         "PROFESSOR"
       ]
     },
@@ -3584,9 +3585,10 @@
       "description": "Exportar \u00edtems del banco de la organizaci\u00f3n a archivo.",
       "scope": "organization",
       "service": "theoretical-challenge-service",
-      "reason": "Exporting moves the whole bank out of the platform, a different risk than reading or editing items.",
+      "reason": "Exporting moves the whole bank out of the platform, a different risk than reading or editing items. GESTOR holds it by default because theoretical-challenge still enforces course membership on every request.",
       "default_packs": [
         "ADMIN",
+        "GESTOR",
         "PROFESSOR"
       ]
     },
@@ -3597,6 +3599,7 @@
       "scope": "organization",
       "service": "theoretical-challenge-service",
       "default_packs": [
+        "GESTOR",
         "PROFESSOR"
       ]
     },
@@ -3607,6 +3610,7 @@
       "scope": "organization",
       "service": "theoretical-challenge-service",
       "default_packs": [
+        "GESTOR",
         "PROFESSOR"
       ]
     },
@@ -3617,6 +3621,7 @@
       "scope": "organization",
       "service": "theoretical-challenge-service",
       "default_packs": [
+        "GESTOR",
         "PROFESSOR"
       ]
     },
@@ -3627,6 +3632,7 @@
       "scope": "organization",
       "service": "theoretical-challenge-service",
       "default_packs": [
+        "GESTOR",
         "PROFESSOR"
       ]
     },
@@ -3678,6 +3684,17 @@
       "service": "users-service",
       "default_packs": [
         "ADMIN"
+      ]
+    },
+    {
+      "code": "users.cohort-student-profile.read",
+      "label": "Perfiles de alumnos de la cohorte: ver",
+      "description": "Consultar nombre, correo y legajo de los alumnos inscriptos en una cohorte que la persona ense\u00f1a",
+      "scope": "organization",
+      "service": "users-service",
+      "reason": "Narrower than users.full-profile.read: every read is checked against Courses for an active teaching assignment and an enrollment in the same cohort.",
+      "default_packs": [
+        "PROFESSOR"
       ]
     },
     {

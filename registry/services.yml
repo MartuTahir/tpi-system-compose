@@ -31,6 +31,14 @@ platform:
       description_en: "View full profiles of people in the organization, including email, student number, and account status"
       scope: organization
       default_packs: [ADMIN]
+    - code: users.cohort-student-profile.read
+      label: "Perfiles de alumnos de la cohorte: ver"
+      label_en: "Cohort student profiles: view"
+      description: "Consultar nombre, correo y legajo de los alumnos inscriptos en una cohorte que la persona enseña"
+      description_en: "View the name, email, and student number of students enrolled in a cohort the person teaches"
+      reason: "Narrower than users.full-profile.read: every read is checked against Courses for an active teaching assignment and an enrollment in the same cohort."
+      scope: organization
+      default_packs: [PROFESSOR]
     - code: users.profile-card.read
       label: "Tarjetas de perfil: ver"
       label_en: "Profile cards: view"
@@ -1493,8 +1501,8 @@ services:
       description: "Exportar ítems del banco de la organización a archivo."
       description_en: "Export items of the organization's bank to a file."
       scope: organization
-      default_packs: [ADMIN, PROFESSOR]
-      reason: "Exporting moves the whole bank out of the platform, a different risk than reading or editing items."
+      default_packs: [ADMIN, GESTOR, PROFESSOR]
+      reason: "Exporting moves the whole bank out of the platform, a different risk than reading or editing items. GESTOR holds it by default because theoretical-challenge still enforces course membership on every request."
     - code: theoretical-challenge.item.audit
       label: "Auditar bancos de preguntas"
       label_en: "Audit question banks"
@@ -1509,28 +1517,28 @@ services:
       description: "Consultar preguntas del banco de la organización."
       description_en: "View the organization's question bank."
       scope: organization
-      default_packs: [PROFESSOR]
+      default_packs: [GESTOR, PROFESSOR]
     - code: theoretical-challenge.item.write
       label: "Banco de preguntas: crear y editar"
       label_en: "Question bank: create and edit"
       description: "Crear y editar preguntas del banco de la organización."
       description_en: "Create and edit questions in the organization's bank."
       scope: organization
-      default_packs: [PROFESSOR]
+      default_packs: [GESTOR, PROFESSOR]
     - code: theoretical-challenge.marketplace.read
       label: "Catálogo de preguntas: ver"
       label_en: "Question catalogue: view"
       description: "Consultar el catálogo de preguntas de la organización."
       description_en: "View the organization's question catalogue."
       scope: organization
-      default_packs: [PROFESSOR]
+      default_packs: [GESTOR, PROFESSOR]
     - code: theoretical-challenge.marketplace.write
       label: "Catálogo de preguntas: publicar y copiar"
       label_en: "Question catalogue: share and copy"
       description: "Publicar y copiar preguntas en el catálogo de la organización."
       description_en: "Share and copy questions in the organization's catalogue."
       scope: organization
-      default_packs: [PROFESSOR]
+      default_packs: [GESTOR, PROFESSOR]
     - code: theoretical-challenge.telemetry.write
       label: "Telemetría de intento: enviar"
       label_en: "Attempt telemetry: send"
@@ -2151,6 +2159,7 @@ services:
     - attempts.open.read
     - practical-challenge.ai-evaluation.write
     - engine-challenge.attempt.status.read
+    - engine-challenge.attempt.stakes.read
     - grades.roster.read
     needs:
     - course.enrollment.read
@@ -2377,6 +2386,7 @@ services:
     - users.legajo.read
     - users.authz.read
     - grades.roster.read
+    - engine-challenge.attempt.stakes.read
     organization_assert:
       audiences:
         course-service:
@@ -2388,7 +2398,10 @@ services:
         - course.restrictions.read
         - course.parameters.read
         accounting-service: [accounting.account.read, accounting.reward.write]
-        engine-challenge-service: [challenges.catalog.read, grades.roster.read]
+        engine-challenge-service:
+        - challenges.catalog.read
+        - grades.roster.read
+        - engine-challenge.attempt.stakes.read
         backoffice-service: [backoffice.parameters.read]
         users-service:
         - users.profile.read
@@ -2605,7 +2618,7 @@ services:
       description: "Ejecutar y consultar reportes, plantillas, panel docente y KPI"
       description_en: "Run and view reports, templates, teacher panel and KPIs"
       scope: organization
-      default_packs: [ADMIN, PROFESSOR]
+      default_packs: [ADMIN, GESTOR, PROFESSOR]
     - code: backoffice.reports.write
       label: "Reportes: gestionar"
       label_en: "Reports: manage"
