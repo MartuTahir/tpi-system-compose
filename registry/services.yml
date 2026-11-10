@@ -1353,8 +1353,8 @@ services:
       description: "Exportar ítems del banco de la organización a archivo."
       description_en: "Export items of the organization's bank to a file."
       scope: organization
-      default_packs: [ADMIN, PROFESSOR]
-      reason: "Exporting moves the whole bank out of the platform, a different risk than reading or editing items."
+      default_packs: [ADMIN, GESTOR, PROFESSOR]
+      reason: "Exporting moves the whole bank out of the platform, a different risk than reading or editing items. GESTOR holds it by default because theoretical-challenge still enforces course membership on every request."
     - code: theoretical-challenge.item.audit
       label: "Auditar bancos de preguntas"
       label_en: "Audit question banks"
@@ -1369,28 +1369,28 @@ services:
       description: "Consultar preguntas del banco de la organización."
       description_en: "View the organization's question bank."
       scope: organization
-      default_packs: [PROFESSOR]
+      default_packs: [GESTOR, PROFESSOR]
     - code: theoretical-challenge.item.write
       label: "Banco de preguntas: crear y editar"
       label_en: "Question bank: create and edit"
       description: "Crear y editar preguntas del banco de la organización."
       description_en: "Create and edit questions in the organization's bank."
       scope: organization
-      default_packs: [PROFESSOR]
+      default_packs: [GESTOR, PROFESSOR]
     - code: theoretical-challenge.marketplace.read
       label: "Catálogo de preguntas: ver"
       label_en: "Question catalogue: view"
       description: "Consultar el catálogo de preguntas de la organización."
       description_en: "View the organization's question catalogue."
       scope: organization
-      default_packs: [PROFESSOR]
+      default_packs: [GESTOR, PROFESSOR]
     - code: theoretical-challenge.marketplace.write
       label: "Catálogo de preguntas: publicar y copiar"
       label_en: "Question catalogue: share and copy"
       description: "Publicar y copiar preguntas en el catálogo de la organización."
       description_en: "Share and copy questions in the organization's catalogue."
       scope: organization
-      default_packs: [PROFESSOR]
+      default_packs: [GESTOR, PROFESSOR]
     - code: theoretical-challenge.telemetry.write
       label: "Telemetría de intento: enviar"
       label_en: "Attempt telemetry: send"
