@@ -1,5 +1,5 @@
 {
-  "revision": "de5c1ea1034955893a86b2a82c74a252f92f8bea7b2a003310864be7e1c5ced2",
+  "revision": "15b06bf119db33c321b813ab68a6fc20de6faaad25b7df6dd01ea868df9b19e6",
   "permissions": [
     {
       "code": "accounting.account-self.read",
@@ -155,6 +155,11 @@
       "code": "backoffice.parameters.write",
       "label_en": "Parameters: manage",
       "description_en": "Edit parameters, definitions and defaults"
+    },
+    {
+      "code": "backoffice.platform-org-reports.read",
+      "label_en": "Any organization's reports: view",
+      "description_en": "Generate and download, from the platform, the period report of any organization."
     },
     {
       "code": "backoffice.report-contracts.read",

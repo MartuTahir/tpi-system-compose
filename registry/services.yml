@@ -2571,6 +2571,13 @@ services:
       description_en: "View the reports of every course of the organization, not only the own courses."
       scope: organization
       default_packs: [ADMIN]
+    - code: backoffice.platform-org-reports.read
+      label: "Informes de cualquier organización: ver"
+      label_en: "Any organization's reports: view"
+      description: "Generar y descargar desde la plataforma el informe del período de cualquier organización."
+      description_en: "Generate and download, from the platform, the period report of any organization."
+      scope: platform
+      default_packs: [PLATFORM_SUPER_ADMIN]
     - code: backoffice.alert-history.read
       label: "Historial de alertas: ver"
       label_en: "Alert history: view"
