@@ -31,6 +31,14 @@ platform:
       description_en: "View full profiles of people in the organization, including email, student number, and account status"
       scope: organization
       default_packs: [ADMIN]
+    - code: users.cohort-student-profile.read
+      label: "Perfiles de alumnos de la cohorte: ver"
+      label_en: "Cohort student profiles: view"
+      description: "Consultar nombre, correo y legajo de los alumnos inscriptos en una cohorte que la persona enseña"
+      description_en: "View the name, email, and student number of students enrolled in a cohort the person teaches"
+      reason: "Narrower than users.full-profile.read: every read is checked against Courses for an active teaching assignment and an enrollment in the same cohort."
+      scope: organization
+      default_packs: [PROFESSOR]
     - code: users.profile-card.read
       label: "Tarjetas de perfil: ver"
       label_en: "Profile cards: view"
@@ -828,6 +836,7 @@ services:
     - llm.model-assignment.manage
     - llm.tutor.interact
     - llm.inference.invoke
+    - llm.assistant.step
     - llm.rag.query
     - llm.moderation.decide
     - llm.open-answer.grade
@@ -1187,6 +1196,48 @@ services:
       description_en: "Enable or disable the AI agent of the course."
       scope: organization
       default_packs: [GESTOR, PROFESSOR]
+    - code: llm.help-student.read
+      label: "Ayuda: asistente para alumnos"
+      label_en: "Help: student assistant"
+      description: "Usar el asistente de ayuda con el manual de alumnos."
+      description_en: "Use the help assistant with the student manual."
+      scope: organization
+      default_packs: [STUDENT]
+    - code: llm.help-professor.read
+      label: "Ayuda: asistente para docentes"
+      label_en: "Help: professor assistant"
+      description: "Usar el asistente de ayuda con el manual de docentes."
+      description_en: "Use the help assistant with the professor manual."
+      scope: organization
+      default_packs: [PROFESSOR]
+    - code: llm.help-gestor.read
+      label: "Ayuda: asistente para gestores"
+      label_en: "Help: manager assistant"
+      description: "Usar el asistente de ayuda con el manual de gestores."
+      description_en: "Use the help assistant with the manager manual."
+      scope: organization
+      default_packs: [GESTOR]
+    - code: llm.help-admin.read
+      label: "Ayuda: asistente para administradores"
+      label_en: "Help: administrator assistant"
+      description: "Usar el asistente de ayuda con el manual de administradores."
+      description_en: "Use the help assistant with the administrator manual."
+      scope: organization
+      default_packs: [ADMIN]
+    - code: llm.help-manual.read
+      label: "Manuales de ayuda: ver"
+      label_en: "Help manuals: view"
+      description: "Listar los manuales de ayuda de la plataforma y su estado de indexación."
+      description_en: "List the platform help manuals and their indexing status."
+      scope: platform
+      default_packs: [PLATFORM_SUPER_ADMIN]
+    - code: llm.help-manual.write
+      label: "Manuales de ayuda: administrar"
+      label_en: "Help manuals: manage"
+      description: "Subir, versionar y retirar los manuales de ayuda de la plataforma."
+      description_en: "Upload, version and retire the platform help manuals."
+      scope: platform
+      default_packs: [PLATFORM_SUPER_ADMIN]
   theoretical-challenge-service:
     segment: theoretical-challenge
     port: 8088
@@ -1302,8 +1353,8 @@ services:
       description: "Exportar ítems del banco de la organización a archivo."
       description_en: "Export items of the organization's bank to a file."
       scope: organization
-      default_packs: [ADMIN, PROFESSOR]
-      reason: "Exporting moves the whole bank out of the platform, a different risk than reading or editing items."
+      default_packs: [ADMIN, GESTOR, PROFESSOR]
+      reason: "Exporting moves the whole bank out of the platform, a different risk than reading or editing items. GESTOR holds it by default because theoretical-challenge still enforces course membership on every request."
     - code: theoretical-challenge.item.audit
       label: "Auditar bancos de preguntas"
       label_en: "Audit question banks"
@@ -1318,28 +1369,28 @@ services:
       description: "Consultar preguntas del banco de la organización."
       description_en: "View the organization's question bank."
       scope: organization
-      default_packs: [PROFESSOR]
+      default_packs: [GESTOR, PROFESSOR]
     - code: theoretical-challenge.item.write
       label: "Banco de preguntas: crear y editar"
       label_en: "Question bank: create and edit"
       description: "Crear y editar preguntas del banco de la organización."
       description_en: "Create and edit questions in the organization's bank."
       scope: organization
-      default_packs: [PROFESSOR]
+      default_packs: [GESTOR, PROFESSOR]
     - code: theoretical-challenge.marketplace.read
       label: "Catálogo de preguntas: ver"
       label_en: "Question catalogue: view"
       description: "Consultar el catálogo de preguntas de la organización."
       description_en: "View the organization's question catalogue."
       scope: organization
-      default_packs: [PROFESSOR]
+      default_packs: [GESTOR, PROFESSOR]
     - code: theoretical-challenge.marketplace.write
       label: "Catálogo de preguntas: publicar y copiar"
       label_en: "Question catalogue: share and copy"
       description: "Publicar y copiar preguntas en el catálogo de la organización."
       description_en: "Share and copy questions in the organization's catalogue."
       scope: organization
-      default_packs: [PROFESSOR]
+      default_packs: [GESTOR, PROFESSOR]
     - code: theoretical-challenge.telemetry.write
       label: "Telemetría de intento: enviar"
       label_en: "Attempt telemetry: send"
@@ -1394,6 +1445,14 @@ services:
       scope: organization
       default_packs: [ADMIN]
       reason: "Only ADMIN reverses movements; viewing and reversing are distinct ledger actions"
+    - code: accounting.coins.grant
+      label: "Monedas: acreditar o descontar manualmente"
+      label_en: "Coins: grant or deduct manually"
+      description: "Acreditar o descontar monedas a uno o varios alumnos de una cohorte, con un motivo, como operación atribuida y auditada"
+      description_en: "Credit or debit coins to one or more students of a cohort, with a reason, as an attributed, audited action"
+      scope: organization
+      default_packs: [ADMIN, PROFESSOR]
+      reason: "Moving coins by hand is a distinct ledger action from viewing or reversing a movement; the product owner gave it to professors and admins"
     - code: accounting.lives.read
       label: "Vidas: ver movimientos"
       label_en: "Lives: view movements"
@@ -1604,6 +1663,7 @@ services:
     - sandbox.executions.use
     - llm.tutor.interact
     - llm.inference.invoke
+    - llm.assistant.step
     - course.cohorts.read
     - course.git-config.read
     - llm.generator.manage
@@ -1633,6 +1693,7 @@ services:
         llm-service:
         - llm.tutor.interact
         - llm.inference.invoke
+        - llm.assistant.step
         - llm.generator.manage
         course-service:
         - course.cohorts.read
@@ -1952,6 +2013,8 @@ services:
     - attempts.open.read
     - practical-challenge.ai-evaluation.write
     - engine-challenge.attempt.status.read
+    - engine-challenge.attempt.stakes.read
+    - grades.roster.read
     needs:
     - course.enrollment.read
     - course.teaching-membership.read
@@ -2176,6 +2239,8 @@ services:
     - users.profile.read
     - users.legajo.read
     - users.authz.read
+    - grades.roster.read
+    - engine-challenge.attempt.stakes.read
     organization_assert:
       audiences:
         course-service:
@@ -2187,7 +2252,10 @@ services:
         - course.restrictions.read
         - course.parameters.read
         accounting-service: [accounting.account.read, accounting.reward.write]
-        engine-challenge-service: [challenges.catalog.read]
+        engine-challenge-service:
+        - challenges.catalog.read
+        - grades.roster.read
+        - engine-challenge.attempt.stakes.read
         backoffice-service: [backoffice.parameters.read]
         users-service:
         - users.profile.read
@@ -2336,6 +2404,13 @@ services:
       description_en: "View ranking in the organization."
       scope: organization
       default_packs: [ADMIN, GESTOR, PROFESSOR, STUDENT]
+    - code: roadmap.ranking-settings.write
+      label: "Ajustes del ranking: administrar"
+      label_en: "Ranking settings: manage"
+      description: "Ver, previsualizar y guardar la visibilidad y el orden del ranking de la cohorte."
+      description_en: "View, preview and save the visibility and order of the cohort ranking."
+      scope: organization
+      default_packs: [PROFESSOR]
     - code: roadmap.student-progress.read
       label: "Mi progreso: ver"
       label_en: "My progress: view"
@@ -2400,7 +2475,7 @@ services:
       description: "Ejecutar y consultar reportes, plantillas, panel docente y KPI"
       description_en: "Run and view reports, templates, teacher panel and KPIs"
       scope: organization
-      default_packs: [ADMIN, PROFESSOR]
+      default_packs: [ADMIN, GESTOR, PROFESSOR]
     - code: backoffice.reports.write
       label: "Reportes: gestionar"
       label_en: "Reports: manage"
@@ -2499,6 +2574,13 @@ services:
       description_en: "View the reports of every course of the organization, not only the own courses."
       scope: organization
       default_packs: [ADMIN]
+    - code: backoffice.platform-org-reports.read
+      label: "Informes de cualquier organización: ver"
+      label_en: "Any organization's reports: view"
+      description: "Generar y descargar desde la plataforma el informe del período de cualquier organización."
+      description_en: "Generate and download, from the platform, the period report of any organization."
+      scope: platform
+      default_packs: [PLATFORM_SUPER_ADMIN]
     - code: backoffice.alert-history.read
       label: "Historial de alertas: ver"
       label_en: "Alert history: view"
@@ -2740,6 +2822,7 @@ services:
     - attempts.open.read
     - users.profile.mini.read
     - users.authz.read
+    - roadmap.restrictions.read
     organization_assert:
       audiences:
         course-service: [course.enrollment.read]
@@ -2750,6 +2833,7 @@ services:
         engine-challenge-service:
         - challenges.catalog.read
         - attempts.open.read
+        roadmap-service: [roadmap.restrictions.read]
     organization_exempt: [users.authz.read]
     permissions:
     - code: community.answer.write

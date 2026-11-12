@@ -1,5 +1,5 @@
 {
-  "revision": "dc675360506fc2028a35637d40543db5ca44b440c3e8b2caf5e68809eee40c6f",
+  "revision": "15b06bf119db33c321b813ab68a6fc20de6faaad25b7df6dd01ea868df9b19e6",
   "permissions": [
     {
       "code": "accounting.account-self.read",
@@ -53,6 +53,18 @@
       "service": "accounting-service",
       "default_packs": [
         "STUDENT"
+      ]
+    },
+    {
+      "code": "accounting.coins.grant",
+      "label": "Monedas: acreditar o descontar manualmente",
+      "description": "Acreditar o descontar monedas a uno o varios alumnos de una cohorte, con un motivo, como operaci\u00f3n atribuida y auditada",
+      "scope": "organization",
+      "service": "accounting-service",
+      "reason": "Moving coins by hand is a distinct ledger action from viewing or reversing a movement; the product owner gave it to professors and admins",
+      "default_packs": [
+        "ADMIN",
+        "PROFESSOR"
       ]
     },
     {
@@ -312,6 +324,16 @@
       ]
     },
     {
+      "code": "backoffice.platform-org-reports.read",
+      "label": "Informes de cualquier organizaci\u00f3n: ver",
+      "description": "Generar y descargar desde la plataforma el informe del per\u00edodo de cualquier organizaci\u00f3n.",
+      "scope": "platform",
+      "service": "backoffice-service",
+      "default_packs": [
+        "PLATFORM_SUPER_ADMIN"
+      ]
+    },
+    {
       "code": "backoffice.report-contracts.read",
       "label": "Contratos de reportes: ver",
       "description": "Consultar los contratos de datos de los reportes.",
@@ -329,6 +351,7 @@
       "service": "backoffice-service",
       "default_packs": [
         "ADMIN",
+        "GESTOR",
         "PROFESSOR"
       ]
     },
@@ -1510,6 +1533,66 @@
         "ADMIN",
         "GESTOR",
         "PROFESSOR"
+      ]
+    },
+    {
+      "code": "llm.help-admin.read",
+      "label": "Ayuda: asistente para administradores",
+      "description": "Usar el asistente de ayuda con el manual de administradores.",
+      "scope": "organization",
+      "service": "llm-service",
+      "default_packs": [
+        "ADMIN"
+      ]
+    },
+    {
+      "code": "llm.help-gestor.read",
+      "label": "Ayuda: asistente para gestores",
+      "description": "Usar el asistente de ayuda con el manual de gestores.",
+      "scope": "organization",
+      "service": "llm-service",
+      "default_packs": [
+        "GESTOR"
+      ]
+    },
+    {
+      "code": "llm.help-manual.read",
+      "label": "Manuales de ayuda: ver",
+      "description": "Listar los manuales de ayuda de la plataforma y su estado de indexaci\u00f3n.",
+      "scope": "platform",
+      "service": "llm-service",
+      "default_packs": [
+        "PLATFORM_SUPER_ADMIN"
+      ]
+    },
+    {
+      "code": "llm.help-manual.write",
+      "label": "Manuales de ayuda: administrar",
+      "description": "Subir, versionar y retirar los manuales de ayuda de la plataforma.",
+      "scope": "platform",
+      "service": "llm-service",
+      "default_packs": [
+        "PLATFORM_SUPER_ADMIN"
+      ]
+    },
+    {
+      "code": "llm.help-professor.read",
+      "label": "Ayuda: asistente para docentes",
+      "description": "Usar el asistente de ayuda con el manual de docentes.",
+      "scope": "organization",
+      "service": "llm-service",
+      "default_packs": [
+        "PROFESSOR"
+      ]
+    },
+    {
+      "code": "llm.help-student.read",
+      "label": "Ayuda: asistente para alumnos",
+      "description": "Usar el asistente de ayuda con el manual de alumnos.",
+      "scope": "organization",
+      "service": "llm-service",
+      "default_packs": [
+        "STUDENT"
       ]
     },
     {
@@ -3099,6 +3182,16 @@
       ]
     },
     {
+      "code": "roadmap.ranking-settings.write",
+      "label": "Ajustes del ranking: administrar",
+      "description": "Ver, previsualizar y guardar la visibilidad y el orden del ranking de la cohorte.",
+      "scope": "organization",
+      "service": "roadmap-service",
+      "default_packs": [
+        "PROFESSOR"
+      ]
+    },
+    {
       "code": "roadmap.ranking.read",
       "label": "Ranking: ver",
       "description": "Ver ranking dentro de la organizaci\u00f3n.",
@@ -3416,9 +3509,10 @@
       "description": "Exportar \u00edtems del banco de la organizaci\u00f3n a archivo.",
       "scope": "organization",
       "service": "theoretical-challenge-service",
-      "reason": "Exporting moves the whole bank out of the platform, a different risk than reading or editing items.",
+      "reason": "Exporting moves the whole bank out of the platform, a different risk than reading or editing items. GESTOR holds it by default because theoretical-challenge still enforces course membership on every request.",
       "default_packs": [
         "ADMIN",
+        "GESTOR",
         "PROFESSOR"
       ]
     },
@@ -3429,6 +3523,7 @@
       "scope": "organization",
       "service": "theoretical-challenge-service",
       "default_packs": [
+        "GESTOR",
         "PROFESSOR"
       ]
     },
@@ -3439,6 +3534,7 @@
       "scope": "organization",
       "service": "theoretical-challenge-service",
       "default_packs": [
+        "GESTOR",
         "PROFESSOR"
       ]
     },
@@ -3449,6 +3545,7 @@
       "scope": "organization",
       "service": "theoretical-challenge-service",
       "default_packs": [
+        "GESTOR",
         "PROFESSOR"
       ]
     },
@@ -3459,6 +3556,7 @@
       "scope": "organization",
       "service": "theoretical-challenge-service",
       "default_packs": [
+        "GESTOR",
         "PROFESSOR"
       ]
     },
@@ -3510,6 +3608,17 @@
       "service": "users-service",
       "default_packs": [
         "ADMIN"
+      ]
+    },
+    {
+      "code": "users.cohort-student-profile.read",
+      "label": "Perfiles de alumnos de la cohorte: ver",
+      "description": "Consultar nombre, correo y legajo de los alumnos inscriptos en una cohorte que la persona ense\u00f1a",
+      "scope": "organization",
+      "service": "users-service",
+      "reason": "Narrower than users.full-profile.read: every read is checked against Courses for an active teaching assignment and an enrollment in the same cohort.",
+      "default_packs": [
+        "PROFESSOR"
       ]
     },
     {
