@@ -1,5 +1,5 @@
 {
-  "revision": "15b06bf119db33c321b813ab68a6fc20de6faaad25b7df6dd01ea868df9b19e6",
+  "revision": "e40b851f882e01ad7349b87aa7634bc7134f2bec8316707872229999822b3161",
   "permissions": [
     {
       "code": "accounting.account-self.read",
@@ -1261,6 +1261,17 @@
       ]
     },
     {
+      "code": "llm.assistant-key.manage",
+      "label": "Key propia de IA del alumno: administrar",
+      "description": "Ver el estado, cargar, probar, rotar y borrar la key de IA propia que usa el asistente en pr\u00e1ctica.",
+      "scope": "organization",
+      "service": "llm-service",
+      "reason": "Third action (manage) for the student's own key; the student is the only one who holds and rotates it.",
+      "default_packs": [
+        "STUDENT"
+      ]
+    },
+    {
       "code": "llm.budget-admin.write",
       "label": "Presupuesto de IA: fijar el total",
       "description": "Fijar el presupuesto total de IA de un curso, solo administraci\u00f3n.",
@@ -1837,6 +1848,19 @@
       "description": "Administrar habilidades evaluadoras dentro de la organizaci\u00f3n.",
       "scope": "organization",
       "service": "llm-service",
+      "default_packs": [
+        "ADMIN",
+        "GESTOR",
+        "PROFESSOR"
+      ]
+    },
+    {
+      "code": "llm.student-key-policy.manage",
+      "label": "Pol\u00edtica de keys de alumnos del curso: administrar",
+      "description": "Configurar si el asistente usa la key propia de los alumnos en pr\u00e1ctica, fijar el modelo y ver el estado de las keys (nunca la key).",
+      "scope": "organization",
+      "service": "llm-service",
+      "reason": "Third action (manage) for the course-level policy; the course staff who run the course configure it, students cannot.",
       "default_packs": [
         "ADMIN",
         "GESTOR",

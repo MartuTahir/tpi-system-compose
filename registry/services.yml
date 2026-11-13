@@ -1182,6 +1182,22 @@ services:
       description_en: "Create, activate, rotate, top up and delete the teacher's own AI keys."
       scope: organization
       default_packs: [GESTOR, PROFESSOR]
+    - code: llm.assistant-key.manage
+      label: "Key propia de IA del alumno: administrar"
+      label_en: "Student own AI key: manage"
+      description: "Ver el estado, cargar, probar, rotar y borrar la key de IA propia que usa el asistente en práctica."
+      description_en: "View status, add, test, rotate and delete the student's own AI key used by the assistant in practice."
+      scope: organization
+      default_packs: [STUDENT]
+      reason: "Third action (manage) for the student's own key; the student is the only one who holds and rotates it."
+    - code: llm.student-key-policy.manage
+      label: "Política de keys de alumnos del curso: administrar"
+      label_en: "Course student key policy: manage"
+      description: "Configurar si el asistente usa la key propia de los alumnos en práctica, fijar el modelo y ver el estado de las keys (nunca la key)."
+      description_en: "Configure whether the assistant uses students' own keys in practice, pin the model and view key status (never the key)."
+      scope: organization
+      default_packs: [ADMIN, GESTOR, PROFESSOR]
+      reason: "Third action (manage) for the course-level policy; the course staff who run the course configure it, students cannot."
     - code: llm.course-agent.read
       label: "Agente del curso: ver"
       label_en: "Course agent: view"

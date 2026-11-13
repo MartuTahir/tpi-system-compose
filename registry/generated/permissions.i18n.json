@@ -1,5 +1,5 @@
 {
-  "revision": "15b06bf119db33c321b813ab68a6fc20de6faaad25b7df6dd01ea868df9b19e6",
+  "revision": "e40b851f882e01ad7349b87aa7634bc7134f2bec8316707872229999822b3161",
   "permissions": [
     {
       "code": "accounting.account-self.read",
@@ -552,6 +552,11 @@
       "description_en": "Read own progress or that of students in authorized courses."
     },
     {
+      "code": "llm.assistant-key.manage",
+      "label_en": "Student own AI key: manage",
+      "description_en": "View status, add, test, rotate and delete the student's own AI key used by the assistant in practice."
+    },
+    {
       "code": "llm.budget-admin.write",
       "label_en": "AI budget: set the total",
       "description_en": "Set the total AI budget of a course, administration only."
@@ -820,6 +825,11 @@
       "code": "llm.skill.write",
       "label_en": "Evaluator skills: manage",
       "description_en": "Manage evaluator skills in the organization."
+    },
+    {
+      "code": "llm.student-key-policy.manage",
+      "label_en": "Course student key policy: manage",
+      "description_en": "Configure whether the assistant uses students' own keys in practice, pin the model and view key status (never the key)."
     },
     {
       "code": "market.assigned-market.read",
