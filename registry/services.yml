@@ -2452,15 +2452,18 @@ services:
     - course.parameters.read
     - practical-challenge.github.installation.verify
     - users.organizations.read
+    - users.directory.by-ids
+    - course.cohorts.read
     organization_assert:
       audiences:
         course-service:
         - course.teaching-membership.read
         - course.parameters.read
+        - course.cohorts.read
         accounting-service: [accounting.account.read]
         llm-service: [llm.institutional-calibration.manage, llm.model-assignment.manage]
         practical-challenge-service: [practical-challenge.github.installation.verify]
-        users-service: [users.organizations.read]
+        users-service: [users.organizations.read, users.directory.by-ids]
     organization_exempt:
     - users.authz.read
     - llm.golden-set.manage
