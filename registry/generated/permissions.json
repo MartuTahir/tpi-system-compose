@@ -1,5 +1,5 @@
 {
-  "revision": "8d154ec5be05d8b7ec7cb0770c11d35e9cbefc303685bb6cb724aea22919f85c",
+  "revision": "e40b851f882e01ad7349b87aa7634bc7134f2bec8316707872229999822b3161",
   "permissions": [
     {
       "code": "accounting.account-self.read",
@@ -321,6 +321,16 @@
       "service": "backoffice-service",
       "default_packs": [
         "ADMIN"
+      ]
+    },
+    {
+      "code": "backoffice.platform-org-reports.read",
+      "label": "Informes de cualquier organizaci\u00f3n: ver",
+      "description": "Generar y descargar desde la plataforma el informe del per\u00edodo de cualquier organizaci\u00f3n.",
+      "scope": "platform",
+      "service": "backoffice-service",
+      "default_packs": [
+        "PLATFORM_SUPER_ADMIN"
       ]
     },
     {
