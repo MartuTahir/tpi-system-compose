@@ -849,6 +849,7 @@ services:
     - course.restrictions.read
     - backoffice.parameters.read
     - users.authz.read
+    - accounting.account.read
     organization_assert:
       audiences:
         course-service:
@@ -857,6 +858,7 @@ services:
         - course.sections.read
         - course.restrictions.read
         backoffice-service: [backoffice.parameters.read]
+        accounting-service: [accounting.account.read]
     organization_exempt: [users.authz.read]
     permissions:
     - code: llm.budget.read
