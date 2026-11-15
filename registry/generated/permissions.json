@@ -1,5 +1,5 @@
 {
-  "revision": "e375bbf0b290fa869178b3713f0f96c28cd54a37ae4752e784e8c10bd475f523",
+  "revision": "e40b851f882e01ad7349b87aa7634bc7134f2bec8316707872229999822b3161",
   "permissions": [
     {
       "code": "accounting.account-self.read",
@@ -53,6 +53,18 @@
       "service": "accounting-service",
       "default_packs": [
         "STUDENT"
+      ]
+    },
+    {
+      "code": "accounting.coins.grant",
+      "label": "Monedas: acreditar o descontar manualmente",
+      "description": "Acreditar o descontar monedas a uno o varios alumnos de una cohorte, con un motivo, como operaci\u00f3n atribuida y auditada",
+      "scope": "organization",
+      "service": "accounting-service",
+      "reason": "Moving coins by hand is a distinct ledger action from viewing or reversing a movement; the product owner gave it to professors and admins",
+      "default_packs": [
+        "ADMIN",
+        "PROFESSOR"
       ]
     },
     {
@@ -309,6 +321,16 @@
       "service": "backoffice-service",
       "default_packs": [
         "ADMIN"
+      ]
+    },
+    {
+      "code": "backoffice.platform-org-reports.read",
+      "label": "Informes de cualquier organizaci\u00f3n: ver",
+      "description": "Generar y descargar desde la plataforma el informe del per\u00edodo de cualquier organizaci\u00f3n.",
+      "scope": "platform",
+      "service": "backoffice-service",
+      "default_packs": [
+        "PLATFORM_SUPER_ADMIN"
       ]
     },
     {
@@ -1239,6 +1261,17 @@
       ]
     },
     {
+      "code": "llm.assistant-key.manage",
+      "label": "Key propia de IA del alumno: administrar",
+      "description": "Ver el estado, cargar, probar, rotar y borrar la key de IA propia que usa el asistente en pr\u00e1ctica.",
+      "scope": "organization",
+      "service": "llm-service",
+      "reason": "Third action (manage) for the student's own key; the student is the only one who holds and rotates it.",
+      "default_packs": [
+        "STUDENT"
+      ]
+    },
+    {
       "code": "llm.budget-admin.write",
       "label": "Presupuesto de IA: fijar el total",
       "description": "Fijar el presupuesto total de IA de un curso, solo administraci\u00f3n.",
@@ -1514,6 +1547,66 @@
       ]
     },
     {
+      "code": "llm.help-admin.read",
+      "label": "Ayuda: asistente para administradores",
+      "description": "Usar el asistente de ayuda con el manual de administradores.",
+      "scope": "organization",
+      "service": "llm-service",
+      "default_packs": [
+        "ADMIN"
+      ]
+    },
+    {
+      "code": "llm.help-gestor.read",
+      "label": "Ayuda: asistente para gestores",
+      "description": "Usar el asistente de ayuda con el manual de gestores.",
+      "scope": "organization",
+      "service": "llm-service",
+      "default_packs": [
+        "GESTOR"
+      ]
+    },
+    {
+      "code": "llm.help-manual.read",
+      "label": "Manuales de ayuda: ver",
+      "description": "Listar los manuales de ayuda de la plataforma y su estado de indexaci\u00f3n.",
+      "scope": "platform",
+      "service": "llm-service",
+      "default_packs": [
+        "PLATFORM_SUPER_ADMIN"
+      ]
+    },
+    {
+      "code": "llm.help-manual.write",
+      "label": "Manuales de ayuda: administrar",
+      "description": "Subir, versionar y retirar los manuales de ayuda de la plataforma.",
+      "scope": "platform",
+      "service": "llm-service",
+      "default_packs": [
+        "PLATFORM_SUPER_ADMIN"
+      ]
+    },
+    {
+      "code": "llm.help-professor.read",
+      "label": "Ayuda: asistente para docentes",
+      "description": "Usar el asistente de ayuda con el manual de docentes.",
+      "scope": "organization",
+      "service": "llm-service",
+      "default_packs": [
+        "PROFESSOR"
+      ]
+    },
+    {
+      "code": "llm.help-student.read",
+      "label": "Ayuda: asistente para alumnos",
+      "description": "Usar el asistente de ayuda con el manual de alumnos.",
+      "scope": "organization",
+      "service": "llm-service",
+      "default_packs": [
+        "STUDENT"
+      ]
+    },
+    {
       "code": "llm.moderation.read",
       "label": "Moderaci\u00f3n IA: ver",
       "description": "Ver moderaci\u00f3n IA dentro de la organizaci\u00f3n.",
@@ -1755,6 +1848,19 @@
       "description": "Administrar habilidades evaluadoras dentro de la organizaci\u00f3n.",
       "scope": "organization",
       "service": "llm-service",
+      "default_packs": [
+        "ADMIN",
+        "GESTOR",
+        "PROFESSOR"
+      ]
+    },
+    {
+      "code": "llm.student-key-policy.manage",
+      "label": "Pol\u00edtica de keys de alumnos del curso: administrar",
+      "description": "Configurar si el asistente usa la key propia de los alumnos en pr\u00e1ctica, fijar el modelo y ver el estado de las keys (nunca la key).",
+      "scope": "organization",
+      "service": "llm-service",
+      "reason": "Third action (manage) for the course-level policy; the course staff who run the course configure it, students cannot.",
       "default_packs": [
         "ADMIN",
         "GESTOR",
@@ -3100,6 +3206,16 @@
       ]
     },
     {
+      "code": "roadmap.ranking-settings.write",
+      "label": "Ajustes del ranking: administrar",
+      "description": "Ver, previsualizar y guardar la visibilidad y el orden del ranking de la cohorte.",
+      "scope": "organization",
+      "service": "roadmap-service",
+      "default_packs": [
+        "PROFESSOR"
+      ]
+    },
+    {
       "code": "roadmap.ranking.read",
       "label": "Ranking: ver",
       "description": "Ver ranking dentro de la organizaci\u00f3n.",
@@ -3417,9 +3533,10 @@
       "description": "Exportar \u00edtems del banco de la organizaci\u00f3n a archivo.",
       "scope": "organization",
       "service": "theoretical-challenge-service",
-      "reason": "Exporting moves the whole bank out of the platform, a different risk than reading or editing items.",
+      "reason": "Exporting moves the whole bank out of the platform, a different risk than reading or editing items. GESTOR holds it by default because theoretical-challenge still enforces course membership on every request.",
       "default_packs": [
         "ADMIN",
+        "GESTOR",
         "PROFESSOR"
       ]
     },
@@ -3430,6 +3547,7 @@
       "scope": "organization",
       "service": "theoretical-challenge-service",
       "default_packs": [
+        "GESTOR",
         "PROFESSOR"
       ]
     },
@@ -3440,6 +3558,7 @@
       "scope": "organization",
       "service": "theoretical-challenge-service",
       "default_packs": [
+        "GESTOR",
         "PROFESSOR"
       ]
     },
@@ -3450,6 +3569,7 @@
       "scope": "organization",
       "service": "theoretical-challenge-service",
       "default_packs": [
+        "GESTOR",
         "PROFESSOR"
       ]
     },
@@ -3460,6 +3580,7 @@
       "scope": "organization",
       "service": "theoretical-challenge-service",
       "default_packs": [
+        "GESTOR",
         "PROFESSOR"
       ]
     },
@@ -3511,6 +3632,17 @@
       "service": "users-service",
       "default_packs": [
         "ADMIN"
+      ]
+    },
+    {
+      "code": "users.cohort-student-profile.read",
+      "label": "Perfiles de alumnos de la cohorte: ver",
+      "description": "Consultar nombre, correo y legajo de los alumnos inscriptos en una cohorte que la persona ense\u00f1a",
+      "scope": "organization",
+      "service": "users-service",
+      "reason": "Narrower than users.full-profile.read: every read is checked against Courses for an active teaching assignment and an enrollment in the same cohort.",
+      "default_packs": [
+        "PROFESSOR"
       ]
     },
     {

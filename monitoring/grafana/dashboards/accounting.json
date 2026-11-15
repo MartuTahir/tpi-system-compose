@@ -1549,7 +1549,7 @@
       "id": 27,
       "type": "timeseries",
       "title": "Mensajes al DLT",
-      "description": "Mensajes mandados a un DLT en la última hora. El primero de cada tópico y motivo después de un arranque no se ve acá (la serie nace en 1): mirar el total de la fila Resumen.",
+      "description": "Mensajes mandados a un DLT en la última hora, por tópico y motivo: malformed (mal formado), retries_exhausted (falla técnica que agotó los reintentos) o rejected (rechazo definitivo, sin reintentos). El primero de cada tópico y motivo después de un arranque no se ve acá (la serie nace en 1): mirar el total de la fila Resumen.",
       "datasource": {
         "type": "prometheus"
       },
@@ -1624,6 +1624,108 @@
       }
     },
     {
+      "id": 65,
+      "type": "timeseries",
+      "title": "Espera del outbox hasta publicar",
+      "description": "p50 y p95 del tiempo entre que se escribe una fila del outbox y queda marcada como publicada, y el máximo. Cada salto de un flujo encadenado suma esta espera: una compra de Mercado son tres. Los umbrales son por salto, no por compra: amarillo desde 2 s, rojo desde 5 s.",
+      "datasource": {
+        "type": "prometheus"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 24,
+        "x": 0,
+        "y": 64
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus"
+          },
+          "expr": "histogram_quantile(0.5, sum by (le) (rate(accounting_messaging_outbox_publish_lag_seconds_bucket{job=\"$job\"}[5m])))",
+          "legendFormat": "p50",
+          "range": true,
+          "editorMode": "code"
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "prometheus"
+          },
+          "expr": "histogram_quantile(0.95, sum by (le) (rate(accounting_messaging_outbox_publish_lag_seconds_bucket{job=\"$job\"}[5m])))",
+          "legendFormat": "p95",
+          "range": true,
+          "editorMode": "code"
+        },
+        {
+          "refId": "C",
+          "datasource": {
+            "type": "prometheus"
+          },
+          "expr": "max(accounting_messaging_outbox_publish_lag_seconds_max{job=\"$job\"})",
+          "legendFormat": "máximo",
+          "range": true,
+          "editorMode": "code"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "min": 0,
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 1,
+            "fillOpacity": 10,
+            "showPoints": "never",
+            "spanNulls": false,
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            },
+            "thresholdsStyle": {
+              "mode": "line"
+            }
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 2
+              },
+              {
+                "color": "red",
+                "value": 5
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
       "id": 28,
       "type": "row",
       "title": "Monedas",
@@ -1632,7 +1734,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 64
+        "y": 72
       },
       "panels": []
     },
@@ -1648,7 +1750,7 @@
         "h": 8,
         "w": 8,
         "x": 0,
-        "y": 65
+        "y": 73
       },
       "targets": [
         {
@@ -1710,7 +1812,7 @@
         "h": 8,
         "w": 8,
         "x": 8,
-        "y": 65
+        "y": 73
       },
       "targets": [
         {
@@ -1772,7 +1874,7 @@
         "h": 8,
         "w": 8,
         "x": 16,
-        "y": 65
+        "y": 73
       },
       "targets": [
         {
@@ -1834,7 +1936,7 @@
         "h": 8,
         "w": 12,
         "x": 0,
-        "y": 73
+        "y": 81
       },
       "targets": [
         {
@@ -1896,7 +1998,7 @@
         "h": 8,
         "w": 12,
         "x": 12,
-        "y": 73
+        "y": 81
       },
       "targets": [
         {
@@ -1958,7 +2060,7 @@
         "h": 4,
         "w": 6,
         "x": 0,
-        "y": 81
+        "y": 89
       },
       "targets": [
         {
@@ -2026,7 +2128,7 @@
         "h": 4,
         "w": 6,
         "x": 6,
-        "y": 81
+        "y": 89
       },
       "targets": [
         {
@@ -2089,7 +2191,7 @@
         "h": 8,
         "w": 6,
         "x": 12,
-        "y": 81
+        "y": 89
       },
       "targets": [
         {
@@ -2161,7 +2263,7 @@
         "h": 8,
         "w": 6,
         "x": 18,
-        "y": 81
+        "y": 89
       },
       "targets": [
         {
@@ -2222,6 +2324,129 @@
       }
     },
     {
+      "id": 79,
+      "type": "timeseries",
+      "title": "Devoluciones de compras",
+      "description": "Pedidos de devolución de Mercado (#435) por resultado, en la última hora.",
+      "datasource": {
+        "type": "prometheus"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 97
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus"
+          },
+          "expr": "sum by (result) (increase(accounting_coins_purchase_refund_total{job=\"$job\"}[1h]))",
+          "legendFormat": "{{result}}",
+          "range": true,
+          "editorMode": "code"
+        }
+      ],
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 80,
+      "type": "timeseries",
+      "title": "Devoluciones rechazadas por motivo",
+      "description": "Por qué se rechazó cada devolución, en la última hora.",
+      "datasource": {
+        "type": "prometheus"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 97
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus"
+          },
+          "expr": "sum by (reason) (increase(accounting_coins_purchase_refund_total{job=\"$job\", result=\"rejected\"}[1h]))",
+          "legendFormat": "{{reason}}",
+          "range": true,
+          "editorMode": "code"
+        }
+      ],
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 81,
+      "type": "timeseries",
+      "title": "Premios en monedas de cofres de la tienda",
+      "description": "CHEST_REWARD_CREDIT de Mercado (#419) por resultado y motivo, en la última hora. Un rechazado quedó en market.events.DLT: el cofre ya se cobró y el premio no se acreditó.",
+      "datasource": {
+        "type": "prometheus"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 24,
+        "x": 0,
+        "y": 105
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus"
+          },
+          "expr": "sum by (result, reason) (increase(accounting_coins_chest_coin_prize_total{job=\"$job\"}[1h]))",
+          "legendFormat": "{{result}} {{reason}}",
+          "range": true,
+          "editorMode": "code"
+        }
+      ],
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
       "id": 36,
       "type": "row",
       "title": "Vidas",
@@ -2230,7 +2455,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 89
+        "y": 113
       },
       "panels": []
     },
@@ -2246,7 +2471,7 @@
         "h": 8,
         "w": 12,
         "x": 0,
-        "y": 90
+        "y": 114
       },
       "targets": [
         {
@@ -2308,7 +2533,7 @@
         "h": 8,
         "w": 12,
         "x": 12,
-        "y": 90
+        "y": 114
       },
       "targets": [
         {
@@ -2370,7 +2595,7 @@
         "h": 4,
         "w": 6,
         "x": 0,
-        "y": 98
+        "y": 122
       },
       "targets": [
         {
@@ -2438,7 +2663,7 @@
         "h": 4,
         "w": 6,
         "x": 6,
-        "y": 98
+        "y": 122
       },
       "targets": [
         {
@@ -2501,7 +2726,7 @@
         "h": 8,
         "w": 6,
         "x": 12,
-        "y": 98
+        "y": 122
       },
       "targets": [
         {
@@ -2573,7 +2798,7 @@
         "h": 8,
         "w": 6,
         "x": 18,
-        "y": 98
+        "y": 122
       },
       "targets": [
         {
@@ -2642,7 +2867,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 106
+        "y": 130
       },
       "panels": []
     },
@@ -2658,7 +2883,7 @@
         "h": 8,
         "w": 12,
         "x": 0,
-        "y": 107
+        "y": 131
       },
       "targets": [
         {
@@ -2720,7 +2945,7 @@
         "h": 8,
         "w": 12,
         "x": 12,
-        "y": 107
+        "y": 131
       },
       "targets": [
         {
@@ -2728,7 +2953,7 @@
           "datasource": {
             "type": "prometheus"
           },
-          "expr": "sum by (reason) (increase(accounting_challenges_liquidation_total{job=\"$job\", result=\"rejected\"}[1h]))",
+          "expr": "sum by (reason) (increase(accounting_challenges_liquidation_total{job=\"$job\", result=~\"rejected|reversal_rejected|adjustment_rejected\"}[1h]))",
           "legendFormat": "{{reason}}",
           "range": true,
           "editorMode": "code"
@@ -2774,7 +2999,7 @@
       "id": 48,
       "type": "timeseries",
       "title": "Reservas de desafío",
-      "description": "Reservas que pidió Motor al iniciar un intento, por resultado, en la última hora: creadas, reintentos de un intento retomado y rechazadas (persona-3-entrega-g.md, \"Métricas de la reserva\").",
+      "description": "Reservas que pidió Motor al iniciar un intento, por resultado, y liberaciones técnicas confirmadas, en la última hora (persona-3-entrega-g.md, \"Métricas de la reserva\").",
       "datasource": {
         "type": "prometheus"
       },
@@ -2782,7 +3007,7 @@
         "h": 8,
         "w": 12,
         "x": 0,
-        "y": 115
+        "y": 139
       },
       "targets": [
         {
@@ -2792,6 +3017,16 @@
           },
           "expr": "sum by (result) (increase(accounting_challenges_reservations_total{job=\"$job\"}[1h]))",
           "legendFormat": "{{result}}",
+          "range": true,
+          "editorMode": "code"
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "prometheus"
+          },
+          "expr": "sum(increase(accounting_challenges_reservation_releases_total{job=\"$job\"}[1h]))",
+          "legendFormat": "liberaciones técnicas",
           "range": true,
           "editorMode": "code"
         }
@@ -2844,7 +3079,7 @@
         "h": 8,
         "w": 12,
         "x": 12,
-        "y": 115
+        "y": 139
       },
       "targets": [
         {
@@ -2903,7 +3138,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 123
+        "y": 147
       },
       "panels": []
     },
@@ -2919,7 +3154,7 @@
         "h": 8,
         "w": 12,
         "x": 0,
-        "y": 124
+        "y": 148
       },
       "targets": [
         {
@@ -2981,7 +3216,7 @@
         "h": 8,
         "w": 12,
         "x": 12,
-        "y": 124
+        "y": 148
       },
       "targets": [
         {
@@ -3043,7 +3278,7 @@
         "h": 8,
         "w": 12,
         "x": 0,
-        "y": 132
+        "y": 156
       },
       "targets": [
         {
@@ -3105,7 +3340,7 @@
         "h": 8,
         "w": 12,
         "x": 12,
-        "y": 132
+        "y": 156
       },
       "targets": [
         {
@@ -3164,15 +3399,15 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 140
+        "y": 164
       },
       "panels": []
     },
     {
       "id": 56,
       "type": "timeseries",
-      "title": "Ítems acreditados",
-      "description": "Cada ITEM_CONFIRMED de Mercado que queda acreditado, por resultado, en la última hora.",
+      "title": "Acreditaciones de ítems",
+      "description": "Cómo terminó cada acreditación de un ITEM_CONFIRMED de Mercado, por resultado, en la última hora.",
       "datasource": {
         "type": "prometheus"
       },
@@ -3180,7 +3415,7 @@
         "h": 8,
         "w": 8,
         "x": 0,
-        "y": 141
+        "y": 165
       },
       "targets": [
         {
@@ -3242,7 +3477,7 @@
         "h": 8,
         "w": 8,
         "x": 8,
-        "y": 141
+        "y": 165
       },
       "targets": [
         {
@@ -3304,7 +3539,7 @@
         "h": 8,
         "w": 8,
         "x": 16,
-        "y": 141
+        "y": 165
       },
       "targets": [
         {
@@ -3354,6 +3589,192 @@
         }
       }
     },
+    {
+      "id": 66,
+      "type": "timeseries",
+      "title": "Revocaciones de ítems",
+      "description": "Pedidos de revocación de Mercado (ITEM_REVOKE_REQUESTED) en la última hora, por cómo terminó cada uno. reserved y consumed son los que piden conciliar a mano: el ítem no se quitó y Mercado recibió ITEM_REVOKE_FAILED.",
+      "datasource": {
+        "type": "prometheus"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 0,
+        "y": 173
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus"
+          },
+          "expr": "sum by (result) (increase(accounting_inventory_revocation_total{job=\"$job\"}[1h]))",
+          "legendFormat": "{{result}}",
+          "range": true,
+          "editorMode": "code"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0,
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 1,
+            "fillOpacity": 10,
+            "showPoints": "never",
+            "spanNulls": false,
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            }
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 82,
+      "type": "timeseries",
+      "title": "Vencimiento de ítems por tiempo",
+      "description": "Ítems por tiempo que listó el job de vencimiento en la última hora, por cómo terminó cada uno: expired (pasó a CONSUMED), skipped (otro flujo ganó el lock) o failed (se reintenta en la corrida siguiente).",
+      "datasource": {
+        "type": "prometheus"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 8,
+        "y": 173
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus"
+          },
+          "expr": "sum by (result) (increase(accounting_inventory_expiration_items_total{job=\"$job\"}[1h]))",
+          "legendFormat": "{{result}}",
+          "range": true,
+          "editorMode": "code"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0,
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 1,
+            "fillOpacity": 10,
+            "showPoints": "never",
+            "spanNulls": false,
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            }
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 83,
+      "type": "timeseries",
+      "title": "Corridas del job de vencimiento de ítems",
+      "description": "Corridas del job que vence los ítems por tiempo en la última hora: completed o failed (no pudo listar el lote).",
+      "datasource": {
+        "type": "prometheus"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 16,
+        "y": 173
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus"
+          },
+          "expr": "sum by (result) (increase(accounting_inventory_expiration_runs_total{job=\"$job\"}[1h]))",
+          "legendFormat": "{{result}}",
+          "range": true,
+          "editorMode": "code"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0,
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 1,
+            "fillOpacity": 10,
+            "showPoints": "never",
+            "spanNulls": false,
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            }
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
 {
   "id": 59,
   "type": "row",
@@ -3363,43 +3784,9 @@
     "h": 1,
     "w": 24,
     "x": 0,
-    "y": 149
+    "y": 181
   },
   "panels": []
-},
-{
-  "id": 60,
-  "type": "timeseries",
-  "title": "Aplicaciones de PAR-12",
-  "description": "Resultados del GET inicial y de los eventos de Backoffice por origen, en la última hora. Solo versiones y referencias aparecen en auditoría, nunca como etiquetas Prometheus.",
-  "datasource": {
-    "type": "prometheus"
-  },
-  "gridPos": {
-    "h": 8,
-    "w": 12,
-    "x": 0,
-    "y": 150
-  },
-  "targets": [
-    {
-      "refId": "A",
-      "datasource": {
-        "type": "prometheus"
-      },
-      "expr": "sum by (source, result) (increase(accounting_par12_apply_total{job=\"$job\"}[1h]))",
-      "legendFormat": "{{source}} / {{result}}",
-      "range": true,
-      "editorMode": "code"
-    }
-  ],
-  "fieldConfig": {
-    "defaults": {
-      "unit": "short",
-      "min": 0
-    },
-    "overrides": []
-  }
 },
 {
   "id": 61,
@@ -3413,7 +3800,7 @@
     "h": 8,
     "w": 12,
     "x": 12,
-    "y": 150
+    "y": 182
   },
   "targets": [
     {
@@ -3447,7 +3834,7 @@
     "h": 8,
     "w": 12,
     "x": 0,
-    "y": 158
+    "y": 190
   },
   "targets": [
     {
@@ -3468,6 +3855,832 @@
     },
     "overrides": []
   }
-}
+},
+    {
+      "id": 63,
+      "type": "timeseries",
+      "title": "Ciclo de vida de las cuentas",
+      "description": "Cada alta, reactivación, baja y archivado procesado, por acción y resultado, en la última hora. Los already_* son eventos de Cursos que no cambiaron nada; archive solo cuenta las cuentas archivadas en esa corrida.",
+      "datasource": {
+        "type": "prometheus"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 190
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus"
+          },
+          "expr": "sum by (action, result) (increase(accounting_accounts_lifecycle_total{job=\"$job\"}[1h]))",
+          "legendFormat": "{{action}} {{result}}",
+          "range": true,
+          "editorMode": "code"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0,
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 1,
+            "fillOpacity": 10,
+            "showPoints": "never",
+            "spanNulls": false,
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            }
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 64,
+      "type": "timeseries",
+      "title": "Caché de PAR-12",
+      "description": "Lecturas desde memoria, lecturas de la tabla y refrescos después de un commit, por resultado en la última hora.",
+      "datasource": {
+        "type": "prometheus"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 198
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus"
+          },
+          "expr": "sum by (result) (increase(accounting_par12_cache_total{job=\"$job\"}[1h]))",
+          "legendFormat": "{{result}}",
+          "range": true,
+          "editorMode": "code"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 75,
+      "type": "timeseries",
+      "title": "Organización afirmada por servicios",
+      "description": "Llamadas de otros servicios a rutas M2M, según traigan organization_id en query (present), no lo traigan (absent) o lo traigan mal formado (invalid), en la última hora. Cuando absent queda en cero, se puede volver obligatorio (revisión de P9).",
+      "datasource": {
+        "type": "prometheus"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 198
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus"
+          },
+          "expr": "sum by (result) (increase(accounting_accounts_organization_assertion_total{job=\"$job\"}[1h]))",
+          "legendFormat": "{{result}}",
+          "range": true,
+          "editorMode": "code"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 67,
+      "type": "row",
+      "title": "Auditoría",
+      "collapsed": false,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 206
+      },
+      "panels": []
+    },
+    {
+      "id": 68,
+      "type": "timeseries",
+      "title": "Filas por tabla de auditoría",
+      "description": "Filas de cada tabla espejo <tabla>_audit y de audit_entries (COUNT(*) exacto, medido una vez por hora). La retención borra las de cada cohorte PAR-16 años después de su archivado (audit.md, Retención); las técnicas (outbox_events_audit, processed_events_audit) no se borran nunca.",
+      "datasource": {
+        "type": "prometheus"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 207
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus"
+          },
+          "expr": "max by (table) (accounting_audit_table_rows{job=\"$job\"})",
+          "legendFormat": "{{table}}",
+          "range": true,
+          "editorMode": "code"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0,
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 1,
+            "fillOpacity": 10,
+            "showPoints": "never",
+            "spanNulls": false,
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            }
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 69,
+      "type": "timeseries",
+      "title": "Tamaño por tabla de auditoría",
+      "description": "Datos más índices de cada tabla de auditoría según information_schema. Es aproximado: MySQL actualiza esa estadística hasta una vez cada 24 h, así que sirve para ver el crecimiento, no el valor del minuto.",
+      "datasource": {
+        "type": "prometheus"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 207
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus"
+          },
+          "expr": "max by (table) (accounting_audit_table_bytes{job=\"$job\"})",
+          "legendFormat": "{{table}}",
+          "range": true,
+          "editorMode": "code"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bytes",
+          "min": 0,
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 1,
+            "fillOpacity": 10,
+            "showPoints": "never",
+            "spanNulls": false,
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            }
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 70,
+      "type": "stat",
+      "title": "CRITICAL desde el arranque",
+      "description": "Invariantes rotos desde que arrancó el proceso: los logs técnicos con el prefijo CRITICAL: (accounting.logs.critical) más las líneas de auditoría con result=CRITICAL (accounting.audit.lines). Es el total acumulado, no un aumento: así se ve también el primero. Cualquier valor mayor que 0 se mira en los logs buscando ' ERROR ' y 'CRITICAL'.",
+      "datasource": {
+        "type": "prometheus"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 6,
+        "x": 0,
+        "y": 215
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus"
+          },
+          "expr": "(sum(accounting_logs_critical_total{job=\"$job\"}) or vector(0)) + (sum(accounting_audit_lines_total{job=\"$job\", result=\"critical\"}) or vector(0))",
+          "legendFormat": "",
+          "range": true,
+          "editorMode": "code"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 1
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "textMode": "auto"
+      }
+    },
+    {
+      "id": 71,
+      "type": "timeseries",
+      "title": "Logs CRITICAL por dominio",
+      "description": "Cada log.error(\"CRITICAL: ...\") (un invariante roto, ver logs.md), por el dominio del paquete que lo escribió, en la última hora. Las series existen en 0 desde el arranque.",
+      "datasource": {
+        "type": "prometheus"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 9,
+        "x": 6,
+        "y": 215
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus"
+          },
+          "expr": "sum by (domain) (increase(accounting_logs_critical_total{job=\"$job\"}[1h]))",
+          "legendFormat": "{{domain}}",
+          "range": true,
+          "editorMode": "code"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0,
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 1,
+            "fillOpacity": 10,
+            "showPoints": "never",
+            "spanNulls": false,
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            }
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 72,
+      "type": "timeseries",
+      "title": "Auditoría CRITICAL por acción",
+      "description": "Líneas de auditoría con result=CRITICAL, por acción, en la última hora. La serie de cada acción nace con su primera línea, así que increase() no ve esa primera: el total está en el panel de la izquierda.",
+      "datasource": {
+        "type": "prometheus"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 9,
+        "x": 15,
+        "y": 215
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus"
+          },
+          "expr": "sum by (action) (increase(accounting_audit_lines_total{job=\"$job\", result=\"critical\"}[1h]))",
+          "legendFormat": "{{action}}",
+          "range": true,
+          "editorMode": "code"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0,
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 1,
+            "fillOpacity": 10,
+            "showPoints": "never",
+            "spanNulls": false,
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            }
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 73,
+      "type": "timeseries",
+      "title": "Rechazos auditados por acción",
+      "description": "Líneas de auditoría con result=REJECTED, por acción, en la última hora: los rechazos de todos los dominios en un solo lugar. El detalle por motivo está en la fila de cada dominio. La primera línea de cada acción no se ve en increase().",
+      "datasource": {
+        "type": "prometheus"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 223
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus"
+          },
+          "expr": "sum by (action) (increase(accounting_audit_lines_total{job=\"$job\", result=\"rejected\"}[1h]))",
+          "legendFormat": "{{action}}",
+          "range": true,
+          "editorMode": "code"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0,
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 1,
+            "fillOpacity": 10,
+            "showPoints": "never",
+            "spanNulls": false,
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            }
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 74,
+      "type": "timeseries",
+      "title": "Líneas de auditoría por resultado",
+      "description": "Todas las líneas que escribió AuditLogger, por resultado (success, rejected, duplicate, critical), en la última hora.",
+      "datasource": {
+        "type": "prometheus"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 223
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus"
+          },
+          "expr": "sum by (result) (increase(accounting_audit_lines_total{job=\"$job\"}[1h]))",
+          "legendFormat": "{{result}}",
+          "range": true,
+          "editorMode": "code"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0,
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 1,
+            "fillOpacity": 10,
+            "showPoints": "never",
+            "spanNulls": false,
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            }
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 84,
+      "type": "timeseries",
+      "title": "Filas borradas por la retención",
+      "description": "Filas de auditoría que borró la retención (cohortes archivadas, sin cuentas activas y con PAR-16 años desde el archivado; sin preaviso), por tabla, por día. En 0 donde app.audit.retention.enabled esté en false.",
+      "datasource": {
+        "type": "prometheus"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 231
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus"
+          },
+          "expr": "sum by (table) (increase(accounting_audit_retention_rows_total{job=\"$job\"}[1d]))",
+          "legendFormat": "{{table}}",
+          "range": true,
+          "editorMode": "code"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0,
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "drawStyle": "bars",
+            "lineWidth": 1,
+            "fillOpacity": 60,
+            "showPoints": "never",
+            "spanNulls": false,
+            "stacking": {
+              "mode": "normal",
+              "group": "A"
+            }
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "sum",
+            "max"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 76,
+      "type": "timeseries",
+      "title": "Corridas de la retención",
+      "description": "Corridas diarias del job de retención por resultado: completed, skipped (Backoffice no contestó o PAR-16 inválido: no se borra nada) y failed (la base falló en alguna cohorte).",
+      "datasource": {
+        "type": "prometheus"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 231
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus"
+          },
+          "expr": "sum by (result, reason) (increase(accounting_audit_retention_runs_total{job=\"$job\"}[1d]))",
+          "legendFormat": "{{result}} {{reason}}",
+          "range": true,
+          "editorMode": "code"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0,
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "drawStyle": "bars",
+            "lineWidth": 1,
+            "fillOpacity": 60,
+            "showPoints": "never",
+            "spanNulls": false,
+            "stacking": {
+              "mode": "normal",
+              "group": "A"
+            }
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "sum",
+            "max"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 77,
+      "type": "timeseries",
+      "title": "Reservas trabadas revisadas con Motor",
+      "description": "Intentos que el job de reservas trabadas revisó en las últimas 24 horas: liberados porque Motor confirmó que terminaron, conservados (sin prueba suficiente o sin nada que liberar) y fallidos (accounting-modelo.md, 4.b.b.b, R3). Con el flag apagado no se mueve.",
+      "datasource": {
+        "type": "prometheus"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 239
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus"
+          },
+          "expr": "sum by (result) (increase(accounting_challenges_stale_reservations_total{job=\"$job\"}[24h]))",
+          "legendFormat": "{{result}}",
+          "range": true,
+          "editorMode": "code"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0,
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 1,
+            "fillOpacity": 10,
+            "showPoints": "never",
+            "spanNulls": false,
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            }
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 78,
+      "type": "timeseries",
+      "title": "Monedas movidas a mano por resultado",
+      "description": "Operaciones de POST .../coin-grants por hora, por resultado y dirección.",
+      "datasource": {
+        "type": "prometheus"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 0,
+        "y": 247
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus"
+          },
+          "expr": "sum by (result, action) (increase(accounting_coins_grant_total{job=\"$job\"}[1h]))",
+          "legendFormat": "{{action}} {{result}}",
+          "range": true,
+          "editorMode": "code"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0,
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 1,
+            "fillOpacity": 10,
+            "showPoints": "never",
+            "spanNulls": false,
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            }
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    }
   ]
 }

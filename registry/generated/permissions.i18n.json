@@ -1,5 +1,5 @@
 {
-  "revision": "e375bbf0b290fa869178b3713f0f96c28cd54a37ae4752e784e8c10bd475f523",
+  "revision": "e40b851f882e01ad7349b87aa7634bc7134f2bec8316707872229999822b3161",
   "permissions": [
     {
       "code": "accounting.account-self.read",
@@ -25,6 +25,11 @@
       "code": "accounting.coins-self.read",
       "label_en": "Own coin movements: view",
       "description_en": "View the caller's coin movements in an organization's cohort."
+    },
+    {
+      "code": "accounting.coins.grant",
+      "label_en": "Coins: grant or deduct manually",
+      "description_en": "Credit or debit coins to one or more students of a cohort, with a reason, as an attributed, audited action"
     },
     {
       "code": "accounting.coins.read",
@@ -150,6 +155,11 @@
       "code": "backoffice.parameters.write",
       "label_en": "Parameters: manage",
       "description_en": "Edit parameters, definitions and defaults"
+    },
+    {
+      "code": "backoffice.platform-org-reports.read",
+      "label_en": "Any organization's reports: view",
+      "description_en": "Generate and download, from the platform, the period report of any organization."
     },
     {
       "code": "backoffice.report-contracts.read",
@@ -542,6 +552,11 @@
       "description_en": "Read own progress or that of students in authorized courses."
     },
     {
+      "code": "llm.assistant-key.manage",
+      "label_en": "Student own AI key: manage",
+      "description_en": "View status, add, test, rotate and delete the student's own AI key used by the assistant in practice."
+    },
+    {
       "code": "llm.budget-admin.write",
       "label_en": "AI budget: set the total",
       "description_en": "Set the total AI budget of a course, administration only."
@@ -667,6 +682,36 @@
       "description_en": "Edit golden sets in the organization."
     },
     {
+      "code": "llm.help-admin.read",
+      "label_en": "Help: administrator assistant",
+      "description_en": "Use the help assistant with the administrator manual."
+    },
+    {
+      "code": "llm.help-gestor.read",
+      "label_en": "Help: manager assistant",
+      "description_en": "Use the help assistant with the manager manual."
+    },
+    {
+      "code": "llm.help-manual.read",
+      "label_en": "Help manuals: view",
+      "description_en": "List the platform help manuals and their indexing status."
+    },
+    {
+      "code": "llm.help-manual.write",
+      "label_en": "Help manuals: manage",
+      "description_en": "Upload, version and retire the platform help manuals."
+    },
+    {
+      "code": "llm.help-professor.read",
+      "label_en": "Help: professor assistant",
+      "description_en": "Use the help assistant with the professor manual."
+    },
+    {
+      "code": "llm.help-student.read",
+      "label_en": "Help: student assistant",
+      "description_en": "Use the help assistant with the student manual."
+    },
+    {
       "code": "llm.moderation.read",
       "label_en": "AI moderation: view",
       "description_en": "View AI moderation in the organization."
@@ -780,6 +825,11 @@
       "code": "llm.skill.write",
       "label_en": "Evaluator skills: manage",
       "description_en": "Manage evaluator skills in the organization."
+    },
+    {
+      "code": "llm.student-key-policy.manage",
+      "label_en": "Course student key policy: manage",
+      "description_en": "Configure whether the assistant uses students' own keys in practice, pin the model and view key status (never the key)."
     },
     {
       "code": "market.assigned-market.read",
@@ -1392,6 +1442,11 @@
       "description_en": "Edit the course mentor configuration."
     },
     {
+      "code": "roadmap.ranking-settings.write",
+      "label_en": "Ranking settings: manage",
+      "description_en": "View, preview and save the visibility and order of the cohort ranking."
+    },
+    {
       "code": "roadmap.ranking.read",
       "label_en": "Ranking: view",
       "description_en": "View ranking in the organization."
@@ -1585,6 +1640,11 @@
       "code": "users.audit.read",
       "label_en": "Audit: view",
       "description_en": "View the organization's audit log"
+    },
+    {
+      "code": "users.cohort-student-profile.read",
+      "label_en": "Cohort student profiles: view",
+      "description_en": "View the name, email, and student number of students enrolled in a cohort the person teaches"
     },
     {
       "code": "users.directory.read",
