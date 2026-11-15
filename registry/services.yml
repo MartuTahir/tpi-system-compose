@@ -1423,6 +1423,7 @@ services:
     database: mysql
     offers:
     - accounting.account.read
+    - accounting.hold.write
     - accounting.reservation.write
     - accounting.reward.write
     needs:
@@ -2636,6 +2637,7 @@ services:
     - market.catalog.read
     needs:
     - accounting.account.read
+    - accounting.hold.write
     - course.enrollment.read
     - users.authz.read
     - course.parameters.read
@@ -2643,7 +2645,7 @@ services:
     - llm.credit-pool.manage
     organization_assert:
       audiences:
-        accounting-service: [accounting.account.read]
+        accounting-service: [accounting.account.read, accounting.hold.write]
         course-service:
         - course.enrollment.read
         - course.parameters.read
