@@ -168,6 +168,16 @@ server {
         proxy_send_timeout 360s;
     }
 
+    # IDE assistant (docs/practical-llm-assistant-rollout.md): one path for the JSON answers and the agent
+    # SSE stream, which the gateway admits for up to 300 s until headers; unbuffered and above that limit.
+    location ~ "^/api/practical-challenge/assessment/sessions/[^/]+/ai/" {
+        proxy_pass http://api_gateway;
+        include /etc/nginx/conf.d/proxy-common.inc;
+        proxy_buffering off;
+        proxy_read_timeout 360s;
+        proxy_send_timeout 360s;
+    }
+
     # Server-sent events (the notification stream, the order status stream) are long-lived and idle
     # between events: the 30 s read timeout of /api/ cuts them, so give them an hour. Regex
     # locations win over the prefix above.

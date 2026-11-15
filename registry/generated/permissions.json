@@ -1,5 +1,5 @@
 {
-  "revision": "e881e297d0a7a73d6f534ea038532423608be95a55c89fee1fde867eb0d2cdb8",
+  "revision": "c7a1c13666b125f5a8088d4ab57b41cebc54b4d210a8c5785cc73b0bddef0f54",
   "permissions": [
     {
       "code": "accounting.account-self.read",
@@ -321,6 +321,16 @@
       "service": "backoffice-service",
       "default_packs": [
         "ADMIN"
+      ]
+    },
+    {
+      "code": "backoffice.platform-org-reports.read",
+      "label": "Informes de cualquier organizaci\u00f3n: ver",
+      "description": "Generar y descargar desde la plataforma el informe del per\u00edodo de cualquier organizaci\u00f3n.",
+      "scope": "platform",
+      "service": "backoffice-service",
+      "default_packs": [
+        "PLATFORM_SUPER_ADMIN"
       ]
     },
     {
@@ -933,6 +943,17 @@
       ]
     },
     {
+      "code": "course.section-availabilities.replay",
+      "label": "Secciones: reenviar disponibilidad",
+      "description": "Reenviar a Kafka las ventanas de disponibilidad de secciones activas.",
+      "scope": "organization",
+      "service": "course-service",
+      "reason": "Replaying events is an administrative operation, distinct from reading or writing sections.",
+      "default_packs": [
+        "GESTOR"
+      ]
+    },
+    {
       "code": "course.section-settings.write",
       "label": "Secciones: editar configuraci\u00f3n y restricciones",
       "description": "Modificar la configuraci\u00f3n y las restricciones de una secci\u00f3n.",
@@ -1247,6 +1268,17 @@
         "ADMIN",
         "GESTOR",
         "PROFESSOR",
+        "STUDENT"
+      ]
+    },
+    {
+      "code": "llm.assistant-key.manage",
+      "label": "Key propia de IA del alumno: administrar",
+      "description": "Ver el estado, cargar, probar, rotar y borrar la key de IA propia que usa el asistente en pr\u00e1ctica.",
+      "scope": "organization",
+      "service": "llm-service",
+      "reason": "Third action (manage) for the student's own key; the student is the only one who holds and rotates it.",
+      "default_packs": [
         "STUDENT"
       ]
     },
@@ -1827,6 +1859,19 @@
       "description": "Administrar habilidades evaluadoras dentro de la organizaci\u00f3n.",
       "scope": "organization",
       "service": "llm-service",
+      "default_packs": [
+        "ADMIN",
+        "GESTOR",
+        "PROFESSOR"
+      ]
+    },
+    {
+      "code": "llm.student-key-policy.manage",
+      "label": "Pol\u00edtica de keys de alumnos del curso: administrar",
+      "description": "Configurar si el asistente usa la key propia de los alumnos en pr\u00e1ctica, fijar el modelo y ver el estado de las keys (nunca la key).",
+      "scope": "organization",
+      "service": "llm-service",
+      "reason": "Third action (manage) for the course-level policy; the course staff who run the course configure it, students cannot.",
       "default_packs": [
         "ADMIN",
         "GESTOR",

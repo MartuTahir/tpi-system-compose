@@ -194,4 +194,13 @@ if command -v docker >/dev/null 2>&1 && docker info >/dev/null 2>&1 && [ -f ngin
   checked=$((checked + 1))
 fi
 
+if command -v docker >/dev/null 2>&1 && docker info >/dev/null 2>&1 && [ -f nginx/test/assessment-ai-edge.sh ]; then
+  if bash nginx/test/assessment-ai-edge.sh >/dev/null; then
+    echo "OK    assessment ai edge"
+  else
+    echo "FAIL  assessment ai edge (run bash nginx/test/assessment-ai-edge.sh)"; fail=1
+  fi
+  checked=$((checked + 1))
+fi
+
 exit "$fail"

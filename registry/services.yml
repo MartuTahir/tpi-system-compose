@@ -970,6 +970,14 @@ services:
       description_en: "Modify the settings and restrictions of a section."
       scope: organization
       default_packs: [ADMIN, GESTOR, PROFESSOR, STUDENT]
+    - code: course.section-availabilities.replay
+      label: "Secciones: reenviar disponibilidad"
+      label_en: "Sections: replay availability"
+      description: "Reenviar a Kafka las ventanas de disponibilidad de secciones activas."
+      description_en: "Replay the active section availability windows to Kafka."
+      reason: "Replaying events is an administrative operation, distinct from reading or writing sections."
+      scope: organization
+      default_packs: [GESTOR]
   llm-service:
     segment: llm
     port: 8084
@@ -985,6 +993,7 @@ services:
     - llm.model-assignment.manage
     - llm.tutor.interact
     - llm.inference.invoke
+    - llm.assistant.step
     - llm.rag.query
     - llm.moderation.decide
     - llm.open-answer.grade
@@ -997,6 +1006,7 @@ services:
     - course.restrictions.read
     - backoffice.parameters.read
     - users.authz.read
+    - accounting.account.read
     organization_assert:
       audiences:
         course-service:
@@ -1005,6 +1015,7 @@ services:
         - course.sections.read
         - course.restrictions.read
         backoffice-service: [backoffice.parameters.read]
+        accounting-service: [accounting.account.read]
     organization_exempt: [users.authz.read]
     permissions:
     - code: llm.budget.read
@@ -1330,6 +1341,22 @@ services:
       description_en: "Create, activate, rotate, top up and delete the teacher's own AI keys."
       scope: organization
       default_packs: [GESTOR, PROFESSOR]
+    - code: llm.assistant-key.manage
+      label: "Key propia de IA del alumno: administrar"
+      label_en: "Student own AI key: manage"
+      description: "Ver el estado, cargar, probar, rotar y borrar la key de IA propia que usa el asistente en práctica."
+      description_en: "View status, add, test, rotate and delete the student's own AI key used by the assistant in practice."
+      scope: organization
+      default_packs: [STUDENT]
+      reason: "Third action (manage) for the student's own key; the student is the only one who holds and rotates it."
+    - code: llm.student-key-policy.manage
+      label: "Política de keys de alumnos del curso: administrar"
+      label_en: "Course student key policy: manage"
+      description: "Configurar si el asistente usa la key propia de los alumnos en práctica, fijar el modelo y ver el estado de las keys (nunca la key)."
+      description_en: "Configure whether the assistant uses students' own keys in practice, pin the model and view key status (never the key)."
+      scope: organization
+      default_packs: [ADMIN, GESTOR, PROFESSOR]
+      reason: "Third action (manage) for the course-level policy; the course staff who run the course configure it, students cannot."
     - code: llm.course-agent.read
       label: "Agente del curso: ver"
       label_en: "Course agent: view"
@@ -1553,6 +1580,7 @@ services:
     database: mysql
     offers:
     - accounting.account.read
+    - accounting.hold.write
     - accounting.reservation.write
     - accounting.reward.write
     needs:
@@ -1811,6 +1839,7 @@ services:
     - sandbox.executions.use
     - llm.tutor.interact
     - llm.inference.invoke
+    - llm.assistant.step
     - course.cohorts.read
     - course.git-config.read
     - llm.generator.manage
@@ -1840,6 +1869,7 @@ services:
         llm-service:
         - llm.tutor.interact
         - llm.inference.invoke
+        - llm.assistant.step
         - llm.generator.manage
         course-service:
         - course.cohorts.read
@@ -2598,15 +2628,18 @@ services:
     - course.parameters.read
     - practical-challenge.github.installation.verify
     - users.organizations.read
+    - users.directory.by-ids
+    - course.cohorts.read
     organization_assert:
       audiences:
         course-service:
         - course.teaching-membership.read
         - course.parameters.read
+        - course.cohorts.read
         accounting-service: [accounting.account.read]
         llm-service: [llm.institutional-calibration.manage, llm.model-assignment.manage]
         practical-challenge-service: [practical-challenge.github.installation.verify]
-        users-service: [users.organizations.read]
+        users-service: [users.organizations.read, users.directory.by-ids]
     organization_exempt:
     - users.authz.read
     - llm.golden-set.manage
@@ -2717,6 +2750,13 @@ services:
       description_en: "View the reports of every course of the organization, not only the own courses."
       scope: organization
       default_packs: [ADMIN]
+    - code: backoffice.platform-org-reports.read
+      label: "Informes de cualquier organización: ver"
+      label_en: "Any organization's reports: view"
+      description: "Generar y descargar desde la plataforma el informe del período de cualquier organización."
+      description_en: "Generate and download, from the platform, the period report of any organization."
+      scope: platform
+      default_packs: [PLATFORM_SUPER_ADMIN]
     - code: backoffice.alert-history.read
       label: "Historial de alertas: ver"
       label_en: "Alert history: view"
@@ -2754,6 +2794,7 @@ services:
     - market.catalog.read
     needs:
     - accounting.account.read
+    - accounting.hold.write
     - course.enrollment.read
     - users.authz.read
     - course.parameters.read
@@ -2761,7 +2802,7 @@ services:
     - llm.credit-pool.manage
     organization_assert:
       audiences:
-        accounting-service: [accounting.account.read]
+        accounting-service: [accounting.account.read, accounting.hold.write]
         course-service:
         - course.enrollment.read
         - course.parameters.read
