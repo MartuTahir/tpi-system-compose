@@ -1,5 +1,5 @@
 {
-  "revision": "1212416e98016d5795c4d6a0fe7e3feb4a9bf93ecae97c2a810181214980db1d",
+  "revision": "80fe82847e4d49fa0d2eff3504525464c78c06be3b8a3a2d78a75cbf021d598c",
   "permissions": [
     {
       "code": "accounting.account-self.read",
@@ -321,6 +321,16 @@
       "service": "backoffice-service",
       "default_packs": [
         "ADMIN"
+      ]
+    },
+    {
+      "code": "backoffice.platform-org-reports.read",
+      "label": "Informes de cualquier organizaci\u00f3n: ver",
+      "description": "Generar y descargar desde la plataforma el informe del per\u00edodo de cualquier organizaci\u00f3n.",
+      "scope": "platform",
+      "service": "backoffice-service",
+      "default_packs": [
+        "PLATFORM_SUPER_ADMIN"
       ]
     },
     {
@@ -1262,6 +1272,17 @@
       ]
     },
     {
+      "code": "llm.assistant-key.manage",
+      "label": "Key propia de IA del alumno: administrar",
+      "description": "Ver el estado, cargar, probar, rotar y borrar la key de IA propia que usa el asistente en pr\u00e1ctica.",
+      "scope": "organization",
+      "service": "llm-service",
+      "reason": "Third action (manage) for the student's own key; the student is the only one who holds and rotates it.",
+      "default_packs": [
+        "STUDENT"
+      ]
+    },
+    {
       "code": "llm.budget-admin.write",
       "label": "Presupuesto de IA: fijar el total",
       "description": "Fijar el presupuesto total de IA de un curso, solo administraci\u00f3n.",
@@ -1838,6 +1859,19 @@
       "description": "Administrar habilidades evaluadoras dentro de la organizaci\u00f3n.",
       "scope": "organization",
       "service": "llm-service",
+      "default_packs": [
+        "ADMIN",
+        "GESTOR",
+        "PROFESSOR"
+      ]
+    },
+    {
+      "code": "llm.student-key-policy.manage",
+      "label": "Pol\u00edtica de keys de alumnos del curso: administrar",
+      "description": "Configurar si el asistente usa la key propia de los alumnos en pr\u00e1ctica, fijar el modelo y ver el estado de las keys (nunca la key).",
+      "scope": "organization",
+      "service": "llm-service",
+      "reason": "Third action (manage) for the course-level policy; the course staff who run the course configure it, students cannot.",
       "default_packs": [
         "ADMIN",
         "GESTOR",
