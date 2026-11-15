@@ -821,6 +821,14 @@ services:
       description_en: "Modify the settings and restrictions of a section."
       scope: organization
       default_packs: [ADMIN, GESTOR, PROFESSOR, STUDENT]
+    - code: course.section-availabilities.replay
+      label: "Secciones: reenviar disponibilidad"
+      label_en: "Sections: replay availability"
+      description: "Reenviar a Kafka las ventanas de disponibilidad de secciones activas."
+      description_en: "Replay the active section availability windows to Kafka."
+      reason: "Replaying events is an administrative operation, distinct from reading or writing sections."
+      scope: organization
+      default_packs: [GESTOR]
   llm-service:
     segment: llm
     port: 8084
