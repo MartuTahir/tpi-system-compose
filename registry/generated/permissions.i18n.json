@@ -1,5 +1,5 @@
 {
-  "revision": "80fe82847e4d49fa0d2eff3504525464c78c06be3b8a3a2d78a75cbf021d598c",
+  "revision": "00d1182a1a8c8ae8142cb21cddbd2aa4d02d59e91c1f3a712e3513fc921ae9f0",
   "permissions": [
     {
       "code": "accounting.account-self.read",
@@ -665,6 +665,36 @@
       "code": "llm.evaluation.write",
       "label_en": "Evaluations: correct",
       "description_en": "Correct evaluations in the organization."
+    },
+    {
+      "code": "llm.funding-admin.write",
+      "label_en": "AI contributions: institutional contribution",
+      "description_en": "Record the institutional contribution to a course's AI credit fund, administration only."
+    },
+    {
+      "code": "llm.funding-backing.write",
+      "label_en": "AI contribution backing: manage",
+      "description_en": "Freeze, reactivate and replace the backing of AI credit fund contributions, administration only."
+    },
+    {
+      "code": "llm.funding-limits.write",
+      "label_en": "AI contribution limits: manage",
+      "description_en": "Set the contribution limits per course and per backing group, administration only."
+    },
+    {
+      "code": "llm.funding-origin.read",
+      "label_en": "AI fund origin: view",
+      "description_en": "View the sources, institutional economy and contribution limits of any course of the organization, administration only."
+    },
+    {
+      "code": "llm.funding.approve",
+      "label_en": "AI contributions: approve",
+      "description_en": "Approve or reject teacher contribution requests to the AI credit fund, administration only."
+    },
+    {
+      "code": "llm.funding.request",
+      "label_en": "AI contributions: request",
+      "description_en": "Request or cancel the teacher's own contribution to the AI credit fund of a course they teach, with their own key."
     },
     {
       "code": "llm.generation.read",
