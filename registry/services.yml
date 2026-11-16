@@ -1111,47 +1111,47 @@ services:
     - code: llm.funding-admin.write
       label: "Aportes de IA: aporte institucional"
       label_en: "AI contributions: institutional contribution"
-      description: "Registrar el aporte institucional al fondo de créditos de IA de un curso, solo administración."
-      description_en: "Record the institutional contribution to a course's AI credit fund, administration only."
-      scope: organization
-      default_packs: [ADMIN]
-    - code: llm.funding.request
-      label: "Aportes de IA: solicitar"
-      label_en: "AI contributions: request"
-      description: "Solicitar o cancelar un aporte propio al fondo de créditos de IA de un curso que el docente dicta, con su propia clave."
-      description_en: "Request or cancel the teacher's own contribution to the AI credit fund of a course they teach, with their own key."
-      scope: organization
-      default_packs: [PROFESSOR]
-      reason: "Teachers request and cancel their own contributions; only administration approves them (llm.funding.approve)."
-    - code: llm.funding.approve
-      label: "Aportes de IA: aprobar"
-      label_en: "AI contributions: approve"
-      description: "Aprobar o rechazar las solicitudes de aporte docente al fondo de créditos de IA, solo administración."
-      description_en: "Approve or reject teacher contribution requests to the AI credit fund, administration only."
-      scope: organization
-      default_packs: [ADMIN]
-      reason: "Approving a contribution is separate from requesting it: teachers request, only administration decides."
-    - code: llm.funding-limits.write
-      label: "Límites de aportes de IA: administrar"
-      label_en: "AI contribution limits: manage"
-      description: "Fijar los límites de aporte por curso y por grupo de respaldo, solo administración."
-      description_en: "Set the contribution limits per course and per backing group, administration only."
+      description: "Registrar el aporte institucional al fondo de créditos de IA de un curso, solo administración. Requiere además «Presupuesto de IA: fijar el total»."
+      description_en: "Record the institutional contribution to a course's AI credit fund, administration only. Also requires \"AI budget: set the total\"."
       scope: organization
       default_packs: [ADMIN]
     - code: llm.funding-backing.write
       label: "Respaldo de aportes de IA: administrar"
       label_en: "AI contribution backing: manage"
-      description: "Congelar, reactivar y sustituir el respaldo de los aportes al fondo de créditos de IA, solo administración."
-      description_en: "Freeze, reactivate and replace the backing of AI credit fund contributions, administration only."
+      description: "Congelar, reactivar y sustituir el respaldo de los aportes al fondo de créditos de IA, solo administración. Requiere además «Presupuesto de IA: fijar el total»."
+      description_en: "Freeze, reactivate and replace the backing of AI credit fund contributions, administration only. Also requires \"AI budget: set the total\"."
+      scope: organization
+      default_packs: [ADMIN]
+    - code: llm.funding-limits.write
+      label: "Límites de aportes de IA: administrar"
+      label_en: "AI contribution limits: manage"
+      description: "Fijar los límites de aporte por curso y por grupo de respaldo, solo administración. Requiere además «Presupuesto de IA: fijar el total»."
+      description_en: "Set the contribution limits per course and per backing group, administration only. Also requires \"AI budget: set the total\"."
       scope: organization
       default_packs: [ADMIN]
     - code: llm.funding-origin.read
       label: "Origen de los fondos de IA: ver"
       label_en: "AI fund origin: view"
-      description: "Consultar las fuentes, la economía institucional y los límites de aportes de cualquier curso de la organización, solo administración."
-      description_en: "View the sources, institutional economy and contribution limits of any course of the organization, administration only."
+      description: "Ver de dónde provienen los fondos de IA de cualquier curso de la organización: aportes institucionales y docentes, y límites de aporte. Solo administración. Requiere además «Presupuesto de IA: ver»."
+      description_en: "See where the AI funds of any course of the organization come from: institutional and teacher contributions, and contribution limits. Administration only. Also requires \"AI budget: view\"."
       scope: organization
       default_packs: [ADMIN]
+    - code: llm.funding.approve
+      label: "Aportes de IA: aprobar"
+      label_en: "AI contributions: approve"
+      description: "Aprobar o rechazar las solicitudes de aporte docente al fondo de créditos de IA, solo administración. Requiere además «Presupuesto de IA: fijar el total»."
+      description_en: "Approve or reject teacher contribution requests to the AI credit fund, administration only. Also requires \"AI budget: set the total\"."
+      scope: organization
+      default_packs: [ADMIN]
+      reason: "Approving a contribution is separate from requesting it: teachers request, only administration decides."
+    - code: llm.funding.request
+      label: "Aportes de IA: solicitar"
+      label_en: "AI contributions: request"
+      description: "Solicitar o cancelar un aporte propio al fondo de créditos de IA de un curso que el docente dicta, con su propia clave. Requiere además «Presupuesto de IA: administrar»."
+      description_en: "Request or cancel the teacher's own contribution to the AI credit fund of a course they teach, with their own key. Also requires \"AI budget: manage\"."
+      scope: organization
+      default_packs: [PROFESSOR]
+      reason: "Teachers request and cancel their own contributions; only administration approves them (llm.funding.approve)."
     - code: llm.calibration-admin.read
       label: "Calibración administrativa: ver"
       label_en: "Calibration administration: view"
