@@ -1,5 +1,5 @@
 {
-  "revision": "80fe82847e4d49fa0d2eff3504525464c78c06be3b8a3a2d78a75cbf021d598c",
+  "revision": "9b6c7707105388cda0c27ddb68e3081f5ae79d6ccde77358150146bed489b07b",
   "permissions": [
     {
       "code": "accounting.account-self.read",
@@ -1508,6 +1508,68 @@
       "default_packs": [
         "ADMIN",
         "GESTOR",
+        "PROFESSOR"
+      ]
+    },
+    {
+      "code": "llm.funding-admin.write",
+      "label": "Aportes de IA: aporte institucional",
+      "description": "Registrar el aporte institucional al fondo de cr\u00e9ditos de IA de un curso, solo administraci\u00f3n. Requiere adem\u00e1s \u00abPresupuesto de IA: fijar el total\u00bb.",
+      "scope": "organization",
+      "service": "llm-service",
+      "default_packs": [
+        "ADMIN"
+      ]
+    },
+    {
+      "code": "llm.funding-backing.write",
+      "label": "Respaldo de aportes de IA: administrar",
+      "description": "Congelar, reactivar y sustituir el respaldo de los aportes al fondo de cr\u00e9ditos de IA, solo administraci\u00f3n. Requiere adem\u00e1s \u00abPresupuesto de IA: fijar el total\u00bb.",
+      "scope": "organization",
+      "service": "llm-service",
+      "default_packs": [
+        "ADMIN"
+      ]
+    },
+    {
+      "code": "llm.funding-limits.write",
+      "label": "L\u00edmites de aportes de IA: administrar",
+      "description": "Fijar los l\u00edmites de aporte por curso y por grupo de respaldo, solo administraci\u00f3n. Requiere adem\u00e1s \u00abPresupuesto de IA: fijar el total\u00bb.",
+      "scope": "organization",
+      "service": "llm-service",
+      "default_packs": [
+        "ADMIN"
+      ]
+    },
+    {
+      "code": "llm.funding-origin.read",
+      "label": "Origen de los fondos de IA: ver",
+      "description": "Ver de d\u00f3nde provienen los fondos de IA de cualquier curso de la organizaci\u00f3n: aportes institucionales y docentes, y l\u00edmites de aporte. Solo administraci\u00f3n. Requiere adem\u00e1s \u00abPresupuesto de IA: ver\u00bb.",
+      "scope": "organization",
+      "service": "llm-service",
+      "default_packs": [
+        "ADMIN"
+      ]
+    },
+    {
+      "code": "llm.funding.approve",
+      "label": "Aportes de IA: aprobar",
+      "description": "Aprobar o rechazar las solicitudes de aporte docente al fondo de cr\u00e9ditos de IA, solo administraci\u00f3n. Requiere adem\u00e1s \u00abPresupuesto de IA: fijar el total\u00bb.",
+      "scope": "organization",
+      "service": "llm-service",
+      "reason": "Approving a contribution is separate from requesting it: teachers request, only administration decides.",
+      "default_packs": [
+        "ADMIN"
+      ]
+    },
+    {
+      "code": "llm.funding.request",
+      "label": "Aportes de IA: solicitar",
+      "description": "Solicitar o cancelar un aporte propio al fondo de cr\u00e9ditos de IA de un curso que el docente dicta, con su propia clave. Requiere adem\u00e1s \u00abPresupuesto de IA: administrar\u00bb.",
+      "scope": "organization",
+      "service": "llm-service",
+      "reason": "Teachers request and cancel their own contributions; only administration approves them (llm.funding.approve).",
+      "default_packs": [
         "PROFESSOR"
       ]
     },
