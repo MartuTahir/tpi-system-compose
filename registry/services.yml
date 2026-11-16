@@ -547,12 +547,14 @@ services:
     - backoffice.parameters.read
     - practical-challenge.github.installation.verify
     - users.authz.read
+    - users.directory.search
     organization_assert:
       audiences:
         users-service:
         - users.profile.read
         - users.roster.read
         - users.attendance-device.read
+        - users.directory.search
         engine-challenge-service: [attempts.open.read]
         llm-service:
         - llm.evaluation.pending.read
@@ -2309,6 +2311,7 @@ services:
     - course.parameters.read
     - users.profile.read
     - users.legajo.read
+    - users.profile.mini.read
     - users.authz.read
     - grades.roster.read
     - engine-challenge.attempt.stakes.read
@@ -2331,6 +2334,7 @@ services:
         users-service:
         - users.profile.read
         - users.legajo.read
+        - users.profile.mini.read
     organization_exempt: [users.authz.read]
     permissions:
     - code: roadmap.avatar.read
