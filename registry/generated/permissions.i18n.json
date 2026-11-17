@@ -1,5 +1,5 @@
 {
-  "revision": "602e2dbef6d86e628a6bd88f47b41b586df219ae3880a2fee297c12206237914",
+  "revision": "<regenerate-from-merged-registry>",
   "permissions": [
     {
       "code": "accounting.account-self.read",
@@ -390,6 +390,11 @@
       "code": "course.institution.write",
       "label_en": "Manage institutions",
       "description_en": "Create and manage the organization's institutions."
+    },
+    {
+      "code": "course.interactive-html.write",
+      "label_en": "Publish interactive HTML",
+      "description_en": "Publish self-contained HTML activities with JavaScript in an isolated viewer."
     },
     {
       "code": "course.invitations.read",

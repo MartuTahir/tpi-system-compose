@@ -621,6 +621,14 @@ services:
       description_en: "Create, update, and manage course content."
       scope: organization
       default_packs: [GESTOR, PROFESSOR]
+    - code: course.interactive-html.write
+      label: "Publicar HTML interactivo"
+      label_en: "Publish interactive HTML"
+      description: "Publicar actividades HTML autocontenidas con JavaScript dentro de un visor aislado."
+      description_en: "Publish self-contained HTML activities with JavaScript in an isolated viewer."
+      reason: "Executing user-provided scripts requires an explicit organization-level grant in addition to course content write access."
+      scope: organization
+      default_packs: []
     - code: course.course-base.read
       label: "Ver materias"
       label_en: "View subjects"
