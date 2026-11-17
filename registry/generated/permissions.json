@@ -1,5 +1,5 @@
 {
-  "revision": "9b6c7707105388cda0c27ddb68e3081f5ae79d6ccde77358150146bed489b07b",
+  "revision": "602e2dbef6d86e628a6bd88f47b41b586df219ae3880a2fee297c12206237914",
   "permissions": [
     {
       "code": "accounting.account-self.read",
@@ -2003,6 +2003,56 @@
       "code": "market.auction.write",
       "label": "Lanzar subastas",
       "description": "Lanzar subastas dentro de la organizaci\u00f3n.",
+      "scope": "organization",
+      "service": "market-service",
+      "default_packs": [
+        "ADMIN",
+        "GESTOR",
+        "PROFESSOR"
+      ]
+    },
+    {
+      "code": "market.casino-management.read",
+      "label": "Casino de gesti\u00f3n: ver",
+      "description": "Consultar las salas, mesas, banca y el registro del casino de los cursos de la organizaci\u00f3n.",
+      "scope": "organization",
+      "service": "market-service",
+      "reason": "Staff reads of casino rooms in every state and the casino log, distinct from the student-facing market.casino.read.",
+      "default_packs": [
+        "ADMIN",
+        "GESTOR",
+        "PROFESSOR"
+      ]
+    },
+    {
+      "code": "market.casino.play",
+      "label": "Casino: jugar",
+      "description": "Abrir sesiones de casino, apostar y cobrar en las salas de la organizaci\u00f3n.",
+      "scope": "organization",
+      "service": "market-service",
+      "reason": "Playing spends the caller's chips; distinct from browsing rooms.",
+      "default_packs": [
+        "ADMIN",
+        "GESTOR",
+        "STUDENT"
+      ]
+    },
+    {
+      "code": "market.casino.read",
+      "label": "Casino: ver salas",
+      "description": "Consultar las salas de casino publicadas y el historial propio.",
+      "scope": "organization",
+      "service": "market-service",
+      "default_packs": [
+        "ADMIN",
+        "GESTOR",
+        "STUDENT"
+      ]
+    },
+    {
+      "code": "market.casino.write",
+      "label": "Casino: gestionar",
+      "description": "Crear, editar, publicar, pausar y eliminar salas de casino y configurar la banca del curso.",
       "scope": "organization",
       "service": "market-service",
       "default_packs": [
