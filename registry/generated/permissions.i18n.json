@@ -1,5 +1,5 @@
 {
-  "revision": "9b6c7707105388cda0c27ddb68e3081f5ae79d6ccde77358150146bed489b07b",
+  "revision": "7428ed82b99c4b20029c3dd7377ab8bd36582255f4ae7f006b3a79fa5a72614b",
   "permissions": [
     {
       "code": "accounting.account-self.read",
@@ -390,6 +390,11 @@
       "code": "course.institution.write",
       "label_en": "Manage institutions",
       "description_en": "Create and manage the organization's institutions."
+    },
+    {
+      "code": "course.interactive-html.write",
+      "label_en": "Publish interactive HTML",
+      "description_en": "Publish self-contained HTML activities with JavaScript in an isolated viewer."
     },
     {
       "code": "course.invitations.read",

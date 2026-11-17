@@ -1,5 +1,5 @@
 {
-  "revision": "9b6c7707105388cda0c27ddb68e3081f5ae79d6ccde77358150146bed489b07b",
+  "revision": "7428ed82b99c4b20029c3dd7377ab8bd36582255f4ae7f006b3a79fa5a72614b",
   "permissions": [
     {
       "code": "accounting.account-self.read",
@@ -886,6 +886,14 @@
         "ADMIN",
         "GESTOR"
       ]
+    },
+    {
+      "code": "course.interactive-html.write",
+      "label": "Publicar HTML interactivo",
+      "description": "Publicar actividades HTML autocontenidas con JavaScript dentro de un visor aislado.",
+      "scope": "organization",
+      "service": "course-service",
+      "default_packs": []
     },
     {
       "code": "course.invitations.read",
