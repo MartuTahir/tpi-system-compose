@@ -1,5 +1,5 @@
 {
-  "revision": "<regenerate-from-merged-registry>",
+  "revision": "c2eac0d012258f1b207696606a4b929e9d539b4a212d4659b62351f731ec965c",
   "permissions": [
     {
       "code": "accounting.account-self.read",
@@ -893,7 +893,10 @@
       "description": "Publicar actividades HTML autocontenidas con JavaScript dentro de un visor aislado.",
       "scope": "organization",
       "service": "course-service",
-      "default_packs": []
+      "reason": "Executing user-provided scripts requires an explicit organization-level grant in addition to course content write access.",
+      "default_packs": [
+        "ADMIN"
+      ]
     },
     {
       "code": "course.invitations.read",
