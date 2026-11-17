@@ -2755,6 +2755,36 @@ services:
       description_en: "Launch auctions in the organization."
       scope: organization
       default_packs: [ADMIN, GESTOR, PROFESSOR]
+    - code: market.casino-management.read
+      label: "Casino de gestión: ver"
+      label_en: "Casino management: view"
+      description: "Consultar las salas, mesas, banca y el registro del casino de los cursos de la organización."
+      description_en: "View casino rooms, tables, bank and log of the organization's courses."
+      scope: organization
+      default_packs: [ADMIN, GESTOR, PROFESSOR]
+      reason: "Staff reads of casino rooms in every state and the casino log, distinct from the student-facing market.casino.read."
+    - code: market.casino.play
+      label: "Casino: jugar"
+      label_en: "Casino: play"
+      description: "Abrir sesiones de casino, apostar y cobrar en las salas de la organización."
+      description_en: "Open casino sessions, bet and cash out in the organization's rooms."
+      scope: organization
+      default_packs: [ADMIN, GESTOR, STUDENT]
+      reason: "Playing spends the caller's chips; distinct from browsing rooms."
+    - code: market.casino.read
+      label: "Casino: ver salas"
+      label_en: "Casino: view rooms"
+      description: "Consultar las salas de casino publicadas y el historial propio."
+      description_en: "View published casino rooms and the caller's own history."
+      scope: organization
+      default_packs: [ADMIN, GESTOR, STUDENT]
+    - code: market.casino.write
+      label: "Casino: gestionar"
+      label_en: "Casino: manage"
+      description: "Crear, editar, publicar, pausar y eliminar salas de casino y configurar la banca del curso."
+      description_en: "Create, edit, publish, pause and delete casino rooms and configure the course bank."
+      scope: organization
+      default_packs: [ADMIN, GESTOR, PROFESSOR]
     - code: market.catalog-management.read
       label: "Consultar catálogo de gestión"
       label_en: "View management catalog"
