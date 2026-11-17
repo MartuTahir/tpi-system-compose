@@ -628,7 +628,7 @@ services:
       description_en: "Publish self-contained HTML activities with JavaScript in an isolated viewer."
       reason: "Executing user-provided scripts requires an explicit organization-level grant in addition to course content write access."
       scope: organization
-      default_packs: []
+      default_packs: [ADMIN]
     - code: course.course-base.read
       label: "Ver materias"
       label_en: "View subjects"
