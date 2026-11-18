@@ -3072,6 +3072,12 @@ services:
       description_en: "Vote votes in the organization."
       scope: organization
       default_packs: [ADMIN, GESTOR, PROFESSOR, STUDENT]
+  mcp-service:
+    segment: mcp
+    port: 8104
+    team: identity
+    database: none
+
 default_organization_services:
   - users-service
   - notifications-service
@@ -3086,3 +3092,4 @@ default_organization_services:
   - backoffice-service
   - market-service
   - community-service
+  - mcp-service
