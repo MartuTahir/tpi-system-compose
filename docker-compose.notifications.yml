@@ -28,14 +28,13 @@ services:
       MAIL_FROM: ${MAIL_FROM:-plataformagamificada@proton.me}
       # MAIL_HOST: mailpit
       # MAIL_PORT: "1025"
-      # Service-to-service calls go through the edge, which proxies /api to the gateway (the gateway has no
-      # network of its own). The M2M client (notifications-service) is seeded by scripts/seed-service-client-v2.sh;
-      # its secret is in Vault, secret/tpi/shared/clients/notifications, and mirrored in .env.
+      # M2M secret is seeded in Vault and mirrored in .env; verify it with scripts/verify-onboarding.sh.
       GATEWAY_URL: http://nginx:3000
       LLM_MODERATION_ENDPOINT: http://nginx:3000/api/llm/moderation/v1/decisions
       # Chat messages are stored AES-256-GCM encrypted; the service does not start without a key (docs/notifications.md).
       CHAT_ENCRYPTION_KEYS: ${CHAT_ENCRYPTION_KEYS:?missing CHAT_ENCRYPTION_KEYS in .env}
       CHAT_ENCRYPTION_ACTIVE_KEY: ${CHAT_ENCRYPTION_ACTIVE_KEY:?missing CHAT_ENCRYPTION_ACTIVE_KEY in .env}
+      CHAT_AGENT_ENABLED: ${CHAT_AGENT_ENABLED:-false}
       CHAT_ENCRYPTION_BACKFILL_ENABLED: ${CHAT_ENCRYPTION_BACKFILL_ENABLED:-true}
       CHAT_ENCRYPTION_BACKFILL_BATCH_SIZE: ${CHAT_ENCRYPTION_BACKFILL_BATCH_SIZE:-500}
       # Chat audio attachments: the bytes live on disk, so the path is a persistent volume
@@ -47,8 +46,15 @@ services:
       DISCORD_CLIENT_SECRET: ${DISCORD_CLIENT_SECRET:-}
       DISCORD_REDIRECT_URI: ${DISCORD_REDIRECT_URI:-}
       DISCORD_USER_REDIRECT_URI: ${DISCORD_USER_REDIRECT_URI:-}
+      # Telegram bot stays inactive while these are empty.
+      TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:-}
+      TELEGRAM_BOT_USERNAME: ${TELEGRAM_BOT_USERNAME:-}
       APP_CLIENT_ID: notifications-service
       APP_CLIENT_SECRET: ${NOTIFICATIONS_CLIENT_SECRET:-}
+      MULTI_ORG_MODE: "on"
+      AUTHZ_MODE: "on"
+      USERS_AUTHZ_BASE_URL: http://api-gateway:8080/api/users
+      AUTHZ_CATALOG_PATH: /etc/tpi/permissions.json
       EUREKA_URL: http://eureka:8761/eureka/
       # Two networks make the announced IP ambiguous: register by container name instead.
       EUREKA_INSTANCE_PREFERIPADDRESS: "false"
@@ -67,7 +73,9 @@ services:
       eureka: {condition: service_healthy}
       notifications-audio-init: {condition: service_completed_successfully}
     networks: [tpi-users, tpi-notifications]
-    volumes: ["notifications-chat-audio:/var/lib/notifications/chat-audio"]
+    volumes:
+      - notifications-chat-audio:/var/lib/notifications/chat-audio
+      - ./registry/generated/permissions.json:/etc/tpi/permissions.json:ro
     restart: unless-stopped
     deploy: {resources: {limits: {memory: 768M}}}
 

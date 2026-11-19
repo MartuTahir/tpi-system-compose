@@ -17,7 +17,8 @@ Rules for contributors and agents: [AGENTS.md](AGENTS.md). Commands: [COMMANDS.m
 
 Docs: [flows](docs/flows.md) · [onboarding](docs/onboarding.md) · [mesh](docs/mesh.md) ·
 [observability](docs/observability.md) · [databases](docs/databases.md) ·
-[Kafka contract](docs/kafka-contract.md) · [Vault](docs/vault.md).
+[Kafka contract](docs/kafka-contract.md) · [Vault](docs/vault.md) ·
+[async attempt provisioning](docs/async-attempt-provisioning.md).
 
 ## Kafka topics
 

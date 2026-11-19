@@ -1,3 +1,4 @@
+import json
 import unittest
 from pathlib import Path
 
@@ -13,6 +14,8 @@ class IdentityConfigTest(unittest.TestCase):
         cls.compose = yaml.safe_load((ROOT / "docker-compose.yml").read_text())
         cls.env_example = (ROOT / ".env.example").read_text()
         cls.users_env = (ROOT / "config/users-service.env").read_text()
+        cls.registry = yaml.safe_load((ROOT / "registry/services.yml").read_text())
+        cls.platform_env = (ROOT / "registry/generated/platform.env").read_text()
 
     def test_users_service_does_not_connect_as_mysql_root(self):
         initializer = self.compose["services"]["mysql-user-init"]
@@ -31,6 +34,57 @@ class IdentityConfigTest(unittest.TestCase):
             users["depends_on"]["mysql-user-init"]["condition"],
             "service_completed_successfully",
         )
+
+    def test_users_reads_the_permission_catalogue_from_a_read_only_mount(self):
+        users = self.compose["services"]["users-service"]
+        mount = "./registry/generated/permissions.json:/etc/tpi/permissions.json:ro"
+
+        self.assertIn(mount, users["volumes"])
+        self.assertEqual(users["environment"]["USERS_PERMISSIONS_CATALOG_PATH"], "/etc/tpi/permissions.json")
+        self.assertTrue((ROOT / "registry/generated/permissions.json").is_file())
+
+    def test_users_defaults_authz_and_multi_org_modes_on(self):
+        users = self.compose["services"]["users-service"]["environment"]
+
+        self.assertEqual(users["MULTI_ORG_MODE"], "${MULTI_ORG_MODE:-on}")
+        self.assertEqual(users["AUTHZ_MODE"], "${AUTHZ_MODE:-on}")
+        self.assertIn("MULTI_ORG_MODE=on", self.env_example)
+        self.assertIn("MULTI_ORG_MODE=on", (ROOT / ".env.server.example").read_text())
+        self.assertIn("AUTHZ_MODE=on", self.env_example)
+        self.assertIn("AUTHZ_MODE=on", (ROOT / ".env.server.example").read_text())
+        self.assertEqual(users["AUTHZ_CACHE_TTL"], "${AUTHZ_CACHE_TTL:-PT60S}")
+        self.assertEqual(users["AUTHZ_CACHE_STALE_GRACE"], "${AUTHZ_CACHE_STALE_GRACE:-PT5M}")
+        self.assertNotIn("COURSE_ORIGIN_ORGANIZATION_ID", users)
+        self.assertEqual(users["TUP_ADMIN_BOOTSTRAP_EMAIL"], "${TUP_ADMIN_BOOTSTRAP_EMAIL:-}")
+        self.assertEqual(users["TUP_ADMIN_BOOTSTRAP_PASSWORD"], "${TUP_ADMIN_BOOTSTRAP_PASSWORD:-}")
+        self.assertIn("TUP_ADMIN_BOOTSTRAP_PASSWORD=", self.env_example)
+        self.assertIn("TUP_ADMIN_BOOTSTRAP_PASSWORD=", (ROOT / ".env.server.example").read_text())
+
+    def test_gateway_uses_only_its_supported_organization_configuration(self):
+        gateway = self.compose["services"]["api-gateway"]["environment"]
+
+        self.assertNotIn("MULTI_ORG_MODE", gateway)
+
+    def test_active_organizations_use_the_default_service_matrix(self):
+        users = self.registry["platform"]["users-service"]
+        self.assertIn("users.authz.read", users["offers"])
+
+        gateway = self.compose["services"]["api-gateway"]
+        self.assertTrue(any(
+            source.get("path") == "registry/generated/platform.env"
+            for source in gateway["env_file"]
+        ))
+        self.assertNotIn("GATEWAY_TUP_ORGANIZATION_ID", self.platform_env)
+        # The registry never hard-codes an organization UUID: every organization uses the default matrix.
+        self.assertNotIn("00000000-0000-4000-8000-000000000001", self.platform_env)
+        line = next(line for line in self.platform_env.splitlines()
+                    if line.startswith("SPRING_APPLICATION_JSON="))
+        organizations = json.loads(line.split("=", 1)[1])["gateway"]["organizations"]
+        self.assertNotIn("enabled-services", organizations)
+        entries = {**self.registry["platform"], **self.registry["services"]}
+        expected = [entries[service]["segment"]
+                    for service in self.registry["default_organization_services"]]
+        self.assertEqual(organizations["default-enabled-services"], expected)
 
     def test_redis_timeouts_are_explicit(self):
         self.assertIn("REDIS_CONNECT_TIMEOUT=PT2S", self.users_env)
