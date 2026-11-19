@@ -43,7 +43,9 @@ ORGANIZATION_ASSERT_KEYS = {"audiences", "platform_cross_org"}
 PLATFORM_KEYS = {"segment", "offers", "needs", "team", "account_exempt", "permissions",
                  "organization_assert", "organization_exempt"}
 SERVICE_KEYS = {"image", "segment", "port", "team", "database", "offers", "needs",
-                "account_exempt", "metrics", "permissions", "organization_assert", "organization_exempt"}
+                "account_exempt", "metrics", "permissions", "organization_assert", "organization_exempt",
+                "isolated", "static_uri"}
+STATIC_URI = re.compile(r"^http://[a-z0-9]([a-z0-9.-]*[a-z0-9])?:[0-9]{4,5}$")
 ENGINES = {
     "mysql": {
         "template": "team/db/mysql.yml",
@@ -208,6 +210,11 @@ def validate(reg) -> list[str]:
         common(name, entry, SERVICE_KEYS, is_service=True)
         if not isinstance(entry, dict):
             continue
+        if "isolated" in entry and not isinstance(entry["isolated"], bool):
+            errors.append(f"{name}: isolated must be true or false")
+        static_uri = entry.get("static_uri")
+        if static_uri is not None and (not isinstance(static_uri, str) or not STATIC_URI.match(static_uri)):
+            errors.append(f"{name}: static_uri must look like http://host:port")
         port = entry.get("port")
         if not isinstance(port, int) or isinstance(port, bool) or not 1024 <= port <= 65534:
             errors.append(f"{name}: port must be an integer between 1024 and 65534")
@@ -516,6 +523,11 @@ def render(reg: dict, root: Path = ROOT) -> dict[str, str]:
             "SPRING_APPLICATION_JSON="
             + json.dumps(spring_application, sort_keys=True, separators=(",", ":"))
         )
+    # A service the gateway reaches at a fixed address instead of through Eureka (the MCP: it must not need a
+    # path to the registry). The gateway reads <SEGMENT>_SERVICE_URL (MCP_SERVICE_URL) for that serviceId.
+    for name, e in services.items():
+        if e.get("static_uri"):
+            env_lines.append(f"{e['segment'].upper().replace('-', '_')}_SERVICE_URL={e['static_uri']}")
     if exempt:
         env_lines.append(f"GATEWAY_ACCOUNT_EXEMPT={','.join(exempt)}")
     env_lines.append(f"USERS_SCOPE_CATALOG={','.join(catalog)}")
@@ -526,7 +538,9 @@ def render(reg: dict, root: Path = ROOT) -> dict[str, str]:
         seg = e["segment"]
         net = f"tpi-{seg}"
         compose["networks"][net] = {"name": net}
-        for shared in SHARED:
+        # An isolated service shares its network with the gateway only: Eureka (registration, registry),
+        # Kafka and Prometheus stay out of its reach, so a compromised service cannot use them.
+        for shared in ("api-gateway",) if e.get("isolated") else SHARED:
             compose["services"].setdefault(shared, {"networks": {}})["networks"][net] = {}
         if "image" not in e:
             continue

@@ -27,7 +27,6 @@ services:
       tpi-backoffice: {}
       tpi-market: {}
       tpi-community: {}
-      tpi-mcp: {}
   prometheus:
     networks:
       tpi-course: {}
@@ -41,7 +40,6 @@ services:
       tpi-backoffice: {}
       tpi-market: {}
       tpi-community: {}
-      tpi-mcp: {}
   event-bus:
     networks:
       tpi-course: {}
@@ -55,7 +53,6 @@ services:
       tpi-backoffice: {}
       tpi-market: {}
       tpi-community: {}
-      tpi-mcp: {}
 networks:
   tpi-course:
     name: tpi-course

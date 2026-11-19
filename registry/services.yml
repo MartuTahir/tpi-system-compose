@@ -3077,6 +3077,10 @@ services:
     port: 8104
     team: identity
     database: none
+    # The MCP reaches only the gateway (docs/mcp-service-rollout.md, network isolation): its network holds
+    # the gateway and nothing else, and the gateway finds it at a fixed tailnet address, not in Eureka.
+    isolated: true
+    static_uri: http://mcp-service.tail767776.ts.net:8104
 
 default_organization_services:
   - users-service
