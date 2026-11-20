@@ -614,6 +614,45 @@ class RenderTest(unittest.TestCase):
         self.assertEqual(rr.apply_block(once, block), once)
 
 
+class IsolatedServiceTest(unittest.TestCase):
+    def isolated(self):
+        reg = sample()
+        reg["services"]["market-service"]["isolated"] = True
+        reg["services"]["market-service"]["static_uri"] = "http://market-service.example.ts.net:8092"
+        return reg
+
+    def test_isolated_service_network_holds_the_gateway_only(self):
+        micros = yaml.safe_load(rr.render(self.isolated(), ROOT)["registry/generated/micros.yml"])
+        self.assertIn("tpi-market", micros["services"]["api-gateway"]["networks"])
+        for shared in ("eureka", "prometheus", "event-bus"):
+            self.assertNotIn("tpi-market", micros["services"][shared]["networks"])
+            self.assertIn("tpi-course", micros["services"][shared]["networks"])
+
+    def test_other_services_keep_every_shared_service(self):
+        micros = yaml.safe_load(rr.render(sample(), ROOT)["registry/generated/micros.yml"])
+        for shared in ("api-gateway", "eureka", "prometheus", "event-bus"):
+            self.assertIn("tpi-market", micros["services"][shared]["networks"])
+
+    def test_static_uri_becomes_the_gateways_fixed_instance_url(self):
+        env = rr.render(self.isolated(), ROOT)["registry/generated/platform.env"]
+        self.assertIn("MARKET_SERVICE_URL=http://market-service.example.ts.net:8092", env.splitlines())
+
+    def test_without_static_uri_no_service_url_is_emitted(self):
+        env = rr.render(sample(), ROOT)["registry/generated/platform.env"]
+        self.assertNotIn("_SERVICE_URL", env)
+
+    def test_static_uri_must_be_a_plain_http_host_and_port(self):
+        for bad in ("https://x:8092", "http://x", "http://x:8092/path", "x:8092", 8092):
+            reg = self.isolated()
+            reg["services"]["market-service"]["static_uri"] = bad
+            self.assertTrue(any("static_uri" in e for e in rr.validate(reg)), bad)
+
+    def test_isolated_must_be_boolean(self):
+        reg = self.isolated()
+        reg["services"]["market-service"]["isolated"] = "yes"
+        self.assertTrue(any("isolated must be" in e for e in rr.validate(reg)))
+
+
 class CheckTest(unittest.TestCase):
     def test_check_detects_stale_and_write_fixes_it(self):
         import shutil
