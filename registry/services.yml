@@ -1328,6 +1328,7 @@ services:
     - theoretical-challenge.content.copy
     needs:
     - challenges.catalog.read
+    - engine-challenge.attempt.student-review.read
     - course.enrollment.read
     - llm.open-answer.grade
     - users.authz.read
@@ -1336,7 +1337,7 @@ services:
     organization_assert:
       audiences:
         course-service: [course.enrollment.read]
-        engine-challenge-service: [challenges.catalog.read]
+        engine-challenge-service: [challenges.catalog.read, engine-challenge.attempt.student-review.read]
         llm-service: [llm.open-answer.grade]
         users-service: [users.profile.read, users.directory.by-ids]
     organization_exempt: [users.authz.read]
@@ -2095,6 +2096,7 @@ services:
     - practical-challenge.ai-evaluation.write
     - engine-challenge.attempt.status.read
     - engine-challenge.attempt.stakes.read
+    - engine-challenge.attempt.student-review.read
     - grades.roster.read
     needs:
     - course.enrollment.read
