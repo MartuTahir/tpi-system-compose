@@ -1,5 +1,5 @@
 {
-  "revision": "c2eac0d012258f1b207696606a4b929e9d539b4a212d4659b62351f731ec965c",
+  "revision": "734d27b4bceca5561b5e59217712e1c35a1ff36cbe23bc383fbe1dec0c795d99",
   "permissions": [
     {
       "code": "accounting.account-self.read",
@@ -900,26 +900,6 @@
       "code": "market.auction.write",
       "label_en": "Launch auctions",
       "description_en": "Launch auctions in the organization."
-    },
-    {
-      "code": "market.casino-management.read",
-      "label_en": "Casino management: view",
-      "description_en": "View casino rooms, tables, bank and log of the organization's courses."
-    },
-    {
-      "code": "market.casino.play",
-      "label_en": "Casino: play",
-      "description_en": "Open casino sessions, bet and cash out in the organization's rooms."
-    },
-    {
-      "code": "market.casino.read",
-      "label_en": "Casino: view rooms",
-      "description_en": "View published casino rooms and the caller's own history."
-    },
-    {
-      "code": "market.casino.write",
-      "label_en": "Casino: manage",
-      "description_en": "Create, edit, publish, pause and delete casino rooms and configure the course bank."
     },
     {
       "code": "market.catalog-management.read",
