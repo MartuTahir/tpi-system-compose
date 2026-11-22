@@ -178,6 +178,17 @@ server {
         proxy_send_timeout 360s;
     }
 
+    # Practical calls the LLM service through the public origin (GATEWAY_URL). One agent step can be silent
+    # for more than 30 s while the model writes a large tool call, and the 30 s read timeout of /api/ cut
+    # it ("AI service unavailable"): unbuffered and above the step timeout of the LLM service.
+    location ~ "^/api/llm/assistant/steps" {
+        proxy_pass http://api_gateway;
+        include /etc/nginx/conf.d/proxy-common.inc;
+        proxy_buffering off;
+        proxy_read_timeout 360s;
+        proxy_send_timeout 360s;
+    }
+
     # Server-sent events (the notification stream, the order status stream) are long-lived and idle
     # between events: the 30 s read timeout of /api/ cuts them, so give them an hour. Regex
     # locations win over the prefix above.
