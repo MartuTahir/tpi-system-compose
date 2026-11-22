@@ -1735,6 +1735,7 @@ services:
     - practical-challenge.challenge-copy.write
     - practical-challenge.git-authoring-eligibility.read
     - practical-challenge.publication.freeze
+    - practical-challenge.course-attempt-summaries.read
     - assessment.ingest
     - assessment.git
     - assessment.ai
@@ -2536,6 +2537,7 @@ services:
     - llm.rubric-template.manage
     - course.parameters.read
     - practical-challenge.github.installation.verify
+    - practical-challenge.course-attempt-summaries.read
     - users.organizations.read
     - users.directory.by-ids
     - course.cohorts.read
@@ -2547,7 +2549,7 @@ services:
         - course.cohorts.read
         accounting-service: [accounting.account.read]
         llm-service: [llm.institutional-calibration.manage, llm.model-assignment.manage]
-        practical-challenge-service: [practical-challenge.github.installation.verify]
+        practical-challenge-service: [practical-challenge.github.installation.verify, practical-challenge.course-attempt-summaries.read]
         users-service: [users.organizations.read, users.directory.by-ids]
     organization_exempt:
     - users.authz.read
