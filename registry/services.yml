@@ -1762,6 +1762,9 @@ services:
     - assessment.git
     - assessment.ai
     - assessment.submit
+    - roadmap.robot-skins.read
+    - roadmap.robot-skins.write
+    - market.robot-skins.read
     organization_assert:
       audiences:
         engine-challenge-service:
@@ -1783,6 +1786,8 @@ services:
         - course.git-config.read
         - course.teaching-membership.read
         backoffice-service: [backoffice.git.organization-repository.read]
+        roadmap-service: [roadmap.robot-skins.read, roadmap.robot-skins.write]
+        market-service: [market.robot-skins.read]
     organization_exempt:
     - users.authz.read
     - users.authz.on-behalf-of
@@ -2308,6 +2313,8 @@ services:
     - roadmap.health.read
     - roadmap.progress.read
     - roadmap.restrictions.read
+    - roadmap.robot-skins.read
+    - roadmap.robot-skins.write
     needs:
     - course.enrollment.read
     - course.teaching-membership.read
@@ -2326,6 +2333,7 @@ services:
     - users.authz.read
     - grades.roster.read
     - engine-challenge.attempt.stakes.read
+    - market.robot-skins.read
     organization_assert:
       audiences:
         course-service:
@@ -2346,6 +2354,7 @@ services:
         - users.profile.read
         - users.legajo.read
         - users.profile.mini.read
+        market-service: [market.robot-skins.read]
     organization_exempt: [users.authz.read]
     permissions:
     - code: roadmap.avatar.read
@@ -2703,6 +2712,7 @@ services:
     database: postgres
     offers:
     - market.catalog.read
+    - market.robot-skins.read
     needs:
     - accounting.account.read
     - accounting.hold.write
