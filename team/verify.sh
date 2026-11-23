@@ -27,6 +27,80 @@ bb() { docker exec "$MICRO" /hc/busybox "$@"; }
 # ANSWERED if an HTTP status line came back (any code), BLOCKED otherwise.
 http() { bb wget -S -O /dev/null -T 6 "$1" 2>&1 | grep -q 'HTTP/' && echo ANSWERED || echo BLOCKED; }
 
+vault_cli() {
+  if [ -z "${VAULT_DOCKER_NETWORK:-}" ] && command -v vault >/dev/null 2>&1; then
+    vault "$@"
+    return
+  fi
+  local ca_dir ca addr
+  ca_dir="$(cd "$(dirname "$VAULT_CACERT")" && (pwd -W 2>/dev/null || pwd))"
+  ca="$ca_dir/$(basename "$VAULT_CACERT")"
+  if [ -n "${VAULT_DOCKER_NETWORK:-}" ]; then
+    MSYS_NO_PATHCONV=1 docker run --rm -i --network "$VAULT_DOCKER_NETWORK" \
+      -e VAULT_ADDR -e VAULT_TOKEN -e VAULT_CACERT=/vault-ca.pem \
+      -v "$ca:/vault-ca.pem:ro" "$VAULT_IMAGE" vault "$@"
+    return
+  fi
+  addr="${VAULT_ADDR/\/\/localhost/\/\/host.docker.internal}"
+  addr="${addr/\/\/127.0.0.1/\/\/host.docker.internal}"
+  MSYS_NO_PATHCONV=1 docker run --rm -i --add-host host.docker.internal:host-gateway \
+    -e VAULT_ADDR="$addr" -e VAULT_TOKEN -e VAULT_CACERT=/vault-ca.pem \
+    -v "$ca:/vault-ca.pem:ro" "$VAULT_IMAGE" vault "$@"
+}
+
+check_service_client_secret_mirror() {
+  [ -n "${APP_CLIENT_SECRET:-}" ] || { skip "APP_CLIENT_SECRET is empty; no local M2M secret mirror to verify"; return; }
+  echo "== M2M client secret mirror =="
+  local team role_id secret_id team_token vault_secret local_hash vault_hash
+  team="${TEAM:-}"
+  if [ -z "$team" ] && [ -f .vault/agent.hcl ]; then
+    team="$(sed -n 's|.*secret/data/tpi/\([^/]*\)/env.*|\1|p' .vault/agent.hcl | head -1)"
+  fi
+  if [[ ! "$team" =~ ^[a-z][a-z0-9-]*$ ]]; then
+    fail "TEAM is missing or invalid; refresh .env from the latest handover"
+    return
+  fi
+  VAULT_ADDR="${VAULT_ADDR:-}"
+  if [ -z "$VAULT_ADDR" ]; then
+    fail "VAULT_ADDR is missing from .env; set it from the team handover"
+    return
+  fi
+  VAULT_CACERT="${VAULT_CACERT:-.vault/ca.pem}"
+  VAULT_IMAGE="${VAULT_IMAGE:-hashicorp/vault:2.1.1}"
+  if [ ! -f "$VAULT_CACERT" ] || [ ! -s .vault/role_id ] || [ ! -s .vault/secret_id ]; then
+    fail "Vault CA, role ID, or secret ID is missing from .vault"
+    return
+  fi
+  if ! command -v openssl >/dev/null 2>&1; then
+    fail "openssl is required to compare the M2M secret mirror"
+    return
+  fi
+  if [ "$MODE" = mesh ]; then VAULT_DOCKER_NETWORK="container:$SIDECAR"; fi
+  export VAULT_ADDR VAULT_CACERT VAULT_IMAGE VAULT_DOCKER_NETWORK
+  VAULT_TOKEN=""
+  role_id="$(tr -d '[:space:]' < .vault/role_id)"
+  secret_id="$(tr -d '[:space:]' < .vault/secret_id)"
+  if ! team_token="$(VAULT_TOKEN= vault_cli write -field=token auth/approle/login \
+      role_id="$role_id" secret_id="$secret_id" </dev/null 2>/dev/null)" || [ -z "$team_token" ]; then
+    fail "could not authenticate to Vault with the team AppRole"
+    return
+  fi
+  if ! vault_secret="$(VAULT_TOKEN="$team_token" vault_cli kv get -mount=secret -field=client_secret \
+      "tpi/shared/clients/$team" </dev/null 2>/dev/null)" || [ -z "$vault_secret" ]; then
+    fail "could not read the M2M client secret for TEAM=$team from Vault"
+    return
+  fi
+  local_hash="$(printf '%s' "$APP_CLIENT_SECRET" | openssl dgst -sha256 2>/dev/null | sed 's/^.*= //')"
+  vault_hash="$(printf '%s' "$vault_secret" | openssl dgst -sha256 2>/dev/null | sed 's/^.*= //')"
+  if [ -n "$local_hash" ] && [ "$local_hash" = "$vault_hash" ]; then
+    ok "APP_CLIENT_SECRET matches the Vault client secret for TEAM=$team"
+  else
+    fail "APP_CLIENT_SECRET differs from Vault for TEAM=$team; refresh the local .env mirror before deployment"
+  fi
+}
+
+check_service_client_secret_mirror
+
 echo "== template =="
 if [ -f VERSION ]; then
   latest="$(git ls-remote https://github.com/2026-P4-BE/tpi-system-compose.git refs/heads/main 2>/dev/null | cut -f1)"
@@ -38,6 +112,18 @@ else skip "no VERSION file (template not installed by levantar-micro)"; fi
 echo "== micro =="
 st="$(docker inspect -f '{{.State.Health.Status}}' "$MICRO" 2>/dev/null || echo missing)"
 [ "$st" = healthy ] && ok "$MICRO healthy" || fail "$MICRO is $st (docker logs $MICRO)"
+authz_mode="$(docker inspect -f '{{range .Config.Env}}{{println .}}{{end}}' "$MICRO" 2>/dev/null | sed -n 's/^AUTHZ_MODE=//p')"
+if [ "$authz_mode" = on ]; then
+  ok "$MICRO runs with AUTHZ_MODE=on"
+else
+  fail "$MICRO runs AUTHZ_MODE=${authz_mode:-unset}; set AUTHZ_MODE=on in .env and run ./up.sh $MODE"
+fi
+multi_org_mode="$(docker inspect -f '{{range .Config.Env}}{{println .}}{{end}}' "$MICRO" 2>/dev/null | sed -n 's/^MULTI_ORG_MODE=//p')"
+if [ "$multi_org_mode" = on ]; then
+  ok "$MICRO runs with MULTI_ORG_MODE=on"
+else
+  fail "$MICRO runs MULTI_ORG_MODE=${multi_org_mode:-unset}; set MULTI_ORG_MODE=on in .env and run ./up.sh $MODE"
+fi
 
 if [ "$MODE" = mesh ]; then
   echo "== sidecar =="

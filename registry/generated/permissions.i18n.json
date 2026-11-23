@@ -1,0 +1,1825 @@
+{
+  "revision": "b0c45d4f68b547003d5f8d2b00c941aca4bd83bf47607def1063ab9901b53eb4",
+  "permissions": [
+    {
+      "code": "accounting.account-self.read",
+      "label_en": "Own accounts: view",
+      "description_en": "View the caller's account state and balance in an organization's cohort."
+    },
+    {
+      "code": "accounting.accounts.read",
+      "label_en": "Accounts: view",
+      "description_en": "View account status and balances within permitted courses"
+    },
+    {
+      "code": "accounting.audit.read",
+      "label_en": "Audit: view",
+      "description_en": "View the audit history of an organization account"
+    },
+    {
+      "code": "accounting.cohort-economy.read",
+      "label_en": "Cohort economy: view",
+      "description_en": "View the coin and life summary and timeline of a cohort of the organization, without student data"
+    },
+    {
+      "code": "accounting.coins-self.read",
+      "label_en": "Own coin movements: view",
+      "description_en": "View the caller's coin movements in an organization's cohort."
+    },
+    {
+      "code": "accounting.coins.grant",
+      "label_en": "Coins: grant or deduct manually",
+      "description_en": "Credit or debit coins to one or more students of a cohort, with a reason, as an attributed, audited action"
+    },
+    {
+      "code": "accounting.coins.read",
+      "label_en": "Coins: view movements",
+      "description_en": "View coin movements and holds of the caller's account or an authorized account"
+    },
+    {
+      "code": "accounting.coins.reverse",
+      "label_en": "Coins: reverse movement",
+      "description_en": "Reverse a movement as an attributed, audited administrative action"
+    },
+    {
+      "code": "accounting.economy.read",
+      "label_en": "Organization economy: view",
+      "description_en": "View aggregate coin and life totals of every cohort of the organization, without student data"
+    },
+    {
+      "code": "accounting.inventory-self.read",
+      "label_en": "Own inventory: view",
+      "description_en": "View the caller's inventory in an organization's cohort."
+    },
+    {
+      "code": "accounting.inventory-summary.read",
+      "label_en": "Equipment summary: view",
+      "description_en": "View the caller's equipment summary or another person's within the organization."
+    },
+    {
+      "code": "accounting.inventory.read",
+      "label_en": "Inventory: view",
+      "description_en": "View the caller's inventory or an authorized account's inventory"
+    },
+    {
+      "code": "accounting.inventory.write",
+      "label_en": "Inventory: equip",
+      "description_en": "Change the equipment of the caller's own account"
+    },
+    {
+      "code": "accounting.lives-self.read",
+      "label_en": "Own life movements: view",
+      "description_en": "View the caller's life movements in an organization's cohort."
+    },
+    {
+      "code": "accounting.lives.read",
+      "label_en": "Lives: view movements",
+      "description_en": "View life availability, movements and reservations"
+    },
+    {
+      "code": "accounting.reconciliation.read",
+      "label_en": "Reconciliation: view",
+      "description_en": "View reconciliation results for a course of the organization"
+    },
+    {
+      "code": "backoffice.alert-history.read",
+      "label_en": "Alert history: view",
+      "description_en": "View the administrative alert history and the panel badges."
+    },
+    {
+      "code": "backoffice.alert-management.write",
+      "label_en": "Alert management: manage",
+      "description_en": "Evaluate, resolve and delete alerts and edit their thresholds."
+    },
+    {
+      "code": "backoffice.alerts.read",
+      "label_en": "Alerts: view",
+      "description_en": "List the organization's performance alerts"
+    },
+    {
+      "code": "backoffice.alerts.write",
+      "label_en": "Alerts: manage",
+      "description_en": "Resolve and notify alerts and edit their thresholds"
+    },
+    {
+      "code": "backoffice.audit.read",
+      "label_en": "Audit log: view",
+      "description_en": "View the platform administrative audit log"
+    },
+    {
+      "code": "backoffice.csat-platform.read",
+      "label_en": "Platform satisfaction: view",
+      "description_en": "View the platform-wide satisfaction indicators."
+    },
+    {
+      "code": "backoffice.csat.read",
+      "label_en": "CSAT: view",
+      "description_en": "View satisfaction indicators"
+    },
+    {
+      "code": "backoffice.git.write",
+      "label_en": "Git integration: manage",
+      "description_en": "Manage the organization's Git installation and repository"
+    },
+    {
+      "code": "backoffice.global-parameters.read",
+      "label_en": "Global parameters: view",
+      "description_en": "Read the global system parameters and their definitions"
+    },
+    {
+      "code": "backoffice.ingestion.read",
+      "label_en": "Ingestion: view status",
+      "description_en": "View the freshness reports and ingestion statistics"
+    },
+    {
+      "code": "backoffice.llm.write",
+      "label_en": "LLM governance: manage",
+      "description_en": "Manage providers, credentials, models and calibration"
+    },
+    {
+      "code": "backoffice.org-reports.read",
+      "label_en": "Organization-wide reports: view",
+      "description_en": "View the reports of every course of the organization, not only the own courses."
+    },
+    {
+      "code": "backoffice.overview.read",
+      "label_en": "Platform overview: view",
+      "description_en": "View the organization overview in the backoffice."
+    },
+    {
+      "code": "backoffice.parameter.read",
+      "label_en": "Parameters: view (organization and course)",
+      "description_en": "View the effective organization and course parameters."
+    },
+    {
+      "code": "backoffice.parameters.write",
+      "label_en": "Parameters: manage",
+      "description_en": "Edit parameters, definitions and defaults"
+    },
+    {
+      "code": "backoffice.platform-org-reports.read",
+      "label_en": "Any organization's reports: view",
+      "description_en": "Generate and download, from the platform, the period report of any organization."
+    },
+    {
+      "code": "backoffice.report-contracts.read",
+      "label_en": "Report contracts: view",
+      "description_en": "Read the report data contracts."
+    },
+    {
+      "code": "backoffice.reports.read",
+      "label_en": "Reports: view",
+      "description_en": "Run and view reports, templates, teacher panel and KPIs"
+    },
+    {
+      "code": "backoffice.reports.write",
+      "label_en": "Reports: manage",
+      "description_en": "Create, edit and delete templates and generate exports"
+    },
+    {
+      "code": "backoffice.settings.write",
+      "label_en": "System settings: manage",
+      "description_en": "Edit the SYS system settings"
+    },
+    {
+      "code": "community.answer.write",
+      "label_en": "Answers: reply and edit",
+      "description_en": "Reply and edit answers in the organization."
+    },
+    {
+      "code": "community.audit.read",
+      "label_en": "Audit: view",
+      "description_en": "View the audit log of community actions in the organization."
+    },
+    {
+      "code": "community.author.read",
+      "label_en": "Author cards: view",
+      "description_en": "View author cards in the organization."
+    },
+    {
+      "code": "community.cohort-oversight.read",
+      "label_en": "Communities: oversee cohorts",
+      "description_en": "Allow ADMIN and GESTOR to access cohort communities in their organization without individual membership."
+    },
+    {
+      "code": "community.cohort.read",
+      "label_en": "Community: view",
+      "description_en": "View community in the organization."
+    },
+    {
+      "code": "community.comment.write",
+      "label_en": "Comments: write",
+      "description_en": "Write comments in the organization."
+    },
+    {
+      "code": "community.content.hide",
+      "label_en": "Content: hide and restore",
+      "description_en": "Hide and restore content in the organization."
+    },
+    {
+      "code": "community.content.moderate",
+      "label_en": "Content: moderate",
+      "description_en": "Moderate content in the organization."
+    },
+    {
+      "code": "community.forum.write",
+      "label_en": "Forums: manage",
+      "description_en": "Manage forums in the organization."
+    },
+    {
+      "code": "community.moderator.read",
+      "label_en": "Moderators: view",
+      "description_en": "View moderators in the organization."
+    },
+    {
+      "code": "community.moderator.write",
+      "label_en": "Moderators: assign",
+      "description_en": "Assign moderators in the organization."
+    },
+    {
+      "code": "community.post.read",
+      "label_en": "Posts: view",
+      "description_en": "View posts in the organization."
+    },
+    {
+      "code": "community.post.write",
+      "label_en": "Posts: publish and edit",
+      "description_en": "Publish and edit posts in the organization."
+    },
+    {
+      "code": "community.report.read",
+      "label_en": "Reports: view",
+      "description_en": "View reports in the organization."
+    },
+    {
+      "code": "community.report.resolve",
+      "label_en": "Reports: resolve",
+      "description_en": "Resolve reports in the organization."
+    },
+    {
+      "code": "community.report.write",
+      "label_en": "Reports: submit",
+      "description_en": "Submit reports in the organization."
+    },
+    {
+      "code": "community.vote.write",
+      "label_en": "Votes: vote",
+      "description_en": "Vote votes in the organization."
+    },
+    {
+      "code": "course.attendance.self",
+      "label_en": "Check in",
+      "description_en": "Record attendance for the caller's own account."
+    },
+    {
+      "code": "course.attendance.write",
+      "label_en": "Record attendance",
+      "description_en": "Create and manage attendance classes, statuses, and records."
+    },
+    {
+      "code": "course.attendances.read",
+      "label_en": "View attendance",
+      "description_en": "View the organization's attendance classes and records."
+    },
+    {
+      "code": "course.cohort-archive.write",
+      "label_en": "Cohorts: archive without an assignment",
+      "description_en": "Archive a cohort without an active teaching assignment."
+    },
+    {
+      "code": "course.cohort-content.write",
+      "label_en": "Cohorts: organization-wide content write scope",
+      "description_en": "Edit content and restrictions without a teaching assignment in the cohort."
+    },
+    {
+      "code": "course.cohort-creation.write",
+      "label_en": "Cohorts: create",
+      "description_en": "Create cohorts of the organization."
+    },
+    {
+      "code": "course.cohort-git.read",
+      "label_en": "Cohorts: view Git configuration",
+      "description_en": "Read the Git configuration of a cohort."
+    },
+    {
+      "code": "course.cohort-lifecycle.write",
+      "label_en": "Cohorts: organization-wide lifecycle management",
+      "description_en": "Activate and deactivate cohorts without a teaching assignment."
+    },
+    {
+      "code": "course.cohort-management.write",
+      "label_en": "Cohorts: organization-wide roster and group management",
+      "description_en": "Manage participants, roles, and groups in any cohort."
+    },
+    {
+      "code": "course.cohort-parameters.read",
+      "label_en": "Cohorts: view parameters",
+      "description_en": "Read the configurable parameters of a cohort."
+    },
+    {
+      "code": "course.cohort-professors.read",
+      "label_en": "Cohorts: view professors",
+      "description_en": "Read the professors assigned to a cohort."
+    },
+    {
+      "code": "course.cohort-scope.read",
+      "label_en": "Cohorts: organization-wide read scope",
+      "description_en": "Read any active cohort in the organization."
+    },
+    {
+      "code": "course.cohort-summary.read",
+      "label_en": "Cohorts: view summary",
+      "description_en": "Read the summary counters of one cohort."
+    },
+    {
+      "code": "course.cohort.configure",
+      "label_en": "Configure cohort parameters",
+      "description_en": "Configure the organization's cohort parameters."
+    },
+    {
+      "code": "course.cohort.read",
+      "label_en": "View cohorts",
+      "description_en": "View the cohorts available in the organization."
+    },
+    {
+      "code": "course.cohort.write",
+      "label_en": "Manage cohorts",
+      "description_en": "Create, edit, activate, and archive the organization's cohorts."
+    },
+    {
+      "code": "course.content-audit.read",
+      "label_en": "Content: restrictions and materials audit",
+      "description_en": "Read activity and cohort restrictions and the material batch."
+    },
+    {
+      "code": "course.content-repository.write",
+      "label_en": "Content: refresh repository",
+      "description_en": "Refresh the content repository of a cohort."
+    },
+    {
+      "code": "course.content.read",
+      "label_en": "View content",
+      "description_en": "View course content in the organization."
+    },
+    {
+      "code": "course.content.write",
+      "label_en": "Edit content",
+      "description_en": "Create, update, and manage course content."
+    },
+    {
+      "code": "course.course-base.read",
+      "label_en": "View subjects",
+      "description_en": "View the organization's subjects."
+    },
+    {
+      "code": "course.course-base.write",
+      "label_en": "Manage subjects",
+      "description_en": "Create and manage the organization's subjects."
+    },
+    {
+      "code": "course.effective-restrictions.read",
+      "label_en": "Sections: view effective restrictions",
+      "description_en": "Read the effective restrictions of a section."
+    },
+    {
+      "code": "course.enrollment.self",
+      "label_en": "Self-enroll with code",
+      "description_en": "Enroll in a course using a code."
+    },
+    {
+      "code": "course.enrollment.write",
+      "label_en": "Manage enrollments and roster",
+      "description_en": "Manage the organization's enrollments and rosters."
+    },
+    {
+      "code": "course.enrollments.read",
+      "label_en": "View enrollments",
+      "description_en": "View course enrollments in the organization."
+    },
+    {
+      "code": "course.git-installation.write",
+      "label_en": "Install GitHub on a cohort",
+      "description_en": "Start the GitHub integration installation of a cohort."
+    },
+    {
+      "code": "course.groups.write",
+      "label_en": "Manage groups",
+      "description_en": "Create and manage participant groups in courses."
+    },
+    {
+      "code": "course.institution.read",
+      "label_en": "Look up institutions",
+      "description_en": "Look up the organization's institutions by name."
+    },
+    {
+      "code": "course.institution.write",
+      "label_en": "Manage institutions",
+      "description_en": "Create and manage the organization's institutions."
+    },
+    {
+      "code": "course.interactive-html.write",
+      "label_en": "Publish interactive HTML",
+      "description_en": "Publish self-contained HTML activities with JavaScript in an isolated viewer."
+    },
+    {
+      "code": "course.invitations.read",
+      "label_en": "View invitations",
+      "description_en": "View the summary, report and download of a cohort's invitations."
+    },
+    {
+      "code": "course.invitations.write",
+      "label_en": "Manage invitations",
+      "description_en": "Send and resend the pending invitations of a cohort."
+    },
+    {
+      "code": "course.memberships.replay",
+      "label_en": "Memberships: replay projection",
+      "description_en": "Replay the organization's active professor and student memberships projection."
+    },
+    {
+      "code": "course.professor-invitation.write",
+      "label_en": "Invite professors to a cohort",
+      "description_en": "Invite a professor to a cohort of the organization."
+    },
+    {
+      "code": "course.progress.self",
+      "label_en": "Own progress",
+      "description_en": "View and record the caller's own progress."
+    },
+    {
+      "code": "course.section-availabilities.replay",
+      "label_en": "Sections: replay availability",
+      "description_en": "Replay the active section availability windows to Kafka."
+    },
+    {
+      "code": "course.section-settings.write",
+      "label_en": "Sections: edit settings and restrictions",
+      "description_en": "Modify the settings and restrictions of a section."
+    },
+    {
+      "code": "course.stats.read",
+      "label_en": "Course statistics: view",
+      "description_en": "View aggregate totals of the organization's cohorts (by status, enrollments, professors), without personal data"
+    },
+    {
+      "code": "course.surveys.read",
+      "label_en": "Surveys: view",
+      "description_en": "View the results, comments and templates of the cohort surveys."
+    },
+    {
+      "code": "course.surveys.resend",
+      "label_en": "Surveys: resend summary",
+      "description_en": "Resend the summary for a closed cohort survey."
+    },
+    {
+      "code": "course.surveys.respond",
+      "label_en": "Surveys: respond",
+      "description_en": "View and answer the caller's own pending surveys."
+    },
+    {
+      "code": "course.surveys.write",
+      "label_en": "Surveys: manage",
+      "description_en": "Manage survey templates, assign them to cohorts and close surveys."
+    },
+    {
+      "code": "engine-challenge.attempt-history.read",
+      "label_en": "Attempt history: view",
+      "description_en": "View attempt history for a challenge in an authorized course."
+    },
+    {
+      "code": "engine-challenge.attempt-queue.read",
+      "label_en": "Read attempt queue",
+      "description_en": "Read the attempt queue for an authorized course."
+    },
+    {
+      "code": "engine-challenge.attempt.annul",
+      "label_en": "Annul attempts",
+      "description_en": "Close an open attempt with a reason and preserve reward compensation."
+    },
+    {
+      "code": "engine-challenge.attempt.grade",
+      "label_en": "Grade attempts",
+      "description_en": "Record an allowed manual grade for the course."
+    },
+    {
+      "code": "engine-challenge.attempt.read",
+      "label_en": "Read attempts",
+      "description_en": "Read own attempts or attempts for an authorized course/challenge."
+    },
+    {
+      "code": "engine-challenge.attempt.reverse",
+      "label_en": "Reverse settlements",
+      "description_en": "Request Accounting to reverse an applied settlement."
+    },
+    {
+      "code": "engine-challenge.attempt.write",
+      "label_en": "Open and submit attempts",
+      "description_en": "Open or submit own attempts; the service checks ownership and eligibility."
+    },
+    {
+      "code": "engine-challenge.challenge.copy",
+      "label_en": "Copy published challenge",
+      "description_en": "Create an independent copy from a visible publication."
+    },
+    {
+      "code": "engine-challenge.challenge.read",
+      "label_en": "Read challenges",
+      "description_en": "Read challenge catalog, versions and resource-scoped parameters."
+    },
+    {
+      "code": "engine-challenge.challenge.write",
+      "label_en": "Manage challenges",
+      "description_en": "Create, edit, publish and archive owned challenges."
+    },
+    {
+      "code": "engine-challenge.course-attempt.read",
+      "label_en": "Read course attempts",
+      "description_en": "Read challenge attempts for an authorized course."
+    },
+    {
+      "code": "engine-challenge.grade-revision.admin",
+      "label_en": "Grade revisions: administer",
+      "description_en": "View grade revisions by status and their conflicts across the organization."
+    },
+    {
+      "code": "engine-challenge.grade-roster.read",
+      "label_en": "Read course grades",
+      "description_en": "Read grades for a course roster or its matrix."
+    },
+    {
+      "code": "engine-challenge.grade.read",
+      "label_en": "Read grade",
+      "description_en": "Read an individual or own grade within the authorized course."
+    },
+    {
+      "code": "engine-challenge.marketplace.read",
+      "label_en": "Read marketplace",
+      "description_en": "Browse and preview shared publications."
+    },
+    {
+      "code": "engine-challenge.marketplace.share",
+      "label_en": "Share challenges",
+      "description_en": "Publish or withdraw an owned challenge publication."
+    },
+    {
+      "code": "engine-challenge.my-attempt.read",
+      "label_en": "Read my attempts",
+      "description_en": "Read the authenticated account's attempt history."
+    },
+    {
+      "code": "engine-challenge.node-attempt.read",
+      "label_en": "Read node attempt",
+      "description_en": "Read the attempt representing a node for an authorized student."
+    },
+    {
+      "code": "engine-challenge.outbox.purge",
+      "label_en": "Purge terminal events",
+      "description_en": "Delete terminal events for the caller's organization; sensitive operation."
+    },
+    {
+      "code": "engine-challenge.outbox.read",
+      "label_en": "Read publication failures",
+      "description_en": "Read outbox failures for the caller's organization."
+    },
+    {
+      "code": "engine-challenge.progress.read",
+      "label_en": "Read progress",
+      "description_en": "Read own progress or that of students in authorized courses."
+    },
+    {
+      "code": "llm.assistant-key.manage",
+      "label_en": "Student own AI key: manage",
+      "description_en": "View status, add, test, rotate and delete the student's own AI key used by the assistant in practice."
+    },
+    {
+      "code": "llm.budget-admin.write",
+      "label_en": "AI budget: set the total",
+      "description_en": "Set the total AI budget of a course, administration only."
+    },
+    {
+      "code": "llm.budget.read",
+      "label_en": "AI budget: view",
+      "description_en": "View the AI budget in the organization."
+    },
+    {
+      "code": "llm.budget.write",
+      "label_en": "AI budget: manage",
+      "description_en": "Manage the AI budget in the organization."
+    },
+    {
+      "code": "llm.calibration-admin.read",
+      "label_en": "Calibration administration: view",
+      "description_en": "View the calibration drafts of the organization, administration only."
+    },
+    {
+      "code": "llm.calibration-admin.write",
+      "label_en": "Calibration administration: manage",
+      "description_en": "Configure and run the institutional calibration."
+    },
+    {
+      "code": "llm.calibration.write",
+      "label_en": "Calibrations: manage",
+      "description_en": "Manage calibrations in the organization."
+    },
+    {
+      "code": "llm.calibrations.read",
+      "label_en": "Calibrations: view",
+      "description_en": "View calibrations in the organization."
+    },
+    {
+      "code": "llm.catalog.read",
+      "label_en": "AI catalogs: view",
+      "description_en": "View the platform's AI catalogs."
+    },
+    {
+      "code": "llm.catalog.write",
+      "label_en": "AI catalogs: manage",
+      "description_en": "Manage the platform's AI catalogs."
+    },
+    {
+      "code": "llm.consumption.read",
+      "label_en": "Global usage: view",
+      "description_en": "View global AI usage on the platform."
+    },
+    {
+      "code": "llm.consumption.write",
+      "label_en": "Global usage: manage",
+      "description_en": "Manage global AI usage limits."
+    },
+    {
+      "code": "llm.conversation.read",
+      "label_en": "Conversations: view",
+      "description_en": "View conversations in the organization."
+    },
+    {
+      "code": "llm.conversation.write",
+      "label_en": "Tutor: interact",
+      "description_en": "Interact with the tutor in the organization."
+    },
+    {
+      "code": "llm.course-admin.write",
+      "label_en": "Operate any course of the organization",
+      "description_en": "Operate the courses of the organization without being a course member (budget, credits, course AI), administration only."
+    },
+    {
+      "code": "llm.course-agent.read",
+      "label_en": "Course agent: view",
+      "description_en": "See whether the AI agent is enabled in the course."
+    },
+    {
+      "code": "llm.course-agent.write",
+      "label_en": "Course agent: enable",
+      "description_en": "Enable or disable the AI agent of the course."
+    },
+    {
+      "code": "llm.course-ai.read",
+      "label_en": "Course AI (administration): view",
+      "description_en": "View the AI model assignments of the courses of the organization."
+    },
+    {
+      "code": "llm.course-ai.write",
+      "label_en": "Course AI (administration): manage",
+      "description_en": "Change the platform AI of a course: credentials, funds and models."
+    },
+    {
+      "code": "llm.evaluation.appeal",
+      "label_en": "Evaluations: appeal",
+      "description_en": "Appeal evaluations in the organization."
+    },
+    {
+      "code": "llm.evaluation.read",
+      "label_en": "Evaluations: view",
+      "description_en": "View evaluations in the organization."
+    },
+    {
+      "code": "llm.evaluation.write",
+      "label_en": "Evaluations: correct",
+      "description_en": "Correct evaluations in the organization."
+    },
+    {
+      "code": "llm.funding-admin.write",
+      "label_en": "AI contributions: institutional contribution",
+      "description_en": "Record the institutional contribution to a course's AI credit fund, administration only. Also requires \"AI budget: set the total\"."
+    },
+    {
+      "code": "llm.funding-backing.write",
+      "label_en": "AI contribution backing: manage",
+      "description_en": "Freeze, reactivate and replace the backing of AI credit fund contributions, administration only. Also requires \"AI budget: set the total\"."
+    },
+    {
+      "code": "llm.funding-limits.write",
+      "label_en": "AI contribution limits: manage",
+      "description_en": "Set the contribution limits per course and per backing group, administration only. Also requires \"AI budget: set the total\"."
+    },
+    {
+      "code": "llm.funding-origin.read",
+      "label_en": "AI fund origin: view",
+      "description_en": "See where the AI funds of any course of the organization come from: institutional and teacher contributions, and contribution limits. Administration only. Also requires \"AI budget: view\"."
+    },
+    {
+      "code": "llm.funding.approve",
+      "label_en": "AI contributions: approve",
+      "description_en": "Approve or reject teacher contribution requests to the AI credit fund, administration only. Also requires \"AI budget: set the total\"."
+    },
+    {
+      "code": "llm.funding.request",
+      "label_en": "AI contributions: request",
+      "description_en": "Request or cancel the teacher's own contribution to the AI credit fund of a course they teach, with their own key. Also requires \"AI budget: manage\"."
+    },
+    {
+      "code": "llm.generation.read",
+      "label_en": "Generation: view",
+      "description_en": "View generation in the organization."
+    },
+    {
+      "code": "llm.generation.write",
+      "label_en": "Generation: manage",
+      "description_en": "Manage generation in the organization."
+    },
+    {
+      "code": "llm.golden-set.read",
+      "label_en": "Golden sets: view",
+      "description_en": "View golden sets in the organization."
+    },
+    {
+      "code": "llm.golden-set.write",
+      "label_en": "Golden sets: edit",
+      "description_en": "Edit golden sets in the organization."
+    },
+    {
+      "code": "llm.help-admin.read",
+      "label_en": "Help: administrator assistant",
+      "description_en": "Use the help assistant with the administrator manual."
+    },
+    {
+      "code": "llm.help-gestor.read",
+      "label_en": "Help: manager assistant",
+      "description_en": "Use the help assistant with the manager manual."
+    },
+    {
+      "code": "llm.help-manual.read",
+      "label_en": "Help manuals: view",
+      "description_en": "List the platform help manuals and their indexing status."
+    },
+    {
+      "code": "llm.help-manual.write",
+      "label_en": "Help manuals: manage",
+      "description_en": "Upload, version and retire the platform help manuals."
+    },
+    {
+      "code": "llm.help-professor.read",
+      "label_en": "Help: professor assistant",
+      "description_en": "Use the help assistant with the professor manual."
+    },
+    {
+      "code": "llm.help-student.read",
+      "label_en": "Help: student assistant",
+      "description_en": "Use the help assistant with the student manual."
+    },
+    {
+      "code": "llm.moderation.read",
+      "label_en": "AI moderation: view",
+      "description_en": "View AI moderation in the organization."
+    },
+    {
+      "code": "llm.moderation.write",
+      "label_en": "AI moderation: resolve",
+      "description_en": "Resolve AI moderation cases in the organization."
+    },
+    {
+      "code": "llm.my-budget.read",
+      "label_en": "My AI budget: view",
+      "description_en": "The student reads their own AI balance and credits."
+    },
+    {
+      "code": "llm.my-evaluation.read",
+      "label_en": "My evaluation: view",
+      "description_en": "The student reads the evaluation of their own attempts."
+    },
+    {
+      "code": "llm.personal-key.read",
+      "label_en": "Personal AI keys: view",
+      "description_en": "View the teacher's own AI keys and their consumption."
+    },
+    {
+      "code": "llm.personal-key.write",
+      "label_en": "Personal AI keys: manage",
+      "description_en": "Create, activate, rotate, top up and delete the teacher's own AI keys."
+    },
+    {
+      "code": "llm.policy.read",
+      "label_en": "AI policies: view",
+      "description_en": "View the platform's AI policies."
+    },
+    {
+      "code": "llm.policy.write",
+      "label_en": "AI policies: manage",
+      "description_en": "Manage the platform's AI policies."
+    },
+    {
+      "code": "llm.provider-credential.read",
+      "label_en": "Provider credentials: view",
+      "description_en": "View provider credentials in the organization."
+    },
+    {
+      "code": "llm.provider-credential.write",
+      "label_en": "Provider credentials: manage",
+      "description_en": "Manage provider credentials in the organization."
+    },
+    {
+      "code": "llm.provider.read",
+      "label_en": "Global providers: view",
+      "description_en": "View the AI providers configured on the platform."
+    },
+    {
+      "code": "llm.provider.write",
+      "label_en": "Global providers: manage",
+      "description_en": "Manage the platform's AI providers."
+    },
+    {
+      "code": "llm.rag-admin.read",
+      "label_en": "AI materials (administration): view",
+      "description_en": "View the support policy and the benchmark runs of the AI materials."
+    },
+    {
+      "code": "llm.rag-admin.write",
+      "label_en": "AI materials (administration): manage",
+      "description_en": "Change the support policy and run benchmarks of the AI materials."
+    },
+    {
+      "code": "llm.rag.read",
+      "label_en": "AI materials: query",
+      "description_en": "Query AI materials in the organization."
+    },
+    {
+      "code": "llm.rag.write",
+      "label_en": "AI materials: manage",
+      "description_en": "Manage AI materials in the organization."
+    },
+    {
+      "code": "llm.rubric-template.read",
+      "label_en": "Rubric templates: view",
+      "description_en": "View the institutional rubric templates."
+    },
+    {
+      "code": "llm.rubric-template.write",
+      "label_en": "Rubric templates: manage",
+      "description_en": "Create, edit and publish the institutional rubric templates."
+    },
+    {
+      "code": "llm.rubric.read",
+      "label_en": "Rubrics: view",
+      "description_en": "View rubrics in the organization."
+    },
+    {
+      "code": "llm.rubric.write",
+      "label_en": "Rubrics: edit",
+      "description_en": "Edit rubrics in the organization."
+    },
+    {
+      "code": "llm.skill-admin.write",
+      "label_en": "Evaluator skills (administration): manage",
+      "description_en": "Promote tags to the central catalogue and manage skills outside the own courses."
+    },
+    {
+      "code": "llm.skill.read",
+      "label_en": "Evaluator skills: view",
+      "description_en": "View evaluator skills in the organization."
+    },
+    {
+      "code": "llm.skill.write",
+      "label_en": "Evaluator skills: manage",
+      "description_en": "Manage evaluator skills in the organization."
+    },
+    {
+      "code": "llm.student-key-policy.manage",
+      "label_en": "Course student key policy: manage",
+      "description_en": "Configure whether the assistant uses students' own keys in practice, pin the model and view key status (never the key)."
+    },
+    {
+      "code": "market.assigned-market.read",
+      "label_en": "Assigned markets: view",
+      "description_en": "View assigned markets in the organization."
+    },
+    {
+      "code": "market.auction-management.read",
+      "label_en": "Auction management: view",
+      "description_en": "View drafts, scheduled auctions and the detail of any auction in the organization."
+    },
+    {
+      "code": "market.auction-settlement.write",
+      "label_en": "Auction settlement: manage",
+      "description_en": "Retry or cancel the failed settlement of an auction in the organization."
+    },
+    {
+      "code": "market.auction.bid",
+      "label_en": "Bid in auctions",
+      "description_en": "Place bids in the organization's auctions."
+    },
+    {
+      "code": "market.auction.read",
+      "label_en": "View auctions",
+      "description_en": "View the organization's auctions."
+    },
+    {
+      "code": "market.auction.write",
+      "label_en": "Launch auctions",
+      "description_en": "Launch auctions in the organization."
+    },
+    {
+      "code": "market.catalog-management.read",
+      "label_en": "View management catalog",
+      "description_en": "View the organization's management catalog."
+    },
+    {
+      "code": "market.chest.read",
+      "label_en": "Chests: view",
+      "description_en": "View the chests of the organization's courses."
+    },
+    {
+      "code": "market.chest.write",
+      "label_en": "Chests: manage",
+      "description_en": "Create, edit, publish and discard chests of the organization's courses."
+    },
+    {
+      "code": "market.goal-contributors.read",
+      "label_en": "Goal contributors: view",
+      "description_en": "View contributions recorded for the organization's goals."
+    },
+    {
+      "code": "market.goal.contribute",
+      "label_en": "Contribute to a goal",
+      "description_en": "Contribute to a goal available in the organization."
+    },
+    {
+      "code": "market.goal.read",
+      "label_en": "View goals",
+      "description_en": "View goals available in the organization."
+    },
+    {
+      "code": "market.goal.write",
+      "label_en": "Manage goals",
+      "description_en": "Create and manage goals in the organization."
+    },
+    {
+      "code": "market.offer-status.write",
+      "label_en": "Change offer status",
+      "description_en": "Change the status of the organization's offers."
+    },
+    {
+      "code": "market.offer.read",
+      "label_en": "View offer details",
+      "description_en": "View offer details in the organization."
+    },
+    {
+      "code": "market.offer.write",
+      "label_en": "Publish and edit offers",
+      "description_en": "Publish and edit offers in the organization."
+    },
+    {
+      "code": "market.order.cancel",
+      "label_en": "Cancel my order",
+      "description_en": "Cancel the caller's own order in the organization."
+    },
+    {
+      "code": "market.order.purchase",
+      "label_en": "Purchase an offer",
+      "description_en": "Purchase offers available in the organization."
+    },
+    {
+      "code": "market.order.read",
+      "label_en": "View my orders",
+      "description_en": "View the caller's own orders in the organization."
+    },
+    {
+      "code": "market.order.stream",
+      "label_en": "Stream order status",
+      "description_en": "Follow status updates for the caller's own order."
+    },
+    {
+      "code": "market.platform-sales.read",
+      "label_en": "Platform sales: view summary",
+      "description_en": "View the organization's aggregated sales summary."
+    },
+    {
+      "code": "market.sales.read",
+      "label_en": "View sales summary",
+      "description_en": "View the organization's sales summary."
+    },
+    {
+      "code": "market.store.read",
+      "label_en": "View store catalog",
+      "description_en": "View the organization's store catalog."
+    },
+    {
+      "code": "market.template.read",
+      "label_en": "View base templates",
+      "description_en": "View base templates available to the organization."
+    },
+    {
+      "code": "notifications.broadcast.write",
+      "label_en": "Send manual notices",
+      "description_en": "Send manual notices in the organization."
+    },
+    {
+      "code": "notifications.categories.write",
+      "label_en": "Manage categories",
+      "description_en": "Manage categories on the platform."
+    },
+    {
+      "code": "notifications.challenge-publish.write",
+      "label_en": "Challenge notifications: publish",
+      "description_en": "Publish a challenge notification as its assigned professor."
+    },
+    {
+      "code": "notifications.chat-broadcast.write",
+      "label_en": "Chat: send broadcast",
+      "description_en": "Send chat broadcasts as teaching staff or an administrator."
+    },
+    {
+      "code": "notifications.chat-directory.read",
+      "label_en": "Search people to chat with",
+      "description_en": "Search people in the organization to start a chat conversation."
+    },
+    {
+      "code": "notifications.chat-history.read",
+      "label_en": "Chat: view conversation history",
+      "description_en": "View a conversation history available to the caller through membership or ownership."
+    },
+    {
+      "code": "notifications.chat.clear",
+      "label_en": "Clear my view of a conversation",
+      "description_en": "Clear one's own view of a chat conversation from now on."
+    },
+    {
+      "code": "notifications.chat.use",
+      "label_en": "Chat: use",
+      "description_en": "Use the chat: block people, manage friend groups and handle message requests."
+    },
+    {
+      "code": "notifications.course-room.reconcile",
+      "label_en": "Course rooms: reconcile",
+      "description_en": "Reconcile course chat rooms with active cohorts and memberships."
+    },
+    {
+      "code": "notifications.dead-letter.manage",
+      "label_en": "Dead letters: manage",
+      "description_en": "View and reprocess the failed messages in the notifications dead-letter queue."
+    },
+    {
+      "code": "notifications.directory.read",
+      "label_en": "Search users (support)",
+      "description_en": "Search users (support) in the organization."
+    },
+    {
+      "code": "notifications.external-group.manage",
+      "label_en": "External groups: manage",
+      "description_en": "View the courses from which external chat groups can be invited."
+    },
+    {
+      "code": "notifications.ia-governance.acknowledge",
+      "label_en": "AI governance alerts: acknowledge",
+      "description_en": "Acknowledge AI governance alerts in the organization."
+    },
+    {
+      "code": "notifications.ia-governance.read",
+      "label_en": "View AI governance alerts",
+      "description_en": "View AI governance alerts in the organization."
+    },
+    {
+      "code": "notifications.mail-log.read",
+      "label_en": "View mail log",
+      "description_en": "View the mail log in the organization."
+    },
+    {
+      "code": "notifications.moderation-history.read",
+      "label_en": "View moderation history",
+      "description_en": "View the chat moderation history of the organization."
+    },
+    {
+      "code": "notifications.moderation.read",
+      "label_en": "View moderation incidents",
+      "description_en": "View moderation incidents in the organization."
+    },
+    {
+      "code": "notifications.participant-directory.read",
+      "label_en": "Participant directory: view",
+      "description_en": "View the chat participant directory as a student or professor."
+    },
+    {
+      "code": "notifications.poll-voters.read",
+      "label_en": "Chat polls: view voters",
+      "description_en": "View the identities of chat poll voters as teaching staff."
+    },
+    {
+      "code": "notifications.retained-chat.read",
+      "label_en": "Retained chat: view",
+      "description_en": "View a channel's retention status as an administrator or its course professor."
+    },
+    {
+      "code": "notifications.retention.read",
+      "label_en": "Retention: view history",
+      "description_en": "View retained or archived academic histories as an administrator."
+    },
+    {
+      "code": "notifications.retention.write",
+      "label_en": "Retention: manage decisions",
+      "description_en": "Extend or anonymize retention batches."
+    },
+    {
+      "code": "notifications.support.manage",
+      "label_en": "Manage support rooms",
+      "description_en": "Manage support rooms in the organization."
+    },
+    {
+      "code": "notifications.teacher-panel.read",
+      "label_en": "Notifications teacher panel: view",
+      "description_en": "View the notifications teacher panel of the organization's courses."
+    },
+    {
+      "code": "notifications.templates.write",
+      "label_en": "Notification templates: manage",
+      "description_en": "Manage notification templates on the platform."
+    },
+    {
+      "code": "notifications.triggers.write",
+      "label_en": "Notification triggers: manage",
+      "description_en": "Manage notification triggers on the platform."
+    },
+    {
+      "code": "platform.access.read",
+      "label_en": "Platform: view access",
+      "description_en": "View the packs, extra permissions and denials of platform accounts"
+    },
+    {
+      "code": "platform.access.write",
+      "label_en": "Platform: assign access",
+      "description_en": "Assign packs and add or remove extra permissions and denials of platform accounts"
+    },
+    {
+      "code": "platform.account.read",
+      "label_en": "Platform accounts: view",
+      "description_en": "List platform accounts and check their status"
+    },
+    {
+      "code": "platform.account.write",
+      "label_en": "Platform accounts: manage",
+      "description_en": "Create, suspend and reactivate platform accounts"
+    },
+    {
+      "code": "platform.base-packs.write",
+      "label_en": "Base packs: edit",
+      "description_en": "Add and remove permissions on the platform-wide base packs"
+    },
+    {
+      "code": "platform.organization.read",
+      "label_en": "Organizations: view",
+      "description_en": "View the organizations and the status of each one from the platform"
+    },
+    {
+      "code": "platform.organization.suspend",
+      "label_en": "Organizations: suspend and reactivate",
+      "description_en": "Suspend and reactivate an organization from the platform"
+    },
+    {
+      "code": "platform.organization.write",
+      "label_en": "Platform: manage organizations",
+      "description_en": "Create and edit organizations"
+    },
+    {
+      "code": "platform.pack.write",
+      "label_en": "Platform packs: manage",
+      "description_en": "Create and edit custom platform permission packs"
+    },
+    {
+      "code": "platform.support.access",
+      "label_en": "Platform: use support",
+      "description_en": "Use temporary support access to an organization"
+    },
+    {
+      "code": "platform.support.write",
+      "label_en": "Platform: manage support",
+      "description_en": "Create and revoke support access grants"
+    },
+    {
+      "code": "platform.user-stats.read",
+      "label_en": "Platform: view user statistics",
+      "description_en": "View aggregate totals of the accounts of every organization, without personal data"
+    },
+    {
+      "code": "practical-challenge.assessment-evidence.erase",
+      "label_en": "Erase assessment evidence",
+      "description_en": "Erase assessment evidence in the organization."
+    },
+    {
+      "code": "practical-challenge.assessment-evidence.read",
+      "label_en": "Read assessment evidence",
+      "description_en": "Read assessment evidence in the organization."
+    },
+    {
+      "code": "practical-challenge.attempt-evaluation.write",
+      "label_en": "Attempt evaluation: run",
+      "description_en": "Run challenge attempt evaluation within the organization."
+    },
+    {
+      "code": "practical-challenge.attempt.read",
+      "label_en": "Read attempts",
+      "description_en": "Read attempts in the organization."
+    },
+    {
+      "code": "practical-challenge.attempt.write",
+      "label_en": "Save and submit attempts",
+      "description_en": "Save and submit attempts in the organization."
+    },
+    {
+      "code": "practical-challenge.authoring-copilot.read",
+      "label_en": "Authoring copilot: view",
+      "description_en": "View authoring copilot operations and proposals."
+    },
+    {
+      "code": "practical-challenge.authoring-copilot.write",
+      "label_en": "Authoring copilot: use",
+      "description_en": "Start operations and decide proposals of the authoring copilot."
+    },
+    {
+      "code": "practical-challenge.bugfix-baseline.read",
+      "label_en": "Bugfix baseline: view",
+      "description_en": "View the baseline and previews of a bug-fix challenge."
+    },
+    {
+      "code": "practical-challenge.bugfix-baseline.write",
+      "label_en": "Bugfix baseline: manage",
+      "description_en": "Rerun the baseline and generate previews of a bug-fix challenge."
+    },
+    {
+      "code": "practical-challenge.challenge-authoring.read",
+      "label_en": "Challenges: view authoring data",
+      "description_en": "View challenge authoring status and resources as a professor."
+    },
+    {
+      "code": "practical-challenge.challenge.read",
+      "label_en": "Read challenges",
+      "description_en": "Read challenges in the organization."
+    },
+    {
+      "code": "practical-challenge.challenge.write",
+      "label_en": "Edit challenges",
+      "description_en": "Edit challenges in the organization."
+    },
+    {
+      "code": "practical-challenge.code-review.read",
+      "label_en": "Code reviews: view",
+      "description_en": "View the code review rounds of an attempt."
+    },
+    {
+      "code": "practical-challenge.code-review.write",
+      "label_en": "Code reviews: edit",
+      "description_en": "Draft, edit and publish code reviews of an attempt."
+    },
+    {
+      "code": "practical-challenge.correction.read",
+      "label_en": "Read corrections",
+      "description_en": "Read corrections in the organization."
+    },
+    {
+      "code": "practical-challenge.correction.requeue",
+      "label_en": "Corrections: requeue",
+      "description_en": "Requeue an attempt correction."
+    },
+    {
+      "code": "practical-challenge.course-attempt-summary.read",
+      "label_en": "Course attempt summary: view",
+      "description_en": "View attempt aggregates for an authorized course."
+    },
+    {
+      "code": "practical-challenge.git-authorization.read",
+      "label_en": "Teacher Git authorizations: view",
+      "description_en": "List the teacher's Git authorizations."
+    },
+    {
+      "code": "practical-challenge.git-authorization.write",
+      "label_en": "Teacher Git authorizations: manage",
+      "description_en": "Create and revoke the teacher's Git authorizations."
+    },
+    {
+      "code": "practical-challenge.grade-adjustment.read",
+      "label_en": "Grade adjustments: view",
+      "description_en": "View the grade and adjustments of an attempt."
+    },
+    {
+      "code": "practical-challenge.grade-adjustment.write",
+      "label_en": "Grade adjustments: record",
+      "description_en": "Record grade adjustments of an attempt."
+    },
+    {
+      "code": "practical-challenge.my-attempt.read",
+      "label_en": "My attempts: view",
+      "description_en": "View own attempts, sessions, and answers within the organization."
+    },
+    {
+      "code": "practical-challenge.my-workspace.read",
+      "label_en": "My workspace: view files",
+      "description_en": "View workspace files for an own attempt as a student."
+    },
+    {
+      "code": "practical-challenge.refactoring-baseline.read",
+      "label_en": "Refactoring baseline: view",
+      "description_en": "View the baseline and previews of a refactoring challenge."
+    },
+    {
+      "code": "practical-challenge.refactoring-baseline.write",
+      "label_en": "Refactoring baseline: manage",
+      "description_en": "Rerun the baseline and generate previews of a refactoring challenge."
+    },
+    {
+      "code": "practical-challenge.reference-solution.read",
+      "label_en": "Read reference solutions",
+      "description_en": "Read reference solutions in the organization."
+    },
+    {
+      "code": "practical-challenge.reference-solution.write",
+      "label_en": "Publish reference solutions",
+      "description_en": "Publish reference solutions in the organization."
+    },
+    {
+      "code": "practical-challenge.regrade.read",
+      "label_en": "Regrades: view",
+      "description_en": "View the regrade requests of an attempt."
+    },
+    {
+      "code": "practical-challenge.regrade.write",
+      "label_en": "Regrades: request",
+      "description_en": "Request the regrade of an attempt."
+    },
+    {
+      "code": "practical-challenge.review-mark.write",
+      "label_en": "Review marks: edit",
+      "description_en": "Create and update attempt review marks."
+    },
+    {
+      "code": "practical-challenge.rubric.read",
+      "label_en": "Read rubrics",
+      "description_en": "Read rubrics in the organization."
+    },
+    {
+      "code": "practical-challenge.rubric.write",
+      "label_en": "Assign rubrics",
+      "description_en": "Assign rubrics in the organization."
+    },
+    {
+      "code": "practical-challenge.sokoban-authoring.read",
+      "label_en": "Sokoban: view full level",
+      "description_en": "View the full structure of a Sokoban level as a professor."
+    },
+    {
+      "code": "practical-challenge.sokoban-level.write",
+      "label_en": "Sokoban: edit levels",
+      "description_en": "Edit levels for Sokoban in the organization."
+    },
+    {
+      "code": "practical-challenge.sokoban-move.write",
+      "label_en": "Sokoban: record moves",
+      "description_en": "Record moves for Sokoban in the organization."
+    },
+    {
+      "code": "practical-challenge.sokoban.read",
+      "label_en": "Read Sokoban",
+      "description_en": "Read Sokoban in the organization."
+    },
+    {
+      "code": "practical-challenge.tutor.read",
+      "label_en": "Read tutoring",
+      "description_en": "Read tutoring in the organization."
+    },
+    {
+      "code": "practical-challenge.tutor.write",
+      "label_en": "Use tutoring",
+      "description_en": "Use tutoring in the organization."
+    },
+    {
+      "code": "practical-challenge.workspace-status.read",
+      "label_en": "Workspace: view Git status",
+      "description_en": "View workspace Git status as a professor."
+    },
+    {
+      "code": "practical-challenge.workspace.read",
+      "label_en": "Read workspaces",
+      "description_en": "Read workspaces in the organization."
+    },
+    {
+      "code": "practical-challenge.workspace.write",
+      "label_en": "Sync workspaces",
+      "description_en": "Sync workspaces in the organization."
+    },
+    {
+      "code": "roadmap.avatar.read",
+      "label_en": "My avatar: view",
+      "description_en": "View your own avatar and pet on the roadmap."
+    },
+    {
+      "code": "roadmap.avatar.write",
+      "label_en": "My avatar: edit",
+      "description_en": "Save your own avatar on the roadmap."
+    },
+    {
+      "code": "roadmap.badges.read",
+      "label_en": "Badges: view",
+      "description_en": "View the course badge catalogue and the badges of a student."
+    },
+    {
+      "code": "roadmap.badges.write",
+      "label_en": "Badges: edit",
+      "description_en": "Create, edit and delete badges in the course catalogue."
+    },
+    {
+      "code": "roadmap.challenge-pool.read",
+      "label_en": "Challenge pool: view",
+      "description_en": "View the course challenge pool and the courses that use a challenge."
+    },
+    {
+      "code": "roadmap.challenge-window.read",
+      "label_en": "Challenge window: view",
+      "description_en": "Read the date window and restrictions of a challenge in a cohort."
+    },
+    {
+      "code": "roadmap.cohort-admin.read",
+      "label_en": "Cohorts: administrator access",
+      "description_en": "Access any cohort of the organization without owning it, administrators only."
+    },
+    {
+      "code": "roadmap.cohort-progress.read",
+      "label_en": "Cohort progress: view",
+      "description_en": "View the paginated aggregate cohort progress on the roadmap."
+    },
+    {
+      "code": "roadmap.cohort.read",
+      "label_en": "Cohorts: access without owning",
+      "description_en": "Access any cohort of the organization without being its owning professor (platform staff)."
+    },
+    {
+      "code": "roadmap.cohort.write",
+      "label_en": "Cohorts: manage without owning",
+      "description_en": "Modify any cohort of the organization without being its owning professor (platform staff)."
+    },
+    {
+      "code": "roadmap.course-roadmaps.read",
+      "label_en": "Course roadmaps: list",
+      "description_en": "List the roadmaps of a course."
+    },
+    {
+      "code": "roadmap.course-roadmaps.write",
+      "label_en": "Course roadmaps: manage",
+      "description_en": "Create, rename, assign groups to, archive and clone roadmaps, and edit course settings."
+    },
+    {
+      "code": "roadmap.dashboard.read",
+      "label_en": "Cohort dashboard: view",
+      "description_en": "View the progress summary, XP timeline and per-student XP history of a cohort."
+    },
+    {
+      "code": "roadmap.graph-tools.read",
+      "label_en": "Editor tools: view",
+      "description_en": "View course settings, typed relations, hidden relation types, structure validation and the node edit log."
+    },
+    {
+      "code": "roadmap.graph.read",
+      "label_en": "Roadmap: view",
+      "description_en": "View roadmap in the organization."
+    },
+    {
+      "code": "roadmap.graph.write",
+      "label_en": "Roadmap: edit",
+      "description_en": "Edit roadmap in the organization."
+    },
+    {
+      "code": "roadmap.maintenance.write",
+      "label_en": "Maintenance: run",
+      "description_en": "Rebuild the graph, reconcile boundary nodes and retry failed outbox events."
+    },
+    {
+      "code": "roadmap.mentor.read",
+      "label_en": "Course mentor: view",
+      "description_en": "View the course mentor configuration."
+    },
+    {
+      "code": "roadmap.mentor.write",
+      "label_en": "Course mentor: edit",
+      "description_en": "Edit the course mentor configuration."
+    },
+    {
+      "code": "roadmap.ranking-settings.write",
+      "label_en": "Ranking settings: manage",
+      "description_en": "View, preview and save the visibility and order of the cohort ranking."
+    },
+    {
+      "code": "roadmap.ranking.read",
+      "label_en": "Ranking: view",
+      "description_en": "View ranking in the organization."
+    },
+    {
+      "code": "roadmap.student-progress.read",
+      "label_en": "My progress: view",
+      "description_en": "View your own level, inventory, health, XP, eligibility and reading on the roadmap."
+    },
+    {
+      "code": "roadmap.student-progress.write",
+      "label_en": "My progress: record",
+      "description_en": "Mark a content node as read."
+    },
+    {
+      "code": "roadmap.students-progress.read",
+      "label_en": "Students progress: view",
+      "description_en": "View the progress and level of other students and course groups."
+    },
+    {
+      "code": "sandbox.dry-run.read",
+      "label_en": "Sandbox: view dry runs",
+      "description_en": "View dry runs sandbox in the organization."
+    },
+    {
+      "code": "sandbox.dry-run.write",
+      "label_en": "Sandbox: run dry runs",
+      "description_en": "Run dry runs sandbox in the organization."
+    },
+    {
+      "code": "sandbox.execution.read",
+      "label_en": "Sandbox: view executions",
+      "description_en": "View executions and their evidence in the organization."
+    },
+    {
+      "code": "sandbox.execution.regrade",
+      "label_en": "Sandbox: regrade executions",
+      "description_en": "Regrade executions in the organization."
+    },
+    {
+      "code": "sandbox.grading-config.read",
+      "label_en": "Sandbox: validate configuration",
+      "description_en": "Validate configuration sandbox in the organization."
+    },
+    {
+      "code": "sandbox.grading-profile.read",
+      "label_en": "Sandbox: view grading profiles",
+      "description_en": "View grading profiles sandbox in the organization."
+    },
+    {
+      "code": "sandbox.grading-profile.write",
+      "label_en": "Sandbox: manage grading profiles",
+      "description_en": "Manage grading profiles sandbox in the organization."
+    },
+    {
+      "code": "sandbox.pipeline-target.read",
+      "label_en": "Sandbox: view execution targets",
+      "description_en": "View the execution targets available in the organization."
+    },
+    {
+      "code": "sandbox.pipeline-target.write",
+      "label_en": "Sandbox: manage execution targets",
+      "description_en": "Manage the organization's execution targets."
+    },
+    {
+      "code": "sandbox.statistics.read",
+      "label_en": "Sandbox: view statistics",
+      "description_en": "View the execution statistics of the organization's challenges."
+    },
+    {
+      "code": "sandbox.target-assignment.read",
+      "label_en": "Sandbox: view target assignment",
+      "description_en": "View the execution target assigned in the organization."
+    },
+    {
+      "code": "sandbox.target-assignment.write",
+      "label_en": "Sandbox: assign target",
+      "description_en": "Assign an execution target to the organization."
+    },
+    {
+      "code": "theoretical-challenge.anonymization.read",
+      "label_en": "Anonymization: view history",
+      "description_en": "View the organization's attempt anonymization history."
+    },
+    {
+      "code": "theoretical-challenge.anonymization.write",
+      "label_en": "Anonymization: run",
+      "description_en": "Run anonymization processes for the organization's attempts."
+    },
+    {
+      "code": "theoretical-challenge.attempt.read",
+      "label_en": "Attempts: view",
+      "description_en": "View the organization's quiz attempts."
+    },
+    {
+      "code": "theoretical-challenge.attempt.write",
+      "label_en": "Attempts: answer and submit",
+      "description_en": "Answer and submit the caller's quiz attempts."
+    },
+    {
+      "code": "theoretical-challenge.content.read",
+      "label_en": "Quizzes: view",
+      "description_en": "View quizzes available in the organization."
+    },
+    {
+      "code": "theoretical-challenge.content.write",
+      "label_en": "Quizzes: compose and edit",
+      "description_en": "Create and edit the organization's quizzes."
+    },
+    {
+      "code": "theoretical-challenge.correction.audit",
+      "label_en": "Manual grading: audit",
+      "description_en": "View the organization's manual grading audit."
+    },
+    {
+      "code": "theoretical-challenge.correction.read",
+      "label_en": "Manual grading: view",
+      "description_en": "View the organization's manual grading records."
+    },
+    {
+      "code": "theoretical-challenge.correction.write",
+      "label_en": "Manual grading: grade",
+      "description_en": "Manually grade the organization's attempts."
+    },
+    {
+      "code": "theoretical-challenge.integrity.audit",
+      "label_en": "Audit integrity across authors",
+      "description_en": "Allow ADMIN to review integrity alerts from any teacher within the administrator's organization."
+    },
+    {
+      "code": "theoretical-challenge.integrity.read",
+      "label_en": "Integrity: view flags",
+      "description_en": "View the integrity flags of the organization's evaluations."
+    },
+    {
+      "code": "theoretical-challenge.integrity.write",
+      "label_en": "Integrity: manage flags",
+      "description_en": "Contact the student and resolve integrity flags in the organization."
+    },
+    {
+      "code": "theoretical-challenge.item.audit",
+      "label_en": "Audit question banks",
+      "description_en": "Allow ADMIN to export question banks from any teacher within the administrator's organization."
+    },
+    {
+      "code": "theoretical-challenge.item.export",
+      "label_en": "Items: export",
+      "description_en": "Export items of the organization's bank to a file."
+    },
+    {
+      "code": "theoretical-challenge.item.read",
+      "label_en": "Question bank: view",
+      "description_en": "View the organization's question bank."
+    },
+    {
+      "code": "theoretical-challenge.item.write",
+      "label_en": "Question bank: create and edit",
+      "description_en": "Create and edit questions in the organization's bank."
+    },
+    {
+      "code": "theoretical-challenge.marketplace.read",
+      "label_en": "Question catalogue: view",
+      "description_en": "View the organization's question catalogue."
+    },
+    {
+      "code": "theoretical-challenge.marketplace.write",
+      "label_en": "Question catalogue: share and copy",
+      "description_en": "Share and copy questions in the organization's catalogue."
+    },
+    {
+      "code": "theoretical-challenge.telemetry.write",
+      "label_en": "Attempt telemetry: send",
+      "description_en": "Send the integrity telemetry of one's own attempt."
+    },
+    {
+      "code": "users.access-history.read",
+      "label_en": "Access history: view",
+      "description_en": "View another person's access history"
+    },
+    {
+      "code": "users.access.read",
+      "label_en": "Access: view",
+      "description_en": "View a person's packs, extra permissions and denials"
+    },
+    {
+      "code": "users.access.write",
+      "label_en": "Access: assign",
+      "description_en": "Assign packs and add or remove extra permissions and denials"
+    },
+    {
+      "code": "users.audit.read",
+      "label_en": "Audit: view",
+      "description_en": "View the organization's audit log"
+    },
+    {
+      "code": "users.cohort-student-profile.read",
+      "label_en": "Cohort student profiles: view",
+      "description_en": "View the name, email, and student number of students enrolled in a cohort the person teaches"
+    },
+    {
+      "code": "users.directory.read",
+      "label_en": "Staff directory: view",
+      "description_en": "Look up the organization's professors and managers and view public profiles, without access to account administration"
+    },
+    {
+      "code": "users.full-profile.read",
+      "label_en": "Full profiles: view",
+      "description_en": "View full profiles of people in the organization, including email, student number, and account status"
+    },
+    {
+      "code": "users.invitations.write",
+      "label_en": "Invitations: revoke",
+      "description_en": "Revoke pending invitations"
+    },
+    {
+      "code": "users.legal-terms.read",
+      "label_en": "Legal terms: view",
+      "description_en": "View the terms acceptance history and legal terms versions."
+    },
+    {
+      "code": "users.legal-terms.write",
+      "label_en": "Legal terms: manage",
+      "description_en": "Create, edit, schedule and cancel legal terms versions."
+    },
+    {
+      "code": "users.organization.read",
+      "label_en": "Organization: view",
+      "description_en": "View the data and settings of your own organization"
+    },
+    {
+      "code": "users.organization.write",
+      "label_en": "Organization: edit",
+      "description_en": "Edit the data and settings of your own organization"
+    },
+    {
+      "code": "users.pack.read",
+      "label_en": "Packs: view",
+      "description_en": "View the permission packs and their content"
+    },
+    {
+      "code": "users.pack.write",
+      "label_en": "Packs: create and edit",
+      "description_en": "Create, copy and edit the organization's packs"
+    },
+    {
+      "code": "users.platform-settings.write",
+      "label_en": "Platform settings: manage",
+      "description_en": "View and update the platform-wide settings."
+    },
+    {
+      "code": "users.profile-card.read",
+      "label_en": "Profile cards: view",
+      "description_en": "View a person's profile card in the organization without email, student number, or account status"
+    },
+    {
+      "code": "users.roles.write",
+      "label_en": "Roles: change",
+      "description_en": "Change a person's role label"
+    },
+    {
+      "code": "users.staff-invitations.write",
+      "label_en": "Staff invitations: manage",
+      "description_en": "Revoke and resend staff invitations"
+    },
+    {
+      "code": "users.stats.read",
+      "label_en": "User statistics: view",
+      "description_en": "View aggregate totals of the organization's accounts (by status and role, signups, activity), without personal data"
+    },
+    {
+      "code": "users.users.create",
+      "label_en": "Users: create",
+      "description_en": "Create people's accounts from the administration"
+    },
+    {
+      "code": "users.users.read",
+      "label_en": "Users: view",
+      "description_en": "View the full list of the organization's accounts, for account administration"
+    },
+    {
+      "code": "users.users.write",
+      "label_en": "Users: deactivate",
+      "description_en": "Deactivate the accounts of people in the organization"
+    },
+    {
+      "code": "users.whitelist-requests.read",
+      "label_en": "Enrollment requests: view",
+      "description_en": "View the requests to add people to the allowlist"
+    },
+    {
+      "code": "users.whitelist-requests.resolve",
+      "label_en": "Enrollment requests: resolve",
+      "description_en": "Approve or reject requests to add people to the allowlist"
+    },
+    {
+      "code": "users.whitelist-requests.write",
+      "label_en": "Enrollment requests: submit",
+      "description_en": "Ask for a person to be enabled on the allowlist"
+    },
+    {
+      "code": "users.whitelist.read",
+      "label_en": "Allowlist: view",
+      "description_en": "View the people enabled to register"
+    },
+    {
+      "code": "users.whitelist.write",
+      "label_en": "Allowlist: edit",
+      "description_en": "Add and remove people from the allowlist"
+    }
+  ]
+}

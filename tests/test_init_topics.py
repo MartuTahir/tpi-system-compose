@@ -63,6 +63,8 @@ class InitTopicsTest(unittest.TestCase):
 
     def test_the_topic_list_is_parsed(self):
         self.assertGreater(len(self.topics), 0)
+        self.assertIn("users.events", self.topics)
+        self.assertIn("users.events.DLT", self.topics)
 
     def test_creates_nothing_when_every_topic_exists(self):
         existing = "\n".join(self.topics + ["__consumer_offsets"]) + "\n"

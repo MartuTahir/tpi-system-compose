@@ -126,7 +126,7 @@ and the render builds `DB_URL` itself. Then it writes `registry/generated/`:
 |---|---|---|
 | `platform.env` | `GATEWAY_ALLOWLIST` (platform + micros), `GATEWAY_ACCOUNT_EXEMPT` (all `account_exempt`), `USERS_SCOPE_CATALOG` (all `offers`, `scope:serviceId`) | `env_file:` of `api-gateway` and `users-service` |
 | `micros.yml` | network `tpi-<segment>` with explicit `name:`, gateway/eureka/prometheus in it; the micro service and its database when `image` is set | flow A |
-| `clients.txt` | `<serviceId> <team> <scope,scope>` per micro | `seed-service-client-v2.sh` |
+| `clients.txt` | `<serviceId> <team> <scope,scope>` per client, optionally followed by `organization_assert=<compact JSON>` | `seed-service-client-v2.sh` and the Users organization assertion loader |
 
 No file is generated for remote micros' Prometheus targets: they are discovered directly through
 Eureka, with no DNS suffix involved (deviation 1).

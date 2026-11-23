@@ -1,0 +1,3 @@
+[
+  {"targets": ["mcp-service.tail767776.ts.net:8105"], "labels": {"job": "mcp-service", "__metrics_path__": "/actuator/prometheus"}}
+]

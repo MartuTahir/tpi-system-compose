@@ -2,18 +2,524 @@
 platform:
   users-service:
     segment: users
-    offers: [users.profile.read, users.legajo.read, users.git-author.read, users.assets.write, users.roster.read, users.assessment.issue, users.notification-preferences.read, users.directory.search, users.identity.lookup, users.directory.by-ids, users.directory.active-ids, users.attendance-device.read, users.profile.mini.read]
+    team: identity
+    offers: [users.profile.read, users.legajo.read, users.git-author.read, users.assets.write, users.roster.read, users.assessment.issue, users.notification-preferences.read, users.directory.search, users.identity.lookup, users.directory.by-ids, users.authz.read, users.authz.on-behalf-of, users.directory.active-ids, users.attendance-device.read, users.profile.mini.read, users.organizations.read]
+    needs: [backoffice.parameters.read]
+    organization_assert:
+      audiences:
+        backoffice-service: [backoffice.parameters.read]
     account_exempt: /api/users/**
+    permissions:
+    - code: users.users.read
+      label: "Usuarios: ver"
+      label_en: "Users: view"
+      description: "Ver el listado completo de cuentas de la organización, para administrarlas"
+      description_en: "View the full list of the organization's accounts, for account administration"
+      scope: organization
+      default_packs: [ADMIN, GESTOR]
+    - code: users.directory.read
+      label: "Directorio de personal: ver"
+      label_en: "Staff directory: view"
+      description: "Buscar profesores y gestores de la organización y ver perfiles públicos, sin acceso a la administración de cuentas"
+      description_en: "Look up the organization's professors and managers and view public profiles, without access to account administration"
+      scope: organization
+      default_packs: [ADMIN, GESTOR, PROFESSOR]
+    - code: users.full-profile.read
+      label: "Perfiles completos: ver"
+      label_en: "Full profiles: view"
+      description: "Consultar el perfil completo de las personas de la organización, incluido correo, legajo y estado de cuenta"
+      description_en: "View full profiles of people in the organization, including email, student number, and account status"
+      scope: organization
+      default_packs: [ADMIN]
+    - code: users.cohort-student-profile.read
+      label: "Perfiles de alumnos de la cohorte: ver"
+      label_en: "Cohort student profiles: view"
+      description: "Consultar nombre, correo y legajo de los alumnos inscriptos en una cohorte que la persona enseña"
+      description_en: "View the name, email, and student number of students enrolled in a cohort the person teaches"
+      reason: "Narrower than users.full-profile.read: every read is checked against Courses for an active teaching assignment and an enrollment in the same cohort."
+      scope: organization
+      default_packs: [PROFESSOR]
+    - code: users.profile-card.read
+      label: "Tarjetas de perfil: ver"
+      label_en: "Profile cards: view"
+      description: "Consultar la tarjeta de perfil de una persona de la organización sin correo, legajo ni estado de cuenta"
+      description_en: "View a person's profile card in the organization without email, student number, or account status"
+      scope: organization
+      default_packs: [ADMIN, GESTOR, PROFESSOR, STUDENT]
+    - code: users.users.write
+      label: "Usuarios: dar de baja"
+      label_en: "Users: deactivate"
+      description: "Desactivar cuentas de personas de la organización"
+      description_en: "Deactivate the accounts of people in the organization"
+      scope: organization
+      default_packs: [ADMIN, GESTOR]
+    - code: users.users.create
+      label: "Usuarios: crear"
+      label_en: "Users: create"
+      description: "Crear cuentas de personas desde la administración"
+      description_en: "Create people's accounts from the administration"
+      scope: organization
+      default_packs: [ADMIN]
+      reason: "Only ADMIN could create people; GESTOR could only deactivate them"
+    - code: users.roles.write
+      label: "Roles: cambiar"
+      label_en: "Roles: change"
+      description: "Cambiar la etiqueta de rol de una persona"
+      description_en: "Change a person's role label"
+      scope: organization
+      default_packs: [ADMIN, GESTOR]
+    - code: users.whitelist.read
+      label: "Lista blanca: ver"
+      label_en: "Allowlist: view"
+      description: "Ver las personas habilitadas para registrarse"
+      description_en: "View the people enabled to register"
+      scope: organization
+      default_packs: [ADMIN, GESTOR]
+    - code: users.whitelist.write
+      label: "Lista blanca: editar"
+      label_en: "Allowlist: edit"
+      description: "Agregar y quitar personas de la lista blanca"
+      description_en: "Add and remove people from the allowlist"
+      scope: organization
+      default_packs: [ADMIN, GESTOR]
+    - code: users.whitelist-requests.write
+      label: "Solicitudes de alta: pedir"
+      label_en: "Enrollment requests: submit"
+      description: "Pedir que una persona sea habilitada en la lista blanca"
+      description_en: "Ask for a person to be enabled on the allowlist"
+      scope: organization
+      default_packs: [PROFESSOR]
+    - code: users.whitelist-requests.read
+      label: "Solicitudes de alta: ver"
+      label_en: "Enrollment requests: view"
+      description: "Ver las solicitudes de alta a la lista blanca"
+      description_en: "View the requests to add people to the allowlist"
+      scope: organization
+      default_packs: [ADMIN, GESTOR]
+    - code: users.whitelist-requests.resolve
+      label: "Solicitudes de alta: resolver"
+      label_en: "Enrollment requests: resolve"
+      description: "Aprobar o rechazar solicitudes de alta a la lista blanca"
+      description_en: "Approve or reject requests to add people to the allowlist"
+      scope: organization
+      default_packs: [ADMIN, GESTOR]
+      reason: "GESTOR and ADMIN resolve requests; PROFESSOR only creates them"
+    - code: users.staff-invitations.write
+      label: "Invitaciones de personal: administrar"
+      label_en: "Staff invitations: manage"
+      description: "Revocar y reenviar invitaciones de personal"
+      description_en: "Revoke and resend staff invitations"
+      scope: organization
+      default_packs: [ADMIN, GESTOR]
+    - code: users.invitations.write
+      label: "Invitaciones: revocar"
+      label_en: "Invitations: revoke"
+      description: "Revocar invitaciones pendientes"
+      description_en: "Revoke pending invitations"
+      scope: organization
+      default_packs: [ADMIN]
+    - code: users.access-history.read
+      label: "Historial de accesos: ver"
+      label_en: "Access history: view"
+      description: "Ver el historial de accesos de otra persona"
+      description_en: "View another person's access history"
+      scope: organization
+      default_packs: [ADMIN]
+    - code: users.audit.read
+      label: "Auditoría: ver"
+      label_en: "Audit: view"
+      description: "Consultar la auditoría de la organización"
+      description_en: "View the organization's audit log"
+      scope: organization
+      default_packs: [ADMIN]
+    - code: users.stats.read
+      label: "Estadísticas de usuarios: ver"
+      label_en: "User statistics: view"
+      description: "Ver totales agregados de las cuentas de la organización (por estado y rol, altas, actividad), sin datos de personas"
+      description_en: "View aggregate totals of the organization's accounts (by status and role, signups, activity), without personal data"
+      scope: organization
+      default_packs: [ADMIN, GESTOR]
+    - code: users.organization.read
+      label: "Organización: ver"
+      label_en: "Organization: view"
+      description: "Ver los datos y la configuración de la propia organización"
+      description_en: "View the data and settings of your own organization"
+      scope: organization
+      default_packs: [ADMIN]
+    - code: users.organization.write
+      label: "Organización: editar"
+      label_en: "Organization: edit"
+      description: "Editar los datos y la configuración de la propia organización"
+      description_en: "Edit the data and settings of your own organization"
+      scope: organization
+      default_packs: [ADMIN]
+    - code: users.pack.read
+      label: "Packs: ver"
+      label_en: "Packs: view"
+      description: "Ver los packs de permisos y su contenido"
+      description_en: "View the permission packs and their content"
+      scope: organization
+      default_packs: [ADMIN]
+    - code: users.pack.write
+      label: "Packs: crear y editar"
+      label_en: "Packs: create and edit"
+      description: "Crear, copiar y editar los packs de la organización"
+      description_en: "Create, copy and edit the organization's packs"
+      scope: organization
+      default_packs: [ADMIN]
+    - code: users.access.read
+      label: "Accesos: ver"
+      label_en: "Access: view"
+      description: "Ver los packs, permisos sueltos y denegados de una persona"
+      description_en: "View a person's packs, extra permissions and denials"
+      scope: organization
+      default_packs: [ADMIN]
+    - code: users.access.write
+      label: "Accesos: asignar"
+      label_en: "Access: assign"
+      description: "Asignar packs y agregar o quitar permisos sueltos y denegados"
+      description_en: "Assign packs and add or remove extra permissions and denials"
+      scope: organization
+      default_packs: [ADMIN]
+    - code: platform.organization.write
+      label: "Plataforma: gestionar organizaciones"
+      label_en: "Platform: manage organizations"
+      description: "Dar de alta y editar organizaciones"
+      description_en: "Create and edit organizations"
+      scope: platform
+      default_packs: [PLATFORM_SUPER_ADMIN]
+    - code: platform.organization.read
+      label: "Organizaciones: ver"
+      label_en: "Organizations: view"
+      description: "Consultar las organizaciones y el estado de cada una desde la plataforma"
+      description_en: "View the organizations and the status of each one from the platform"
+      scope: platform
+      default_packs: [PLATFORM_SUPER_ADMIN]
+    - code: platform.organization.suspend
+      label: "Organizaciones: suspender y reactivar"
+      label_en: "Organizations: suspend and reactivate"
+      description: "Suspender y reactivar una organización desde la plataforma"
+      description_en: "Suspend and reactivate an organization from the platform"
+      scope: platform
+      default_packs: [PLATFORM_SUPER_ADMIN]
+      reason: "Organization lifecycle actions require authority separate from creating or editing organizations"
+    - code: platform.access.read
+      label: "Plataforma: ver accesos"
+      label_en: "Platform: view access"
+      description: "Ver los packs, permisos sueltos y denegados de las cuentas de plataforma"
+      description_en: "View the packs, extra permissions and denials of platform accounts"
+      scope: platform
+      default_packs: [PLATFORM_SUPER_ADMIN]
+    - code: platform.access.write
+      label: "Plataforma: asignar accesos"
+      label_en: "Platform: assign access"
+      description: "Asignar packs y agregar o quitar permisos sueltos y denegados de las cuentas de plataforma"
+      description_en: "Assign packs and add or remove extra permissions and denials of platform accounts"
+      scope: platform
+      default_packs: [PLATFORM_SUPER_ADMIN]
+    - code: platform.pack.write
+      label: "Packs de plataforma: administrar"
+      label_en: "Platform packs: manage"
+      description: "Crear y editar los packs de permisos propios de la plataforma"
+      description_en: "Create and edit custom platform permission packs"
+      scope: platform
+      default_packs: [PLATFORM_SUPER_ADMIN]
+    - code: platform.base-packs.write
+      label: "Paquetes base: editar"
+      label_en: "Base packs: edit"
+      description: "Agregar y quitar permisos de los paquetes base de toda la plataforma"
+      description_en: "Add and remove permissions on the platform-wide base packs"
+      scope: platform
+      default_packs: [PLATFORM_SUPER_ADMIN]
+    - code: platform.account.read
+      label: "Cuentas de plataforma: ver"
+      label_en: "Platform accounts: view"
+      description: "Listar las cuentas de plataforma y consultar su estado"
+      description_en: "List platform accounts and check their status"
+      scope: platform
+      default_packs: [PLATFORM_SUPER_ADMIN]
+    - code: platform.account.write
+      label: "Cuentas de plataforma: gestionar"
+      label_en: "Platform accounts: manage"
+      description: "Crear, suspender y reactivar cuentas de plataforma"
+      description_en: "Create, suspend and reactivate platform accounts"
+      scope: platform
+      default_packs: [PLATFORM_SUPER_ADMIN]
+    - code: platform.support.write
+      label: "Plataforma: administrar soporte"
+      label_en: "Platform: manage support"
+      description: "Crear y revocar concesiones de acceso de soporte"
+      description_en: "Create and revoke support access grants"
+      scope: platform
+      default_packs: [PLATFORM_SUPER_ADMIN]
+    - code: platform.support.access
+      label: "Plataforma: usar soporte"
+      label_en: "Platform: use support"
+      description: "Usar el acceso de soporte temporal a una organización"
+      description_en: "Use temporary support access to an organization"
+      scope: platform
+      default_packs: [PLATFORM_SUPER_ADMIN]
+      reason: "Using a granted support session is separate from managing grants"
+    - code: platform.user-stats.read
+      label: "Plataforma: ver estadísticas de usuarios"
+      label_en: "Platform: view user statistics"
+      description: "Ver totales agregados de las cuentas de todas las organizaciones, sin datos de personas"
+      description_en: "View aggregate totals of the accounts of every organization, without personal data"
+      scope: platform
+      default_packs: [PLATFORM_SUPER_ADMIN]
+    - code: users.legal-terms.read
+      label: "Términos legales: consultar"
+      label_en: "Legal terms: view"
+      description: "Consultar el historial de aceptación y las versiones de términos legales."
+      description_en: "View the terms acceptance history and legal terms versions."
+      scope: platform
+      default_packs: [PLATFORM_SUPER_ADMIN]
+    - code: users.legal-terms.write
+      label: "Términos legales: administrar"
+      label_en: "Legal terms: manage"
+      description: "Crear, editar, programar y cancelar versiones de términos legales."
+      description_en: "Create, edit, schedule and cancel legal terms versions."
+      scope: platform
+      default_packs: [PLATFORM_SUPER_ADMIN]
+    - code: users.platform-settings.write
+      label: "Ajustes de plataforma: editar"
+      label_en: "Platform settings: manage"
+      description: "Consultar y actualizar los ajustes globales de la plataforma."
+      description_en: "View and update the platform-wide settings."
+      scope: platform
+      default_packs: [PLATFORM_SUPER_ADMIN]
   notifications-service:
     segment: notifications
     team: notifications
+    offers:
+    - notifications.mail.read
+    - notifications.render
+    - notifications.ia-calibration.write
     needs:
     - llm.moderation.decide
     - users.directory.search
     - users.identity.lookup
     - users.directory.by-ids
     - users.directory.active-ids
+    - users.authz.read
+    - accounting.account.read
+    - roadmap.health.read
+    - backoffice.parameters.read
+    - course.cohorts.read
+    - course.attendance.read
+    - course.parameters.read
+    organization_assert:
+      audiences:
+        llm-service: [llm.moderation.decide]
+        users-service:
+        - users.directory.search
+        - users.identity.lookup
+        - users.directory.by-ids
+        - users.directory.active-ids
+        accounting-service: [accounting.account.read]
+        roadmap-service: [roadmap.health.read]
+        backoffice-service: [backoffice.parameters.read]
+        course-service:
+        - course.cohorts.read
+        - course.attendance.read
+        - course.parameters.read
+    organization_exempt: [users.authz.read]
+    permissions:
+    - code: notifications.broadcast.write
+      label: "Enviar avisos manuales"
+      label_en: "Send manual notices"
+      description: "Enviar avisos manuales dentro de la organización."
+      description_en: "Send manual notices in the organization."
+      scope: organization
+      default_packs: [ADMIN, PROFESSOR]
+    - code: notifications.categories.write
+      label: "Administrar categorías"
+      label_en: "Manage categories"
+      description: "Administrar categorías en la plataforma."
+      description_en: "Manage categories on the platform."
+      scope: platform
+      default_packs: [PLATFORM_SUPER_ADMIN]
+    - code: notifications.chat-directory.read
+      label: "Buscar personas para chatear"
+      label_en: "Search people to chat with"
+      description: "Buscar personas de la organización para iniciar una conversación de chat."
+      description_en: "Search people in the organization to start a chat conversation."
+      scope: organization
+      default_packs: [ADMIN, PROFESSOR, STUDENT]
+      reason: "Chat people search is distinct from the support directory search and is open to every chat participant."
+    - code: notifications.chat.clear
+      label: "Vaciar mi vista de una conversación"
+      label_en: "Clear my view of a conversation"
+      description: "Vaciar la propia vista de una conversación de chat a partir de este momento."
+      description_en: "Clear one's own view of a chat conversation from now on."
+      scope: organization
+      default_packs: [ADMIN, GESTOR, PROFESSOR, STUDENT]
+      reason: "Clearing only hides history for the caller; it is distinct from moderation and retention."
+    - code: notifications.chat.use
+      label: "Chat: usar"
+      label_en: "Chat: use"
+      description: "Usar el chat: bloquear personas, armar grupos de amistad y gestionar solicitudes de mensaje."
+      description_en: "Use the chat: block people, manage friend groups and handle message requests."
+      reason: "Chat actions of people with chat access (students and professors), separate from the staff directory and moderation codes."
+      scope: organization
+      default_packs: [PROFESSOR, STUDENT]
+    - code: notifications.dead-letter.manage
+      label: "Cola de errores: gestionar"
+      label_en: "Dead letters: manage"
+      description: "Consultar y reprocesar los mensajes fallidos de la cola de errores de notificaciones."
+      description_en: "View and reprocess the failed messages in the notifications dead-letter queue."
+      reason: "Operating the dead-letter queue is an administrator task, separate from reading notifications."
+      scope: organization
+      default_packs: [ADMIN]
+    - code: notifications.directory.read
+      label: "Buscar usuarios (soporte)"
+      label_en: "Search users (support)"
+      description: "Buscar usuarios (soporte) dentro de la organización."
+      description_en: "Search users (support) in the organization."
+      scope: organization
+      default_packs: [ADMIN]
+    - code: notifications.external-group.manage
+      label: "Grupos externos: gestionar"
+      label_en: "External groups: manage"
+      description: "Consultar los cursos desde los que se puede invitar a grupos externos de chat."
+      description_en: "View the courses from which external chat groups can be invited."
+      reason: "Inviting external chat groups is limited to staff, separate from the chat directory."
+      scope: organization
+      default_packs: [ADMIN, PROFESSOR]
+    - code: notifications.ia-governance.acknowledge
+      label: "Alertas de gobernanza IA: marcar atendidas"
+      label_en: "AI governance alerts: acknowledge"
+      description: "Marcar alertas de gobernanza IA como atendidas dentro de la organización."
+      description_en: "Acknowledge AI governance alerts in the organization."
+      scope: organization
+      default_packs: [ADMIN, PROFESSOR]
+      reason: "Acknowledging a governance alert is a state-changing action distinct from reading it."
+    - code: notifications.ia-governance.read
+      label: "Ver alertas de gobernanza IA"
+      label_en: "View AI governance alerts"
+      description: "Ver alertas de gobernanza IA dentro de la organización."
+      description_en: "View AI governance alerts in the organization."
+      scope: organization
+      default_packs: [ADMIN, PROFESSOR]
+    - code: notifications.mail-log.read
+      label: "Ver bitácora de mail"
+      label_en: "View mail log"
+      description: "Consultar el registro de correos enviados dentro de la organización."
+      description_en: "View the mail log in the organization."
+      scope: organization
+      default_packs: [ADMIN]
+    - code: notifications.moderation-history.read
+      label: "Ver historial de moderación"
+      label_en: "View moderation history"
+      description: "Consultar el historial de moderación de chat de la organización."
+      description_en: "View the chat moderation history of the organization."
+      scope: organization
+      default_packs: [ADMIN, GESTOR]
+      reason: "The history spans past incidents, blocked messages and appeals, and every read is audited."
+    - code: notifications.moderation.read
+      label: "Ver incidentes de moderación"
+      label_en: "View moderation incidents"
+      description: "Ver incidentes de moderación dentro de la organización."
+      description_en: "View moderation incidents in the organization."
+      scope: organization
+      default_packs: [ADMIN, GESTOR, PROFESSOR]
+    - code: notifications.retention.write
+      label: "Retención: administrar decisiones"
+      label_en: "Retention: manage decisions"
+      description: "Extender o anonimizar lotes de retención."
+      description_en: "Extend or anonymize retention batches."
+      scope: organization
+      default_packs: [ADMIN]
+    - code: notifications.support.manage
+      label: "Gestionar salas de soporte"
+      label_en: "Manage support rooms"
+      description: "Gestionar salas de soporte dentro de la organización."
+      description_en: "Manage support rooms in the organization."
+      scope: organization
+      default_packs: [ADMIN]
+      reason: "Opening an administrative support room is distinct from ordinary student conversations."
+    - code: notifications.teacher-panel.read
+      label: "Panel docente de notificaciones: ver"
+      label_en: "Notifications teacher panel: view"
+      description: "Ver el panel docente de notificaciones de los cursos de la organización."
+      description_en: "View the notifications teacher panel of the organization's courses."
+      scope: organization
+      default_packs: [ADMIN, PROFESSOR]
+    - code: notifications.templates.write
+      label: "Plantillas de avisos: administrar"
+      label_en: "Notification templates: manage"
+      description: "Administrar plantillas de avisos en la plataforma."
+      description_en: "Manage notification templates on the platform."
+      scope: platform
+      default_packs: [PLATFORM_SUPER_ADMIN]
+    - code: notifications.triggers.write
+      label: "Disparadores de avisos: administrar"
+      label_en: "Notification triggers: manage"
+      description: "Administrar disparadores de avisos en la plataforma."
+      description_en: "Manage notification triggers on the platform."
+      scope: platform
+      default_packs: [PLATFORM_SUPER_ADMIN]
 
+    - code: notifications.chat-history.read
+      label: "Chat: ver historial de conversación"
+      label_en: "Chat: view conversation history"
+      description: "Consultar el historial de una conversación propia o accesible por membresía."
+      description_en: "View a conversation history available to the caller through membership or ownership."
+      scope: organization
+      default_packs: [ADMIN, GESTOR, PROFESSOR, STUDENT]
+    - code: notifications.course-room.reconcile
+      label: "Salas de curso: reconciliar"
+      label_en: "Course rooms: reconcile"
+      description: "Reconciliar las salas de chat de cursos con las cohortes y membresías activas."
+      description_en: "Reconcile course chat rooms with active cohorts and memberships."
+      scope: organization
+      default_packs: [ADMIN]
+      reason: "Develop restringe la reconciliación administrativa a ADMIN."
+    - code: notifications.poll-voters.read
+      label: "Encuestas de chat: ver votantes"
+      label_en: "Chat polls: view voters"
+      description: "Consultar la identidad de quienes votaron en encuestas del chat como personal docente."
+      description_en: "View the identities of chat poll voters as teaching staff."
+      scope: organization
+      default_packs: [ADMIN, PROFESSOR]
+    - code: notifications.retained-chat.read
+      label: "Chat retenido: ver"
+      label_en: "Retained chat: view"
+      description: "Consultar el estado de retención de un canal como ADMIN o profesor titular del curso."
+      description_en: "View a channel's retention status as an administrator or its course professor."
+      scope: organization
+      default_packs: [ADMIN, PROFESSOR]
+    - code: notifications.retention.read
+      label: "Retención: ver historial"
+      label_en: "Retention: view history"
+      description: "Consultar historiales académicos retenidos o archivados como administrador."
+      description_en: "View retained or archived academic histories as an administrator."
+      scope: organization
+      default_packs: [ADMIN]
+
+    - code: notifications.challenge-publish.write
+      label: "Notificaciones de desafíos: publicar"
+      label_en: "Challenge notifications: publish"
+      description: "Publicar una notificación de desafío como profesor titular."
+      description_en: "Publish a challenge notification as its assigned professor."
+      scope: organization
+      default_packs: [PROFESSOR]
+
+    - code: notifications.participant-directory.read
+      label: "Directorio de participantes: consultar"
+      label_en: "Participant directory: view"
+      description: "Consultar el directorio de participantes del chat como estudiante o profesor."
+      description_en: "View the chat participant directory as a student or professor."
+      scope: organization
+      default_packs: [PROFESSOR, STUDENT]
+
+    - code: notifications.chat-broadcast.write
+      label: "Chat: enviar difusión"
+      label_en: "Chat: send broadcast"
+      description: "Enviar difusiones de chat como personal docente o administrador."
+      description_en: "Send chat broadcasts as teaching staff or an administrator."
+      scope: organization
+      default_packs: [ADMIN, PROFESSOR]
 services:
   course-service:
     segment: course
@@ -22,6 +528,7 @@ services:
     database: postgres
     offers:
     - course.cohorts.read
+    - course.git-config.read
     - course.enrollment.read
     - course.sections.read
     - course.contents.read
@@ -30,6 +537,7 @@ services:
     - course.restrictions.read
     - course.teaching-membership.read
     - course.parameters.read
+    - course.attendance.read
     needs:
     - users.profile.read
     - users.roster.read
@@ -39,6 +547,339 @@ services:
     - llm.calibration.read
     - backoffice.parameters.read
     - practical-challenge.github.installation.verify
+    - users.authz.read
+    - users.directory.search
+    organization_assert:
+      audiences:
+        users-service:
+        - users.profile.read
+        - users.roster.read
+        - users.attendance-device.read
+        - users.directory.search
+        engine-challenge-service: [attempts.open.read]
+        llm-service:
+        - llm.evaluation.pending.read
+        - llm.calibration.read
+        backoffice-service: [backoffice.parameters.read]
+        practical-challenge-service: [practical-challenge.github.installation.verify]
+    organization_exempt: [users.authz.read]
+    permissions:
+    - code: course.attendances.read
+      label: "Ver asistencia"
+      label_en: "View attendance"
+      description: "Consultar las clases y los registros de asistencia de la organización."
+      description_en: "View the organization's attendance classes and records."
+      scope: organization
+      default_packs: [GESTOR, PROFESSOR, ADMIN]
+    - code: course.attendance.self
+      label: "Registrar mi asistencia"
+      label_en: "Check in"
+      description: "Registrar la asistencia de la propia cuenta."
+      description_en: "Record attendance for the caller's own account."
+      scope: organization
+      default_packs: [STUDENT, ADMIN]
+      reason: "Students check in for themselves while instructors manage attendance."
+    - code: course.attendance.write
+      label: "Tomar/modificar asistencia"
+      label_en: "Record attendance"
+      description: "Crear y administrar clases, estados y registros de asistencia."
+      description_en: "Create and manage attendance classes, statuses, and records."
+      scope: organization
+      default_packs: [GESTOR, PROFESSOR, ADMIN]
+    - code: course.cohort.configure
+      label: "Configurar parámetros de cohorte"
+      label_en: "Configure cohort parameters"
+      description: "Configurar los parámetros de las cohortes de la organización."
+      description_en: "Configure the organization's cohort parameters."
+      reason: "Cohort parameter configuration is distinct from cohort lifecycle management."
+      scope: organization
+      default_packs: [GESTOR, PROFESSOR, STUDENT, ADMIN]
+    - code: course.cohort.read
+      label: "Ver cursos (cohortes)"
+      label_en: "View cohorts"
+      description: "Consultar las cohortes disponibles en la organización."
+      description_en: "View the cohorts available in the organization."
+      scope: organization
+      default_packs: [ADMIN, GESTOR, PROFESSOR, STUDENT]
+    - code: course.cohort.write
+      label: "Gestionar cohortes"
+      label_en: "Manage cohorts"
+      description: "Crear, editar, activar y archivar cohortes de la organización."
+      description_en: "Create, edit, activate, and archive the organization's cohorts."
+      scope: organization
+      default_packs: [GESTOR, PROFESSOR, STUDENT, ADMIN]
+    - code: course.content.read
+      label: "Ver contenido"
+      label_en: "View content"
+      description: "Consultar contenidos de cursos de la organización."
+      description_en: "View course content in the organization."
+      scope: organization
+      default_packs: [ADMIN, GESTOR, PROFESSOR, STUDENT]
+    - code: course.content.write
+      label: "Editar contenido"
+      label_en: "Edit content"
+      description: "Crear, modificar y administrar contenidos de cursos."
+      description_en: "Create, update, and manage course content."
+      scope: organization
+      default_packs: [GESTOR, PROFESSOR, ADMIN]
+    - code: course.interactive-html.write
+      label: "Publicar HTML interactivo"
+      label_en: "Publish interactive HTML"
+      description: "Publicar actividades HTML autocontenidas con JavaScript dentro de un visor aislado."
+      description_en: "Publish self-contained HTML activities with JavaScript in an isolated viewer."
+      reason: "Executing user-provided scripts requires an explicit organization-level grant in addition to course content write access."
+      scope: organization
+      default_packs: [ADMIN]
+    - code: course.course-base.read
+      label: "Ver materias"
+      label_en: "View subjects"
+      description: "Consultar las materias de la organización."
+      description_en: "View the organization's subjects."
+      scope: organization
+      default_packs: [ADMIN, GESTOR, PROFESSOR]
+    - code: course.course-base.write
+      label: "Gestionar materias"
+      label_en: "Manage subjects"
+      description: "Crear y administrar las materias de la organización."
+      description_en: "Create and manage the organization's subjects."
+      scope: organization
+      default_packs: [ADMIN, GESTOR, PROFESSOR]
+    - code: course.enrollment.self
+      label: "Inscribirse con código"
+      label_en: "Self-enroll with code"
+      description: "Inscribirse en un curso con un código propio."
+      description_en: "Enroll in a course using a code."
+      reason: "A learner may enroll themself with a code, separate from staff enrollment management."
+      scope: organization
+      default_packs: [STUDENT, ADMIN]
+    - code: course.enrollment.write
+      label: "Gestionar matrículas y padrón"
+      label_en: "Manage enrollments and roster"
+      description: "Administrar matrículas y padrones de la organización."
+      description_en: "Manage the organization's enrollments and rosters."
+      scope: organization
+      default_packs: [GESTOR, PROFESSOR, ADMIN]
+    - code: course.enrollments.read
+      label: "Ver matrículas"
+      label_en: "View enrollments"
+      description: "Consultar las matrículas de los cursos de la organización."
+      description_en: "View course enrollments in the organization."
+      scope: organization
+      default_packs: [ADMIN, GESTOR, PROFESSOR, STUDENT]
+    - code: course.git-installation.write
+      label: "Instalar GitHub en una cohorte"
+      label_en: "Install GitHub on a cohort"
+      description: "Iniciar la instalación de la integración con GitHub de una cohorte."
+      description_en: "Start the GitHub integration installation of a cohort."
+      scope: organization
+      default_packs: [GESTOR, PROFESSOR, ADMIN]
+    - code: course.groups.write
+      label: "Gestionar grupos"
+      label_en: "Manage groups"
+      description: "Crear y administrar grupos de participantes en cursos."
+      description_en: "Create and manage participant groups in courses."
+      scope: organization
+      default_packs: [GESTOR, PROFESSOR, ADMIN]
+    - code: course.institution.read
+      label: "Consultar instituciones"
+      label_en: "Look up institutions"
+      description: "Buscar instituciones de la organización por nombre."
+      description_en: "Look up the organization's institutions by name."
+      scope: organization
+      default_packs: [ADMIN, GESTOR, PROFESSOR]
+    - code: course.institution.write
+      label: "Gestionar instituciones"
+      label_en: "Manage institutions"
+      description: "Crear y administrar las instituciones de la organización."
+      description_en: "Create and manage the organization's institutions."
+      scope: organization
+      default_packs: [ADMIN, GESTOR]
+    - code: course.invitations.read
+      label: "Ver invitaciones"
+      label_en: "View invitations"
+      description: "Consultar el resumen, el informe y la descarga de invitaciones de una cohorte."
+      description_en: "View the summary, report and download of a cohort's invitations."
+      scope: organization
+      default_packs: [ADMIN, GESTOR, PROFESSOR]
+    - code: course.invitations.write
+      label: "Gestionar invitaciones"
+      label_en: "Manage invitations"
+      description: "Enviar y reenviar las invitaciones pendientes de una cohorte."
+      description_en: "Send and resend the pending invitations of a cohort."
+      scope: organization
+      default_packs: [GESTOR, PROFESSOR, ADMIN]
+    - code: course.professor-invitation.write
+      label: "Invitar docentes a una cohorte"
+      label_en: "Invite professors to a cohort"
+      description: "Invitar a un docente a una cohorte de la organización."
+      description_en: "Invite a professor to a cohort of the organization."
+      scope: organization
+      default_packs: [GESTOR, ADMIN]
+    - code: course.progress.self
+      label: "Ver/registrar mi avance"
+      label_en: "Own progress"
+      description: "Consultar y registrar el avance de la propia cuenta."
+      description_en: "View and record the caller's own progress."
+      reason: "People may view and record their own progress separately from staff-managed course progress."
+      scope: organization
+      default_packs: [STUDENT, ADMIN]
+    - code: course.stats.read
+      label: "Estadísticas de cursos: ver"
+      label_en: "Course statistics: view"
+      description: "Ver totales agregados de las cohortes de la organización (por estado, matrículas, docentes), sin datos de personas"
+      description_en: "View aggregate totals of the organization's cohorts (by status, enrollments, professors), without personal data"
+      reason: "Organization-wide dashboard totals for administrators and managers, narrower than the staff course.enrollments.read."
+      scope: organization
+      default_packs: [ADMIN, GESTOR]
+    - code: course.surveys.read
+      label: "Encuestas: ver"
+      label_en: "Surveys: view"
+      description: "Ver los resultados, comentarios y plantillas de las encuestas de las cohortes."
+      description_en: "View the results, comments and templates of the cohort surveys."
+      scope: organization
+      default_packs: [ADMIN, GESTOR, PROFESSOR]
+    - code: course.surveys.respond
+      label: "Encuestas: responder"
+      label_en: "Surveys: respond"
+      description: "Ver y responder las encuestas pendientes de la propia cuenta."
+      description_en: "View and answer the caller's own pending surveys."
+      reason: "A learner answers their own surveys, separate from the staff that reads the results."
+      scope: organization
+      default_packs: [STUDENT, ADMIN]
+    - code: course.surveys.write
+      label: "Encuestas: gestionar"
+      label_en: "Surveys: manage"
+      description: "Administrar plantillas de encuestas, asignarlas a cohortes y cerrar encuestas."
+      description_en: "Manage survey templates, assign them to cohorts and close surveys."
+      scope: organization
+      default_packs: [ADMIN, GESTOR]
+    - code: course.memberships.replay
+      label: "Membresías: reproyectar"
+      label_en: "Memberships: replay projection"
+      description: "Reproyectar las membresías docentes y estudiantiles vigentes de la organización."
+      description_en: "Replay the organization's active professor and student memberships projection."
+      scope: organization
+      default_packs: [GESTOR, ADMIN]
+      reason: "El replay organizacional de membresías corresponde a GESTOR en develop."
+    - code: course.surveys.resend
+      label: "Encuestas: reenviar resumen"
+      label_en: "Surveys: resend summary"
+      description: "Reenviar el resumen de una encuesta de cohorte cerrada."
+      description_en: "Resend the summary for a closed cohort survey."
+      scope: organization
+      default_packs: [ADMIN]
+      reason: "Solo ADMIN puede reenviar el resumen; GESTOR puede escribir encuestas, pero no realizar este reenvío."
+    - code: course.cohort-creation.write
+      label: "Cohortes: crear"
+      label_en: "Cohorts: create"
+      description: "Crear cohortes de la organización."
+      description_en: "Create cohorts of the organization."
+      scope: organization
+      default_packs: [GESTOR, PROFESSOR, ADMIN]
+    - code: course.cohort-git.read
+      label: "Cohortes: ver configuración Git"
+      label_en: "Cohorts: view Git configuration"
+      description: "Consultar la configuración Git de una cohorte."
+      description_en: "Read the Git configuration of a cohort."
+      scope: organization
+      default_packs: [ADMIN, GESTOR, PROFESSOR]
+    - code: course.cohort-parameters.read
+      label: "Cohortes: ver parámetros"
+      label_en: "Cohorts: view parameters"
+      description: "Consultar los parámetros configurables de una cohorte."
+      description_en: "Read the configurable parameters of a cohort."
+      scope: organization
+      default_packs: [ADMIN, GESTOR, PROFESSOR, STUDENT]
+    - code: course.cohort-professors.read
+      label: "Cohortes: ver docentes"
+      label_en: "Cohorts: view professors"
+      description: "Consultar los docentes asignados a una cohorte."
+      description_en: "Read the professors assigned to a cohort."
+      scope: organization
+      default_packs: [ADMIN, GESTOR]
+    - code: course.cohort-summary.read
+      label: "Cohortes: ver resumen"
+      label_en: "Cohorts: view summary"
+      description: "Consultar los contadores del resumen de una cohorte."
+      description_en: "Read the summary counters of one cohort."
+      scope: organization
+      default_packs: [ADMIN, GESTOR, PROFESSOR]
+    - code: course.content-audit.read
+      label: "Contenido: auditoría de restricciones y materiales"
+      label_en: "Content: restrictions and materials audit"
+      description: "Consultar restricciones de actividades y cohortes y el lote de materiales."
+      description_en: "Read activity and cohort restrictions and the material batch."
+      scope: organization
+      default_packs: [ADMIN]
+    - code: course.content-repository.write
+      label: "Contenido: actualizar repositorio"
+      label_en: "Content: refresh repository"
+      description: "Actualizar el repositorio de contenidos de una cohorte."
+      description_en: "Refresh the content repository of a cohort."
+      scope: organization
+      default_packs: [ADMIN, GESTOR, PROFESSOR, STUDENT]
+    - code: course.effective-restrictions.read
+      label: "Secciones: ver restricciones efectivas"
+      label_en: "Sections: view effective restrictions"
+      description: "Consultar las restricciones efectivas de una sección."
+      description_en: "Read the effective restrictions of a section."
+      scope: organization
+      default_packs: [ADMIN, GESTOR, PROFESSOR]
+    - code: course.section-settings.write
+      label: "Secciones: editar configuración y restricciones"
+      label_en: "Sections: edit settings and restrictions"
+      description: "Modificar la configuración y las restricciones de una sección."
+      description_en: "Modify the settings and restrictions of a section."
+      scope: organization
+      default_packs: [ADMIN, GESTOR, PROFESSOR, STUDENT]
+    - code: course.section-availabilities.replay
+      label: "Secciones: reenviar disponibilidad"
+      label_en: "Sections: replay availability"
+      description: "Reenviar a Kafka las ventanas de disponibilidad de secciones activas."
+      description_en: "Replay the active section availability windows to Kafka."
+      reason: "Replaying events is an administrative operation, distinct from reading or writing sections."
+      scope: organization
+      default_packs: [GESTOR, ADMIN]
+    - code: course.cohort-scope.read
+      label: "Cohortes: alcance de lectura global"
+      label_en: "Cohorts: organization-wide read scope"
+      description: "Consultar cualquier cohorte activa de la organizacion."
+      description_en: "Read any active cohort in the organization."
+      scope: organization
+      default_packs: [ADMIN]
+      reason: "Global cohort access is separate from an operation permission."
+    - code: course.cohort-management.write
+      label: "Cohortes: gestion global de personas y grupos"
+      label_en: "Cohorts: organization-wide roster and group management"
+      description: "Gestionar personas, roles y grupos de cualquier cohorte."
+      description_en: "Manage participants, roles, and groups in any cohort."
+      scope: organization
+      default_packs: [GESTOR, ADMIN]
+      reason: "Cohort-wide roster and group management is separate from course content authoring."
+    - code: course.cohort-content.write
+      label: "Cohortes: escritura global de contenido"
+      label_en: "Cohorts: organization-wide content write scope"
+      description: "Editar contenido y restricciones sin asignacion docente en la cohorte."
+      description_en: "Edit content and restrictions without a teaching assignment in the cohort."
+      scope: organization
+      default_packs: [ADMIN]
+      reason: "Organization-wide authoring is reserved for administrators and does not grant GESTOR content access."
+    - code: course.cohort-lifecycle.write
+      label: "Cohortes: ciclo de vida global"
+      label_en: "Cohorts: organization-wide lifecycle management"
+      description: "Activar y desactivar cohortes sin asignacion docente."
+      description_en: "Activate and deactivate cohorts without a teaching assignment."
+      scope: organization
+      default_packs: [GESTOR, ADMIN]
+      reason: "Preserves GESTOR lifecycle scope and grants it to ADMIN."
+    - code: course.cohort-archive.write
+      label: "Cohortes: archivar sin asignacion"
+      label_en: "Cohorts: archive without an assignment"
+      description: "Archivar una cohorte sin asignacion docente activa."
+      description_en: "Archive a cohort without an active teaching assignment."
+      scope: organization
+      default_packs: [ADMIN]
+      reason: "Archiving an unassigned cohort is a distinct administrative capability."
   llm-service:
     segment: llm
     port: 8084
@@ -47,10 +888,14 @@ services:
     offers:
     - llm.golden-set.manage
     - llm.generator.manage
+    - llm.credit-purchase.manage
+    - llm.credit-pool.manage
     - llm.rubric-template.manage
     - llm.institutional-calibration.manage
+    - llm.model-assignment.manage
     - llm.tutor.interact
     - llm.inference.invoke
+    - llm.assistant.step
     - llm.rag.query
     - llm.moderation.decide
     - llm.open-answer.grade
@@ -59,6 +904,461 @@ services:
     needs:
     - course.enrollment.read
     - course.activities.read
+    - course.sections.read
+    - course.restrictions.read
+    - backoffice.parameters.read
+    - users.authz.read
+    - accounting.account.read
+    organization_assert:
+      audiences:
+        course-service:
+        - course.enrollment.read
+        - course.activities.read
+        - course.sections.read
+        - course.restrictions.read
+        backoffice-service: [backoffice.parameters.read]
+        accounting-service: [accounting.account.read]
+    organization_exempt: [users.authz.read]
+    permissions:
+    - code: llm.budget.read
+      label: "Presupuesto de IA: ver"
+      label_en: "AI budget: view"
+      description: "Consultar el presupuesto de IA dentro de la organización."
+      description_en: "View the AI budget in the organization."
+      scope: organization
+      default_packs: [ADMIN, GESTOR, PROFESSOR]
+    - code: llm.my-budget.read
+      label: "Mi presupuesto de IA: ver"
+      label_en: "My AI budget: view"
+      description: "El estudiante consulta su propio saldo y créditos de IA."
+      description_en: "The student reads their own AI balance and credits."
+      scope: organization
+      default_packs: [STUDENT]
+    - code: llm.budget.write
+      label: "Presupuesto de IA: administrar"
+      label_en: "AI budget: manage"
+      description: "Administrar el presupuesto de IA dentro de la organización."
+      description_en: "Manage the AI budget in the organization."
+      scope: organization
+      default_packs: [ADMIN, GESTOR, PROFESSOR]
+    - code: llm.calibrations.read
+      label: "Calibraciones: ver"
+      label_en: "Calibrations: view"
+      description: "Ver calibraciones dentro de la organización."
+      description_en: "View calibrations in the organization."
+      scope: organization
+      default_packs: [ADMIN, GESTOR, PROFESSOR]
+    - code: llm.calibration.write
+      label: "Calibraciones: administrar"
+      label_en: "Calibrations: manage"
+      description: "Administrar calibraciones dentro de la organización."
+      description_en: "Manage calibrations in the organization."
+      scope: organization
+      default_packs: [ADMIN, GESTOR, PROFESSOR]
+    - code: llm.catalog.read
+      label: "Catálogos IA: ver"
+      label_en: "AI catalogs: view"
+      description: "Consultar los catálogos de IA de la plataforma."
+      description_en: "View the platform's AI catalogs."
+      scope: organization
+      default_packs: [ADMIN]
+    - code: llm.catalog.write
+      label: "Catálogos IA: administrar"
+      label_en: "AI catalogs: manage"
+      description: "Administrar los catálogos de IA de la plataforma."
+      description_en: "Manage the platform's AI catalogs."
+      scope: organization
+      default_packs: [ADMIN]
+    - code: llm.consumption.read
+      label: "Consumo global: ver"
+      label_en: "Global usage: view"
+      description: "Consultar el consumo global de IA en la plataforma."
+      description_en: "View global AI usage on the platform."
+      scope: organization
+      default_packs: [ADMIN]
+    - code: llm.consumption.write
+      label: "Consumo global: administrar"
+      label_en: "Global usage: manage"
+      description: "Administrar los límites de consumo global de IA."
+      description_en: "Manage global AI usage limits."
+      scope: organization
+      default_packs: [ADMIN]
+    - code: llm.conversation.read
+      label: "Conversaciones: ver"
+      label_en: "Conversations: view"
+      description: "Ver conversaciones dentro de la organización."
+      description_en: "View conversations in the organization."
+      scope: organization
+      default_packs: [ADMIN, PROFESSOR, STUDENT]
+    - code: llm.conversation.write
+      label: "Tutor: interactuar"
+      label_en: "Tutor: interact"
+      description: "Interactuar con el tutor dentro de la organización."
+      description_en: "Interact with the tutor in the organization."
+      scope: organization
+      default_packs: [ADMIN, PROFESSOR, STUDENT]
+    - code: llm.evaluation.appeal
+      label: "Evaluaciones: apelar"
+      label_en: "Evaluations: appeal"
+      description: "Apelar evaluaciones dentro de la organización."
+      description_en: "Appeal evaluations in the organization."
+      scope: organization
+      default_packs: [STUDENT]
+      reason: "Appealing an evaluation is distinct from reading or correcting it."
+    - code: llm.evaluation.read
+      label: "Evaluaciones: ver"
+      label_en: "Evaluations: view"
+      description: "Ver evaluaciones dentro de la organización."
+      description_en: "View evaluations in the organization."
+      scope: organization
+      default_packs: [ADMIN, GESTOR, PROFESSOR]
+    - code: llm.my-evaluation.read
+      label: "Mi evaluación: ver"
+      label_en: "My evaluation: view"
+      description: "El estudiante consulta la evaluación de sus propios intentos."
+      description_en: "The student reads the evaluation of their own attempts."
+      scope: organization
+      default_packs: [STUDENT]
+    - code: llm.evaluation.write
+      label: "Evaluaciones: corregir"
+      label_en: "Evaluations: correct"
+      description: "Corregir evaluaciones dentro de la organización."
+      description_en: "Correct evaluations in the organization."
+      scope: organization
+      default_packs: [ADMIN, GESTOR, PROFESSOR]
+    - code: llm.generation.read
+      label: "Generación: ver"
+      label_en: "Generation: view"
+      description: "Ver generación dentro de la organización."
+      description_en: "View generation in the organization."
+      scope: organization
+      default_packs: [ADMIN, PROFESSOR]
+    - code: llm.generation.write
+      label: "Generación: administrar"
+      label_en: "Generation: manage"
+      description: "Administrar generación dentro de la organización."
+      description_en: "Manage generation in the organization."
+      scope: organization
+      default_packs: [ADMIN, PROFESSOR]
+    - code: llm.golden-set.read
+      label: "Casos de referencia: ver"
+      label_en: "Golden sets: view"
+      description: "Ver casos de referencia dentro de la organización."
+      description_en: "View golden sets in the organization."
+      scope: organization
+      default_packs: [ADMIN, GESTOR, PROFESSOR]
+    - code: llm.golden-set.write
+      label: "Casos de referencia: editar"
+      label_en: "Golden sets: edit"
+      description: "Editar casos de referencia dentro de la organización."
+      description_en: "Edit golden sets in the organization."
+      scope: organization
+      default_packs: [ADMIN, GESTOR, PROFESSOR]
+    - code: llm.moderation.read
+      label: "Moderación IA: ver"
+      label_en: "AI moderation: view"
+      description: "Ver moderación IA dentro de la organización."
+      description_en: "View AI moderation in the organization."
+      scope: organization
+      default_packs: [ADMIN]
+    - code: llm.moderation.write
+      label: "Moderación IA: resolver"
+      label_en: "AI moderation: resolve"
+      description: "Resolver casos de moderación IA dentro de la organización."
+      description_en: "Resolve AI moderation cases in the organization."
+      scope: organization
+      default_packs: [ADMIN]
+    - code: llm.policy.read
+      label: "Políticas IA: ver"
+      label_en: "AI policies: view"
+      description: "Consultar las políticas de IA de la plataforma."
+      description_en: "View the platform's AI policies."
+      scope: organization
+      default_packs: [ADMIN]
+    - code: llm.policy.write
+      label: "Políticas IA: administrar"
+      label_en: "AI policies: manage"
+      description: "Administrar las políticas de IA de la plataforma."
+      description_en: "Manage the platform's AI policies."
+      scope: organization
+      default_packs: [ADMIN]
+    - code: llm.provider-credential.read
+      label: "Credenciales de proveedor: ver"
+      label_en: "Provider credentials: view"
+      description: "Ver credenciales de proveedor dentro de la organización."
+      description_en: "View provider credentials in the organization."
+      scope: organization
+      default_packs: [ADMIN, GESTOR, PROFESSOR]
+    - code: llm.provider-credential.write
+      label: "Credenciales de proveedor: administrar"
+      label_en: "Provider credentials: manage"
+      description: "Administrar credenciales de proveedor dentro de la organización."
+      description_en: "Manage provider credentials in the organization."
+      scope: organization
+      default_packs: [ADMIN, GESTOR, PROFESSOR]
+    - code: llm.provider.read
+      label: "Proveedores globales: ver"
+      label_en: "Global providers: view"
+      description: "Consultar los proveedores de IA configurados en la plataforma."
+      description_en: "View the AI providers configured on the platform."
+      scope: organization
+      default_packs: [ADMIN]
+    - code: llm.provider.write
+      label: "Proveedores globales: administrar"
+      label_en: "Global providers: manage"
+      description: "Administrar los proveedores de IA de la plataforma."
+      description_en: "Manage the platform's AI providers."
+      scope: organization
+      default_packs: [ADMIN]
+    - code: llm.rag.read
+      label: "Material IA: consultar"
+      label_en: "AI materials: query"
+      description: "Consultar materiales de IA dentro de la organización."
+      description_en: "Query AI materials in the organization."
+      scope: organization
+      default_packs: [ADMIN, GESTOR, PROFESSOR]
+    - code: llm.rag.write
+      label: "Material IA: administrar"
+      label_en: "AI materials: manage"
+      description: "Administrar materiales de IA dentro de la organización."
+      description_en: "Manage AI materials in the organization."
+      scope: organization
+      default_packs: [ADMIN, GESTOR, PROFESSOR]
+    - code: llm.rubric.read
+      label: "Rúbricas: ver"
+      label_en: "Rubrics: view"
+      description: "Ver rúbricas dentro de la organización."
+      description_en: "View rubrics in the organization."
+      scope: organization
+      default_packs: [ADMIN, GESTOR, PROFESSOR]
+    - code: llm.rubric.write
+      label: "Rúbricas: editar"
+      label_en: "Rubrics: edit"
+      description: "Editar rúbricas dentro de la organización."
+      description_en: "Edit rubrics in the organization."
+      scope: organization
+      default_packs: [ADMIN, GESTOR, PROFESSOR]
+    - code: llm.skill.read
+      label: "Habilidades evaluadoras: ver"
+      label_en: "Evaluator skills: view"
+      description: "Ver habilidades evaluadoras dentro de la organización."
+      description_en: "View evaluator skills in the organization."
+      scope: organization
+      default_packs: [ADMIN, GESTOR, PROFESSOR]
+    - code: llm.skill.write
+      label: "Habilidades evaluadoras: administrar"
+      label_en: "Evaluator skills: manage"
+      description: "Administrar habilidades evaluadoras dentro de la organización."
+      description_en: "Manage evaluator skills in the organization."
+      scope: organization
+      default_packs: [ADMIN, GESTOR, PROFESSOR]
+    - code: llm.budget-admin.write
+      label: "Presupuesto de IA: fijar el total"
+      label_en: "AI budget: set the total"
+      description: "Fijar el presupuesto total de IA de un curso, solo administración."
+      description_en: "Set the total AI budget of a course, administration only."
+      scope: organization
+      default_packs: [ADMIN]
+    - code: llm.funding-admin.write
+      label: "Aportes de IA: aporte institucional"
+      label_en: "AI contributions: institutional contribution"
+      description: "Registrar el aporte institucional al fondo de créditos de IA de un curso, solo administración. Requiere además «Presupuesto de IA: fijar el total»."
+      description_en: "Record the institutional contribution to a course's AI credit fund, administration only. Also requires \"AI budget: set the total\"."
+      scope: organization
+      default_packs: [ADMIN]
+    - code: llm.funding-backing.write
+      label: "Respaldo de aportes de IA: administrar"
+      label_en: "AI contribution backing: manage"
+      description: "Congelar, reactivar y sustituir el respaldo de los aportes al fondo de créditos de IA, solo administración. Requiere además «Presupuesto de IA: fijar el total»."
+      description_en: "Freeze, reactivate and replace the backing of AI credit fund contributions, administration only. Also requires \"AI budget: set the total\"."
+      scope: organization
+      default_packs: [ADMIN]
+    - code: llm.funding-limits.write
+      label: "Límites de aportes de IA: administrar"
+      label_en: "AI contribution limits: manage"
+      description: "Fijar los límites de aporte por curso y por grupo de respaldo, solo administración. Requiere además «Presupuesto de IA: fijar el total»."
+      description_en: "Set the contribution limits per course and per backing group, administration only. Also requires \"AI budget: set the total\"."
+      scope: organization
+      default_packs: [ADMIN]
+    - code: llm.funding-origin.read
+      label: "Origen de los fondos de IA: ver"
+      label_en: "AI fund origin: view"
+      description: "Ver de dónde provienen los fondos de IA de cualquier curso de la organización: aportes institucionales y docentes, y límites de aporte. Solo administración. Requiere además «Presupuesto de IA: ver»."
+      description_en: "See where the AI funds of any course of the organization come from: institutional and teacher contributions, and contribution limits. Administration only. Also requires \"AI budget: view\"."
+      scope: organization
+      default_packs: [ADMIN]
+    - code: llm.funding.approve
+      label: "Aportes de IA: aprobar"
+      label_en: "AI contributions: approve"
+      description: "Aprobar o rechazar las solicitudes de aporte docente al fondo de créditos de IA, solo administración. Requiere además «Presupuesto de IA: fijar el total»."
+      description_en: "Approve or reject teacher contribution requests to the AI credit fund, administration only. Also requires \"AI budget: set the total\"."
+      scope: organization
+      default_packs: [ADMIN]
+      reason: "Approving a contribution is separate from requesting it: teachers request, only administration decides."
+    - code: llm.funding.request
+      label: "Aportes de IA: solicitar"
+      label_en: "AI contributions: request"
+      description: "Solicitar o cancelar un aporte propio al fondo de créditos de IA de un curso que el docente dicta, con su propia clave. Requiere además «Presupuesto de IA: administrar»."
+      description_en: "Request or cancel the teacher's own contribution to the AI credit fund of a course they teach, with their own key. Also requires \"AI budget: manage\"."
+      scope: organization
+      default_packs: [PROFESSOR]
+      reason: "Teachers request and cancel their own contributions; only administration approves them (llm.funding.approve)."
+    - code: llm.calibration-admin.read
+      label: "Calibración administrativa: ver"
+      label_en: "Calibration administration: view"
+      description: "Consultar los borradores de calibración de la organización y los resultados de verificación, solo administración."
+      description_en: "View the calibration drafts of the organization, administration only."
+      scope: organization
+      default_packs: [ADMIN]
+    - code: llm.calibration-admin.write
+      label: "Calibración administrativa: administrar"
+      label_en: "Calibration administration: manage"
+      description: "Configurar y ejecutar la calibración institucional."
+      description_en: "Configure and run the institutional calibration."
+      scope: organization
+      default_packs: [ADMIN]
+    - code: llm.course-ai.read
+      label: "IA del curso (administración): ver"
+      label_en: "Course AI (administration): view"
+      description: "Ver las asignaciones de modelos de IA de los cursos de la organización."
+      description_en: "View the AI model assignments of the courses of the organization."
+      scope: organization
+      default_packs: [ADMIN]
+    - code: llm.course-ai.write
+      label: "IA del curso (administración): administrar"
+      label_en: "Course AI (administration): manage"
+      description: "Cambiar la IA de la plataforma en un curso: credenciales, saldo y modelos."
+      description_en: "Change the platform AI of a course: credentials, funds and models."
+      scope: organization
+      default_packs: [ADMIN]
+    - code: llm.rag-admin.read
+      label: "Material IA (administración): ver"
+      label_en: "AI materials (administration): view"
+      description: "Consultar la política de soporte y las corridas de benchmark del material de IA."
+      description_en: "View the support policy and the benchmark runs of the AI materials."
+      scope: organization
+      default_packs: [ADMIN]
+    - code: llm.rag-admin.write
+      label: "Material IA (administración): administrar"
+      label_en: "AI materials (administration): manage"
+      description: "Cambiar la política de soporte y ejecutar benchmarks del material de IA."
+      description_en: "Change the support policy and run benchmarks of the AI materials."
+      scope: organization
+      default_packs: [ADMIN]
+    - code: llm.rubric-template.read
+      label: "Plantillas de rúbrica: ver"
+      label_en: "Rubric templates: view"
+      description: "Consultar las plantillas institucionales de rúbrica."
+      description_en: "View the institutional rubric templates."
+      scope: organization
+      default_packs: [ADMIN]
+    - code: llm.rubric-template.write
+      label: "Plantillas de rúbrica: administrar"
+      label_en: "Rubric templates: manage"
+      description: "Crear, editar y publicar las plantillas institucionales de rúbrica."
+      description_en: "Create, edit and publish the institutional rubric templates."
+      scope: organization
+      default_packs: [ADMIN]
+    - code: llm.skill-admin.write
+      label: "Skills de evaluación (administración): administrar"
+      label_en: "Evaluator skills (administration): manage"
+      description: "Promover etiquetas al catálogo central y administrar skills fuera de los cursos propios."
+      description_en: "Promote tags to the central catalogue and manage skills outside the own courses."
+      scope: organization
+      default_packs: [ADMIN]
+    - code: llm.course-admin.write
+      label: "Operar cualquier curso de la organización"
+      label_en: "Operate any course of the organization"
+      description: "Operar los cursos de la organización sin ser miembro del curso (presupuesto, créditos, IA del curso), solo administración."
+      description_en: "Operate the courses of the organization without being a course member (budget, credits, course AI), administration only."
+      scope: organization
+      default_packs: [ADMIN]
+    - code: llm.personal-key.read
+      label: "Claves personales de IA: ver"
+      label_en: "Personal AI keys: view"
+      description: "Ver las claves de IA propias del docente y su consumo."
+      description_en: "View the teacher's own AI keys and their consumption."
+      scope: organization
+      default_packs: [GESTOR, PROFESSOR]
+    - code: llm.personal-key.write
+      label: "Claves personales de IA: administrar"
+      label_en: "Personal AI keys: manage"
+      description: "Crear, activar, rotar, recargar y eliminar las claves de IA propias del docente."
+      description_en: "Create, activate, rotate, top up and delete the teacher's own AI keys."
+      scope: organization
+      default_packs: [GESTOR, PROFESSOR]
+    - code: llm.assistant-key.manage
+      label: "Key propia de IA del alumno: administrar"
+      label_en: "Student own AI key: manage"
+      description: "Ver el estado, cargar, probar, rotar y borrar la key de IA propia que usa el asistente en práctica."
+      description_en: "View status, add, test, rotate and delete the student's own AI key used by the assistant in practice."
+      scope: organization
+      default_packs: [STUDENT]
+      reason: "Third action (manage) for the student's own key; the student is the only one who holds and rotates it."
+    - code: llm.student-key-policy.manage
+      label: "Política de keys de alumnos del curso: administrar"
+      label_en: "Course student key policy: manage"
+      description: "Configurar si el asistente usa la key propia de los alumnos en práctica, fijar el modelo y ver el estado de las keys (nunca la key)."
+      description_en: "Configure whether the assistant uses students' own keys in practice, pin the model and view key status (never the key)."
+      scope: organization
+      default_packs: [ADMIN, GESTOR, PROFESSOR]
+      reason: "Third action (manage) for the course-level policy; the course staff who run the course configure it, students cannot."
+    - code: llm.course-agent.read
+      label: "Agente del curso: ver"
+      label_en: "Course agent: view"
+      description: "Ver si el agente de IA está habilitado en el curso."
+      description_en: "See whether the AI agent is enabled in the course."
+      scope: organization
+      default_packs: [GESTOR, PROFESSOR]
+    - code: llm.course-agent.write
+      label: "Agente del curso: habilitar"
+      label_en: "Course agent: enable"
+      description: "Habilitar o deshabilitar el agente de IA del curso."
+      description_en: "Enable or disable the AI agent of the course."
+      scope: organization
+      default_packs: [GESTOR, PROFESSOR]
+    - code: llm.help-student.read
+      label: "Ayuda: asistente para alumnos"
+      label_en: "Help: student assistant"
+      description: "Usar el asistente de ayuda con el manual de alumnos."
+      description_en: "Use the help assistant with the student manual."
+      scope: organization
+      default_packs: [STUDENT]
+    - code: llm.help-professor.read
+      label: "Ayuda: asistente para docentes"
+      label_en: "Help: professor assistant"
+      description: "Usar el asistente de ayuda con el manual de docentes."
+      description_en: "Use the help assistant with the professor manual."
+      scope: organization
+      default_packs: [PROFESSOR]
+    - code: llm.help-gestor.read
+      label: "Ayuda: asistente para gestores"
+      label_en: "Help: manager assistant"
+      description: "Usar el asistente de ayuda con el manual de gestores."
+      description_en: "Use the help assistant with the manager manual."
+      scope: organization
+      default_packs: [GESTOR]
+    - code: llm.help-admin.read
+      label: "Ayuda: asistente para administradores"
+      label_en: "Help: administrator assistant"
+      description: "Usar el asistente de ayuda con el manual de administradores."
+      description_en: "Use the help assistant with the administrator manual."
+      scope: organization
+      default_packs: [ADMIN]
+    - code: llm.help-manual.read
+      label: "Manuales de ayuda: ver"
+      label_en: "Help manuals: view"
+      description: "Listar los manuales de ayuda de la plataforma y su estado de indexación."
+      description_en: "List the platform help manuals and their indexing status."
+      scope: platform
+      default_packs: [PLATFORM_SUPER_ADMIN]
+    - code: llm.help-manual.write
+      label: "Manuales de ayuda: administrar"
+      label_en: "Help manuals: manage"
+      description: "Subir, versionar y retirar los manuales de ayuda de la plataforma."
+      description_en: "Upload, version and retire the platform help manuals."
+      scope: platform
+      default_packs: [PLATFORM_SUPER_ADMIN]
   theoretical-challenge-service:
     segment: theoretical-challenge
     port: 8088
@@ -68,9 +1368,158 @@ services:
     - theoretical-challenge.correction.request
     - theoretical-challenge.content.copy
     needs:
+    - challenges.catalog.read
+    - engine-challenge.attempt.student-review.read
     - course.enrollment.read
     - llm.open-answer.grade
+    - users.authz.read
+    - users.directory.by-ids
     - users.profile.read
+    organization_assert:
+      audiences:
+        course-service: [course.enrollment.read]
+        engine-challenge-service: [challenges.catalog.read, engine-challenge.attempt.student-review.read]
+        llm-service: [llm.open-answer.grade]
+        users-service: [users.profile.read, users.directory.by-ids]
+    organization_exempt: [users.authz.read]
+    permissions:
+    - code: theoretical-challenge.anonymization.read
+      label: "Anonimización: ver historial"
+      label_en: "Anonymization: view history"
+      description: "Consultar el historial de anonimización de intentos de la organización."
+      description_en: "View the organization's attempt anonymization history."
+      scope: organization
+      default_packs: [ADMIN]
+    - code: theoretical-challenge.anonymization.write
+      label: "Anonimización: ejecutar"
+      label_en: "Anonymization: run"
+      description: "Ejecutar procesos de anonimización de intentos de la organización."
+      description_en: "Run anonymization processes for the organization's attempts."
+      scope: organization
+      default_packs: [ADMIN]
+    - code: theoretical-challenge.attempt.read
+      label: "Intentos: ver"
+      label_en: "Attempts: view"
+      description: "Consultar intentos de cuestionarios de la organización."
+      description_en: "View the organization's quiz attempts."
+      scope: organization
+      default_packs: [STUDENT]
+    - code: theoretical-challenge.attempt.write
+      label: "Intentos: responder y entregar"
+      label_en: "Attempts: answer and submit"
+      description: "Responder y entregar intentos propios de cuestionarios."
+      description_en: "Answer and submit the caller's quiz attempts."
+      scope: organization
+      default_packs: [STUDENT]
+    - code: theoretical-challenge.content.read
+      label: "Cuestionarios: ver"
+      label_en: "Quizzes: view"
+      description: "Consultar cuestionarios disponibles en la organización."
+      description_en: "View quizzes available in the organization."
+      scope: organization
+      default_packs: [ADMIN, GESTOR, PROFESSOR]
+    - code: theoretical-challenge.content.write
+      label: "Cuestionarios: componer y editar"
+      label_en: "Quizzes: compose and edit"
+      description: "Crear y editar cuestionarios de la organización."
+      description_en: "Create and edit the organization's quizzes."
+      scope: organization
+      default_packs: [GESTOR, PROFESSOR]
+    - code: theoretical-challenge.correction.audit
+      label: "Corrección manual: auditar"
+      label_en: "Manual grading: audit"
+      description: "Consultar la auditoría de correcciones manuales de la organización."
+      description_en: "View the organization's manual grading audit."
+      scope: organization
+      default_packs: [ADMIN]
+      reason: "Auditing manual grading is distinct from viewing or submitting grades."
+    - code: theoretical-challenge.correction.read
+      label: "Corrección manual: ver"
+      label_en: "Manual grading: view"
+      description: "Consultar correcciones manuales de la organización."
+      description_en: "View the organization's manual grading records."
+      scope: organization
+      default_packs: [ADMIN, GESTOR, PROFESSOR]
+    - code: theoretical-challenge.correction.write
+      label: "Corrección manual: corregir"
+      label_en: "Manual grading: grade"
+      description: "Corregir manualmente intentos de la organización."
+      description_en: "Manually grade the organization's attempts."
+      scope: organization
+      default_packs: [PROFESSOR]
+    - code: theoretical-challenge.integrity.read
+      label: "Integridad: ver alertas"
+      label_en: "Integrity: view flags"
+      description: "Consultar las alertas de integridad de las evaluaciones de la organización."
+      description_en: "View the integrity flags of the organization's evaluations."
+      scope: organization
+      default_packs: [ADMIN, GESTOR, PROFESSOR]
+    - code: theoretical-challenge.integrity.write
+      label: "Integridad: gestionar alertas"
+      label_en: "Integrity: manage flags"
+      description: "Contactar al estudiante y resolver alertas de integridad de la organización."
+      description_en: "Contact the student and resolve integrity flags in the organization."
+      scope: organization
+      default_packs: [PROFESSOR]
+    - code: theoretical-challenge.integrity.audit
+      label: "Auditar integridad por organización"
+      label_en: "Audit integrity across authors"
+      description: "Permitir a ADMIN revisar alertas de integridad de cualquier docente dentro de su organización."
+      description_en: "Allow ADMIN to review integrity alerts from any teacher within the administrator's organization."
+      scope: organization
+      default_packs: [ADMIN]
+      reason: "Acción de auditoría para conservar el acceso administrativo entre autores que define develop en integridad."
+    - code: theoretical-challenge.item.export
+      label: "Ítems: exportar"
+      label_en: "Items: export"
+      description: "Exportar ítems del banco de la organización a archivo."
+      description_en: "Export items of the organization's bank to a file."
+      scope: organization
+      default_packs: [ADMIN, GESTOR, PROFESSOR]
+      reason: "Exporting moves the whole bank out of the platform, a different risk than reading or editing items. GESTOR holds it by default because theoretical-challenge still enforces course membership on every request."
+    - code: theoretical-challenge.item.audit
+      label: "Auditar bancos de preguntas"
+      label_en: "Audit question banks"
+      description: "Permitir a ADMIN exportar bancos de preguntas de cualquier docente dentro de su organización."
+      description_en: "Allow ADMIN to export question banks from any teacher within the administrator's organization."
+      scope: organization
+      default_packs: [ADMIN]
+      reason: "Acción de auditoría para conservar la exportación administrativa entre autores que define develop."
+    - code: theoretical-challenge.item.read
+      label: "Banco de preguntas: ver"
+      label_en: "Question bank: view"
+      description: "Consultar preguntas del banco de la organización."
+      description_en: "View the organization's question bank."
+      scope: organization
+      default_packs: [GESTOR, PROFESSOR]
+    - code: theoretical-challenge.item.write
+      label: "Banco de preguntas: crear y editar"
+      label_en: "Question bank: create and edit"
+      description: "Crear y editar preguntas del banco de la organización."
+      description_en: "Create and edit questions in the organization's bank."
+      scope: organization
+      default_packs: [GESTOR, PROFESSOR]
+    - code: theoretical-challenge.marketplace.read
+      label: "Catálogo de preguntas: ver"
+      label_en: "Question catalogue: view"
+      description: "Consultar el catálogo de preguntas de la organización."
+      description_en: "View the organization's question catalogue."
+      scope: organization
+      default_packs: [GESTOR, PROFESSOR]
+    - code: theoretical-challenge.marketplace.write
+      label: "Catálogo de preguntas: publicar y copiar"
+      label_en: "Question catalogue: share and copy"
+      description: "Publicar y copiar preguntas en el catálogo de la organización."
+      description_en: "Share and copy questions in the organization's catalogue."
+      scope: organization
+      default_packs: [GESTOR, PROFESSOR]
+    - code: theoretical-challenge.telemetry.write
+      label: "Telemetría de intento: enviar"
+      label_en: "Attempt telemetry: send"
+      description: "Enviar la telemetría de integridad de un intento propio."
+      description_en: "Send the integrity telemetry of one's own attempt."
+      scope: organization
+      default_packs: [STUDENT]
   accounting-service:
     segment: accounting
     port: 8090
@@ -78,11 +1527,139 @@ services:
     database: mysql
     offers:
     - accounting.account.read
+    - accounting.hold.write
     - accounting.reservation.write
+    - accounting.reward.write
     needs:
     - course.enrollment.read
     - backoffice.parameters.read
     - course.parameters.read
+    - users.authz.read
+    - engine-challenge.attempt.status.read
+    organization_assert:
+      audiences:
+        course-service:
+        - course.enrollment.read
+        - course.parameters.read
+        backoffice-service: [backoffice.parameters.read]
+        engine-challenge-service: [engine-challenge.attempt.status.read]
+      platform_cross_org: true
+    organization_exempt: [users.authz.read]
+    permissions:
+    - code: accounting.accounts.read
+      label: "Cuentas: ver"
+      label_en: "Accounts: view"
+      description: "Consultar estado y saldo de cuentas dentro de los cursos permitidos"
+      description_en: "View account status and balances within permitted courses"
+      scope: organization
+      default_packs: [ADMIN, GESTOR, PROFESSOR]
+    - code: accounting.coins.read
+      label: "Monedas: ver movimientos"
+      label_en: "Coins: view movements"
+      description: "Consultar movimientos y reservas de monedas de la cuenta propia o de una cuenta autorizada"
+      description_en: "View coin movements and holds of the caller's account or an authorized account"
+      scope: organization
+      default_packs: [ADMIN]
+    - code: accounting.coins.reverse
+      label: "Monedas: revertir movimiento"
+      label_en: "Coins: reverse movement"
+      description: "Revertir un movimiento como operación administrativa atribuida y auditada"
+      description_en: "Reverse a movement as an attributed, audited administrative action"
+      scope: organization
+      default_packs: [ADMIN]
+      reason: "Only ADMIN reverses movements; viewing and reversing are distinct ledger actions"
+    - code: accounting.coins.grant
+      label: "Monedas: acreditar o descontar manualmente"
+      label_en: "Coins: grant or deduct manually"
+      description: "Acreditar o descontar monedas a uno o varios alumnos de una cohorte, con un motivo, como operación atribuida y auditada"
+      description_en: "Credit or debit coins to one or more students of a cohort, with a reason, as an attributed, audited action"
+      scope: organization
+      default_packs: [ADMIN, PROFESSOR]
+      reason: "Moving coins by hand is a distinct ledger action from viewing or reversing a movement; the product owner gave it to professors and admins"
+    - code: accounting.lives.read
+      label: "Vidas: ver movimientos"
+      label_en: "Lives: view movements"
+      description: "Consultar disponibilidad, movimientos y reservas de vidas"
+      description_en: "View life availability, movements and reservations"
+      scope: organization
+      default_packs: [ADMIN]
+    - code: accounting.inventory.read
+      label: "Inventario: ver"
+      label_en: "Inventory: view"
+      description: "Consultar el inventario propio o el de una cuenta autorizada"
+      description_en: "View the caller's inventory or an authorized account's inventory"
+      scope: organization
+      default_packs: [ADMIN]
+    - code: accounting.inventory.write
+      label: "Inventario: equipar"
+      label_en: "Inventory: equip"
+      description: "Cambiar el equipamiento de la cuenta propia"
+      description_en: "Change the equipment of the caller's own account"
+      scope: organization
+      default_packs: [STUDENT]
+    - code: accounting.audit.read
+      label: "Auditoría: ver"
+      label_en: "Audit: view"
+      description: "Consultar el historial de auditoría de una cuenta de la organización"
+      description_en: "View the audit history of an organization account"
+      scope: organization
+      default_packs: [ADMIN]
+    - code: accounting.reconciliation.read
+      label: "Conciliación: ver"
+      label_en: "Reconciliation: view"
+      description: "Consultar los resultados de conciliación de un curso de la organización"
+      description_en: "View reconciliation results for a course of the organization"
+      scope: organization
+      default_packs: [ADMIN]
+    - code: accounting.economy.read
+      label: "Economía de la organización: ver"
+      label_en: "Organization economy: view"
+      description: "Ver totales agregados de monedas y vidas de todas las cohortes de la organización, sin datos de estudiantes"
+      description_en: "View aggregate coin and life totals of every cohort of the organization, without student data"
+      scope: organization
+      default_packs: [ADMIN]
+    - code: accounting.cohort-economy.read
+      label: "Economía de la cohorte: ver"
+      label_en: "Cohort economy: view"
+      description: "Ver el resumen y la serie de monedas y vidas de una cohorte de la organización, sin datos de estudiantes"
+      description_en: "View the coin and life summary and timeline of a cohort of the organization, without student data"
+      scope: organization
+      default_packs: [ADMIN, GESTOR, PROFESSOR]
+    - code: accounting.account-self.read
+      label: "Cuentas propias: ver"
+      label_en: "Own accounts: view"
+      description: "Consultar el estado y saldo de la cuenta propia en una cohorte de la organización."
+      description_en: "View the caller's account state and balance in an organization's cohort."
+      scope: organization
+      default_packs: [STUDENT]
+    - code: accounting.coins-self.read
+      label: "Movimientos propios de monedas: ver"
+      label_en: "Own coin movements: view"
+      description: "Consultar los movimientos de monedas de la cuenta propia en una cohorte de la organización."
+      description_en: "View the caller's coin movements in an organization's cohort."
+      scope: organization
+      default_packs: [STUDENT]
+    - code: accounting.inventory-self.read
+      label: "Inventario propio: ver"
+      label_en: "Own inventory: view"
+      description: "Consultar el inventario propio en una cohorte de la organización."
+      description_en: "View the caller's inventory in an organization's cohort."
+      scope: organization
+      default_packs: [STUDENT]
+    - code: accounting.inventory-summary.read
+      label: "Resumen de equipamiento: ver"
+      label_en: "Equipment summary: view"
+      description: "Consultar el resumen de equipamiento propio o de otra persona dentro de la organización."
+      description_en: "View the caller's equipment summary or another person's within the organization."
+      scope: organization
+      default_packs: [ADMIN, STUDENT]
+    - code: accounting.lives-self.read
+      label: "Movimientos propios de vidas: ver"
+      label_en: "Own life movements: view"
+      description: "Consultar los movimientos de vidas de la cuenta propia en una cohorte de la organización."
+      description_en: "View the caller's life movements in an organization's cohort."
+      scope: organization
+      default_packs: [STUDENT]
   sandbox-service:
     segment: sandbox
     port: 8092
@@ -90,6 +1667,102 @@ services:
     database: postgres
     offers:
     - sandbox.executions.use
+    needs:
+    - users.authz.read
+    - practical-challenge.ping.read
+    - practical-challenge.workspace.read-token
+    organization_assert:
+      audiences:
+        practical-challenge-service:
+        - practical-challenge.ping.read
+        - practical-challenge.workspace.read-token
+    organization_exempt: [users.authz.read]
+    permissions:
+    - code: sandbox.dry-run.read
+      label: "Sandbox: ver pruebas de configuración"
+      label_en: "Sandbox: view dry runs"
+      description: "Ver pruebas de configuración sandbox dentro de la organización."
+      description_en: "View dry runs sandbox in the organization."
+      scope: organization
+      default_packs: [ADMIN, PROFESSOR]
+    - code: sandbox.dry-run.write
+      label: "Sandbox: ejecutar pruebas de configuración"
+      label_en: "Sandbox: run dry runs"
+      description: "Ejecutar pruebas de configuración sandbox dentro de la organización."
+      description_en: "Run dry runs sandbox in the organization."
+      scope: organization
+      default_packs: [PROFESSOR]
+    - code: sandbox.execution.read
+      label: "Sandbox: ver ejecuciones"
+      label_en: "Sandbox: view executions"
+      description: "Ver las ejecuciones y su evidencia dentro de la organización."
+      description_en: "View executions and their evidence in the organization."
+      scope: organization
+      default_packs: [ADMIN, PROFESSOR]
+    - code: sandbox.execution.regrade
+      label: "Sandbox: recorregir ejecuciones"
+      label_en: "Sandbox: regrade executions"
+      description: "Volver a corregir ejecuciones dentro de la organización."
+      description_en: "Regrade executions in the organization."
+      reason: "Regrading re-runs an execution and changes its result, so it is separate from viewing executions."
+      scope: organization
+      default_packs: [ADMIN, PROFESSOR]
+    - code: sandbox.grading-config.read
+      label: "Sandbox: validar configuración"
+      label_en: "Sandbox: validate configuration"
+      description: "Validar configuración sandbox dentro de la organización."
+      description_en: "Validate configuration sandbox in the organization."
+      scope: organization
+      default_packs: [PROFESSOR]
+    - code: sandbox.grading-profile.read
+      label: "Sandbox: ver perfiles de corrección"
+      label_en: "Sandbox: view grading profiles"
+      description: "Ver perfiles de corrección sandbox dentro de la organización."
+      description_en: "View grading profiles sandbox in the organization."
+      scope: organization
+      default_packs: [PROFESSOR]
+    - code: sandbox.grading-profile.write
+      label: "Sandbox: administrar perfiles"
+      label_en: "Sandbox: manage grading profiles"
+      description: "Administrar perfiles sandbox de la organización."
+      description_en: "Manage grading profiles sandbox in the organization."
+      scope: organization
+      default_packs: [ADMIN]
+    - code: sandbox.pipeline-target.read
+      label: "Sandbox: ver destinos de ejecución"
+      label_en: "Sandbox: view execution targets"
+      description: "Ver los destinos de ejecución disponibles en la organización."
+      description_en: "View the execution targets available in the organization."
+      scope: organization
+      default_packs: [ADMIN]
+    - code: sandbox.pipeline-target.write
+      label: "Sandbox: administrar destinos"
+      label_en: "Sandbox: manage execution targets"
+      description: "Administrar los destinos de ejecución de la organización."
+      description_en: "Manage the organization's execution targets."
+      scope: organization
+      default_packs: [ADMIN]
+    - code: sandbox.statistics.read
+      label: "Sandbox: ver estadísticas"
+      label_en: "Sandbox: view statistics"
+      description: "Ver las estadísticas de ejecución de los desafíos de la organización."
+      description_en: "View the execution statistics of the organization's challenges."
+      scope: organization
+      default_packs: [PROFESSOR]
+    - code: sandbox.target-assignment.read
+      label: "Sandbox: ver asignación de destino"
+      label_en: "Sandbox: view target assignment"
+      description: "Ver el destino de ejecución asignado en la organización."
+      description_en: "View the execution target assigned in the organization."
+      scope: organization
+      default_packs: [ADMIN, PROFESSOR]
+    - code: sandbox.target-assignment.write
+      label: "Sandbox: asignar destino"
+      label_en: "Sandbox: assign target"
+      description: "Asignar un destino de ejecución a la organización."
+      description_en: "Assign an execution target to the organization."
+      scope: organization
+      default_packs: [ADMIN, PROFESSOR]
   practical-challenge-service:
     segment: practical-challenge
     port: 8094
@@ -97,31 +1770,367 @@ services:
     database: postgres
     offers:
     - practical-challenge.ping.read
+    - practical-challenge.attempt.provision
     - practical-challenge.github.installation.verify
+    - practical-challenge.workspace.read-token
     - practical-challenge.challenge-copy.write
+    - practical-challenge.git-authoring-eligibility.read
+    - practical-challenge.publication.freeze
+    - practical-challenge.course-attempt-summaries.read
     - assessment.ingest
     - assessment.git
     - assessment.ai
     - assessment.submit
     needs:
+    - challenges.catalog.read
     - users.profile.read
-    - users.legajo.read
-    - users.git-author.read
     - sandbox.executions.use
     - llm.tutor.interact
     - llm.inference.invoke
-    - practical-challenge.ping.read
+    - llm.assistant.step
+    - course.cohorts.read
+    - course.git-config.read
+    - llm.generator.manage
+    - practical-challenge.ai-evaluation.write
+    - course.teaching-membership.read
     - users.assessment.issue
+    - users.git-author.read
+    - users.legajo.read
+    - users.authz.read
+    - users.authz.on-behalf-of
+    - backoffice.git.organization-repository.read
     - assessment.ingest
     - assessment.git
     - assessment.ai
     - assessment.submit
-    - course.teaching-membership.read
-    - course.cohorts.read
-    - llm.generator.manage
-    - challenges.catalog.read
-    - practical-challenge.ai-evaluation.write
-    - backoffice.git.global-repository.read
+    - roadmap.robot-skins.read
+    - roadmap.robot-skins.write
+    - market.robot-skins.read
+    organization_assert:
+      audiences:
+        engine-challenge-service:
+        - challenges.catalog.read
+        - practical-challenge.ai-evaluation.write
+        users-service:
+        - users.profile.read
+        - users.assessment.issue
+        - users.git-author.read
+        - users.legajo.read
+        sandbox-service: [sandbox.executions.use]
+        llm-service:
+        - llm.tutor.interact
+        - llm.inference.invoke
+        - llm.assistant.step
+        - llm.generator.manage
+        course-service:
+        - course.cohorts.read
+        - course.git-config.read
+        - course.teaching-membership.read
+        backoffice-service: [backoffice.git.organization-repository.read]
+        roadmap-service: [roadmap.robot-skins.read, roadmap.robot-skins.write]
+        market-service: [market.robot-skins.read]
+    organization_exempt:
+    - users.authz.read
+    - users.authz.on-behalf-of
+    - assessment.ingest
+    - assessment.git
+    - assessment.ai
+    - assessment.submit
+    permissions:
+    - code: practical-challenge.assessment-evidence.erase
+      label: "Borrar evidencia"
+      label_en: "Erase assessment evidence"
+      description: "Borrar evidencia dentro de la organización."
+      description_en: "Erase assessment evidence in the organization."
+      scope: organization
+      default_packs: [ADMIN]
+      reason: "Erasing assessment evidence is distinct from reading evidence."
+    - code: practical-challenge.assessment-evidence.read
+      label: "Leer evidencias"
+      label_en: "Read assessment evidence"
+      description: "Leer evidencias dentro de la organización."
+      description_en: "Read assessment evidence in the organization."
+      scope: organization
+      default_packs: [PROFESSOR]
+    - code: practical-challenge.attempt.read
+      label: "Leer intentos"
+      label_en: "Read attempts"
+      description: "Leer intentos dentro de la organización."
+      description_en: "Read attempts in the organization."
+      scope: organization
+      default_packs: [PROFESSOR, STUDENT]
+    - code: practical-challenge.attempt.write
+      label: "Guardar y enviar intentos"
+      label_en: "Save and submit attempts"
+      description: "Guardar y enviar intentos dentro de la organización."
+      description_en: "Save and submit attempts in the organization."
+      scope: organization
+      default_packs: [STUDENT]
+    - code: practical-challenge.authoring-copilot.read
+      label: "Copiloto de autoría: ver"
+      label_en: "Authoring copilot: view"
+      description: "Consultar operaciones y propuestas del copiloto de autoría."
+      description_en: "View authoring copilot operations and proposals."
+      scope: organization
+      default_packs: [PROFESSOR]
+    - code: practical-challenge.authoring-copilot.write
+      label: "Copiloto de autoría: usar"
+      label_en: "Authoring copilot: use"
+      description: "Iniciar operaciones y decidir propuestas del copiloto de autoría."
+      description_en: "Start operations and decide proposals of the authoring copilot."
+      scope: organization
+      default_packs: [PROFESSOR]
+    - code: practical-challenge.bugfix-baseline.read
+      label: "Línea base de bugfix: ver"
+      label_en: "Bugfix baseline: view"
+      description: "Consultar la línea base y las vistas previas de un desafío de corrección de errores."
+      description_en: "View the baseline and previews of a bug-fix challenge."
+      scope: organization
+      default_packs: [PROFESSOR]
+    - code: practical-challenge.bugfix-baseline.write
+      label: "Línea base de bugfix: gestionar"
+      label_en: "Bugfix baseline: manage"
+      description: "Relanzar la línea base y generar vistas previas de un desafío de corrección de errores."
+      description_en: "Rerun the baseline and generate previews of a bug-fix challenge."
+      scope: organization
+      default_packs: [PROFESSOR]
+    - code: practical-challenge.challenge.read
+      label: "Leer desafíos"
+      label_en: "Read challenges"
+      description: "Leer desafíos dentro de la organización."
+      description_en: "Read challenges in the organization."
+      scope: organization
+      default_packs: [PROFESSOR, STUDENT]
+    - code: practical-challenge.challenge.write
+      label: "Editar desafíos"
+      label_en: "Edit challenges"
+      description: "Editar desafíos dentro de la organización."
+      description_en: "Edit challenges in the organization."
+      scope: organization
+      default_packs: [PROFESSOR]
+    - code: practical-challenge.code-review.read
+      label: "Revisiones de código: ver"
+      label_en: "Code reviews: view"
+      description: "Consultar las rondas de revisión de código de un intento."
+      description_en: "View the code review rounds of an attempt."
+      scope: organization
+      default_packs: [PROFESSOR]
+    - code: practical-challenge.code-review.write
+      label: "Revisiones de código: editar"
+      label_en: "Code reviews: edit"
+      description: "Redactar, editar y publicar revisiones de código de un intento."
+      description_en: "Draft, edit and publish code reviews of an attempt."
+      scope: organization
+      default_packs: [PROFESSOR]
+    - code: practical-challenge.correction.read
+      label: "Leer correcciones"
+      label_en: "Read corrections"
+      description: "Leer correcciones dentro de la organización."
+      description_en: "Read corrections in the organization."
+      scope: organization
+      default_packs: [PROFESSOR, STUDENT]
+    - code: practical-challenge.correction.requeue
+      label: "Correcciones: reencolar"
+      label_en: "Corrections: requeue"
+      description: "Reencolar una corrección de un intento."
+      description_en: "Requeue an attempt correction."
+      scope: organization
+      default_packs: [PROFESSOR]
+      reason: "Requeueing reruns grading, distinct from reading corrections."
+    - code: practical-challenge.git-authorization.read
+      label: "Autorizaciones Git docentes: ver"
+      label_en: "Teacher Git authorizations: view"
+      description: "Listar las autorizaciones Git del docente."
+      description_en: "List the teacher's Git authorizations."
+      scope: organization
+      default_packs: [PROFESSOR]
+    - code: practical-challenge.git-authorization.write
+      label: "Autorizaciones Git docentes: gestionar"
+      label_en: "Teacher Git authorizations: manage"
+      description: "Crear y revocar autorizaciones Git del docente."
+      description_en: "Create and revoke the teacher's Git authorizations."
+      scope: organization
+      default_packs: [PROFESSOR]
+    - code: practical-challenge.grade-adjustment.read
+      label: "Ajustes de nota: ver"
+      label_en: "Grade adjustments: view"
+      description: "Consultar la nota y los ajustes de un intento."
+      description_en: "View the grade and adjustments of an attempt."
+      scope: organization
+      default_packs: [PROFESSOR]
+    - code: practical-challenge.grade-adjustment.write
+      label: "Ajustes de nota: registrar"
+      label_en: "Grade adjustments: record"
+      description: "Registrar ajustes de nota de un intento."
+      description_en: "Record grade adjustments of an attempt."
+      scope: organization
+      default_packs: [PROFESSOR]
+    - code: practical-challenge.refactoring-baseline.read
+      label: "Línea base de refactorización: ver"
+      label_en: "Refactoring baseline: view"
+      description: "Consultar la línea base y las vistas previas de un desafío de refactorización."
+      description_en: "View the baseline and previews of a refactoring challenge."
+      scope: organization
+      default_packs: [PROFESSOR]
+    - code: practical-challenge.refactoring-baseline.write
+      label: "Línea base de refactorización: gestionar"
+      label_en: "Refactoring baseline: manage"
+      description: "Relanzar la línea base y generar vistas previas de un desafío de refactorización."
+      description_en: "Rerun the baseline and generate previews of a refactoring challenge."
+      scope: organization
+      default_packs: [PROFESSOR]
+    - code: practical-challenge.reference-solution.read
+      label: "Leer soluciones de referencia"
+      label_en: "Read reference solutions"
+      description: "Leer soluciones de referencia dentro de la organización."
+      description_en: "Read reference solutions in the organization."
+      scope: organization
+      default_packs: [PROFESSOR]
+    - code: practical-challenge.reference-solution.write
+      label: "Publicar soluciones de referencia"
+      label_en: "Publish reference solutions"
+      description: "Publicar soluciones de referencia dentro de la organización."
+      description_en: "Publish reference solutions in the organization."
+      scope: organization
+      default_packs: [PROFESSOR]
+    - code: practical-challenge.regrade.read
+      label: "Recorrecciones: ver"
+      label_en: "Regrades: view"
+      description: "Consultar las solicitudes de recorrección de un intento."
+      description_en: "View the regrade requests of an attempt."
+      scope: organization
+      default_packs: [PROFESSOR]
+    - code: practical-challenge.regrade.write
+      label: "Recorrecciones: solicitar"
+      label_en: "Regrades: request"
+      description: "Solicitar la recorrección de un intento."
+      description_en: "Request the regrade of an attempt."
+      scope: organization
+      default_packs: [PROFESSOR]
+    - code: practical-challenge.review-mark.write
+      label: "Marcas de revisión: editar"
+      label_en: "Review marks: edit"
+      description: "Crear y actualizar marcas de revisión de intentos."
+      description_en: "Create and update attempt review marks."
+      scope: organization
+      default_packs: [ADMIN, PROFESSOR]
+    - code: practical-challenge.rubric.read
+      label: "Leer rúbricas"
+      label_en: "Read rubrics"
+      description: "Leer rúbricas dentro de la organización."
+      description_en: "Read rubrics in the organization."
+      scope: organization
+      default_packs: [PROFESSOR]
+    - code: practical-challenge.rubric.write
+      label: "Asignar rúbrica"
+      label_en: "Assign rubrics"
+      description: "Asignar rúbrica dentro de la organización."
+      description_en: "Assign rubrics in the organization."
+      scope: organization
+      default_packs: [PROFESSOR]
+    - code: practical-challenge.sokoban-level.write
+      label: "Sokoban: editar niveles"
+      label_en: "Sokoban: edit levels"
+      description: "Editar niveles para Sokoban dentro de la organización."
+      description_en: "Edit levels for Sokoban in the organization."
+      scope: organization
+      default_packs: [PROFESSOR]
+    - code: practical-challenge.sokoban-move.write
+      label: "Sokoban: registrar movimientos"
+      label_en: "Sokoban: record moves"
+      description: "Registrar movimientos para Sokoban dentro de la organización."
+      description_en: "Record moves for Sokoban in the organization."
+      scope: organization
+      default_packs: [STUDENT]
+    - code: practical-challenge.sokoban.read
+      label: "Leer Sokoban"
+      label_en: "Read Sokoban"
+      description: "Leer Sokoban dentro de la organización."
+      description_en: "Read Sokoban in the organization."
+      scope: organization
+      default_packs: [STUDENT]
+    - code: practical-challenge.tutor.read
+      label: "Leer tutoría"
+      label_en: "Read tutoring"
+      description: "Leer tutoría dentro de la organización."
+      description_en: "Read tutoring in the organization."
+      scope: organization
+      default_packs: [STUDENT]
+    - code: practical-challenge.tutor.write
+      label: "Usar tutoría"
+      label_en: "Use tutoring"
+      description: "Usar tutoría dentro de la organización."
+      description_en: "Use tutoring in the organization."
+      scope: organization
+      default_packs: [STUDENT]
+    - code: practical-challenge.workspace.read
+      label: "Leer workspace"
+      label_en: "Read workspaces"
+      description: "Leer workspace dentro de la organización."
+      description_en: "Read workspaces in the organization."
+      scope: organization
+      default_packs: [PROFESSOR, STUDENT]
+    - code: practical-challenge.workspace.write
+      label: "Sincronizar workspace"
+      label_en: "Sync workspaces"
+      description: "Sincronizar workspace dentro de la organización."
+      description_en: "Sync workspaces in the organization."
+      scope: organization
+      default_packs: [STUDENT]
+    - code: practical-challenge.course-attempt-summary.read
+      label: "Resumen de intentos del curso: consultar"
+      label_en: "Course attempt summary: view"
+      description: "Consultar los agregados de intentos de un curso autorizado."
+      description_en: "View attempt aggregates for an authorized course."
+      scope: organization
+      default_packs: [ADMIN, GESTOR, PROFESSOR]
+    - code: practical-challenge.my-attempt.read
+      label: "Mis intentos: consultar"
+      label_en: "My attempts: view"
+      description: "Consultar datos de intentos propios, sesiones y respuestas dentro de la organización."
+      description_en: "View own attempts, sessions, and answers within the organization."
+      scope: organization
+      default_packs: [STUDENT]
+
+    - code: practical-challenge.attempt-evaluation.write
+      label: "Evaluación de intentos: ejecutar"
+      label_en: "Attempt evaluation: run"
+      description: "Ejecutar la evaluación de intentos de desafíos dentro de la organización."
+      description_en: "Run challenge attempt evaluation within the organization."
+      scope: organization
+      default_packs: [PROFESSOR, STUDENT]
+
+    - code: practical-challenge.challenge-authoring.read
+      label: "Desafíos: consultar datos de autoría"
+      label_en: "Challenges: view authoring data"
+      description: "Consultar el estado y los recursos de autoría de desafíos como profesor."
+      description_en: "View challenge authoring status and resources as a professor."
+      scope: organization
+      default_packs: [PROFESSOR]
+
+    - code: practical-challenge.sokoban-authoring.read
+      label: "Sokoban: consultar nivel completo"
+      label_en: "Sokoban: view full level"
+      description: "Consultar la estructura completa de un nivel de Sokoban como profesor."
+      description_en: "View the full structure of a Sokoban level as a professor."
+      scope: organization
+      default_packs: [PROFESSOR]
+
+    - code: practical-challenge.my-workspace.read
+      label: "Mi workspace: consultar archivos"
+      label_en: "My workspace: view files"
+      description: "Consultar los archivos del workspace de un intento propio como estudiante."
+      description_en: "View workspace files for an own attempt as a student."
+      scope: organization
+      default_packs: [STUDENT]
+
+    - code: practical-challenge.workspace-status.read
+      label: "Workspace: consultar estado de Git"
+      label_en: "Workspace: view Git status"
+      description: "Consultar el estado de Git del workspace como profesor."
+      description_en: "View workspace Git status as a professor."
+      scope: organization
+      default_packs: [PROFESSOR]
   engine-challenge-service:
     segment: engine-challenge
     port: 8096
@@ -132,18 +2141,209 @@ services:
     - challenges.catalog.read
     - attempts.open.read
     - practical-challenge.ai-evaluation.write
+    - engine-challenge.attempt.status.read
+    - engine-challenge.attempt.stakes.read
+    - engine-challenge.attempt.student-review.read
+    - grades.roster.read
     needs:
     - course.enrollment.read
     - course.teaching-membership.read
-    - course.parameters.read
+    - course.cohorts.read
+    - course.git-config.read
     - practical-challenge.ping.read
+    - practical-challenge.challenge-copy.write
+    - practical-challenge.git-authoring-eligibility.read
+    - practical-challenge.publication.freeze
     - theoretical-challenge.correction.request
     - theoretical-challenge.content.copy
     - users.profile.read
     - roadmap.gate.read
+    - course.parameters.read
+    - roadmap.restrictions.read
     - accounting.account.read
     - accounting.reservation.write
-    - practical-challenge.challenge-copy.write
+    - users.authz.read
+    - users.authz.on-behalf-of
+    organization_assert:
+      audiences:
+        practical-challenge-service:
+        - practical-challenge.ping.read
+        - practical-challenge.challenge-copy.write
+        - practical-challenge.git-authoring-eligibility.read
+        - practical-challenge.publication.freeze
+        course-service:
+        - course.enrollment.read
+        - course.teaching-membership.read
+        - course.parameters.read
+        - course.cohorts.read
+        - course.git-config.read
+        theoretical-challenge-service:
+        - theoretical-challenge.correction.request
+        - theoretical-challenge.content.copy
+        users-service: [users.profile.read]
+        roadmap-service:
+        - roadmap.gate.read
+        - roadmap.restrictions.read
+        accounting-service:
+        - accounting.account.read
+        - accounting.reservation.write
+      platform_cross_org: true
+    organization_exempt: [users.authz.read, users.authz.on-behalf-of]
+    permissions:
+    - code: engine-challenge.challenge.read
+      label: "Consultar desafíos"
+      label_en: "Read challenges"
+      description: "Consultar catálogo, versiones y parámetros permitidos por el recurso."
+      description_en: "Read challenge catalog, versions and resource-scoped parameters."
+      scope: organization
+      default_packs: [ADMIN, GESTOR, PROFESSOR]
+    - code: engine-challenge.challenge.write
+      label: "Administrar desafíos"
+      label_en: "Manage challenges"
+      description: "Crear, editar, publicar y archivar desafíos propios."
+      description_en: "Create, edit, publish and archive owned challenges."
+      scope: organization
+      default_packs: [ADMIN, GESTOR, PROFESSOR]
+    - code: engine-challenge.challenge.copy
+      label: "Copiar desafío publicado"
+      label_en: "Copy published challenge"
+      description: "Crear una copia independiente desde una publicación visible."
+      description_en: "Create an independent copy from a visible publication."
+      scope: organization
+      default_packs: [ADMIN, PROFESSOR]
+      reason: "GESTOR can author but not copy from the marketplace"
+    - code: engine-challenge.marketplace.read
+      label: "Consultar marketplace"
+      label_en: "Read marketplace"
+      description: "Buscar y previsualizar publicaciones compartidas."
+      description_en: "Browse and preview shared publications."
+      scope: organization
+      default_packs: [ADMIN, GESTOR, PROFESSOR]
+    - code: engine-challenge.marketplace.share
+      label: "Compartir desafíos"
+      label_en: "Share challenges"
+      description: "Publicar o retirar la publicación de un desafío propio."
+      description_en: "Publish or withdraw an owned challenge publication."
+      scope: organization
+      default_packs: [ADMIN, PROFESSOR]
+      reason: "GESTOR can edit challenges but not share them"
+    - code: engine-challenge.attempt.read
+      label: "Consultar intentos"
+      label_en: "Read attempts"
+      description: "Consultar intentos propios o de un curso/desafío autorizado."
+      description_en: "Read own attempts or attempts for an authorized course/challenge."
+      scope: organization
+      default_packs: [ADMIN, PROFESSOR, STUDENT]
+    - code: engine-challenge.attempt.write
+      label: "Abrir y entregar intentos"
+      label_en: "Open and submit attempts"
+      description: "Abrir o entregar intentos propios; el servicio valida titularidad y elegibilidad."
+      description_en: "Open or submit own attempts; the service checks ownership and eligibility."
+      scope: organization
+      default_packs: [STUDENT]
+    - code: engine-challenge.attempt.grade
+      label: "Calificar intentos"
+      label_en: "Grade attempts"
+      description: "Registrar una calificación manual permitida para el curso."
+      description_en: "Record an allowed manual grade for the course."
+      scope: organization
+      default_packs: [ADMIN, PROFESSOR]
+      reason: "Only professors and admins grade; students write attempts"
+    - code: engine-challenge.attempt.annul
+      label: "Anular intentos"
+      label_en: "Annul attempts"
+      description: "Cerrar un intento abierto con motivo y conservar la compensación de recompensas."
+      description_en: "Close an open attempt with a reason and preserve reward compensation."
+      scope: organization
+      default_packs: [ADMIN, PROFESSOR]
+      reason: "Staff-only closure distinct from the student's write"
+    - code: engine-challenge.attempt.reverse
+      label: "Revertir liquidaciones"
+      label_en: "Reverse settlements"
+      description: "Solicitar a Accounting la reversión de una liquidación ya aplicada."
+      description_en: "Request Accounting to reverse an applied settlement."
+      scope: organization
+      default_packs: [ADMIN, PROFESSOR]
+      reason: "Sensitive settlement reversal, staff-only"
+    - code: engine-challenge.my-attempt.read
+      label: "Consultar mis intentos"
+      label_en: "Read my attempts"
+      description: "Consultar el historial de intentos de la cuenta autenticada."
+      description_en: "Read the authenticated account's attempt history."
+      scope: organization
+      default_packs: [STUDENT]
+    - code: engine-challenge.course-attempt.read
+      label: "Consultar intentos del curso"
+      label_en: "Read course attempts"
+      description: "Consultar intentos del desafío en un curso autorizado."
+      description_en: "Read challenge attempts for an authorized course."
+      scope: organization
+      default_packs: [ADMIN, GESTOR, PROFESSOR]
+    - code: engine-challenge.attempt-queue.read
+      label: "Consultar cola de intentos"
+      label_en: "Read attempt queue"
+      description: "Consultar la cola docente de intentos del curso autorizado."
+      description_en: "Read the attempt queue for an authorized course."
+      scope: organization
+      default_packs: [ADMIN, GESTOR, PROFESSOR]
+    - code: engine-challenge.node-attempt.read
+      label: "Consultar intento del nodo"
+      label_en: "Read node attempt"
+      description: "Consultar el intento que representa un nodo para un alumno autorizado."
+      description_en: "Read the attempt representing a node for an authorized student."
+      scope: organization
+      default_packs: [ADMIN, GESTOR, PROFESSOR, STUDENT]
+    - code: engine-challenge.progress.read
+      label: "Consultar progreso"
+      label_en: "Read progress"
+      description: "Consultar progreso propio o de estudiantes de cursos autorizados."
+      description_en: "Read own progress or that of students in authorized courses."
+      scope: organization
+      default_packs: [ADMIN, GESTOR, PROFESSOR, STUDENT]
+    - code: engine-challenge.grade-roster.read
+      label: "Consultar notas del curso"
+      label_en: "Read course grades"
+      description: "Consultar las notas de la comisión o su matriz."
+      description_en: "Read grades for a course roster or its matrix."
+      scope: organization
+      default_packs: [ADMIN, GESTOR, PROFESSOR]
+    - code: engine-challenge.grade.read
+      label: "Consultar nota"
+      label_en: "Read grade"
+      description: "Consultar una nota individual o propia dentro del curso autorizado."
+      description_en: "Read an individual or own grade within the authorized course."
+      scope: organization
+      default_packs: [ADMIN, GESTOR, PROFESSOR, STUDENT]
+    - code: engine-challenge.grade-revision.admin
+      label: "Rectificaciones: administrar"
+      label_en: "Grade revisions: administer"
+      description: "Consultar las rectificaciones de nota por estado y sus conflictos en toda la organización."
+      description_en: "View grade revisions by status and their conflicts across the organization."
+      reason: "Organization-wide listing of grade revisions by status and conflicts, for administrators only; the own-attempt history keeps attempt.read."
+      scope: organization
+      default_packs: [ADMIN]
+    - code: engine-challenge.outbox.read
+      label: "Consultar fallos de publicación"
+      label_en: "Read publication failures"
+      description: "Consultar fallos del outbox de la propia organización."
+      description_en: "Read outbox failures for the caller's organization."
+      scope: organization
+      default_packs: [ADMIN]
+    - code: engine-challenge.outbox.purge
+      label: "Purgar eventos terminales"
+      label_en: "Purge terminal events"
+      description: "Eliminar eventos terminales de la propia organización; operación sensible."
+      description_en: "Delete terminal events for the caller's organization; sensitive operation."
+      scope: organization
+      default_packs: [ADMIN]
+      reason: "Destructive admin-only operation, separate from read"
+    - code: engine-challenge.attempt-history.read
+      label: "Historial de intentos: consultar"
+      label_en: "Attempt history: view"
+      description: "Consultar el historial de intentos de un desafío dentro de un curso autorizado."
+      description_en: "View attempt history for a challenge in an authorized course."
+      scope: organization
+      default_packs: [ADMIN, GESTOR, PROFESSOR, STUDENT]
   roadmap-service:
     segment: roadmap
     port: 8010
@@ -151,11 +2351,16 @@ services:
     database: postgres
     offers:
     - roadmap.gate.read
+    - roadmap.health.read
     - roadmap.progress.read
+    - roadmap.restrictions.read
+    - roadmap.robot-skins.read
+    - roadmap.robot-skins.write
     needs:
     - course.enrollment.read
     - course.teaching-membership.read
     - accounting.account.read
+    - accounting.reward.write
     - challenges.catalog.read
     - backoffice.parameters.read
     - course.sections.read
@@ -163,8 +2368,209 @@ services:
     - course.activities.read
     - course.groups.read
     - course.restrictions.read
+    - course.parameters.read
     - users.profile.read
     - users.legajo.read
+    - users.profile.mini.read
+    - users.authz.read
+    - grades.roster.read
+    - engine-challenge.attempt.stakes.read
+    - market.robot-skins.read
+    organization_assert:
+      audiences:
+        course-service:
+        - course.enrollment.read
+        - course.teaching-membership.read
+        - course.sections.read
+        - course.contents.read
+        - course.activities.read
+        - course.groups.read
+        - course.restrictions.read
+        - course.parameters.read
+        accounting-service: [accounting.account.read, accounting.reward.write]
+        engine-challenge-service:
+        - challenges.catalog.read
+        - grades.roster.read
+        - engine-challenge.attempt.stakes.read
+        backoffice-service: [backoffice.parameters.read]
+        users-service:
+        - users.profile.read
+        - users.legajo.read
+        - users.profile.mini.read
+        market-service: [market.robot-skins.read]
+    organization_exempt: [users.authz.read]
+    permissions:
+    - code: roadmap.avatar.read
+      label: "Mi avatar: ver"
+      label_en: "My avatar: view"
+      description: "Ver el propio avatar y la mascota en la hoja de ruta."
+      description_en: "View your own avatar and pet on the roadmap."
+      scope: organization
+      default_packs: [STUDENT]
+    - code: roadmap.avatar.write
+      label: "Mi avatar: editar"
+      label_en: "My avatar: edit"
+      description: "Guardar el propio avatar en la hoja de ruta."
+      description_en: "Save your own avatar on the roadmap."
+      scope: organization
+      default_packs: [STUDENT]
+    - code: roadmap.badges.read
+      label: "Insignias: ver"
+      label_en: "Badges: view"
+      description: "Ver el catálogo de insignias del curso y las insignias de un alumno."
+      description_en: "View the course badge catalogue and the badges of a student."
+      scope: organization
+      default_packs: [ADMIN, GESTOR, PROFESSOR]
+    - code: roadmap.badges.write
+      label: "Insignias: editar"
+      label_en: "Badges: edit"
+      description: "Crear, editar y eliminar insignias del catálogo del curso."
+      description_en: "Create, edit and delete badges in the course catalogue."
+      scope: organization
+      default_packs: [ADMIN, GESTOR, PROFESSOR]
+    - code: roadmap.challenge-pool.read
+      label: "Pool de desafíos: ver"
+      label_en: "Challenge pool: view"
+      description: "Ver el pool de desafíos del curso y los cursos donde se usa un desafío."
+      description_en: "View the course challenge pool and the courses that use a challenge."
+      scope: organization
+      default_packs: [ADMIN, GESTOR, PROFESSOR]
+    - code: roadmap.challenge-window.read
+      label: "Ventana de desafío: ver"
+      label_en: "Challenge window: view"
+      description: "Consultar la ventana de fechas y restricciones de un desafío en una cohorte."
+      description_en: "Read the date window and restrictions of a challenge in a cohort."
+      scope: organization
+      default_packs: [ADMIN, PROFESSOR]
+    - code: roadmap.cohort-admin.read
+      label: "Cohortes: acceso de administración"
+      label_en: "Cohorts: administrator access"
+      description: "Acceder a cualquier cohorte de la organización sin ser su dueño, solo para administración."
+      description_en: "Access any cohort of the organization without owning it, administrators only."
+      scope: organization
+      default_packs: [ADMIN]
+    - code: roadmap.cohort-progress.read
+      label: "Progreso de la cohorte: ver"
+      label_en: "Cohort progress: view"
+      description: "Ver el progreso agregado y paginado de la cohorte en el roadmap."
+      description_en: "View the paginated aggregate cohort progress on the roadmap."
+      scope: organization
+      default_packs: [ADMIN, GESTOR, PROFESSOR, STUDENT]
+    - code: roadmap.cohort.read
+      label: "Cohortes: acceder sin ser dueño"
+      label_en: "Cohorts: access without owning"
+      description: "Acceder a cualquier cohorte de la organización sin ser su profesor a cargo (personal de la plataforma)."
+      description_en: "Access any cohort of the organization without being its owning professor (platform staff)."
+      scope: organization
+      default_packs: [ADMIN, GESTOR]
+    - code: roadmap.cohort.write
+      label: "Cohortes: gestionar sin ser dueño"
+      label_en: "Cohorts: manage without owning"
+      description: "Modificar cualquier cohorte de la organización sin ser su profesor a cargo (personal de la plataforma)."
+      description_en: "Modify any cohort of the organization without being its owning professor (platform staff)."
+      reason: "Separates the write bypass from roadmap.cohort.read so each code has one role set."
+      scope: organization
+      default_packs: [ADMIN, GESTOR]
+    - code: roadmap.course-roadmaps.read
+      label: "Hojas de ruta del curso: listar"
+      label_en: "Course roadmaps: list"
+      description: "Listar las hojas de ruta de un curso."
+      description_en: "List the roadmaps of a course."
+      scope: organization
+      default_packs: [ADMIN, GESTOR, PROFESSOR, STUDENT]
+    - code: roadmap.course-roadmaps.write
+      label: "Hojas de ruta del curso: gestionar"
+      label_en: "Course roadmaps: manage"
+      description: "Crear, renombrar, asignar comisiones, archivar y clonar hojas de ruta, y editar los ajustes del curso."
+      description_en: "Create, rename, assign groups to, archive and clone roadmaps, and edit course settings."
+      scope: organization
+      default_packs: [ADMIN, GESTOR, PROFESSOR]
+    - code: roadmap.dashboard.read
+      label: "Tablero de cohorte: ver"
+      label_en: "Cohort dashboard: view"
+      description: "Ver el resumen de progreso, la línea de tiempo de XP y el historial de XP de los alumnos de una cohorte."
+      description_en: "View the progress summary, XP timeline and per-student XP history of a cohort."
+      scope: organization
+      default_packs: [ADMIN, GESTOR, PROFESSOR]
+    - code: roadmap.graph-tools.read
+      label: "Herramientas del editor: ver"
+      label_en: "Editor tools: view"
+      description: "Ver ajustes del curso, relaciones tipadas, tipos de relación ocultos, validación de estructura y bitácora de edición de nodos."
+      description_en: "View course settings, typed relations, hidden relation types, structure validation and the node edit log."
+      scope: organization
+      default_packs: [ADMIN, GESTOR, PROFESSOR]
+    - code: roadmap.graph.read
+      label: "Hoja de ruta: ver"
+      label_en: "Roadmap: view"
+      description: "Ver hoja de ruta dentro de la organización."
+      description_en: "View roadmap in the organization."
+      scope: organization
+      default_packs: [ADMIN, GESTOR, PROFESSOR, STUDENT]
+    - code: roadmap.graph.write
+      label: "Hoja de ruta: editar"
+      label_en: "Roadmap: edit"
+      description: "Editar hoja de ruta dentro de la organización."
+      description_en: "Edit roadmap in the organization."
+      scope: organization
+      default_packs: [ADMIN, GESTOR, PROFESSOR]
+    - code: roadmap.maintenance.write
+      label: "Mantenimiento: ejecutar"
+      label_en: "Maintenance: run"
+      description: "Reconstruir el grafo, reconciliar nodos de borde y reintentar eventos fallidos del outbox."
+      description_en: "Rebuild the graph, reconcile boundary nodes and retry failed outbox events."
+      reason: "Rebuild, boundary backfill and outbox retry are administrator operations with the same role set."
+      scope: organization
+      default_packs: [ADMIN]
+    - code: roadmap.mentor.read
+      label: "Mentor del curso: ver"
+      label_en: "Course mentor: view"
+      description: "Ver la configuración del mentor del curso."
+      description_en: "View the course mentor configuration."
+      scope: organization
+      default_packs: [ADMIN, GESTOR, PROFESSOR, STUDENT]
+    - code: roadmap.mentor.write
+      label: "Mentor del curso: editar"
+      label_en: "Course mentor: edit"
+      description: "Editar la configuración del mentor del curso."
+      description_en: "Edit the course mentor configuration."
+      scope: organization
+      default_packs: [ADMIN, GESTOR, PROFESSOR]
+    - code: roadmap.ranking.read
+      label: "Ranking: ver"
+      label_en: "Ranking: view"
+      description: "Ver ranking dentro de la organización."
+      description_en: "View ranking in the organization."
+      scope: organization
+      default_packs: [ADMIN, GESTOR, PROFESSOR, STUDENT]
+    - code: roadmap.ranking-settings.write
+      label: "Ajustes del ranking: administrar"
+      label_en: "Ranking settings: manage"
+      description: "Ver, previsualizar y guardar la visibilidad y el orden del ranking de la cohorte."
+      description_en: "View, preview and save the visibility and order of the cohort ranking."
+      scope: organization
+      default_packs: [PROFESSOR]
+    - code: roadmap.student-progress.read
+      label: "Mi progreso: ver"
+      label_en: "My progress: view"
+      description: "Ver el propio nivel, inventario, salud, XP, elegibilidad y lectura en la hoja de ruta."
+      description_en: "View your own level, inventory, health, XP, eligibility and reading on the roadmap."
+      reason: "Students acting on their own progress, separate from the staff roadmap.students-progress.read."
+      scope: organization
+      default_packs: [STUDENT]
+    - code: roadmap.student-progress.write
+      label: "Mi progreso: registrar"
+      label_en: "My progress: record"
+      description: "Marcar un nodo de contenido como leído."
+      description_en: "Mark a content node as read."
+      scope: organization
+      default_packs: [ADMIN, STUDENT]
+    - code: roadmap.students-progress.read
+      label: "Progreso de alumnos: ver"
+      label_en: "Students progress: view"
+      description: "Ver el progreso y el nivel de otros alumnos y de los grupos de un curso."
+      description_en: "View the progress and level of other students and course groups."
+      scope: organization
+      default_packs: [ADMIN, PROFESSOR]
   backoffice-service:
     segment: backoffice
     port: 8098
@@ -172,11 +2578,176 @@ services:
     database: postgres
     offers:
     - backoffice.parameters.read
-    - backoffice.git.global-repository.read
+    - backoffice.git.organization-repository.read
     needs:
     - llm.golden-set.manage
     - llm.institutional-calibration.manage
     - course.teaching-membership.read
+    - users.authz.read
+    - accounting.account.read
+    - llm.model-assignment.manage
+    - llm.rubric-template.manage
+    - course.parameters.read
+    - practical-challenge.github.installation.verify
+    - practical-challenge.course-attempt-summaries.read
+    - users.organizations.read
+    - users.directory.by-ids
+    - course.cohorts.read
+    organization_assert:
+      audiences:
+        course-service:
+        - course.teaching-membership.read
+        - course.parameters.read
+        - course.cohorts.read
+        accounting-service: [accounting.account.read]
+        llm-service: [llm.institutional-calibration.manage, llm.model-assignment.manage]
+        practical-challenge-service: [practical-challenge.github.installation.verify, practical-challenge.course-attempt-summaries.read]
+        users-service: [users.organizations.read, users.directory.by-ids]
+    organization_exempt:
+    - users.authz.read
+    - llm.golden-set.manage
+    - llm.rubric-template.manage
+    permissions:
+    - code: backoffice.reports.read
+      label: "Reportes: ver"
+      label_en: "Reports: view"
+      description: "Ejecutar y consultar reportes, plantillas, panel docente y KPI"
+      description_en: "Run and view reports, templates, teacher panel and KPIs"
+      scope: organization
+      default_packs: [ADMIN, GESTOR, PROFESSOR]
+    - code: backoffice.reports.write
+      label: "Reportes: gestionar"
+      label_en: "Reports: manage"
+      description: "Crear, editar y borrar plantillas y generar exportaciones"
+      description_en: "Create, edit and delete templates and generate exports"
+      scope: organization
+      default_packs: [ADMIN, GESTOR, PROFESSOR]
+    - code: backoffice.alerts.read
+      label: "Alertas: ver"
+      label_en: "Alerts: view"
+      description: "Listar las alertas de rendimiento de la organización"
+      description_en: "List the organization's performance alerts"
+      scope: organization
+      default_packs: [ADMIN, PROFESSOR]
+    - code: backoffice.alerts.write
+      label: "Alertas: gestionar"
+      label_en: "Alerts: manage"
+      description: "Resolver y notificar alertas y editar sus umbrales"
+      description_en: "Resolve and notify alerts and edit their thresholds"
+      scope: organization
+      default_packs: [ADMIN, PROFESSOR]
+    - code: backoffice.csat.read
+      label: "CSAT: ver"
+      label_en: "CSAT: view"
+      description: "Consultar los indicadores de satisfacción"
+      description_en: "View satisfaction indicators"
+      scope: organization
+      default_packs: [ADMIN, PROFESSOR]
+    - code: backoffice.ingestion.read
+      label: "Ingesta: ver estado"
+      label_en: "Ingestion: view status"
+      description: "Ver los reportes de frescura y las estadísticas de ingesta"
+      description_en: "View the freshness reports and ingestion statistics"
+      scope: organization
+      default_packs: [ADMIN]
+    - code: backoffice.audit.read
+      label: "Auditoría: ver"
+      label_en: "Audit log: view"
+      description: "Consultar la auditoría administrativa de la plataforma"
+      description_en: "View the platform administrative audit log"
+      scope: organization
+      default_packs: [ADMIN]
+    - code: backoffice.global-parameters.read
+      label: "Parámetros globales: ver"
+      label_en: "Global parameters: view"
+      description: "Leer los parámetros globales del sistema y sus definiciones"
+      description_en: "Read the global system parameters and their definitions"
+      scope: platform
+      default_packs: [PLATFORM_SUPER_ADMIN]
+    - code: backoffice.overview.read
+      label: "Panorama de plataforma: ver"
+      label_en: "Platform overview: view"
+      description: "Ver el panorama general de la organización en el backoffice."
+      description_en: "View the organization overview in the backoffice."
+      scope: organization
+      default_packs: [ADMIN]
+    - code: backoffice.parameter.read
+      label: "Parámetros: ver (organización y curso)"
+      label_en: "Parameters: view (organization and course)"
+      description: "Ver los parámetros efectivos de la organización y del curso."
+      description_en: "View the effective organization and course parameters."
+      scope: organization
+      default_packs: [ADMIN, PROFESSOR]
+    - code: backoffice.parameters.write
+      label: "Parámetros: gestionar"
+      label_en: "Parameters: manage"
+      description: "Editar parámetros, definiciones y valores por defecto"
+      description_en: "Edit parameters, definitions and defaults"
+      scope: organization
+      default_packs: [ADMIN]
+    - code: backoffice.settings.write
+      label: "Ajustes del sistema: gestionar"
+      label_en: "System settings: manage"
+      description: "Editar los ajustes SYS del sistema"
+      description_en: "Edit the SYS system settings"
+      scope: organization
+      default_packs: [ADMIN]
+    - code: backoffice.llm.write
+      label: "Gobernanza LLM: gestionar"
+      label_en: "LLM governance: manage"
+      description: "Gestionar proveedores, credenciales, modelos y calibración"
+      description_en: "Manage providers, credentials, models and calibration"
+      scope: organization
+      default_packs: [ADMIN]
+    - code: backoffice.git.write
+      label: "Integración Git: gestionar"
+      label_en: "Git integration: manage"
+      description: "Gestionar la instalación y el repositorio Git de la organización"
+      description_en: "Manage the organization's Git installation and repository"
+      scope: organization
+      default_packs: [ADMIN]
+    - code: backoffice.org-reports.read
+      label: "Reportes de toda la organización: ver"
+      label_en: "Organization-wide reports: view"
+      description: "Consultar los reportes de todos los cursos de la organización, no solo los cursos propios."
+      description_en: "View the reports of every course of the organization, not only the own courses."
+      scope: organization
+      default_packs: [ADMIN]
+    - code: backoffice.platform-org-reports.read
+      label: "Informes de cualquier organización: ver"
+      label_en: "Any organization's reports: view"
+      description: "Generar y descargar desde la plataforma el informe del período de cualquier organización."
+      description_en: "Generate and download, from the platform, the period report of any organization."
+      scope: platform
+      default_packs: [PLATFORM_SUPER_ADMIN]
+    - code: backoffice.alert-history.read
+      label: "Historial de alertas: ver"
+      label_en: "Alert history: view"
+      description: "Consultar el historial administrativo de alertas y los contadores del panel."
+      description_en: "View the administrative alert history and the panel badges."
+      scope: organization
+      default_packs: [ADMIN]
+    - code: backoffice.alert-management.write
+      label: "Gestión de alertas: administrar"
+      label_en: "Alert management: manage"
+      description: "Evaluar, resolver y eliminar alertas y editar sus umbrales."
+      description_en: "Evaluate, resolve and delete alerts and edit their thresholds."
+      scope: organization
+      default_packs: [ADMIN]
+    - code: backoffice.csat-platform.read
+      label: "Satisfacción de la plataforma: ver"
+      label_en: "Platform satisfaction: view"
+      description: "Ver los indicadores de satisfacción de toda la plataforma."
+      description_en: "View the platform-wide satisfaction indicators."
+      scope: organization
+      default_packs: [ADMIN]
+    - code: backoffice.report-contracts.read
+      label: "Contratos de reportes: ver"
+      label_en: "Report contracts: view"
+      description: "Consultar los contratos de datos de los reportes."
+      description_en: "Read the report data contracts."
+      scope: organization
+      default_packs: [ADMIN]
   market-service:
     segment: market
     port: 8100
@@ -184,9 +2755,201 @@ services:
     database: postgres
     offers:
     - market.catalog.read
+    - market.robot-skins.read
     needs:
     - accounting.account.read
+    - accounting.hold.write
     - course.enrollment.read
+    - users.authz.read
+    - course.parameters.read
+    - llm.credit-purchase.manage
+    - llm.credit-pool.manage
+    organization_assert:
+      audiences:
+        accounting-service: [accounting.account.read, accounting.hold.write]
+        course-service:
+        - course.enrollment.read
+        - course.parameters.read
+        llm-service:
+        - llm.credit-purchase.manage
+        - llm.credit-pool.manage
+    organization_exempt: [users.authz.read]
+    permissions:
+    - code: market.assigned-market.read
+      label: "Mercados asignados: ver"
+      label_en: "Assigned markets: view"
+      description: "Consultar los mercados asignados dentro de la organización."
+      description_en: "View assigned markets in the organization."
+      scope: organization
+      default_packs: [PROFESSOR, STUDENT]
+    - code: market.auction-management.read
+      label: "Subastas de gestión: ver"
+      label_en: "Auction management: view"
+      description: "Consultar borradores, programadas y el detalle de cualquier subasta de la organización."
+      description_en: "View drafts, scheduled auctions and the detail of any auction in the organization."
+      scope: organization
+      default_packs: [ADMIN, GESTOR, PROFESSOR]
+      reason: "Staff reads of auctions in every state, distinct from the student-facing market.auction.read."
+    - code: market.auction-settlement.write
+      label: "Liquidación de subastas: gestionar"
+      label_en: "Auction settlement: manage"
+      description: "Reintentar o cancelar la liquidación fallida de una subasta de la organización."
+      description_en: "Retry or cancel the failed settlement of an auction in the organization."
+      scope: organization
+      default_packs: [ADMIN]
+      reason: "Administrator recovery of a failed settlement, narrower than the staff market.auction.write."
+    - code: market.auction.bid
+      label: "Pujar en subastas"
+      label_en: "Bid in auctions"
+      description: "Registrar pujas en las subastas de la organización."
+      description_en: "Place bids in the organization's auctions."
+      scope: organization
+      default_packs: [STUDENT]
+      reason: "Bidding is the student action; launching auctions (write) is a staff action."
+    - code: market.auction.read
+      label: "Ver subastas"
+      label_en: "View auctions"
+      description: "Consultar subastas de la organización."
+      description_en: "View the organization's auctions."
+      scope: organization
+      default_packs: [ADMIN, GESTOR, PROFESSOR, STUDENT]
+    - code: market.auction.write
+      label: "Lanzar subastas"
+      label_en: "Launch auctions"
+      description: "Lanzar subastas dentro de la organización."
+      description_en: "Launch auctions in the organization."
+      scope: organization
+      default_packs: [ADMIN, GESTOR, PROFESSOR]
+    - code: market.catalog-management.read
+      label: "Consultar catálogo de gestión"
+      label_en: "View management catalog"
+      description: "Consultar el catálogo de gestión de la organización."
+      description_en: "View the organization's management catalog."
+      scope: organization
+      default_packs: [ADMIN, GESTOR, PROFESSOR]
+    - code: market.chest.read
+      label: "Cofres: ver"
+      label_en: "Chests: view"
+      description: "Consultar los cofres de los cursos de la organización."
+      description_en: "View the chests of the organization's courses."
+      scope: organization
+      default_packs: [ADMIN, GESTOR, PROFESSOR]
+    - code: market.chest.write
+      label: "Cofres: gestionar"
+      label_en: "Chests: manage"
+      description: "Crear, editar, publicar y descartar cofres de los cursos de la organización."
+      description_en: "Create, edit, publish and discard chests of the organization's courses."
+      scope: organization
+      default_packs: [ADMIN, GESTOR, PROFESSOR]
+    - code: market.goal-contributors.read
+      label: "Aportantes de metas: ver"
+      label_en: "Goal contributors: view"
+      description: "Consultar los aportes registrados para las metas de la organización."
+      description_en: "View contributions recorded for the organization's goals."
+      scope: organization
+      default_packs: [ADMIN, PROFESSOR]
+    - code: market.goal.contribute
+      label: "Aportar a una meta"
+      label_en: "Contribute to a goal"
+      description: "Aportar a una meta disponible en la organización."
+      description_en: "Contribute to a goal available in the organization."
+      scope: organization
+      default_packs: [STUDENT]
+      reason: "Contributing to a goal is distinct from managing it."
+    - code: market.goal.read
+      label: "Consultar metas"
+      label_en: "View goals"
+      description: "Consultar metas disponibles en la organización."
+      description_en: "View goals available in the organization."
+      scope: organization
+      default_packs: [ADMIN, PROFESSOR, STUDENT]
+    - code: market.goal.write
+      label: "Gestionar metas"
+      label_en: "Manage goals"
+      description: "Crear y administrar metas dentro de la organización."
+      description_en: "Create and manage goals in the organization."
+      scope: organization
+      default_packs: [ADMIN, GESTOR, PROFESSOR]
+    - code: market.offer-status.write
+      label: "Cambiar estado de oferta"
+      label_en: "Change offer status"
+      description: "Cambiar el estado de ofertas de la organización."
+      description_en: "Change the status of the organization's offers."
+      scope: organization
+      default_packs: [ADMIN, GESTOR]
+    - code: market.offer.read
+      label: "Ver detalle de oferta"
+      label_en: "View offer details"
+      description: "Consultar el detalle de ofertas de la organización."
+      description_en: "View offer details in the organization."
+      scope: organization
+      default_packs: [ADMIN, GESTOR, PROFESSOR, STUDENT]
+    - code: market.offer.write
+      label: "Publicar y editar ofertas"
+      label_en: "Publish and edit offers"
+      description: "Publicar y editar ofertas dentro de la organización."
+      description_en: "Publish and edit offers in the organization."
+      scope: organization
+      default_packs: [ADMIN, GESTOR, PROFESSOR]
+    - code: market.order.cancel
+      label: "Cancelar mi orden"
+      label_en: "Cancel my order"
+      description: "Cancelar una orden propia dentro de la organización."
+      description_en: "Cancel the caller's own order in the organization."
+      scope: organization
+      default_packs: [STUDENT]
+      reason: "Canceling an order is distinct from purchasing or viewing orders."
+    - code: market.order.purchase
+      label: "Comprar una oferta"
+      label_en: "Purchase an offer"
+      description: "Comprar ofertas disponibles en la organización."
+      description_en: "Purchase offers available in the organization."
+      scope: organization
+      default_packs: [ADMIN, GESTOR, STUDENT]
+      reason: "Purchasing an offer is distinct from viewing order history."
+    - code: market.order.read
+      label: "Ver mis órdenes"
+      label_en: "View my orders"
+      description: "Consultar las órdenes propias dentro de la organización."
+      description_en: "View the caller's own orders in the organization."
+      scope: organization
+      default_packs: [STUDENT]
+    - code: market.order.stream
+      label: "Seguir estado de orden"
+      label_en: "Stream order status"
+      description: "Seguir las actualizaciones de estado de una orden propia."
+      description_en: "Follow status updates for the caller's own order."
+      scope: organization
+      default_packs: [ADMIN, GESTOR, STUDENT]
+      reason: "Subscribing to order status updates is distinct from reading the order."
+    - code: market.sales.read
+      label: "Ver resumen de ventas"
+      label_en: "View sales summary"
+      description: "Consultar el resumen de ventas de la organización."
+      description_en: "View the organization's sales summary."
+      scope: organization
+      default_packs: [ADMIN, GESTOR, PROFESSOR]
+    - code: market.store.read
+      label: "Ver catálogo de la tienda"
+      label_en: "View store catalog"
+      description: "Consultar el catálogo de la tienda de la organización."
+      description_en: "View the organization's store catalog."
+      scope: organization
+      default_packs: [ADMIN, GESTOR, STUDENT]
+    - code: market.template.read
+      label: "Consultar plantillas base"
+      label_en: "View base templates"
+      description: "Consultar las plantillas base disponibles para la organización."
+      description_en: "View base templates available to the organization."
+      scope: organization
+      default_packs: [ADMIN, GESTOR, PROFESSOR]
+    - code: market.platform-sales.read
+      label: "Ventas de la plataforma: ver resumen"
+      label_en: "Platform sales: view summary"
+      description: "Consultar el resumen de ventas agregado de la organización."
+      description_en: "View the organization's aggregated sales summary."
+      scope: organization
+      default_packs: [ADMIN, GESTOR]
   community-service:
     segment: community
     port: 8102
@@ -198,3 +2961,166 @@ services:
     - users.profile.read
     - challenges.catalog.read
     - attempts.open.read
+    - users.profile.mini.read
+    - users.authz.read
+    - roadmap.restrictions.read
+    organization_assert:
+      audiences:
+        course-service: [course.enrollment.read]
+        users-service:
+        - users.directory.by-ids
+        - users.profile.read
+        - users.profile.mini.read
+        engine-challenge-service:
+        - challenges.catalog.read
+        - attempts.open.read
+        roadmap-service: [roadmap.restrictions.read]
+    organization_exempt: [users.authz.read]
+    permissions:
+    - code: community.answer.write
+      label: "Respuestas: responder y editar"
+      label_en: "Answers: reply and edit"
+      description: "Responder y editar respuestas dentro de la organización."
+      description_en: "Reply and edit answers in the organization."
+      scope: organization
+      default_packs: [ADMIN, GESTOR, PROFESSOR, STUDENT]
+    - code: community.audit.read
+      label: "Auditoría: ver"
+      label_en: "Audit: view"
+      description: "Consultar el registro de auditoría de acciones de comunidad dentro de la organización."
+      description_en: "View the audit log of community actions in the organization."
+      scope: organization
+      default_packs: [ADMIN, GESTOR, PROFESSOR]
+    - code: community.author.read
+      label: "Tarjetas de autor: ver"
+      label_en: "Author cards: view"
+      description: "Ver tarjetas de autor dentro de la organización."
+      description_en: "View author cards in the organization."
+      scope: organization
+      default_packs: [ADMIN, GESTOR, PROFESSOR, STUDENT]
+    - code: community.cohort.read
+      label: "Comunidad: ver"
+      label_en: "Community: view"
+      description: "Ver comunidad dentro de la organización."
+      description_en: "View community in the organization."
+      scope: organization
+      default_packs: [ADMIN, GESTOR, PROFESSOR, STUDENT]
+    - code: community.cohort-oversight.read
+      label: "Comunidades: supervisar cohortes"
+      label_en: "Communities: oversee cohorts"
+      description: "Permitir a ADMIN y GESTOR acceder a comunidades de cohorte dentro de su organización sin membresía individual."
+      description_en: "Allow ADMIN and GESTOR to access cohort communities in their organization without individual membership."
+      scope: organization
+      default_packs: [ADMIN, GESTOR]
+    - code: community.comment.write
+      label: "Comentarios: escribir"
+      label_en: "Comments: write"
+      description: "Escribir comentarios dentro de la organización."
+      description_en: "Write comments in the organization."
+      scope: organization
+      default_packs: [ADMIN, GESTOR, PROFESSOR, STUDENT]
+    - code: community.content.hide
+      label: "Contenido: ocultar y restaurar"
+      label_en: "Content: hide and restore"
+      description: "Ocultar y restaurar contenido dentro de la organización."
+      description_en: "Hide and restore content in the organization."
+      scope: organization
+      default_packs: [ADMIN, GESTOR, PROFESSOR, STUDENT]
+      reason: "Hiding or restoring content is a moderation action distinct from reading or editing it."
+    - code: community.content.moderate
+      label: "Contenido: moderar"
+      label_en: "Content: moderate"
+      description: "Moderar contenido dentro de la organización."
+      description_en: "Moderate content in the organization."
+      scope: organization
+      default_packs: [ADMIN, GESTOR, PROFESSOR]
+      reason: "Applying or removing a teacher seal is a moderation action distinct from reading content."
+    - code: community.forum.write
+      label: "Foros: administrar"
+      label_en: "Forums: manage"
+      description: "Administrar foros dentro de la organización."
+      description_en: "Manage forums in the organization."
+      scope: organization
+      default_packs: [ADMIN, GESTOR, PROFESSOR]
+    - code: community.moderator.read
+      label: "Moderadores: ver"
+      label_en: "Moderators: view"
+      description: "Ver moderadores dentro de la organización."
+      description_en: "View moderators in the organization."
+      scope: organization
+      default_packs: [ADMIN, GESTOR, PROFESSOR]
+    - code: community.moderator.write
+      label: "Moderadores: designar"
+      label_en: "Moderators: assign"
+      description: "Designar moderadores dentro de la organización."
+      description_en: "Assign moderators in the organization."
+      scope: organization
+      default_packs: [ADMIN, GESTOR, PROFESSOR]
+    - code: community.post.read
+      label: "Publicaciones: ver"
+      label_en: "Posts: view"
+      description: "Ver publicaciones dentro de la organización."
+      description_en: "View posts in the organization."
+      scope: organization
+      default_packs: [ADMIN, GESTOR, PROFESSOR, STUDENT]
+    - code: community.post.write
+      label: "Publicaciones: publicar y editar"
+      label_en: "Posts: publish and edit"
+      description: "Publicar y editar publicaciones dentro de la organización."
+      description_en: "Publish and edit posts in the organization."
+      scope: organization
+      default_packs: [ADMIN, GESTOR, PROFESSOR, STUDENT]
+    - code: community.report.read
+      label: "Reportes: ver"
+      label_en: "Reports: view"
+      description: "Ver reportes dentro de la organización."
+      description_en: "View reports in the organization."
+      scope: organization
+      default_packs: [ADMIN, GESTOR, PROFESSOR, STUDENT]
+    - code: community.report.resolve
+      label: "Reportes: resolver"
+      label_en: "Reports: resolve"
+      description: "Resolver reportes dentro de la organización."
+      description_en: "Resolve reports in the organization."
+      scope: organization
+      default_packs: [ADMIN, GESTOR, PROFESSOR, STUDENT]
+      reason: "Resolving a report is distinct from submitting or reading reports."
+    - code: community.report.write
+      label: "Reportes: reportar"
+      label_en: "Reports: submit"
+      description: "Reportar reportes dentro de la organización."
+      description_en: "Submit reports in the organization."
+      scope: organization
+      default_packs: [ADMIN, GESTOR, PROFESSOR, STUDENT]
+    - code: community.vote.write
+      label: "Votos: votar"
+      label_en: "Votes: vote"
+      description: "Votar votos dentro de la organización."
+      description_en: "Vote votes in the organization."
+      scope: organization
+      default_packs: [ADMIN, GESTOR, PROFESSOR, STUDENT]
+  mcp-service:
+    segment: mcp
+    port: 8104
+    team: identity
+    database: none
+    # The MCP reaches only the gateway (docs/mcp-service-rollout.md, network isolation): its network holds
+    # the gateway and nothing else, and the gateway finds it at a fixed tailnet address, not in Eureka.
+    isolated: true
+    static_uri: http://mcp-service.tail767776.ts.net:8104
+
+default_organization_services:
+  - users-service
+  - notifications-service
+  - course-service
+  - llm-service
+  - theoretical-challenge-service
+  - accounting-service
+  - sandbox-service
+  - practical-challenge-service
+  - engine-challenge-service
+  - roadmap-service
+  - backoffice-service
+  - market-service
+  - community-service
+  - mcp-service

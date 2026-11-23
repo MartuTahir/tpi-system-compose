@@ -1,0 +1,20 @@
+# Database template, shared by flow A (render-registry) and team/ (up.sh). Tokens: course internal DB_PASSWORD
+services:
+  course-db:
+    image: postgres:16-alpine
+    container_name: course-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: course
+      POSTGRES_USER: course
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?missing DB_PASSWORD in .env}
+    volumes: ["course-db-data:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U course -d course"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+    networks: [internal]
+    deploy: {resources: {limits: {memory: 256M}}}
+volumes:
+  course-db-data: {}

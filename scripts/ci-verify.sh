@@ -70,6 +70,21 @@ else
 fi
 checked=$((checked + 1))
 
+if python3 -c 'import yaml' 2>/dev/null; then
+  permission_args=(--known-gaps registry/permission-known-gaps.yml)
+  if [ -n "${TPI_PERMISSION_MATRIX:-}" ]; then
+    permission_args+=(--matrix "$TPI_PERMISSION_MATRIX")
+  fi
+  if python3 scripts/check-permissions.py "${permission_args[@]}"; then
+    echo "OK    permission consistency report (non-blocking)"
+  else
+    echo "WARN  permission consistency report could not run (non-blocking)"
+  fi
+else
+  echo "SKIP  permission consistency report (no PyYAML here)"
+fi
+checked=$((checked + 1))
+
 if [ -d tests ]; then
   if ! python3 -c 'import yaml' 2>/dev/null; then
     echo "SKIP  unit tests (no PyYAML here: pip install pyyaml==6.0.2; CI always installs it)"
@@ -175,6 +190,15 @@ if command -v docker >/dev/null 2>&1 && docker info >/dev/null 2>&1 && [ -f ngin
     echo "OK    real ip edge"
   else
     echo "FAIL  real ip edge (run bash nginx/test/real-ip-edge.sh)"; fail=1
+  fi
+  checked=$((checked + 1))
+fi
+
+if command -v docker >/dev/null 2>&1 && docker info >/dev/null 2>&1 && [ -f nginx/test/assessment-ai-edge.sh ]; then
+  if bash nginx/test/assessment-ai-edge.sh >/dev/null; then
+    echo "OK    assessment ai edge"
+  else
+    echo "FAIL  assessment ai edge (run bash nginx/test/assessment-ai-edge.sh)"; fail=1
   fi
   checked=$((checked + 1))
 fi

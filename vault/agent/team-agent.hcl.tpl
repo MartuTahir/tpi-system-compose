@@ -28,11 +28,15 @@ template_config {
   static_secret_render_interval = "1m"
 }
 
+# Spring binds SPRING_DATASOURCE_PASSWORD to spring.datasource.password only when it is a process
+# environment variable; in an imported properties file the key is taken literally. So a SPRING_* key
+# is also written under its property name (lowercase, _ -> .), the name Spring looks up there.
 template {
   contents    = <<EOT
 # Rendered by the Vault Agent from secret/tpi/__TEAM__/env — change values in Vault, not here.
 {{ with secret "secret/data/tpi/__TEAM__/env" }}{{ range $k, $v := .Data.data }}{{ $k }}={{ $v }}
-{{ end }}{{ end }}
+{{ if regexMatch "^SPRING_" $k }}{{ $k | replaceAll "_" "." | toLower }}={{ $v }}
+{{ end }}{{ end }}{{ end }}
 EOT
   destination = "/run/secrets/app.env"
   perms       = "0444"

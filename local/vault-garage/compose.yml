@@ -1,0 +1,97 @@
+# Local Vault + Garage for a developer stack (docs/local-vault-garage.md).
+#
+# Its own Compose project, so it stays up while the application stack is recreated, joined to the
+# stack's network so the services reach it as `vault` and `garage` — the same names the server uses.
+# Relative paths below resolve against the STACK directory, so pass it as the project directory:
+#
+#   TPI_COMPOSE_REPO=/path/to/tpi-system-compose docker compose -p tpi-local-secrets \
+#     --project-directory ~/stack-onbranch -f "$TPI_COMPOSE_REPO/local/vault-garage/compose.yml" up -d
+#
+# `local/vault-garage/setup.sh` prepares ./secrets (TLS, Garage tokens) and runs that for you.
+#
+# Not dev mode: Raft storage on a named volume, TLS, sealed after every restart. vault-init unseals it
+# with the single key it wrote to ./secrets/vault/init (mode 600, host user) when it initialized it.
+# Memory: every container has a limit (272 MiB together; about 70 MiB in use when idle).
+name: tpi-local-secrets
+
+services:
+
+  vault:
+    image: hashicorp/vault:2.1.1
+    container_name: tpi-local-vault
+    command: ["server"]
+    environment:
+      VAULT_API_ADDR: https://vault:8200
+      VAULT_CLUSTER_ADDR: https://vault:8201
+      # Go's runtime sizes itself to the host, not the container: cap it below mem_limit.
+      GOMEMLIMIT: 100MiB
+    ports: ["${VAULT_BIND_ADDR:-127.0.0.1}:8200:8200"]
+    volumes:
+      - ${TPI_COMPOSE_REPO:?set TPI_COMPOSE_REPO to the tpi-system-compose checkout}/vault/server/vault.hcl:/vault/config/vault.hcl:ro
+      - ./secrets/vault/tls:/vault/tls:ro
+      - vault-data:/vault/file
+      - vault-audit:/vault/logs
+    healthcheck:
+      test: ["CMD-SHELL", "VAULT_ADDR=https://127.0.0.1:8200 VAULT_CACERT=/vault/tls/ca.pem vault status >/dev/null 2>&1"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 20s
+    networks: {stack: {aliases: [vault]}}
+    mem_limit: 128m
+    restart: unless-stopped
+
+  # Same loop as the server (vault/server/init.sh), but as the host user and on a bind mount: the
+  # unseal key and the initial root token land in ./secrets/vault/init, mode 600, readable only by
+  # the developer who owns the stack. The root token is kept on purpose (a local stack has no
+  # operators to hand over to); the local scripts read it from there and never print it.
+  vault-init:
+    image: hashicorp/vault:2.1.1
+    container_name: tpi-local-vault-init
+    entrypoint: ["/bin/sh", "/init/init.sh"]
+    user: "${HOST_UID:-1000}:${HOST_GID:-1000}"
+    environment:
+      VAULT_ADDR: https://vault:8200
+      VAULT_CACERT: /vault/tls/ca.pem
+      HOME: /tmp
+    volumes:
+      - ${TPI_COMPOSE_REPO}/vault/server/init.sh:/init/init.sh:ro
+      - ./secrets/vault/tls:/vault/tls:ro
+      - ./secrets/vault/init:/vault/init
+    depends_on:
+      vault: {condition: service_started}
+    networks: [stack]
+    mem_limit: 48m
+    restart: unless-stopped
+
+  garage:
+    image: dxflrs/garage:v2.3.0
+    container_name: tpi-local-garage
+    env_file: [./secrets/garage/garage.env]   # GARAGE_RPC_SECRET, GARAGE_ADMIN_TOKEN, GARAGE_METRICS_TOKEN
+    volumes:
+      - ${TPI_COMPOSE_REPO}/garage/garage.toml:/etc/garage.toml:ro
+      - garage-meta:/var/lib/garage/meta
+      - garage-data:/var/lib/garage/data
+    # S3 API only, on loopback: the browser on this PC follows presigned URLs signed for
+    # http://127.0.0.1:3900. The admin API (3903) is never published.
+    ports: ["${GARAGE_BIND_ADDR:-127.0.0.1}:3900:3900"]
+    healthcheck:
+      test: ["CMD", "/garage", "status"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    networks: {stack: {aliases: [garage]}}
+    mem_limit: 96m
+    restart: unless-stopped
+
+networks:
+  stack:
+    external: true
+    name: ${STACK_NETWORK:-tpi-onbranch_default}
+
+volumes:
+  # Never `down -v`: vault-data holds every secret, garage-* every object.
+  vault-data: {}
+  vault-audit: {}
+  garage-meta: {}
+  garage-data: {}

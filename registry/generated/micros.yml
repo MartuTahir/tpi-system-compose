@@ -13,6 +13,7 @@ services:
       tpi-backoffice: {}
       tpi-market: {}
       tpi-community: {}
+      tpi-mcp: {}
   eureka:
     networks:
       tpi-course: {}
@@ -75,3 +76,5 @@ networks:
     name: tpi-market
   tpi-community:
     name: tpi-community
+  tpi-mcp:
+    name: tpi-mcp

@@ -13,9 +13,11 @@ services:
     database: postgres
     offers: [course.enrollment.read]
     needs: [users.profile.read]
+    organization_exempt: [users.profile.read]
   market-service:
     segment: market
     port: 8092
     team: mercado
     database: mysql
     needs: [course.enrollment.read]
+    organization_exempt: [course.enrollment.read]
