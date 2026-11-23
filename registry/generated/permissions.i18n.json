@@ -1,5 +1,5 @@
 {
-  "revision": "b0c45d4f68b547003d5f8d2b00c941aca4bd83bf47607def1063ab9901b53eb4",
+  "revision": "734d27b4bceca5561b5e59217712e1c35a1ff36cbe23bc383fbe1dec0c795d99",
   "permissions": [
     {
       "code": "accounting.account-self.read",
@@ -282,16 +282,6 @@
       "description_en": "View the organization's attendance classes and records."
     },
     {
-      "code": "course.cohort-archive.write",
-      "label_en": "Cohorts: archive without an assignment",
-      "description_en": "Archive a cohort without an active teaching assignment."
-    },
-    {
-      "code": "course.cohort-content.write",
-      "label_en": "Cohorts: organization-wide content write scope",
-      "description_en": "Edit content and restrictions without a teaching assignment in the cohort."
-    },
-    {
       "code": "course.cohort-creation.write",
       "label_en": "Cohorts: create",
       "description_en": "Create cohorts of the organization."
@@ -302,16 +292,6 @@
       "description_en": "Read the Git configuration of a cohort."
     },
     {
-      "code": "course.cohort-lifecycle.write",
-      "label_en": "Cohorts: organization-wide lifecycle management",
-      "description_en": "Activate and deactivate cohorts without a teaching assignment."
-    },
-    {
-      "code": "course.cohort-management.write",
-      "label_en": "Cohorts: organization-wide roster and group management",
-      "description_en": "Manage participants, roles, and groups in any cohort."
-    },
-    {
       "code": "course.cohort-parameters.read",
       "label_en": "Cohorts: view parameters",
       "description_en": "Read the configurable parameters of a cohort."
@@ -320,11 +300,6 @@
       "code": "course.cohort-professors.read",
       "label_en": "Cohorts: view professors",
       "description_en": "Read the professors assigned to a cohort."
-    },
-    {
-      "code": "course.cohort-scope.read",
-      "label_en": "Cohorts: organization-wide read scope",
-      "description_en": "Read any active cohort in the organization."
     },
     {
       "code": "course.cohort-summary.read",

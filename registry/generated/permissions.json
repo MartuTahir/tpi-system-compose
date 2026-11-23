@@ -1,5 +1,5 @@
 {
-  "revision": "b0c45d4f68b547003d5f8d2b00c941aca4bd83bf47607def1063ab9901b53eb4",
+  "revision": "734d27b4bceca5561b5e59217712e1c35a1ff36cbe23bc383fbe1dec0c795d99",
   "permissions": [
     {
       "code": "accounting.account-self.read",
@@ -602,7 +602,6 @@
       "service": "course-service",
       "reason": "Students check in for themselves while instructors manage attendance.",
       "default_packs": [
-        "ADMIN",
         "STUDENT"
       ]
     },
@@ -613,7 +612,6 @@
       "scope": "organization",
       "service": "course-service",
       "default_packs": [
-        "ADMIN",
         "GESTOR",
         "PROFESSOR"
       ]
@@ -625,31 +623,8 @@
       "scope": "organization",
       "service": "course-service",
       "default_packs": [
-        "ADMIN",
         "GESTOR",
         "PROFESSOR"
-      ]
-    },
-    {
-      "code": "course.cohort-archive.write",
-      "label": "Cohortes: archivar sin asignacion",
-      "description": "Archivar una cohorte sin asignacion docente activa.",
-      "scope": "organization",
-      "service": "course-service",
-      "reason": "Archiving an unassigned cohort is a distinct administrative capability.",
-      "default_packs": [
-        "ADMIN"
-      ]
-    },
-    {
-      "code": "course.cohort-content.write",
-      "label": "Cohortes: escritura global de contenido",
-      "description": "Editar contenido y restricciones sin asignacion docente en la cohorte.",
-      "scope": "organization",
-      "service": "course-service",
-      "reason": "Organization-wide authoring is reserved for administrators and does not grant GESTOR content access.",
-      "default_packs": [
-        "ADMIN"
       ]
     },
     {
@@ -659,7 +634,6 @@
       "scope": "organization",
       "service": "course-service",
       "default_packs": [
-        "ADMIN",
         "GESTOR",
         "PROFESSOR"
       ]
@@ -674,30 +648,6 @@
         "ADMIN",
         "GESTOR",
         "PROFESSOR"
-      ]
-    },
-    {
-      "code": "course.cohort-lifecycle.write",
-      "label": "Cohortes: ciclo de vida global",
-      "description": "Activar y desactivar cohortes sin asignacion docente.",
-      "scope": "organization",
-      "service": "course-service",
-      "reason": "Preserves GESTOR lifecycle scope and grants it to ADMIN.",
-      "default_packs": [
-        "ADMIN",
-        "GESTOR"
-      ]
-    },
-    {
-      "code": "course.cohort-management.write",
-      "label": "Cohortes: gestion global de personas y grupos",
-      "description": "Gestionar personas, roles y grupos de cualquier cohorte.",
-      "scope": "organization",
-      "service": "course-service",
-      "reason": "Cohort-wide roster and group management is separate from course content authoring.",
-      "default_packs": [
-        "ADMIN",
-        "GESTOR"
       ]
     },
     {
@@ -725,17 +675,6 @@
       ]
     },
     {
-      "code": "course.cohort-scope.read",
-      "label": "Cohortes: alcance de lectura global",
-      "description": "Consultar cualquier cohorte activa de la organizacion.",
-      "scope": "organization",
-      "service": "course-service",
-      "reason": "Global cohort access is separate from an operation permission.",
-      "default_packs": [
-        "ADMIN"
-      ]
-    },
-    {
       "code": "course.cohort-summary.read",
       "label": "Cohortes: ver resumen",
       "description": "Consultar los contadores del resumen de una cohorte.",
@@ -755,7 +694,6 @@
       "service": "course-service",
       "reason": "Cohort parameter configuration is distinct from cohort lifecycle management.",
       "default_packs": [
-        "ADMIN",
         "GESTOR",
         "PROFESSOR",
         "STUDENT"
@@ -781,7 +719,6 @@
       "scope": "organization",
       "service": "course-service",
       "default_packs": [
-        "ADMIN",
         "GESTOR",
         "PROFESSOR",
         "STUDENT"
@@ -830,7 +767,6 @@
       "scope": "organization",
       "service": "course-service",
       "default_packs": [
-        "ADMIN",
         "GESTOR",
         "PROFESSOR"
       ]
@@ -879,7 +815,6 @@
       "service": "course-service",
       "reason": "A learner may enroll themself with a code, separate from staff enrollment management.",
       "default_packs": [
-        "ADMIN",
         "STUDENT"
       ]
     },
@@ -890,7 +825,6 @@
       "scope": "organization",
       "service": "course-service",
       "default_packs": [
-        "ADMIN",
         "GESTOR",
         "PROFESSOR"
       ]
@@ -915,7 +849,6 @@
       "scope": "organization",
       "service": "course-service",
       "default_packs": [
-        "ADMIN",
         "GESTOR",
         "PROFESSOR"
       ]
@@ -927,7 +860,6 @@
       "scope": "organization",
       "service": "course-service",
       "default_packs": [
-        "ADMIN",
         "GESTOR",
         "PROFESSOR"
       ]
@@ -985,7 +917,6 @@
       "scope": "organization",
       "service": "course-service",
       "default_packs": [
-        "ADMIN",
         "GESTOR",
         "PROFESSOR"
       ]
@@ -998,7 +929,6 @@
       "service": "course-service",
       "reason": "El replay organizacional de membres\u00edas corresponde a GESTOR en develop.",
       "default_packs": [
-        "ADMIN",
         "GESTOR"
       ]
     },
@@ -1009,7 +939,6 @@
       "scope": "organization",
       "service": "course-service",
       "default_packs": [
-        "ADMIN",
         "GESTOR"
       ]
     },
@@ -1021,7 +950,6 @@
       "service": "course-service",
       "reason": "People may view and record their own progress separately from staff-managed course progress.",
       "default_packs": [
-        "ADMIN",
         "STUDENT"
       ]
     },
@@ -1033,7 +961,6 @@
       "service": "course-service",
       "reason": "Replaying events is an administrative operation, distinct from reading or writing sections.",
       "default_packs": [
-        "ADMIN",
         "GESTOR"
       ]
     },
@@ -1093,7 +1020,6 @@
       "service": "course-service",
       "reason": "A learner answers their own surveys, separate from the staff that reads the results.",
       "default_packs": [
-        "ADMIN",
         "STUDENT"
       ]
     },
