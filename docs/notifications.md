@@ -13,7 +13,12 @@ like the users-service, instead of on a team PC over the mesh. It is registered 
 | `notifications-redis` | `tpi-notifications` | its own cache: the platform's redis holds the users' sessions |
 | `mailpit` | `tpi-users` | test mailbox; the tailscale container needs a shared network to serve its UI |
 
-It runs the `kafka` Spring profile: that is the one Group 2 runs and tests.
+It runs the `prod` Spring profile, which includes `kafka` (`spring.profiles.group.prod=kafka`). Under `prod`
+the wellbeing module shows real data only (no simulated signals) and its ranking and lives jobs run, and the
+micro refuses to start while a required variable is missing: besides the database, Kafka, Redis, mail, gateway
+and chat encryption already in the compose, `.env` must set `NOTIFICATIONS_CLIENT_SECRET` and
+`NOTIFICATIONS_ADMIN_USER_IDS` (the users UUIDs of the platform admins). A variant of the micro still runs
+`kafka` (`docs/variants.md`).
 
 ## Mail
 
