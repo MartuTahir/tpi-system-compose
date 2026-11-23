@@ -24,6 +24,7 @@ services:
     - course.cohorts.read
     - course.enrollment.read
     - course.sections.read
+    - course.contents.read
     - course.activities.read
     - course.groups.read
     - course.restrictions.read
@@ -156,6 +157,7 @@ services:
     - challenges.catalog.read
     - backoffice.parameters.read
     - course.sections.read
+    - course.contents.read
     - course.activities.read
     - course.groups.read
     - course.restrictions.read
