@@ -9,7 +9,9 @@ services:
       prometheus.path: "/actuator/prometheus"
     expose: ["8102", "8103"]   # never ports: the X-* headers are only trustworthy behind the gateway
     environment:
-      SPRING_PROFILES_ACTIVE: kafka
+      # prod includes kafka (spring.profiles.group.prod=kafka): no demo wellbeing data, the ranking and
+      # lives jobs run, and StartupConfigurationGuard refuses to start with a missing variable.
+      SPRING_PROFILES_ACTIVE: prod
       SERVER_PORT: "8102"
       MANAGEMENT_PORT: "8103"
       DB_URL: jdbc:postgresql://notifications-db:5432/notifications
@@ -50,7 +52,9 @@ services:
       TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:-}
       TELEGRAM_BOT_USERNAME: ${TELEGRAM_BOT_USERNAME:-}
       APP_CLIENT_ID: notifications-service
-      APP_CLIENT_SECRET: ${NOTIFICATIONS_CLIENT_SECRET:-}
+      APP_CLIENT_SECRET: ${NOTIFICATIONS_CLIENT_SECRET:?missing NOTIFICATIONS_CLIENT_SECRET in .env}
+      # Platform admins (users UUIDs, comma separated) who receive moderation and IA governance alerts.
+      NOTIFICATIONS_ADMIN_USER_IDS: ${NOTIFICATIONS_ADMIN_USER_IDS:?missing NOTIFICATIONS_ADMIN_USER_IDS in .env}
       MULTI_ORG_MODE: "on"
       AUTHZ_MODE: "on"
       USERS_AUTHZ_BASE_URL: http://api-gateway:8080/api/users
