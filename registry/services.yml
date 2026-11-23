@@ -98,6 +98,7 @@ services:
     offers:
     - practical-challenge.ping.read
     - practical-challenge.github.installation.verify
+    - practical-challenge.challenge-copy.write
     - assessment.ingest
     - assessment.git
     - assessment.ai
@@ -142,6 +143,7 @@ services:
     - roadmap.gate.read
     - accounting.account.read
     - accounting.reservation.write
+    - practical-challenge.challenge-copy.write
   roadmap-service:
     segment: roadmap
     port: 8010
