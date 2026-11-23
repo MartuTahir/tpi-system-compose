@@ -569,14 +569,14 @@ services:
       description: "Consultar las clases y los registros de asistencia de la organización."
       description_en: "View the organization's attendance classes and records."
       scope: organization
-      default_packs: [GESTOR, PROFESSOR]
+      default_packs: [GESTOR, PROFESSOR, ADMIN]
     - code: course.attendance.self
       label: "Registrar mi asistencia"
       label_en: "Check in"
       description: "Registrar la asistencia de la propia cuenta."
       description_en: "Record attendance for the caller's own account."
       scope: organization
-      default_packs: [STUDENT]
+      default_packs: [STUDENT, ADMIN]
       reason: "Students check in for themselves while instructors manage attendance."
     - code: course.attendance.write
       label: "Tomar/modificar asistencia"
@@ -584,7 +584,7 @@ services:
       description: "Crear y administrar clases, estados y registros de asistencia."
       description_en: "Create and manage attendance classes, statuses, and records."
       scope: organization
-      default_packs: [GESTOR, PROFESSOR]
+      default_packs: [GESTOR, PROFESSOR, ADMIN]
     - code: course.cohort.configure
       label: "Configurar parámetros de cohorte"
       label_en: "Configure cohort parameters"
@@ -592,7 +592,7 @@ services:
       description_en: "Configure the organization's cohort parameters."
       reason: "Cohort parameter configuration is distinct from cohort lifecycle management."
       scope: organization
-      default_packs: [GESTOR, PROFESSOR, STUDENT]
+      default_packs: [GESTOR, PROFESSOR, STUDENT, ADMIN]
     - code: course.cohort.read
       label: "Ver cursos (cohortes)"
       label_en: "View cohorts"
@@ -606,7 +606,7 @@ services:
       description: "Crear, editar, activar y archivar cohortes de la organización."
       description_en: "Create, edit, activate, and archive the organization's cohorts."
       scope: organization
-      default_packs: [GESTOR, PROFESSOR, STUDENT]
+      default_packs: [GESTOR, PROFESSOR, STUDENT, ADMIN]
     - code: course.content.read
       label: "Ver contenido"
       label_en: "View content"
@@ -620,7 +620,7 @@ services:
       description: "Crear, modificar y administrar contenidos de cursos."
       description_en: "Create, update, and manage course content."
       scope: organization
-      default_packs: [GESTOR, PROFESSOR]
+      default_packs: [GESTOR, PROFESSOR, ADMIN]
     - code: course.interactive-html.write
       label: "Publicar HTML interactivo"
       label_en: "Publish interactive HTML"
@@ -650,14 +650,14 @@ services:
       description_en: "Enroll in a course using a code."
       reason: "A learner may enroll themself with a code, separate from staff enrollment management."
       scope: organization
-      default_packs: [STUDENT]
+      default_packs: [STUDENT, ADMIN]
     - code: course.enrollment.write
       label: "Gestionar matrículas y padrón"
       label_en: "Manage enrollments and roster"
       description: "Administrar matrículas y padrones de la organización."
       description_en: "Manage the organization's enrollments and rosters."
       scope: organization
-      default_packs: [GESTOR, PROFESSOR]
+      default_packs: [GESTOR, PROFESSOR, ADMIN]
     - code: course.enrollments.read
       label: "Ver matrículas"
       label_en: "View enrollments"
@@ -671,14 +671,14 @@ services:
       description: "Iniciar la instalación de la integración con GitHub de una cohorte."
       description_en: "Start the GitHub integration installation of a cohort."
       scope: organization
-      default_packs: [GESTOR, PROFESSOR]
+      default_packs: [GESTOR, PROFESSOR, ADMIN]
     - code: course.groups.write
       label: "Gestionar grupos"
       label_en: "Manage groups"
       description: "Crear y administrar grupos de participantes en cursos."
       description_en: "Create and manage participant groups in courses."
       scope: organization
-      default_packs: [GESTOR, PROFESSOR]
+      default_packs: [GESTOR, PROFESSOR, ADMIN]
     - code: course.institution.read
       label: "Consultar instituciones"
       label_en: "Look up institutions"
@@ -706,14 +706,14 @@ services:
       description: "Enviar y reenviar las invitaciones pendientes de una cohorte."
       description_en: "Send and resend the pending invitations of a cohort."
       scope: organization
-      default_packs: [GESTOR, PROFESSOR]
+      default_packs: [GESTOR, PROFESSOR, ADMIN]
     - code: course.professor-invitation.write
       label: "Invitar docentes a una cohorte"
       label_en: "Invite professors to a cohort"
       description: "Invitar a un docente a una cohorte de la organización."
       description_en: "Invite a professor to a cohort of the organization."
       scope: organization
-      default_packs: [GESTOR]
+      default_packs: [GESTOR, ADMIN]
     - code: course.progress.self
       label: "Ver/registrar mi avance"
       label_en: "Own progress"
@@ -721,7 +721,7 @@ services:
       description_en: "View and record the caller's own progress."
       reason: "People may view and record their own progress separately from staff-managed course progress."
       scope: organization
-      default_packs: [STUDENT]
+      default_packs: [STUDENT, ADMIN]
     - code: course.stats.read
       label: "Estadísticas de cursos: ver"
       label_en: "Course statistics: view"
@@ -744,7 +744,7 @@ services:
       description_en: "View and answer the caller's own pending surveys."
       reason: "A learner answers their own surveys, separate from the staff that reads the results."
       scope: organization
-      default_packs: [STUDENT]
+      default_packs: [STUDENT, ADMIN]
     - code: course.surveys.write
       label: "Encuestas: gestionar"
       label_en: "Surveys: manage"
@@ -758,7 +758,7 @@ services:
       description: "Reproyectar las membresías docentes y estudiantiles vigentes de la organización."
       description_en: "Replay the organization's active professor and student memberships projection."
       scope: organization
-      default_packs: [GESTOR]
+      default_packs: [GESTOR, ADMIN]
       reason: "El replay organizacional de membresías corresponde a GESTOR en develop."
     - code: course.surveys.resend
       label: "Encuestas: reenviar resumen"
@@ -774,7 +774,7 @@ services:
       description: "Crear cohortes de la organización."
       description_en: "Create cohorts of the organization."
       scope: organization
-      default_packs: [GESTOR, PROFESSOR]
+      default_packs: [GESTOR, PROFESSOR, ADMIN]
     - code: course.cohort-git.read
       label: "Cohortes: ver configuración Git"
       label_en: "Cohorts: view Git configuration"
@@ -838,7 +838,47 @@ services:
       description_en: "Replay the active section availability windows to Kafka."
       reason: "Replaying events is an administrative operation, distinct from reading or writing sections."
       scope: organization
-      default_packs: [GESTOR]
+      default_packs: [GESTOR, ADMIN]
+    - code: course.cohort-scope.read
+      label: "Cohortes: alcance de lectura global"
+      label_en: "Cohorts: organization-wide read scope"
+      description: "Consultar cualquier cohorte activa de la organizacion."
+      description_en: "Read any active cohort in the organization."
+      scope: organization
+      default_packs: [ADMIN]
+      reason: "Global cohort access is separate from an operation permission."
+    - code: course.cohort-management.write
+      label: "Cohortes: gestion global de personas y grupos"
+      label_en: "Cohorts: organization-wide roster and group management"
+      description: "Gestionar personas, roles y grupos de cualquier cohorte."
+      description_en: "Manage participants, roles, and groups in any cohort."
+      scope: organization
+      default_packs: [GESTOR, ADMIN]
+      reason: "Cohort-wide roster and group management is separate from course content authoring."
+    - code: course.cohort-content.write
+      label: "Cohortes: escritura global de contenido"
+      label_en: "Cohorts: organization-wide content write scope"
+      description: "Editar contenido y restricciones sin asignacion docente en la cohorte."
+      description_en: "Edit content and restrictions without a teaching assignment in the cohort."
+      scope: organization
+      default_packs: [ADMIN]
+      reason: "Organization-wide authoring is reserved for administrators and does not grant GESTOR content access."
+    - code: course.cohort-lifecycle.write
+      label: "Cohortes: ciclo de vida global"
+      label_en: "Cohorts: organization-wide lifecycle management"
+      description: "Activar y desactivar cohortes sin asignacion docente."
+      description_en: "Activate and deactivate cohorts without a teaching assignment."
+      scope: organization
+      default_packs: [GESTOR, ADMIN]
+      reason: "Preserves GESTOR lifecycle scope and grants it to ADMIN."
+    - code: course.cohort-archive.write
+      label: "Cohortes: archivar sin asignacion"
+      label_en: "Cohorts: archive without an assignment"
+      description: "Archivar una cohorte sin asignacion docente activa."
+      description_en: "Archive a cohort without an active teaching assignment."
+      scope: organization
+      default_packs: [ADMIN]
+      reason: "Archiving an unassigned cohort is a distinct administrative capability."
   llm-service:
     segment: llm
     port: 8084
@@ -1328,6 +1368,7 @@ services:
     - theoretical-challenge.content.copy
     needs:
     - challenges.catalog.read
+    - engine-challenge.attempt.student-review.read
     - course.enrollment.read
     - llm.open-answer.grade
     - users.authz.read
@@ -1336,7 +1377,7 @@ services:
     organization_assert:
       audiences:
         course-service: [course.enrollment.read]
-        engine-challenge-service: [challenges.catalog.read]
+        engine-challenge-service: [challenges.catalog.read, engine-challenge.attempt.student-review.read]
         llm-service: [llm.open-answer.grade]
         users-service: [users.profile.read, users.directory.by-ids]
     organization_exempt: [users.authz.read]
@@ -1734,6 +1775,7 @@ services:
     - practical-challenge.challenge-copy.write
     - practical-challenge.git-authoring-eligibility.read
     - practical-challenge.publication.freeze
+    - practical-challenge.course-attempt-summaries.read
     - assessment.ingest
     - assessment.git
     - assessment.ai
@@ -1760,6 +1802,9 @@ services:
     - assessment.git
     - assessment.ai
     - assessment.submit
+    - roadmap.robot-skins.read
+    - roadmap.robot-skins.write
+    - market.robot-skins.read
     organization_assert:
       audiences:
         engine-challenge-service:
@@ -1781,6 +1826,8 @@ services:
         - course.git-config.read
         - course.teaching-membership.read
         backoffice-service: [backoffice.git.organization-repository.read]
+        roadmap-service: [roadmap.robot-skins.read, roadmap.robot-skins.write]
+        market-service: [market.robot-skins.read]
     organization_exempt:
     - users.authz.read
     - users.authz.on-behalf-of
@@ -2095,6 +2142,7 @@ services:
     - practical-challenge.ai-evaluation.write
     - engine-challenge.attempt.status.read
     - engine-challenge.attempt.stakes.read
+    - engine-challenge.attempt.student-review.read
     - grades.roster.read
     needs:
     - course.enrollment.read
@@ -2305,6 +2353,8 @@ services:
     - roadmap.health.read
     - roadmap.progress.read
     - roadmap.restrictions.read
+    - roadmap.robot-skins.read
+    - roadmap.robot-skins.write
     needs:
     - course.enrollment.read
     - course.teaching-membership.read
@@ -2323,6 +2373,7 @@ services:
     - users.authz.read
     - grades.roster.read
     - engine-challenge.attempt.stakes.read
+    - market.robot-skins.read
     organization_assert:
       audiences:
         course-service:
@@ -2343,6 +2394,7 @@ services:
         - users.profile.read
         - users.legajo.read
         - users.profile.mini.read
+        market-service: [market.robot-skins.read]
     organization_exempt: [users.authz.read]
     permissions:
     - code: roadmap.avatar.read
@@ -2534,6 +2586,7 @@ services:
     - llm.rubric-template.manage
     - course.parameters.read
     - practical-challenge.github.installation.verify
+    - practical-challenge.course-attempt-summaries.read
     - users.organizations.read
     - users.directory.by-ids
     - course.cohorts.read
@@ -2545,7 +2598,7 @@ services:
         - course.cohorts.read
         accounting-service: [accounting.account.read]
         llm-service: [llm.institutional-calibration.manage, llm.model-assignment.manage]
-        practical-challenge-service: [practical-challenge.github.installation.verify]
+        practical-challenge-service: [practical-challenge.github.installation.verify, practical-challenge.course-attempt-summaries.read]
         users-service: [users.organizations.read, users.directory.by-ids]
     organization_exempt:
     - users.authz.read
@@ -2699,6 +2752,7 @@ services:
     database: postgres
     offers:
     - market.catalog.read
+    - market.robot-skins.read
     needs:
     - accounting.account.read
     - accounting.hold.write
@@ -2761,36 +2815,6 @@ services:
       label_en: "Launch auctions"
       description: "Lanzar subastas dentro de la organización."
       description_en: "Launch auctions in the organization."
-      scope: organization
-      default_packs: [ADMIN, GESTOR, PROFESSOR]
-    - code: market.casino-management.read
-      label: "Casino de gestión: ver"
-      label_en: "Casino management: view"
-      description: "Consultar las salas, mesas, banca y el registro del casino de los cursos de la organización."
-      description_en: "View casino rooms, tables, bank and log of the organization's courses."
-      scope: organization
-      default_packs: [ADMIN, GESTOR, PROFESSOR]
-      reason: "Staff reads of casino rooms in every state and the casino log, distinct from the student-facing market.casino.read."
-    - code: market.casino.play
-      label: "Casino: jugar"
-      label_en: "Casino: play"
-      description: "Abrir sesiones de casino, apostar y cobrar en las salas de la organización."
-      description_en: "Open casino sessions, bet and cash out in the organization's rooms."
-      scope: organization
-      default_packs: [ADMIN, GESTOR, STUDENT]
-      reason: "Playing spends the caller's chips; distinct from browsing rooms."
-    - code: market.casino.read
-      label: "Casino: ver salas"
-      label_en: "Casino: view rooms"
-      description: "Consultar las salas de casino publicadas y el historial propio."
-      description_en: "View published casino rooms and the caller's own history."
-      scope: organization
-      default_packs: [ADMIN, GESTOR, STUDENT]
-    - code: market.casino.write
-      label: "Casino: gestionar"
-      label_en: "Casino: manage"
-      description: "Crear, editar, publicar, pausar y eliminar salas de casino y configurar la banca del curso."
-      description_en: "Create, edit, publish, pause and delete casino rooms and configure the course bank."
       scope: organization
       default_packs: [ADMIN, GESTOR, PROFESSOR]
     - code: market.catalog-management.read
@@ -3072,6 +3096,16 @@ services:
       description_en: "Vote votes in the organization."
       scope: organization
       default_packs: [ADMIN, GESTOR, PROFESSOR, STUDENT]
+  mcp-service:
+    segment: mcp
+    port: 8104
+    team: identity
+    database: none
+    # The MCP reaches only the gateway (docs/mcp-service-rollout.md, network isolation): its network holds
+    # the gateway and nothing else, and the gateway finds it at a fixed tailnet address, not in Eureka.
+    isolated: true
+    static_uri: http://mcp-service.tail767776.ts.net:8104
+
 default_organization_services:
   - users-service
   - notifications-service
@@ -3086,3 +3120,4 @@ default_organization_services:
   - backoffice-service
   - market-service
   - community-service
+  - mcp-service

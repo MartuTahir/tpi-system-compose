@@ -110,8 +110,9 @@ micro's own secret. When you run on the dev's own machine, you may copy the valu
 the variables you were told to, straight into `.env` without printing them.
 
 For a platform service (`notifications`) there is no `tpi-integration.yml`: take `SERVICE_ID`, `SEGMENT`, `PORT`,
-`SPRING_PROFILES_ACTIVE`, `DATABASE` and `BUILD_CONTEXT` from `docs/notifications.md`, and add
-`EXTRAS=redis,mail` so the variant gets its own cache and mail sink.
+`SPRING_PROFILES_ACTIVE`, `DATABASE` and `BUILD_CONTEXT` from `docs/variants.md`, "A variant of a platform service
+(notifications)", and add `EXTRAS=redis,mail` so the variant gets its own cache and mail sink. A variant runs
+`kafka`, not the `prod` profile of the platform's instance.
 
 For a variant in `mesh` mode, inspect the micro before offering `shared`: search its source tree and non-secret
 configuration with `grep -r 'APP_VARIANT_GROUP_SUFFIX' src/` (and the equivalent configuration directory when it exists).

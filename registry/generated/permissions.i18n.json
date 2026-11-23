@@ -1,5 +1,5 @@
 {
-  "revision": "c2eac0d012258f1b207696606a4b929e9d539b4a212d4659b62351f731ec965c",
+  "revision": "b0c45d4f68b547003d5f8d2b00c941aca4bd83bf47607def1063ab9901b53eb4",
   "permissions": [
     {
       "code": "accounting.account-self.read",
@@ -282,6 +282,16 @@
       "description_en": "View the organization's attendance classes and records."
     },
     {
+      "code": "course.cohort-archive.write",
+      "label_en": "Cohorts: archive without an assignment",
+      "description_en": "Archive a cohort without an active teaching assignment."
+    },
+    {
+      "code": "course.cohort-content.write",
+      "label_en": "Cohorts: organization-wide content write scope",
+      "description_en": "Edit content and restrictions without a teaching assignment in the cohort."
+    },
+    {
       "code": "course.cohort-creation.write",
       "label_en": "Cohorts: create",
       "description_en": "Create cohorts of the organization."
@@ -292,6 +302,16 @@
       "description_en": "Read the Git configuration of a cohort."
     },
     {
+      "code": "course.cohort-lifecycle.write",
+      "label_en": "Cohorts: organization-wide lifecycle management",
+      "description_en": "Activate and deactivate cohorts without a teaching assignment."
+    },
+    {
+      "code": "course.cohort-management.write",
+      "label_en": "Cohorts: organization-wide roster and group management",
+      "description_en": "Manage participants, roles, and groups in any cohort."
+    },
+    {
       "code": "course.cohort-parameters.read",
       "label_en": "Cohorts: view parameters",
       "description_en": "Read the configurable parameters of a cohort."
@@ -300,6 +320,11 @@
       "code": "course.cohort-professors.read",
       "label_en": "Cohorts: view professors",
       "description_en": "Read the professors assigned to a cohort."
+    },
+    {
+      "code": "course.cohort-scope.read",
+      "label_en": "Cohorts: organization-wide read scope",
+      "description_en": "Read any active cohort in the organization."
     },
     {
       "code": "course.cohort-summary.read",
@@ -900,26 +925,6 @@
       "code": "market.auction.write",
       "label_en": "Launch auctions",
       "description_en": "Launch auctions in the organization."
-    },
-    {
-      "code": "market.casino-management.read",
-      "label_en": "Casino management: view",
-      "description_en": "View casino rooms, tables, bank and log of the organization's courses."
-    },
-    {
-      "code": "market.casino.play",
-      "label_en": "Casino: play",
-      "description_en": "Open casino sessions, bet and cash out in the organization's rooms."
-    },
-    {
-      "code": "market.casino.read",
-      "label_en": "Casino: view rooms",
-      "description_en": "View published casino rooms and the caller's own history."
-    },
-    {
-      "code": "market.casino.write",
-      "label_en": "Casino: manage",
-      "description_en": "Create, edit, publish, pause and delete casino rooms and configure the course bank."
     },
     {
       "code": "market.catalog-management.read",
